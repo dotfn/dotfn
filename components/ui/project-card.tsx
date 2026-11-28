@@ -71,6 +71,8 @@ export interface ProjectItem {
   urlLabel?: string;
   repoUrl?: string;
   image?: string;
+  /** Descriptive alt for photos; screenshots fall back to "Captura de {name}". */
+  imageAlt?: string;
   icon?: string;
   video?: string;
   stats?: ProjectStat[];
@@ -225,12 +227,12 @@ export function ProjectCard({
               <ProjectVideoPreview
                 poster={project.image}
                 videoSrc={project.video}
-                alt={`Vista previa de ${project.name}`}
+                alt={project.imageAlt ?? `Vista previa de ${project.name}`}
               />
             ) : project.image ? (
               <Image
                 src={project.image}
-                alt={`Captura de ${project.name}`}
+                alt={project.imageAlt ?? `Captura de ${project.name}`}
                 fill
                 sizes="(max-width: 768px) 100vw, 540px"
                 className="object-cover transition-transform duration-[var(--dur-editorial)] ease-[var(--ease-editorial)] group-hover/media:scale-[1.02]"

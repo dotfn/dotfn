@@ -39,6 +39,29 @@ interface GalleryShot {
 
 // TODO(nicolas): sumar capturas en uso de macroblank y hackathon
 const IN_USE_GALLERY: Record<string, readonly GalleryShot[]> = {
+  'hackathon-cursor-mdp': [
+    {
+      src: '/assets/hackathon-cursor-mdp-pitch.webp',
+      alt: 'Pitch del equipo en la Cursor Hackathon Mar del Plata: Control agronómico de campo a dashboard, sin depender de la señal',
+      caption: 'Pitch: control agronómico de campo a dashboard, sin depender de la señal.',
+      width: 1600,
+      height: 1067,
+    },
+    {
+      src: '/assets/hackathon-cursor-mdp-trabajando.webp',
+      alt: 'El equipo trabajando en sus notebooks durante la Cursor Hackathon Mar del Plata; Nicolás Jiménez, de barba, al centro',
+      caption: 'Construyendo la demo contra reloj.',
+      width: 1600,
+      height: 1067,
+    },
+    {
+      src: '/assets/hackathon-cursor-mdp-demo.webp',
+      alt: 'Demo del dashboard El campo en vivo proyectado en pantalla grande durante la Cursor Hackathon Mar del Plata',
+      caption: 'Demo en vivo del dashboard El campo en vivo frente al jurado.',
+      width: 1600,
+      height: 1067,
+    },
+  ],
   bondimdp: [
     {
       src: '/assets/aticma-awards-2026-equipo.webp',
@@ -299,7 +322,7 @@ export default async function ProjectCaseStudyPage({ params }: ProjectCaseStudyP
                   {project.image ? (
                     <Image
                       src={project.image}
-                      alt={`Vista principal de ${project.name}`}
+                      alt={project.imageAlt ?? `Vista principal de ${project.name}`}
                       fill
                       priority
                       sizes="(max-width: 1024px) 100vw, 720px"
@@ -374,19 +397,19 @@ export default async function ProjectCaseStudyPage({ params }: ProjectCaseStudyP
                 {galleryShots.length > 0 ? (
                   <section aria-labelledby="en-uso-heading">
                     <span className="block font-[family-name:var(--font-mono)] text-xs font-semibold uppercase tracking-[0.08em] text-[var(--ink-muted)]">
-                      {project.id === 'bondimdp' ? '03 / Premio' : '03 / Producto'}
+                      {project.id === 'bondimdp' ? '03 / Premio' : project.id === 'hackathon-cursor-mdp' ? '03 / Evento' : '03 / Producto'}
                     </span>
                     <h2
                       id="en-uso-heading"
                       className="mt-2 text-[clamp(1.5rem,2.2vw,2rem)] font-bold leading-[1.12] tracking-[-0.025em] text-[var(--ink-primary)]"
                     >
-                      {project.id === 'bondimdp' ? 'ATiCMA Awards 2026' : 'En uso'}
+                      {project.id === 'bondimdp' ? 'ATiCMA Awards 2026' : project.id === 'hackathon-cursor-mdp' ? 'En el evento' : 'En uso'}
                     </h2>
-                    <div className="mt-6 space-y-6">
-                      {galleryShots.map((shot) => (
+                    <div className="mt-6 grid gap-6 sm:grid-cols-2">
+                      {galleryShots.map((shot, index) => (
                         <figure
                           key={shot.src}
-                          className="card-material overflow-hidden rounded-[var(--radius-md)] border border-[var(--border-subtle)] bg-[var(--surface-raised)]"
+                          className={`card-material overflow-hidden rounded-[var(--radius-md)] border border-[var(--border-subtle)] bg-[var(--surface-raised)]${index === 0 ? ' sm:col-span-2' : ''}`}
                         >
                           <div className="overflow-hidden border-b border-[var(--hairline)] bg-[var(--surface-canvas)]">
                             <Image
@@ -394,7 +417,7 @@ export default async function ProjectCaseStudyPage({ params }: ProjectCaseStudyP
                               alt={shot.alt}
                               width={shot.width}
                               height={shot.height}
-                              sizes="(max-width: 1024px) 100vw, 720px"
+                              sizes={index === 0 ? '(max-width: 1024px) 100vw, 720px' : '(max-width: 640px) 100vw, 360px'}
                               className="h-auto w-full object-cover"
                             />
                           </div>

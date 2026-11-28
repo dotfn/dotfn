@@ -229,6 +229,8 @@
     "category": "Agroindustria · IA",
     "year": "2026",
     "highlight": "Equipo de 4 · Demo en vivo",
+    "image": "/assets/hackathon-cursor-mdp-equipo.webp",
+    "imageAlt": "Selfie del equipo de cuatro en la mesa de trabajo de la Cursor Hackathon Mar del Plata, con la pantalla del evento detrás; Nicolás Jiménez, de barba, al centro",
     "description": "Demo funcional para agroindustria en menos de 6 horas con IA.",
     "tech": ["Cursor", "Agentes IA"],
     "stack": ["Next.js", "React", "Node.js", "Supabase", "Python", "Claude", "Cursor", "Gemini"],
