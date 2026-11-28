@@ -573,7 +573,7 @@ function CommunityTile({ item }: { item: LifeItem }) {
         <div className="relative aspect-[16/9] w-full overflow-hidden bg-[var(--surface-subtle)]">
           <Image
             src="/assets/aticma-awards-2026.webp"
-            alt="BondiMDP en la recepción del premio Proyecto Destacado Mar del Dev en los ATiCMA Awards 2026"
+            alt="Nicolás Jiménez y el equipo de Bondi MDP reciben el premio Proyecto Destacado Mar del Dev en los ATiCMA Awards 2026"
             fill
             sizes="(max-width: 1024px) 100vw, 440px"
             className="object-cover object-center"

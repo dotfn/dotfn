@@ -46,7 +46,7 @@ const IN_USE_GALLERY: Record<string, readonly GalleryShot[]> = {
       caption:
         'ATiCMA Awards 2026 · Proyecto Destacado Mar del Dev · Recepción del premio por BondiMDP.',
       width: 928,
-      height: 580,
+      height: 522,
     },
   ],
   dotphin: [
