@@ -28,9 +28,12 @@ const mono = JetBrains_Mono({
 
 export const metadata: Metadata = {
   metadataBase: new URL(SITE_URL),
-  title: { default: 'Nicolás Jiménez (dotfn) · Full Stack Engineer', template: '%s · dotfn' },
+  title: {
+    default: 'Nicolás Jiménez (dotfn) · Full Stack en Mar del Plata',
+    template: '%s · dotfn',
+  },
   description:
-    'Sitio personal de Nicolás Jiménez (dotfn). Full Stack Engineer con mentalidad Forward Deployed, co-creador de BondiMDP (21k+ usuarios) y autor de lumus-control y brewmenu.',
+    'Diseño, código e IA de punta a punta desde Mar del Plata, Argentina. Co-creador de BondiMDP (21k+ usuarios) y autor de dotphin, macroblank, lumus-control y brewmenu.',
   icons: {
     icon: [
       { url: '/favicon.svg', type: 'image/svg+xml' },
@@ -59,6 +62,12 @@ export default function RootLayout({ children }: Readonly<{ children: React.Reac
       className={`${display.variable} ${sans.variable} ${mono.variable}`}
     >
       <body className="min-h-dvh antialiased">
+        <a
+          href="#main"
+          className="sr-only focus:not-sr-only focus:fixed focus:top-4 focus:left-4 focus:z-[100] focus:inline-flex focus:min-h-11 focus:items-center focus:rounded-[var(--radius-md)] focus:bg-[var(--accent-fill)] focus:px-4 focus:py-2 focus:font-[family-name:var(--font-display)] focus:text-sm focus:font-semibold focus:text-[var(--accent-on-fill)] focus:shadow-[var(--shadow-float)] focus:outline-2 focus:outline-offset-3 focus:outline-[var(--focus-ring)]"
+        >
+          Saltar al contenido
+        </a>
         <Providers>{children}</Providers>
         {process.env.VERCEL ? (
           <>

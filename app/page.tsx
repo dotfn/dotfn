@@ -1,54 +1,108 @@
 import type { Metadata } from 'next';
-import profileData from '@/data/profile.json';
+import { ArrowUpRight } from 'lucide-react';
 import { pageMetadata } from '@/lib/site';
-import { bondiMDPSchema, howHeWorksSchema, personSchema } from '@/lib/schemas';
+import {
+  bondiMDPSchema,
+  howHeWorksSchema,
+  personSchema,
+  projectsItemListSchema,
+  websiteSchema,
+} from '@/lib/schemas';
 import { FloatingContactCTA } from '@/components/floating-contact-cta';
 import { JsonLd } from '@/components/json-ld';
 import { PageViewTransition } from '@/components/motion/page-view-transition';
+import { ContactSection } from '@/components/sections/contact';
+import { Focus } from '@/components/sections/focus';
+import { Hero } from '@/components/sections/hero';
+import { Journey } from '@/components/sections/journey';
+import { Life } from '@/components/sections/life';
+import { Projects } from '@/components/sections/projects';
+import { StackIndex } from '@/components/sections/stack-index';
 import { SiteFooter } from '@/components/site-footer';
 import { SiteHeader } from '@/components/site-header';
-import { ContactSection } from '@/components/sections/contact';
-import { CurrentFocus } from '@/components/sections/current-focus';
-import { Focus } from '@/components/sections/focus';
-import { GitHubActivity } from '@/components/sections/github-activity';
-import { Hero } from '@/components/sections/hero';
-import { ImpactProof } from '@/components/sections/impact-proof';
-import { Journey } from '@/components/sections/journey';
-import { Projects } from '@/components/sections/projects';
-import { ToolLogos } from '@/components/sections/tool-logos';
+import { Button } from '@/components/ui/button';
+import { CtaBlock } from '@/components/ui/cta-block';
 
 export const metadata: Metadata = pageMetadata({
-  title: `${profileData.name} (dotfn) · Full Stack Engineer`,
+  title: 'Nicolás Jiménez (dotfn) · Full Stack en Mar del Plata',
   description:
-    'Nicolás Jiménez (dotfn). Full Stack Engineer con mentalidad Forward Deployed: diseño, código e IA de punta a punta. Co-creador de BondiMDP (21k+ usuarios) y autor de dotphin, dotfn-macroblank, lumus-control y brewmenu.',
+    'Diseño, código e IA de punta a punta. Co-creador de BondiMDP (21k+ usuarios) y autor de dotphin, macroblank, lumus-control y brewmenu.',
   path: '/',
 });
+
+const LINKEDIN_URL = 'https://www.linkedin.com/in/dotfn/';
+const X_DM_URL = 'https://x.com/messages/compose?recipient_id=2050586767380643840';
 
 export default function HomePage() {
   return (
     <>
-      <JsonLd data={[personSchema, bondiMDPSchema, howHeWorksSchema]} />
+      <JsonLd
+        data={[
+          personSchema,
+          websiteSchema,
+          projectsItemListSchema,
+          bondiMDPSchema,
+          howHeWorksSchema,
+        ]}
+      />
       <SiteHeader />
 
       <PageViewTransition>
-        <main>
+        <main id="main">
           <Hero />
           <Projects />
-          <ToolLogos />
+          <StackIndex />
+          <Journey />
           <Focus />
-          <ImpactProof />
+          <Life />
 
+          {/* Unique intermediate conversion band with architectural registration marks */}
           <section
-            aria-label="Constancia y foco actual"
-            className="mx-auto max-w-[1160px] px-4 py-12 sm:px-6 sm:py-16 lg:px-12"
+            aria-label="Propuesta de colaboración"
+            className="mx-auto max-w-[1160px] px-4 py-[var(--section-y-tight)] sm:px-6 lg:px-12"
           >
-            <div className="grid grid-cols-1 gap-8 lg:grid-cols-[minmax(0,1.2fr)_minmax(0,1fr)] lg:items-stretch">
-              <GitHubActivity />
-              <CurrentFocus />
-            </div>
+            <CtaBlock
+              kicker="Disponible · Respuesta <24 h"
+              title="¿Tenés un producto para llevar a producción?"
+              description="Diseño, código e IA de punta a punta, sin handoff."
+              actions={
+                <>
+                  <Button
+                    href={LINKEDIN_URL}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    variant="primary"
+                    size="lg"
+                    magnetic
+                  >
+                    <span>Hablemos por LinkedIn</span>
+                    <ArrowUpRight
+                      size={16}
+                      strokeWidth={1.75}
+                      aria-hidden="true"
+                      className="transition-transform duration-[var(--dur-micro)] ease-[var(--ease-out)] group-hover:translate-x-0.5 group-hover:-translate-y-0.5"
+                    />
+                  </Button>
+                  <Button
+                    href={X_DM_URL}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    variant="secondary"
+                    size="lg"
+                  >
+                    <span>Mandame un DM en X</span>
+                    <ArrowUpRight
+                      size={16}
+                      strokeWidth={1.75}
+                      aria-hidden="true"
+                      className="transition-transform duration-[var(--dur-micro)] ease-[var(--ease-out)] group-hover:translate-x-0.5 group-hover:-translate-y-0.5"
+                    />
+                  </Button>
+                </>
+              }
+            />
           </section>
 
-          <Journey />
           <ContactSection />
         </main>
       </PageViewTransition>

@@ -150,6 +150,7 @@ export interface ProjectCardProps {
   onFreshnessChange?: (mode: 'live' | 'stale') => void;
   animateAttr?: boolean;
   headingRef?: Ref<HTMLHeadingElement>;
+  showStats?: boolean;
 }
 
 export function ProjectCard({
@@ -158,6 +159,7 @@ export function ProjectCard({
   onFreshnessChange,
   animateAttr = false,
   headingRef,
+  showStats = true,
 }: ProjectCardProps) {
   const isBondi = project.id === 'bondimdp';
   const isHackathon = project.id === 'hackathon-cursor-mdp';
@@ -332,7 +334,7 @@ export function ProjectCard({
           </p>
 
           {/* Compact telemetry strip */}
-          {project.stats && project.stats.length > 0 ? (
+          {showStats && project.stats && project.stats.length > 0 ? (
             <dl className="mt-3 flex flex-wrap items-center gap-x-4 gap-y-1">
               {project.stats.map((stat) => (
                 <StatItem key={stat.label} value={stat.value} label={stat.label} variant="compact" />

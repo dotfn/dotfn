@@ -55,7 +55,7 @@ const PROFESSIONAL_ITEMS: JourneyMilestone[] = [
     logoKey: 'bondimdp',
     title: 'BondiMDP',
     role: 'Co-creador & Frontend',
-    meta: 'PWA · 21k+ usuarios',
+    meta: 'PWA · Transporte en vivo',
     description: 'PWA de colectivos en tiempo real con más de 21.000 usuarios orgánicos.',
     yearRange: 'Ene 2026 – Actualidad',
     startYear: 2026.0,

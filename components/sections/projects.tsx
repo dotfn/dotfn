@@ -143,6 +143,7 @@ export function Projects() {
             <ProjectCard
               key={project.id}
               project={project}
+              showStats={false}
               freshnessDemo={project.id === 'bondimdp' ? freshnessDemo : undefined}
               onFreshnessChange={project.id === 'bondimdp' ? setFreshnessDemo : undefined}
             />

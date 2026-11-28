@@ -45,9 +45,9 @@ export function SoundToggle({ id, className }: { id?: string; className?: string
           className="inline-flex items-center justify-center"
         >
           {enabled ? (
-            <Volume2 size={16} aria-hidden="true" />
+            <Volume2 size={16} strokeWidth={1.75} aria-hidden="true" />
           ) : (
-            <VolumeX size={16} aria-hidden="true" />
+            <VolumeX size={16} strokeWidth={1.75} aria-hidden="true" />
           )}
         </m.span>
       </AnimatePresence>
