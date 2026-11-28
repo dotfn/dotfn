@@ -394,7 +394,7 @@ function SensorMatDiagram() {
 
 function HackathonTile({ item }: { item: LifeItem }) {
   return (
-    <article className="flex h-full flex-col justify-between overflow-hidden rounded-[var(--radius-lg)] border border-[var(--border-subtle)] bg-[var(--surface-raised)] card-material lg:col-span-7">
+    <article className="flex h-full flex-col justify-between overflow-hidden rounded-[var(--radius-md)] border border-[var(--border-subtle)] bg-[var(--surface-raised)] card-material lg:col-span-7">
       {/* TODO(nicolas): sumar foto real del equipo en la Hackathon Cursor MdP */}
       <div className="flex flex-col justify-between gap-4 border-b border-[var(--hairline)] bg-[var(--surface-canvas)] p-5">
         <div className="flex items-center justify-between gap-3">
@@ -470,7 +470,7 @@ function HackathonTile({ item }: { item: LifeItem }) {
 
 function CoastMapTile({ item }: { item: LifeItem }) {
   return (
-    <article className="flex h-full flex-col justify-between overflow-hidden rounded-[var(--radius-lg)] border border-[var(--border-subtle)] bg-[var(--surface-raised)] card-material lg:col-span-5">
+    <article className="flex h-full flex-col justify-between overflow-hidden rounded-[var(--radius-md)] border border-[var(--border-subtle)] bg-[var(--surface-raised)] card-material lg:col-span-5">
       {/* TODO(nicolas): confirmar ciudad pública */}
       <MarDelPlataCoastMap />
 
@@ -499,7 +499,7 @@ function CoastMapTile({ item }: { item: LifeItem }) {
 
 function MusicArchiveTile({ item }: { item: LifeItem }) {
   return (
-    <article className="flex h-full flex-col justify-between overflow-hidden rounded-[var(--radius-lg)] border border-[var(--border-subtle)] bg-[var(--surface-raised)] card-material lg:col-span-5">
+    <article className="flex h-full flex-col justify-between overflow-hidden rounded-[var(--radius-md)] border border-[var(--border-subtle)] bg-[var(--surface-raised)] card-material lg:col-span-5">
       {/* TODO(nicolas): confirmar hobbies o música más allá de Macroblank */}
       <VinylWaveformGraphic />
 
@@ -533,7 +533,7 @@ function MusicArchiveTile({ item }: { item: LifeItem }) {
 
 function MultimedialTile({ item }: { item: LifeItem }) {
   return (
-    <article className="flex h-full flex-col justify-between overflow-hidden rounded-[var(--radius-lg)] border border-[var(--border-subtle)] bg-[var(--surface-raised)] card-material lg:col-span-7">
+    <article className="flex h-full flex-col justify-between overflow-hidden rounded-[var(--radius-md)] border border-[var(--border-subtle)] bg-[var(--surface-raised)] card-material lg:col-span-7">
       {/* TODO(nicolas): sumar foto o frame del videojuego con alfombra de sensores (UNLP) */}
       <SensorMatDiagram />
 
@@ -556,7 +556,7 @@ function MultimedialTile({ item }: { item: LifeItem }) {
 
 function CommunityTile({ item }: { item: LifeItem }) {
   return (
-    <article className="flex h-full flex-col justify-between overflow-hidden rounded-[var(--radius-lg)] border border-[var(--border-subtle)] bg-[var(--surface-raised)] card-material lg:col-span-5">
+    <article className="flex h-full flex-col justify-between overflow-hidden rounded-[var(--radius-md)] border border-[var(--border-subtle)] bg-[var(--surface-raised)] card-material lg:col-span-5">
       <div className="relative aspect-[16/9] w-full overflow-hidden border-b border-[var(--hairline)] bg-[var(--surface-subtle)]">
         <Image
           src="/assets/aticma-awards-2026-equipo.webp"

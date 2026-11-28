@@ -145,7 +145,7 @@ export function ContactSection() {
         {/* Single outer card with hairline column divider (zero nested boxes inside) */}
         <SpotlightCard
           as="div"
-          className="relative overflow-hidden rounded-[var(--radius-lg)] border border-[var(--border-subtle)] bg-[var(--surface-raised)] p-6 sm:p-10"
+          className="relative overflow-hidden rounded-[var(--radius-md)] border border-[var(--border-subtle)] bg-[var(--surface-raised)] p-6 sm:p-10"
         >
           <div className="grid grid-cols-1 gap-8 lg:grid-cols-12 lg:items-stretch lg:gap-10">
             {/* Left 7 columns: pitch, 1-tap intent chips, message quote, primary channels */}
@@ -321,7 +321,7 @@ export function ContactSection() {
                   width={480}
                   height={360}
                   sizes="(max-width: 1024px) 100vw, 380px"
-                  className="aspect-[16/10] w-full rounded-[var(--radius-md)] object-cover object-top sm:aspect-[4/3]"
+                  className="aspect-[16/10] w-full rounded-[var(--radius-xs)] object-cover object-top sm:aspect-[4/3]"
                 />
 
                 <div className="mt-4">

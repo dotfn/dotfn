@@ -104,10 +104,15 @@
   --focus-ring: var(--accent-ink);
 
   /* Concentric Radii */
+  /* Radius scale (tight, concentric). xs: chips, tags, small tiles and media
+     inset inside a padded card. sm: buttons, inputs, segmented controls, nav
+     items. md: cards and card-like surfaces. lg: sheets and dialogs only.
+     pill: 2px indicator bars only (never buttons or chips). Full-bleed media
+     inherits the card radius through overflow-hidden. */
   --radius-xs: 6px;
-  --radius-sm: 10px;
-  --radius-md: 14px;
-  --radius-lg: 20px;
+  --radius-sm: 8px;
+  --radius-md: 10px;
+  --radius-lg: 12px;
   --radius-pill: 999px;
 
   /* Motion */
@@ -130,6 +135,10 @@
     radial-gradient(1100px 640px at 12% -8%, oklch(1 0 0 / 0.55), transparent 62%),
     radial-gradient(140% 100% at 50% 0%, transparent 60%, oklch(0.2 0.012 75 / 0.05));
   --surface-grid-line: oklch(0.200 0.012 75 / 0.045);
+  /* Drafting grid (footer construction band), tinted with the accent hue */
+  --grid-minor: oklch(0.435 0.125 158 / 0.07);
+  --grid-major: oklch(0.435 0.125 158 / 0.18);
+  --grid-guide: oklch(0.435 0.125 158 / 0.55);
 
   color-scheme: light;
 }
@@ -196,6 +205,9 @@
     radial-gradient(900px 520px at 85% -10%, oklch(0.76 0.155 155 / 0.07), transparent 60%),
     radial-gradient(140% 100% at 50% 0%, transparent 60%, oklch(0 0 0 / 0.18));
   --surface-grid-line: oklch(0.955 0.008 82 / 0.04);
+  --grid-minor: oklch(0.785 0.150 155 / 0.06);
+  --grid-major: oklch(0.785 0.150 155 / 0.15);
+  --grid-guide: oklch(0.785 0.150 155 / 0.5);
 
   color-scheme: dark;
 }
@@ -532,7 +544,7 @@ mark.search-hit.active {
 .grouped-list {
   background-color: var(--surface-raised);
   border: 1px solid var(--border-subtle);
-  border-radius: var(--radius-lg);
+  border-radius: var(--radius-md);
   overflow: hidden;
 }
 
@@ -706,6 +718,68 @@ html.lenis body {
 
 ::view-transition-new(.nav-back) {
   animation: vt-slide-in-left 280ms var(--ease-out) both;
+}
+
+/* ── Footer construction band: drafting grid + draw-in ── */
+.drafting-grid {
+  background-image:
+    linear-gradient(to right, var(--grid-major) 0 1px, transparent 1px),
+    linear-gradient(to bottom, var(--grid-major) 0 1px, transparent 1px),
+    linear-gradient(to right, var(--grid-minor) 0 1px, transparent 1px),
+    linear-gradient(to bottom, var(--grid-minor) 0 1px, transparent 1px);
+  background-size: 80px 80px, 80px 80px, 16px 16px, 16px 16px;
+}
+
+.brand-construction [data-draw] {
+  stroke-dasharray: 1;
+  stroke-dashoffset: 0;
+}
+
+.brand-construction [data-pop] {
+  transform-box: fill-box;
+  transform-origin: center;
+}
+
+.brand-construction[data-state='armed'] [data-draw] {
+  stroke-dashoffset: 1;
+}
+
+.brand-construction[data-state='armed'] [data-pop] {
+  opacity: 0;
+  transform: scale(0.4);
+}
+
+.brand-construction[data-state='armed'] [data-fade] {
+  opacity: 0;
+}
+
+.brand-construction[data-state='drawn'] [data-draw] {
+  transition: stroke-dashoffset 1400ms var(--ease-editorial) var(--d, 0ms);
+}
+
+.brand-construction[data-state='drawn'] [data-pop] {
+  transition:
+    opacity 240ms var(--ease-out) var(--d, 0ms),
+    transform 320ms var(--ease-editorial) var(--d, 0ms);
+}
+
+.brand-construction[data-state='drawn'] [data-fade] {
+  transition: opacity 400ms var(--ease-out) var(--d, 0ms);
+}
+
+/* Dashed guides keep their dash pattern; they fade in instead of drawing. */
+.brand-construction [stroke-dasharray] [data-draw],
+.brand-construction [data-draw][stroke-dasharray] {
+  stroke-dasharray: inherit;
+}
+
+.brand-construction[data-state='armed'] [stroke-dasharray] [data-draw] {
+  stroke-dashoffset: 0;
+  opacity: 0;
+}
+
+.brand-construction[data-state='drawn'] [stroke-dasharray] [data-draw] {
+  transition: opacity 600ms var(--ease-out) var(--d, 0ms);
 }
 
 /* ── Reduced motion ── */

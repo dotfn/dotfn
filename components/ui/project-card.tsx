@@ -212,7 +212,7 @@ export function ProjectCard({
       {...(animateAttr ? { 'data-project-card': '' } : {})}
       className="flex h-full scroll-mt-24"
     >
-      <SpotlightCard className="group/card card-material flex h-full w-full flex-col overflow-hidden rounded-[var(--radius-lg)] border border-[var(--border-subtle)] bg-[var(--surface-raised)] transition-[border-color] duration-[var(--dur-micro)] ease-[var(--ease-out)] hover:border-[var(--border-strong)]">
+      <SpotlightCard className="group/card card-material flex h-full w-full flex-col overflow-hidden rounded-[var(--radius-md)] border border-[var(--border-subtle)] bg-[var(--surface-raised)] transition-[border-color] duration-[var(--dur-micro)] ease-[var(--ease-out)] hover:border-[var(--border-strong)]">
         {/* Full-bleed edge-to-edge media stage (zero nested bezel) */}
         <div className="relative overflow-hidden border-b border-[var(--hairline)] bg-[var(--surface-canvas)]">
           <Link
@@ -254,7 +254,7 @@ export function ProjectCard({
             {/* Fine-pointer hover pill */}
             <span
               aria-hidden="true"
-              className="pointer-events-none absolute right-3 top-3 z-10 hidden items-center gap-1 rounded-[var(--radius-pill)] bg-[var(--accent-fill)] px-3 py-1 font-[family-name:var(--font-sans)] text-xs font-semibold leading-snug text-[var(--accent-on-fill)] opacity-0 translate-y-1 transition-[opacity,transform] duration-[var(--dur-micro)] ease-[var(--ease-out)] [@media(hover:hover)_and_(pointer:fine)]:inline-flex group-hover/media:translate-y-0 group-hover/media:opacity-100"
+              className="pointer-events-none absolute right-3 top-3 z-10 hidden items-center gap-1 rounded-[var(--radius-xs)] bg-[var(--accent-fill)] px-3 py-1 font-[family-name:var(--font-sans)] text-xs font-semibold leading-snug text-[var(--accent-on-fill)] opacity-0 translate-y-1 transition-[opacity,transform] duration-[var(--dur-micro)] ease-[var(--ease-out)] [@media(hover:hover)_and_(pointer:fine)]:inline-flex group-hover/media:translate-y-0 group-hover/media:opacity-100"
             >
               <span>Ver caso</span>
               <ArrowUpRight size={14} strokeWidth={1.75} aria-hidden="true" />

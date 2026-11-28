@@ -128,7 +128,7 @@ export function SiteHeader() {
                     }}
                     aria-current={active ? 'location' : undefined}
                     className={cn(
-                      'relative inline-flex min-h-11 items-center rounded-[var(--radius-pill)] px-3 text-sm font-medium no-underline transition-colors duration-[var(--dur-micro)] ease-[var(--ease-out)] lg:min-h-9 lg:px-4',
+                      'relative inline-flex min-h-11 items-center rounded-[var(--radius-sm)] px-3 text-sm font-medium no-underline transition-colors duration-[var(--dur-micro)] ease-[var(--ease-out)] lg:min-h-9 lg:px-4',
                       FOCUS_LINK_CLASS,
                       active
                         ? 'text-[var(--ink-primary)]'
@@ -139,7 +139,7 @@ export function SiteHeader() {
                       <m.span
                         layoutId="nav-active-pill"
                         transition={MOTION_SPRING.snap}
-                        className="absolute inset-0 -z-10 rounded-[var(--radius-pill)] border border-[var(--border-subtle)] bg-[var(--surface-raised)]"
+                        className="absolute inset-0 -z-10 rounded-[var(--radius-sm)] border border-[var(--border-subtle)] bg-[var(--surface-raised)]"
                       />
                     ) : null}
                     <span>{anchor.label}</span>
@@ -155,7 +155,7 @@ export function SiteHeader() {
                     onClick={() => playTick()}
                     aria-current={active ? 'page' : undefined}
                     className={cn(
-                      'relative inline-flex min-h-11 items-center rounded-[var(--radius-pill)] px-3 text-sm font-medium no-underline transition-colors duration-[var(--dur-micro)] ease-[var(--ease-out)] lg:min-h-9 lg:px-4',
+                      'relative inline-flex min-h-11 items-center rounded-[var(--radius-sm)] px-3 text-sm font-medium no-underline transition-colors duration-[var(--dur-micro)] ease-[var(--ease-out)] lg:min-h-9 lg:px-4',
                       FOCUS_LINK_CLASS,
                       active
                         ? 'text-[var(--ink-primary)]'
@@ -166,7 +166,7 @@ export function SiteHeader() {
                       <m.span
                         layoutId="nav-active-pill"
                         transition={MOTION_SPRING.snap}
-                        className="absolute inset-0 -z-10 rounded-[var(--radius-pill)] border border-[var(--border-subtle)] bg-[var(--surface-raised)]"
+                        className="absolute inset-0 -z-10 rounded-[var(--radius-sm)] border border-[var(--border-subtle)] bg-[var(--surface-raised)]"
                       />
                     ) : null}
                     <span>{item.label}</span>

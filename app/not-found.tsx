@@ -73,7 +73,7 @@ export default function NotFound() {
               <Link
                 key={project.id}
                 href={`/proyectos/${project.id}`}
-                className="group flex flex-col overflow-hidden rounded-[var(--radius-lg)] border border-[var(--border-subtle)] bg-[var(--surface-raised)] no-underline transition-colors duration-[var(--dur-micro)] hover:border-[var(--border-strong)]"
+                className="group flex flex-col overflow-hidden rounded-[var(--radius-md)] border border-[var(--border-subtle)] bg-[var(--surface-raised)] no-underline transition-colors duration-[var(--dur-micro)] hover:border-[var(--border-strong)]"
               >
                 {'image' in project && project.image ? (
                   <div className="aspect-[16/10] w-full overflow-hidden border-b border-[var(--hairline)] bg-[var(--surface-subtle)]">

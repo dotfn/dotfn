@@ -55,7 +55,7 @@ export function PebaStatus() {
   );
 
   return (
-    <div className="flex items-center gap-3 rounded-[var(--radius-pill)] border border-[var(--accent-border)] bg-[var(--accent-soft)] px-4 py-3 text-sm font-medium text-[var(--accent-ink)]">
+    <div className="flex items-center gap-3 rounded-[var(--radius-md)] border border-[var(--accent-border)] bg-[var(--accent-soft)] px-4 py-3 text-sm font-medium text-[var(--accent-ink)]">
       <CalendarClock size={16} strokeWidth={1.75} className="shrink-0" aria-hidden="true" />
       <span>{text}</span>
     </div>

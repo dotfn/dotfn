@@ -26,7 +26,7 @@ export default function PebaCoursePage() {
         <BrandMark size="md" />
       </Link>
 
-      <main className="relative w-full max-w-[460px] overflow-hidden rounded-[var(--radius-lg)] border border-[var(--border-subtle)] bg-[var(--surface-raised)] p-6 sm:p-8">
+      <main className="relative w-full max-w-[460px] overflow-hidden rounded-[var(--radius-md)] border border-[var(--border-subtle)] bg-[var(--surface-raised)] p-6 sm:p-8">
         <div aria-hidden="true" className="absolute inset-x-0 top-0 grid h-1 grid-cols-3">
           <span className="bg-[oklch(0.67_0.13_180)]" />
           <span className="bg-[oklch(0.84_0.16_88)]" />

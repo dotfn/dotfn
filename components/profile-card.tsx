@@ -38,7 +38,7 @@ export function ProfileCard({ headingLevel = 'h2' }: { headingLevel?: 'h1' | 'h2
 
   return (
     <div className="flex flex-col gap-6" role="region" aria-label="Tarjeta de perfil">
-      <section className="rounded-[var(--radius-lg)] border border-[var(--border-subtle)] bg-[var(--surface-raised)] p-6">
+      <section className="rounded-[var(--radius-md)] border border-[var(--border-subtle)] bg-[var(--surface-raised)] p-6">
         <div className="flex flex-col items-center gap-5 text-center sm:flex-row sm:items-start sm:text-left">
           <div className="relative h-24 w-24 shrink-0 overflow-hidden rounded-full border border-[var(--border-subtle)] bg-[var(--surface-subtle)]">
             <Image

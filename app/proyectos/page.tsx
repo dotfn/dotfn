@@ -179,7 +179,7 @@ export default function ProjectsIndexPage() {
           {/* Internal Navigation & Contact Band (single boundary, no double border+marks) */}
           <aside
             aria-label="Navegación relacionada"
-            className="card-material mt-14 rounded-[var(--radius-lg)] border border-[var(--border-subtle)] bg-[var(--surface-raised)] p-6 sm:p-8"
+            className="card-material mt-14 rounded-[var(--radius-md)] border border-[var(--border-subtle)] bg-[var(--surface-raised)] p-6 sm:p-8"
           >
             <div className="flex flex-col gap-6 lg:flex-row lg:items-center lg:justify-between">
               <div className="min-w-0">

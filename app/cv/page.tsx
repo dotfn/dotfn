@@ -38,7 +38,7 @@ export default function CVPage() {
 
       <PageViewTransition>
         <div className="px-4 py-8 sm:px-6 sm:py-12">
-          <main id="main" className="cv-sheet mx-auto max-w-[780px] rounded-[var(--radius-lg)] border border-[var(--border-subtle)] bg-[var(--surface-raised)] p-5 sm:p-12">
+          <main id="main" className="cv-sheet mx-auto max-w-[780px] rounded-[var(--radius-md)] border border-[var(--border-subtle)] bg-[var(--surface-raised)] p-5 sm:p-12">
           <CVHeader />
 
           <SectionTitle>Perfil profesional</SectionTitle>

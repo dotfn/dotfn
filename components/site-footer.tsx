@@ -2,7 +2,8 @@ import Link from 'next/link';
 import { ArrowUpRight } from 'lucide-react';
 import { FOOTER_PAGE_LINKS, HOME_ANCHORS } from '@/lib/routes';
 import { PUBLIC_CITY } from '@/lib/site';
-import { FooterSignature, LocalArgentinaClock } from '@/components/sections/signature';
+import { LocalArgentinaClock } from '@/components/sections/signature';
+import { BrandConstruction } from '@/components/sections/brand-construction';
 import { SoundToggle } from '@/components/sound-toggle';
 
 const CHANNELS = [
@@ -21,11 +22,11 @@ export function SiteFooter() {
       id="site-footer"
       className="no-print border-t border-[var(--hairline)] bg-[var(--surface-canvas)]"
     >
-      <div className="mx-auto max-w-[1160px] px-4 py-[var(--section-y-tight)] sm:px-6 lg:px-12">
-        <FooterSignature />
+      <BrandConstruction />
 
+      <div className="mx-auto max-w-[1160px] px-4 py-[var(--section-y-tight)] sm:px-6 lg:px-12">
         {/* 3-column index: Secciones, Páginas SEO, Canales (2-col on mobile to save height) */}
-        <div className="mt-6 grid grid-cols-2 gap-6 sm:mt-10 sm:grid-cols-3 sm:gap-8">
+        <div className="grid grid-cols-2 gap-6 sm:grid-cols-3 sm:gap-8">
           <div>
             <h2 className="font-[family-name:var(--font-sans)] text-xs font-medium uppercase tracking-[0.08em] text-[var(--ink-muted)]">
               Secciones

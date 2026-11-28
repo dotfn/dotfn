@@ -269,7 +269,7 @@ export function GitHubActivity({ variant = 'default' }: GitHubActivityProps = {}
     <div
       ref={cardRef}
       className={cn(
-        'flex flex-col rounded-[var(--radius-lg)] border border-[var(--border-subtle)] bg-[var(--surface-raised)] card-material p-4 sm:p-5',
+        'flex flex-col rounded-[var(--radius-md)] border border-[var(--border-subtle)] bg-[var(--surface-raised)] card-material p-4 sm:p-5',
         variant === 'tile' ? 'h-full' : 'flex-1',
       )}
     >

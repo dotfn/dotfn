@@ -330,7 +330,7 @@ export function HeroProductDeck({
         {/* Subtle workshop architectural grid backdrop faded softly at stage edges */}
         <div
           aria-hidden="true"
-          className="surface-grid-subtle pointer-events-none absolute inset-0 overflow-hidden rounded-[var(--radius-lg)]"
+          className="surface-grid-subtle pointer-events-none absolute inset-0 overflow-hidden rounded-[var(--radius-md)]"
           style={{
             maskImage: 'radial-gradient(ellipse 72% 72% at 50% 50%, black 35%, transparent 100%)',
             WebkitMaskImage:

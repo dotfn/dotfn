@@ -77,7 +77,7 @@ export function FloatingContactCTA() {
         tabIndex={visible ? undefined : -1}
         onClick={() => playClick()}
         aria-label="Hablemos por LinkedIn"
-        className="group inline-flex h-11 items-center gap-2 rounded-[var(--radius-pill)] border border-[var(--border-subtle)] bg-[var(--surface-glass)] py-1 pr-3 pl-1 text-sm font-semibold text-[var(--ink-primary)] no-underline backdrop-blur-md shadow-[var(--shadow-float)] transition-[border-color,background-color,color,transform] duration-[var(--dur-micro)] ease-[var(--ease-out)] hover:border-[var(--accent-fill)] hover:text-[var(--accent-ink)] active:scale-[0.98] focus-visible:outline-2 focus-visible:outline-offset-3 focus-visible:outline-[var(--focus-ring)]"
+        className="group inline-flex h-11 items-center gap-2 rounded-[var(--radius-sm)] border border-[var(--border-subtle)] bg-[var(--surface-glass)] py-1 pr-3 pl-1 text-sm font-semibold text-[var(--ink-primary)] no-underline backdrop-blur-md shadow-[var(--shadow-float)] transition-[border-color,background-color,color,transform] duration-[var(--dur-micro)] ease-[var(--ease-out)] hover:border-[var(--accent-fill)] hover:text-[var(--accent-ink)] active:scale-[0.98] focus-visible:outline-2 focus-visible:outline-offset-3 focus-visible:outline-[var(--focus-ring)]"
       >
         <Image
           src="/contact-profile.jpg"

@@ -294,7 +294,7 @@ export default async function ProjectCaseStudyPage({ params }: ProjectCaseStudyP
             {/* Primary 8-column flow */}
             <div className="min-w-0 lg:col-span-8">
               {/* Hero Visual (full-bleed, zero nested bezel) */}
-              <figure className="card-material overflow-hidden rounded-[var(--radius-lg)] border border-[var(--border-subtle)] bg-[var(--surface-raised)]">
+              <figure className="card-material overflow-hidden rounded-[var(--radius-md)] border border-[var(--border-subtle)] bg-[var(--surface-raised)]">
                 <div className="relative aspect-[16/10] w-full overflow-hidden bg-[var(--surface-canvas)]">
                   {project.image ? (
                     <Image
@@ -386,7 +386,7 @@ export default async function ProjectCaseStudyPage({ params }: ProjectCaseStudyP
                       {galleryShots.map((shot) => (
                         <figure
                           key={shot.src}
-                          className="card-material overflow-hidden rounded-[var(--radius-lg)] border border-[var(--border-subtle)] bg-[var(--surface-raised)]"
+                          className="card-material overflow-hidden rounded-[var(--radius-md)] border border-[var(--border-subtle)] bg-[var(--surface-raised)]"
                         >
                           <div className="overflow-hidden border-b border-[var(--hairline)] bg-[var(--surface-canvas)]">
                             <Image
@@ -426,7 +426,7 @@ export default async function ProjectCaseStudyPage({ params }: ProjectCaseStudyP
                       {caseStudy.metricsPeriods.map((period) => (
                         <div
                           key={period.title}
-                          className="card-material rounded-[var(--radius-lg)] border border-[var(--border-subtle)] bg-[var(--surface-raised)] p-5"
+                          className="card-material rounded-[var(--radius-md)] border border-[var(--border-subtle)] bg-[var(--surface-raised)] p-5"
                         >
                           <div className="flex flex-wrap items-baseline justify-between gap-2 border-b border-[var(--hairline)] pb-3">
                             <h3 className="text-base font-bold text-[var(--ink-primary)]">
@@ -535,7 +535,7 @@ export default async function ProjectCaseStudyPage({ params }: ProjectCaseStudyP
               aria-label={`Ficha técnica de ${project.name}`}
               className="lg:sticky lg:top-24 lg:col-span-4"
             >
-              <div className="card-material rounded-[var(--radius-lg)] border border-[var(--border-subtle)] bg-[var(--surface-raised)] p-6">
+              <div className="card-material rounded-[var(--radius-md)] border border-[var(--border-subtle)] bg-[var(--surface-raised)] p-6">
                 {/* Impact Stats */}
                 {project.stats && project.stats.length > 0 ? (
                   <div className="mb-6 border-b border-[var(--hairline)] pb-6">

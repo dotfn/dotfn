@@ -287,7 +287,7 @@ export function Focus() {
                         onKeyDown={(e) => handleTabKeyDown(e, index)}
                         style={barStyle}
                         className={cn(
-                          'relative z-20 flex min-h-14 w-full flex-col justify-center gap-2 rounded-[var(--radius-md)] border px-3 py-3 text-left cursor-pointer transition-[background-color,border-color,color] duration-[var(--dur-micro)] ease-[var(--ease-out)] lg:absolute lg:left-[var(--bar-left)] lg:h-12 lg:min-h-12 lg:w-[var(--bar-width)] lg:flex-row lg:items-center lg:py-0',
+                          'relative z-20 flex min-h-14 w-full flex-col justify-center gap-2 rounded-[var(--radius-sm)] border px-3 py-3 text-left cursor-pointer transition-[background-color,border-color,color] duration-[var(--dur-micro)] ease-[var(--ease-out)] lg:absolute lg:left-[var(--bar-left)] lg:h-12 lg:min-h-12 lg:w-[var(--bar-width)] lg:flex-row lg:items-center lg:py-0',
                           phase.compactBar ? 'lg:justify-center' : 'lg:justify-between',
                           phase.openEnded && 'lg:rounded-r-none lg:border-r-0 lg:pr-12',
                           isActive
