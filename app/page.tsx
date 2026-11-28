@@ -3,6 +3,7 @@ import profileData from '@/data/profile.json';
 import { pageMetadata } from '@/lib/site';
 import { bondiMDPSchema, howHeWorksSchema, personSchema } from '@/lib/schemas';
 import { JsonLd } from '@/components/json-ld';
+import { PageViewTransition } from '@/components/motion/page-view-transition';
 import { SiteFooter } from '@/components/site-footer';
 import { SiteHeader } from '@/components/site-header';
 import { ContactSection } from '@/components/sections/contact';
@@ -26,24 +27,26 @@ export default function HomePage() {
       <JsonLd data={[personSchema, bondiMDPSchema, howHeWorksSchema]} />
       <SiteHeader />
 
-      <main>
-        <Hero />
-        <Projects />
-        <Focus />
+      <PageViewTransition>
+        <main>
+          <Hero />
+          <Projects />
+          <Focus />
 
-        <section
-          aria-label="Constancia y foco actual"
-          className="mx-auto max-w-[1160px] px-4 py-16 sm:px-6 sm:py-24 lg:px-12"
-        >
-          <div className="grid grid-cols-1 gap-8 lg:grid-cols-[minmax(0,1.2fr)_minmax(0,1fr)] lg:items-stretch">
-            <GitHubActivity />
-            <CurrentFocus />
-          </div>
-        </section>
+          <section
+            aria-label="Constancia y foco actual"
+            className="mx-auto max-w-[1160px] px-4 py-16 sm:px-6 sm:py-24 lg:px-12"
+          >
+            <div className="grid grid-cols-1 gap-8 lg:grid-cols-[minmax(0,1.2fr)_minmax(0,1fr)] lg:items-stretch">
+              <GitHubActivity />
+              <CurrentFocus />
+            </div>
+          </section>
 
-        <Journey />
-        <ContactSection />
-      </main>
+          <Journey />
+          <ContactSection />
+        </main>
+      </PageViewTransition>
 
       <SiteFooter />
     </>

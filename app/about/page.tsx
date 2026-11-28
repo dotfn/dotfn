@@ -3,6 +3,7 @@ import { pageMetadata } from '@/lib/site';
 import { aboutSchema } from '@/lib/schemas';
 import { Button } from '@/components/button';
 import { JsonLd } from '@/components/json-ld';
+import { PageViewTransition } from '@/components/motion/page-view-transition';
 import { SiteFooter } from '@/components/site-footer';
 import { SiteHeader } from '@/components/site-header';
 
@@ -19,7 +20,8 @@ export default function AboutPage() {
       <JsonLd data={aboutSchema} />
       <SiteHeader />
 
-      <main className="mx-auto max-w-[680px] px-4 py-16 sm:px-6 sm:py-24">
+      <PageViewTransition>
+        <main className="mx-auto max-w-[680px] px-4 py-16 sm:px-6 sm:py-24">
         <span className="block font-[family-name:var(--font-mono)] text-xs font-semibold uppercase tracking-[0.08em] text-[var(--accent-ink)]">
           About
         </span>
@@ -127,14 +129,15 @@ export default function AboutPage() {
         </dl>
 
         <div className="mt-10 flex flex-wrap gap-3">
-          <Button href="/contact" variant="primary">
+          <Button href="/contact" variant="primary" magnetic>
             Ir a Contact
           </Button>
           <Button href="/cv" variant="secondary">
             Ver CV completo
           </Button>
         </div>
-      </main>
+        </main>
+      </PageViewTransition>
 
       <SiteFooter />
     </>

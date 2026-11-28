@@ -4,6 +4,7 @@ import { useSyncExternalStore } from 'react';
 import { useTheme } from 'next-themes';
 import { Moon, Sun } from 'lucide-react';
 import { cn } from '@/lib/cn';
+import { playClick } from '@/lib/sound';
 
 const emptySubscribe = () => () => {};
 
@@ -22,7 +23,10 @@ export function ThemeToggle({ id, className }: { id?: string; className?: string
     <button
       id={id}
       type="button"
-      onClick={() => setTheme(isDark ? 'light' : 'dark')}
+      onClick={() => {
+        playClick();
+        setTheme(isDark ? 'light' : 'dark');
+      }}
       aria-label={label}
       title={label}
       className={cn(

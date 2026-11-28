@@ -1,5 +1,6 @@
 import type { Metadata } from 'next';
 import { pageMetadata } from '@/lib/site';
+import { PageViewTransition } from '@/components/motion/page-view-transition';
 import { SiteFooter } from '@/components/site-footer';
 import { SiteHeader } from '@/components/site-header';
 
@@ -20,7 +21,8 @@ export default function PrivacyPage() {
     <>
       <SiteHeader />
 
-      <main className="mx-auto max-w-[680px] px-4 py-16 sm:px-6 sm:py-24">
+      <PageViewTransition>
+        <main className="mx-auto max-w-[680px] px-4 py-16 sm:px-6 sm:py-24">
         <span className="block font-[family-name:var(--font-mono)] text-xs font-semibold uppercase tracking-[0.08em] text-[var(--accent-ink)]">
           Privacy
         </span>
@@ -53,10 +55,11 @@ export default function PrivacyPage() {
           Almacenamiento local (localStorage)
         </h2>
         <p className="mt-3 max-w-[62ch] text-base leading-relaxed text-[var(--ink-secondary)]">
-          El sitio guarda una sola preferencia en el <code className={codeClass}>localStorage</code>{' '}
-          de tu navegador: el modo de tema (claro u oscuro) que elegiste. Ese valor nunca sale de tu
-          dispositivo, no se envía a ningún servidor y podés borrarlo en cualquier momento desde la
-          configuración de tu navegador.
+          El sitio guarda únicamente preferencias locales en el{' '}
+          <code className={codeClass}>localStorage</code> de tu navegador: el modo de tema (claro u
+          oscuro) y si activaste el sonido opcional de interfaz (apagado por defecto). Esos valores
+          nunca salen de tu dispositivo, no se envían a ningún servidor y podés borrarlos en
+          cualquier momento desde la configuración de tu navegador.
         </p>
 
         <h2 className="mt-10 font-[family-name:var(--font-mono)] text-xs font-semibold uppercase tracking-[0.12em] text-[var(--ink-primary)]">
@@ -112,7 +115,8 @@ export default function PrivacyPage() {
           </a>
           .
         </p>
-      </main>
+        </main>
+      </PageViewTransition>
 
       <SiteFooter />
     </>

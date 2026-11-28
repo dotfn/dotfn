@@ -3,6 +3,7 @@
 import { useState } from 'react';
 import { Check, Copy } from 'lucide-react';
 import { cn } from '@/lib/cn';
+import { playSuccess } from '@/lib/sound';
 
 async function copyText(text: string): Promise<boolean> {
   if (navigator.clipboard?.writeText) {
@@ -38,6 +39,7 @@ export function CopyEmailButton({
 
   const handleCopy = async () => {
     if (await copyText(email)) {
+      playSuccess();
       setCopied(true);
       setTimeout(() => setCopied(false), 2000);
     }

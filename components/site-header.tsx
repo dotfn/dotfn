@@ -7,6 +7,8 @@ import * as Dialog from '@radix-ui/react-dialog';
 import { m } from 'motion/react';
 import { ArrowUpRight, Menu, X } from 'lucide-react';
 import { cn } from '@/lib/cn';
+import { playTick } from '@/lib/sound';
+import { SoundToggle } from './sound-toggle';
 import { ThemeToggle } from './theme-toggle';
 
 const NAV_ITEMS = [
@@ -28,12 +30,15 @@ const MOBILE_ITEMS = [
 export function SiteHeader() {
   const pathname = usePathname();
   const [open, setOpen] = useState(false);
+  const currentIndex = NAV_ITEMS.findIndex((item) => item.match === pathname);
 
   return (
     <header className="no-print sticky top-0 z-50 border-b border-[var(--hairline)] bg-[var(--surface-glass)] backdrop-blur-md">
       <div className="mx-auto flex max-w-[1160px] items-center justify-between gap-4 px-4 py-3 sm:px-6 lg:px-12">
         <Link
           href="/"
+          transitionTypes={currentIndex > 0 ? ['nav-back'] : undefined}
+          onClick={() => playTick()}
           aria-label="dotfn.dev · inicio"
           className="inline-flex min-h-11 items-center gap-2 rounded-[var(--radius-sm)] px-2 font-[family-name:var(--font-display)] text-lg font-extrabold tracking-[-0.03em] text-[var(--ink-primary)] no-underline transition-colors duration-[var(--dur-fast)] hover:text-[var(--accent-ink)] lg:min-h-9"
         >
@@ -45,12 +50,18 @@ export function SiteHeader() {
         </Link>
 
         <nav aria-label="Navegación principal" className="hidden items-center gap-1 md:flex">
-          {NAV_ITEMS.map((item) => {
+          {NAV_ITEMS.map((item, idx) => {
             const active = pathname === item.match;
+            const transitionTypes =
+              currentIndex >= 0 && idx !== currentIndex
+                ? [idx > currentIndex ? 'nav-forward' : 'nav-back']
+                : undefined;
             return (
               <Link
                 key={item.href}
                 href={item.href}
+                transitionTypes={transitionTypes}
+                onClick={() => playTick()}
                 aria-current={active ? 'page' : undefined}
                 className={cn(
                   'relative inline-flex min-h-11 items-center rounded-[var(--radius-pill)] px-4 text-sm font-medium no-underline transition-colors duration-[var(--dur-fast)] lg:min-h-9',
@@ -73,6 +84,7 @@ export function SiteHeader() {
         </nav>
 
         <div className="flex items-center gap-2">
+          <SoundToggle id="soundToggleNav" />
           <ThemeToggle id="themeToggleNav" />
 
           <Dialog.Root open={open} onOpenChange={setOpen}>

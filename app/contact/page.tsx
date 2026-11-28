@@ -7,6 +7,7 @@ import { Button } from '@/components/button';
 import { CopyEmailButton } from '@/components/copy-email-button';
 import { GithubIcon, LinkedInIcon, XIcon } from '@/components/icons';
 import { JsonLd } from '@/components/json-ld';
+import { PageViewTransition } from '@/components/motion/page-view-transition';
 import { SiteFooter } from '@/components/site-footer';
 import { SiteHeader } from '@/components/site-header';
 
@@ -30,7 +31,8 @@ export default function ContactPage() {
       <JsonLd data={contactSchema} />
       <SiteHeader />
 
-      <main className="mx-auto max-w-[680px] px-4 py-16 sm:px-6 sm:py-24">
+      <PageViewTransition>
+        <main className="mx-auto max-w-[680px] px-4 py-16 sm:px-6 sm:py-24">
         <span className="block font-[family-name:var(--font-mono)] text-xs font-semibold uppercase tracking-[0.08em] text-[var(--accent-ink)]">
           Contact
         </span>
@@ -45,7 +47,7 @@ export default function ContactPage() {
         </p>
 
         <div className="mt-8 flex flex-wrap items-center gap-3">
-          <Button href="mailto:dotfn.contact@gmail.com" variant="primary">
+          <Button href="mailto:dotfn.contact@gmail.com" variant="primary" magnetic>
             <Mail size={16} aria-hidden="true" />
             <span>Escribime un email</span>
           </Button>
@@ -128,7 +130,8 @@ export default function ContactPage() {
           </Link>{' '}
           antes de escribirme.
         </p>
-      </main>
+        </main>
+      </PageViewTransition>
 
       <SiteFooter />
     </>

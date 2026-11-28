@@ -61,18 +61,46 @@ Loaded via `next/font/google` in `app/layout.tsx`:
   - `--shadow-float` and `backdrop-filter` (`--surface-glass`) are reserved strictly for floating chrome (`SiteHeader`, `CVToolbar`, mobile `Dialog`). Zero glass on content cards.
   - Grouped lists (`.grouped-list` / `.grouped-row`) use `1px` inset hairlines (`left: 16px; right: 16px`).
 
-## 6. Motion
+## 6. Motion, 3D & Micro-audio
 
-- **Curves:** `--ease-out` (`cubic-bezier(0.22, 1, 0.36, 1)`), `--ease-editorial` (`cubic-bezier(0.2, 0.9, 0.3, 1)`), `--ease-tactile` (`cubic-bezier(0.3, 0.7, 0.3, 1)`).
-- **Durations:** `--dur-instant: 100ms` (button `active:scale-[0.98]`), `--dur-fast: 160ms`, `--dur-base: 260ms`, `--dur-editorial: 440ms` (step-rail disclosure via `grid-template-rows`).
-- **Motion for React (`LazyMotion` + `m`):** used strictly for spring `layoutId` indicators (`nav-active-pill`, `method-active-bar`) with `{ type: "spring", stiffness: 420, damping: 36, mass: 0.9 }`.
-- **Page transitions:** native CSS `@view-transition { navigation: auto }` (`140ms` out, `280ms` in, `translateY` + `opacity` only, no `blur()`).
-- **Signature interaction:** `GitHubActivity` 900ms radar sweep (40ms ticks) on viewport entry.
-- **Reduced motion:** `MotionConfig reducedMotion="user"`, CSS `@media (prefers-reduced-motion: reduce)` clamping all transitions/animations/view-transitions, and JS matchMedia guard in `GitHubActivity`.
+Creative-developer craft is part of `dotfn.dev`'s identity — every motion layer has a strict job, never overlapping runtimes or animating as wallpaper.
+
+### Curves & Durations
+- **CSS easing:**
+  - `--ease-out`: `cubic-bezier(0.22, 1, 0.36, 1)` — standard hover, spotlight fade, directional View Transitions.
+  - `--ease-editorial`: `cubic-bezier(0.2, 0.9, 0.3, 1)` — step-rail disclosure (`grid-template-rows`), evidence stage crossfades, image hover scale.
+  - `--ease-tactile`: `cubic-bezier(0.3, 0.7, 0.3, 1)` — tactile switches and controls.
+- **Durations:** `--dur-instant: 100ms` (`active:scale-[0.98]`), `--dur-fast: 160ms` (hovers, borders, exits), `--dur-base: 260ms` (disclosures, tabs, spotlight fade), `--dur-editorial: 440ms` (step-rail expansion, 3D stage crossfade).
+- **GSAP defaults:** `power3.out` (`0.55s`–`0.75s`) for section/card entrances, `power2.out` (`0.45s`–`1.05s`) for chips and tabular metric count-ups, `scrub: 0.35`–`0.4` for scroll-linked rails and parallax.
+- **Motion springs:**
+  - Navigation & step-rail `layoutId` indicators: `{ type: "spring", stiffness: 420, damping: 36, mass: 0.9 }`.
+  - Magnetic primary CTAs (`Magnetic`, fine pointers only, max `±6px`): `{ stiffness: 260, damping: 20, mass: 0.5 }`.
+- **Lenis smooth scroll:** `lerp: 0.12`, `smoothWheel: true`, `wheelMultiplier: 0.95`, driven by `gsap.ticker` (`lagSmoothing(0)`) and bridged directly to `ScrollTrigger.update`.
+
+### When to use each library
+| Layer | Use for | Never use for |
+|---|---|---|
+| **CSS transitions & keyframes** | Hover/focus states, `active:scale-[0.98]`, `.spotlight-card` radial sheen, OKLCH shimmer, `grid-template-rows` disclosures, View Transition animations | Scroll-linked scrubbing or 3D |
+| **Motion for React (`LazyMotion` + `m`)** | Shared-layout spring pills (`nav-active-pill`, `method-active-bar`), `AnimatePresence` stage swaps (`Focus`), `Magnetic` CTA spring pull | Page-wide scroll triggers or WebGL |
+| **GSAP + ScrollTrigger (`@gsap/react`)** | Scroll-choreographed reveals (`Projects`, `CurrentFocus`, `Contact`), BondiMDP image scrub parallax & metric count-up, desktop pinned/scrubbed Step-Rail (`Focus`), scrubbed vertical rail & milestone tracking (`Journey`) | Simple CSS hover transitions or hiding LCP headings before hydration |
+| **Lenis** | Smooth wheel scroll on desktop synced to GSAP ticker + smooth same-page anchor navigation | Touch-only scroll hijacking or `prefers-reduced-motion: reduce` |
+| **Three.js + `@react-three/fiber` + `@react-three/drei`** | Hero kinetic 3D sculpture (`HeroWorkshopStage` / `HeroWorkshopScene`): 4 beveled product slabs + Signal Emerald `●fn` core + orbital rings + instanced telemetry lattice reacting to pointer, scroll, and click impulse | Ambient full-page backgrounds, blocking SSR/LCP, or heavy external HDRI/model downloads |
+| **React 19 `<ViewTransition>` + CSS** | Directional route transitions (`nav-forward` / `nav-back`, `translateX` + `opacity`, `150ms` out / `280ms` in, zero `blur()`) | Heavy layout reflows |
+| **Web Audio (`lib/sound.ts`)** | Opt-in synthesized tactile cues (**OFF by default**, persisted in `localStorage`, zero audio assets): soft tick, mechanical click, two-note confirmation blip | Autoplay audio or unrequested background loops |
+
+### Hard performance & accessibility rules
+- **LCP protection:** Hero `<h1>` renders immediately at `opacity: 1` in SSR HTML. The Three.js canvas is loaded via `next/dynamic(..., { ssr: false })` inside a client wrapper (`HeroWorkshopStage`), deferred until `requestIdleCallback` after initial paint, and backed by an identical-size static architectural SVG fallback (**zero CLS**).
+- **Mobile budget:** DPR capped at `[1, 1.5]` on `< 768px` (`[1, 2]` on desktop), particle count reduced (`18` vs `44`), render loop pauses (`frameloop="demand"`) via `IntersectionObserver` once scrolled out of viewport, and `Focus` Step-Rail never pins on `< 1024px`.
+- **Reduced motion (`prefers-reduced-motion: reduce`):**
+  - Three.js canvas is never mounted — displays the static isometric architectural SVG permanently.
+  - Lenis is never instantiated.
+  - All GSAP animations and ScrollTrigger pins live inside `gsap.matchMedia('(prefers-reduced-motion: no-preference)')` so nothing hides, pins, or tweens.
+  - `MotionConfig reducedMotion="user"`, CSS `@media (prefers-reduced-motion: reduce)` clamps all transitions/animations/view-transitions, and `GitHubActivity` skips the 900ms radar sweep.
+- **Signature interaction retained:** `GitHubActivity` 900ms radar sweep (40ms ticks) on viewport entry.
 
 ## 7. Navigation
 
-- Persistent sticky `SiteHeader` (`●fn`, `Proyectos`, `Sobre mí`, `CV`, `Links`, `Contacto`, `ThemeToggle`).
+- **Persistent sticky `SiteHeader`** (`●fn`, `Proyectos`, `Sobre mí`, `CV`, `Links`, `Contacto`, `SoundToggle` [opt-in, off by default], `ThemeToggle`).
 - Mobile (`< md`): Radix `@radix-ui/react-dialog` sheet with focus trap, `Escape` close, and `.grouped-list` rows (`min-h-14`).
 - `/cv` replaces `SiteHeader` with sticky `CVToolbar` (back link, search input, result nav, Print/PDF, Share, `ThemeToggle`), hidden in `@media print`.
 
@@ -99,7 +127,7 @@ Loaded via `next/font/google` in `app/layout.tsx`:
 - **Blurred ambient blobs and multi-layer hero gradients:** decoration for its own sake; replaced by clean warm paper/obsidian surfaces and typographic hierarchy.
 - **Four 500px 3D flip cards with stock illustrations (`Focus`):** hid real content behind clicks and repeated identical cards; replaced by the editorial Step-Rail.
 - **Infinite 3-row logo marquee (`CurrentFocus`) and external devicon CDN calls:** motion as wallpaper + runtime CDN dependency; replaced by a quiet, grouped tool matrix.
-- **GSAP + ScrollTrigger + Lenis:** redundant animation runtime and fights native trackpad/iOS scroll inertia.
+- **Motion as wallpaper (generic fade-ups on every element without choreography, hiding LCP headlines before hydration, or un-gated WebGL loops):** creative-developer motion must have clear cause-and-effect, zero CLS, and strict `prefers-reduced-motion` shutdown.
 - **Gruvbox print colors (`#b57614`, `#d5c4a1`):** legacy drift from old `DESIGN.md`; replaced by clean charcoal + printed emerald `#006636`.
 - **Hover-only tooltips on mobile (`/links`):** inaccessible on touch devices; replaced by readable grouped rows.
 
@@ -115,7 +143,7 @@ All five open decisions from the visual brief were confirmed by Nicolás:
 1. **Default theme on first visit:** follows `prefers-color-scheme` via `next-themes` (`defaultTheme="system"`, light Warm Stone Paper fallback) with manual toggle.
 2. **Primary accent:** Signal Emerald with Warm Amber strictly for editorial badges (`Caso de Éxito`, `Hackathon`).
 3. **Body typeface:** `Inter` Variable (`cv01, cv05, cv11`) + `tabular-nums`, paired with `Bricolage Grotesque` display and `JetBrains Mono`.
-4. **Opt-in micro-audio:** omitted in v1.
+4. **Opt-in micro-audio & creative-developer motion:** Three.js (`@react-three/fiber` + `@react-three/drei`) hero sculpture, GSAP + ScrollTrigger choreography, Lenis smooth scroll (`lerp: 0.12`), and opt-in synthesized Web Audio (**off by default**, toggled in `SiteHeader`) are active across the site, all strictly gated by `prefers-reduced-motion`.
 5. **Hero & Contact positioning:** Hero leads with the Forward Deployed Engineer @ Grupo Becon profile while keeping the freelance availability CTA (`Respuesta en menos de 24hs`, `Disponible para nuevos proyectos`), and Contact retains the hiring/project CTA.
 
 ## 14. Still open

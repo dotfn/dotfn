@@ -301,7 +301,52 @@ mark.search-hit.active {
   }
 }
 
-/* ── Native CSS View Transitions API ── */
+/* ── Lenis smooth scroll integration ── */
+html.lenis,
+html.lenis body {
+  height: auto;
+}
+
+.lenis.lenis-smooth {
+  scroll-behavior: auto !important;
+}
+
+.lenis.lenis-smooth [data-lenis-prevent] {
+  overscroll-behavior: contain;
+}
+
+/* ── Subtle cursor spotlight on interactive workshop cards (fine pointers only) ── */
+.spotlight-card {
+  position: relative;
+  transition: border-color var(--dur-fast) var(--ease-out);
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .spotlight-card::after {
+    content: '';
+    pointer-events: none;
+    position: absolute;
+    inset: 0;
+    border-radius: inherit;
+    opacity: 0;
+    transition: opacity var(--dur-base) var(--ease-out);
+    background: radial-gradient(
+      360px circle at var(--mx, 50%) var(--my, 50%),
+      color-mix(in oklch, var(--accent-fill) 9%, transparent),
+      transparent 72%
+    );
+  }
+
+  .spotlight-card:hover {
+    border-color: var(--border-strong);
+  }
+
+  .spotlight-card:hover::after {
+    opacity: 1;
+  }
+}
+
+/* ── Native CSS & React 19 View Transitions API ── */
 @view-transition {
   navigation: auto;
 }
@@ -328,12 +373,72 @@ mark.search-hit.active {
   }
 }
 
+@keyframes vt-slide-out-left {
+  from {
+    opacity: 1;
+    transform: translateX(0);
+  }
+  to {
+    opacity: 0;
+    transform: translateX(-24px);
+  }
+}
+
+@keyframes vt-slide-in-right {
+  from {
+    opacity: 0;
+    transform: translateX(24px);
+  }
+  to {
+    opacity: 1;
+    transform: translateX(0);
+  }
+}
+
+@keyframes vt-slide-out-right {
+  from {
+    opacity: 1;
+    transform: translateX(0);
+  }
+  to {
+    opacity: 0;
+    transform: translateX(24px);
+  }
+}
+
+@keyframes vt-slide-in-left {
+  from {
+    opacity: 0;
+    transform: translateX(-24px);
+  }
+  to {
+    opacity: 1;
+    transform: translateX(0);
+  }
+}
+
 ::view-transition-old(root) {
   animation: vt-page-out 140ms ease-in both;
 }
 
 ::view-transition-new(root) {
   animation: vt-page-in 280ms var(--ease-out) both;
+}
+
+::view-transition-old(.nav-forward) {
+  animation: vt-slide-out-left 150ms ease-in both;
+}
+
+::view-transition-new(.nav-forward) {
+  animation: vt-slide-in-right 280ms var(--ease-out) both;
+}
+
+::view-transition-old(.nav-back) {
+  animation: vt-slide-out-right 150ms ease-in both;
+}
+
+::view-transition-new(.nav-back) {
+  animation: vt-slide-in-left 280ms var(--ease-out) both;
 }
 
 /* ── Reduced motion ── */
@@ -350,8 +455,16 @@ mark.search-hit.active {
     transition-duration: 0.01ms !important;
   }
 
+  .spotlight-card::after {
+    display: none !important;
+  }
+
   ::view-transition-old(root),
-  ::view-transition-new(root) {
+  ::view-transition-new(root),
+  ::view-transition-old(.nav-forward),
+  ::view-transition-new(.nav-forward),
+  ::view-transition-old(.nav-back),
+  ::view-transition-new(.nav-back) {
     animation: none !important;
   }
 }

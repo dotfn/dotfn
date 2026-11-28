@@ -5,6 +5,7 @@ import { cvSchema } from '@/lib/schemas';
 import { CVHeader } from '@/components/cv/cv-header';
 import { CVToolbar } from '@/components/cv/cv-toolbar';
 import { JsonLd } from '@/components/json-ld';
+import { PageViewTransition } from '@/components/motion/page-view-transition';
 
 export const metadata: Metadata = pageMetadata({
   title: `${cvData.name} (dotfn) · ${cvData.title}`,
@@ -32,7 +33,8 @@ export default function CVPage() {
       <JsonLd data={cvSchema} />
       <CVToolbar />
 
-      <div className="px-4 py-8 sm:px-6 sm:py-12">
+      <PageViewTransition>
+        <div className="px-4 py-8 sm:px-6 sm:py-12">
         <main className="cv-sheet mx-auto max-w-[780px] rounded-[var(--radius-lg)] border border-[var(--border-subtle)] bg-[var(--surface-raised)] p-6 sm:p-12">
           <CVHeader />
 
@@ -168,7 +170,8 @@ export default function CVPage() {
             (lectura técnica y documentación)
           </p>
         </main>
-      </div>
+        </div>
+      </PageViewTransition>
     </>
   );
 }

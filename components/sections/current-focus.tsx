@@ -1,3 +1,12 @@
+'use client';
+
+import { useRef } from 'react';
+import gsap from 'gsap';
+import { ScrollTrigger } from 'gsap/ScrollTrigger';
+import { useGSAP } from '@gsap/react';
+
+gsap.registerPlugin(ScrollTrigger, useGSAP);
+
 const TOOL_GROUPS = [
   {
     label: 'UI & Web',
@@ -14,8 +23,32 @@ const TOOL_GROUPS = [
 ];
 
 export function CurrentFocus() {
+  const scopeRef = useRef<HTMLDivElement>(null);
+
+  useGSAP(
+    () => {
+      const mm = gsap.matchMedia();
+      mm.add('(prefers-reduced-motion: no-preference)', () => {
+        gsap.from('[data-tool-chip]', {
+          y: 10,
+          opacity: 0,
+          duration: 0.45,
+          stagger: 0.03,
+          ease: 'power2.out',
+          clearProps: 'transform,opacity',
+          scrollTrigger: {
+            trigger: '[data-tool-matrix]',
+            start: 'top 86%',
+            once: true,
+          },
+        });
+      });
+    },
+    { scope: scopeRef },
+  );
+
   return (
-    <div id="foco" className="flex flex-col">
+    <div ref={scopeRef} id="foco" className="flex flex-col">
       <div className="mb-4">
         <span className="block font-[family-name:var(--font-mono)] text-xs font-semibold uppercase tracking-[0.08em] text-[var(--accent-ink)]">
           04 / Foco Actual
@@ -25,7 +58,10 @@ export function CurrentFocus() {
         </h2>
       </div>
 
-      <div className="flex flex-1 flex-col justify-between rounded-[var(--radius-lg)] border border-[var(--border-subtle)] bg-[var(--surface-raised)] p-5">
+      <div
+        data-tool-matrix
+        className="flex flex-1 flex-col justify-between rounded-[var(--radius-lg)] border border-[var(--border-subtle)] bg-[var(--surface-raised)] p-5"
+      >
         <p className="max-w-[54ch] text-base leading-relaxed text-[var(--ink-secondary)]">
           Uso agentes de IA para prototipar, programar y automatizar, pero la decisión final es
           humana. Así se gana velocidad sin perder criterio ni calidad.
@@ -41,7 +77,8 @@ export function CurrentFocus() {
                 {group.items.map((item) => (
                   <span
                     key={item}
-                    className="rounded-[var(--radius-xs)] border border-[var(--border-subtle)] bg-[var(--surface-subtle)] px-2 py-1 font-[family-name:var(--font-mono)] text-xs text-[var(--ink-primary)]"
+                    data-tool-chip
+                    className="rounded-[var(--radius-xs)] border border-[var(--border-subtle)] bg-[var(--surface-subtle)] px-2 py-1 font-[family-name:var(--font-mono)] text-xs text-[var(--ink-primary)] transition-colors duration-[var(--dur-fast)] hover:border-[var(--accent-border)] hover:text-[var(--accent-ink)]"
                   >
                     {item}
                   </span>
