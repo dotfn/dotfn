@@ -56,9 +56,10 @@ Loaded via `next/font/google` in `app/layout.tsx`:
 - **Spacing scale:** strict `4px` grid (`0, 4, 8, 12, 16, 20, 24, 28, 32, 40, 48, 56, 64, 72, 80, 96, 112`), enforced in `dotfn-audit.json`. Avoid `6px`/`10px`/`14px` margin/padding/gap values.
 - **Containers:** Home `1160px`, `/about`/`/contact`/`/privacy` `680px`, `/cv` `780px`, `/links` `520px`.
 - **Concentric radii (`inner = outer - padding`):** `--radius-xs: 6px`, `--radius-sm: 10px`, `--radius-md: 14px`, `--radius-lg: 20px`, `--radius-pill: 999px`.
-- **Depth & glass discipline:**
+- **Depth, texture & glass discipline:**
   - Static cards on the page have **no `box-shadow`** — separation comes from `--surface-raised` + `1px solid var(--border-subtle)`.
-  - `--shadow-float` and `backdrop-filter` (`--surface-glass`) are reserved strictly for floating chrome (`SiteHeader`, `CVToolbar`, mobile `Dialog`). Zero glass on content cards.
+  - **Workshop textures (pure CSS + inline SVG, 0 KB network):** page canvas carries subtle `feTurbulence` paper/obsidian grain (`--bg-grain`, `3.2%` light / `4.5%` dark) + `24px` architectural dot matrix (`--bg-dots`, ~`6%` opacity); interactive 3D/workshop stages carry `.surface-grid-subtle` (`28px` hairline grid). Stripped cleanly in `@media print`.
+  - `--shadow-float` and `backdrop-filter` (`--surface-glass`) are reserved strictly for floating chrome (`SiteHeader`, `CVToolbar`, `FloatingContactCTA`, mobile `Dialog`). Zero glass on content cards.
   - Grouped lists (`.grouped-list` / `.grouped-row`) use `1px` inset hairlines (`left: 16px; right: 16px`).
 
 ## 6. Motion, 3D & Micro-audio
@@ -89,7 +90,7 @@ Creative-developer craft is part of `dotfn.dev`'s identity — every motion laye
 | **Web Audio (`lib/sound.ts`)** | Opt-in synthesized tactile cues (**OFF by default**, persisted in `localStorage`, zero audio assets): soft tick, mechanical click, two-note confirmation blip | Autoplay audio or unrequested background loops |
 
 ### Hard performance & accessibility rules
-- **LCP protection:** Hero `<h1>` renders immediately at `opacity: 1` in SSR HTML. The Three.js canvas is loaded via `next/dynamic(..., { ssr: false })` inside a client wrapper (`HeroWorkshopStage`), deferred until `requestIdleCallback` after initial paint, and backed by an identical-size static architectural SVG fallback (**zero CLS**).
+- **LCP & WebGL resilience:** Hero `<h1>` renders immediately at `opacity: 1` in SSR HTML. `HeroWorkshopStage` proactively probes WebGL (`webgl2` / `webgl`) before importing/mounting Three.js (`next/dynamic(..., { ssr: false })` after `requestIdleCallback`), has a 3.5s safety timeout + error boundary callback, and degrades cleanly to an interactive 2D architectural SVG (`INTERACTIVO · 2D`, never stuck on `CARGANDO…` and zero console/dev-overlay errors on non-WebGL webviews) with identical bounding dimensions (**zero CLS**).
 - **Mobile budget:** DPR capped at `[1, 1.5]` on `< 768px` (`[1, 2]` on desktop), particle count reduced (`18` vs `44`), render loop pauses (`frameloop="demand"`) via `IntersectionObserver` once scrolled out of viewport, and `Focus` Step-Rail never pins on `< 1024px`.
 - **Reduced motion (`prefers-reduced-motion: reduce`):**
   - Three.js canvas is never mounted — displays the static isometric architectural SVG permanently.
@@ -125,6 +126,7 @@ Creative-developer craft is part of `dotfn.dev`'s identity — every motion laye
 - **Grupo Becon placement rule:** current employment at Grupo Becon appears **only** in `05 / Trayectoria` and `/cv` (plus structured JSON-LD `worksFor`) — never in the Hero, meta descriptions, or prominent headers.
 - **Founder portrait (`/contact-profile.jpg`):** rendered via `next/image` alongside the Hero trust strip and the Contact closer (`"Hablá directo conmigo · Respondo en menos de 24 h"`) and mini avatar in `FloatingContactCTA`.
 - **Tool logos (`ToolLogos`):** authentic Simple Icons SVG paths (`data/tool-logos.ts`, zero invented icons) resting monochrome (`--ink-muted`) and shifting to brand hue on hover (monochrome brands shift to `--ink-primary` so contrast holds across light & dark). Marquee pauses on hover and degrades to a static centered flex-wrap grid under `prefers-reduced-motion: reduce`.
+- **Trayectoria institutional & brand logos (`components/logos/journey-logos.tsx`):** `05 / Trayectoria` pairs its scrubbed emerald rail with an animated sticky Logo Stage (desktop) and inline 32px badges (mobile + desktop) featuring real recovered emblems: `Grupo Becon` (`/assets/grupo-becon-logo.jpg`), `BondiMDP` (`/assets/bondimdp-icono.jpg`), `●fn` (`DotfnEmblem` for Productos propios), `UTN` (`UtnLogo` exact SVG), `UNLP · Facultad de Artes` (`FdaLogo` Multimedial `#8e3aad` & Audiovisuales `#c62828`), and `UNLP · Facultad de Informática` (`/assets/logo-facultada-de-informatica.svg`).
 - Copy in `data/*.json` and `content/*.md` is the source of truth.
 
 ## 11. Rejected on sight

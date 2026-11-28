@@ -115,6 +115,11 @@
   --dur-base: 260ms;
   --dur-editorial: 440ms;
 
+  /* Workshop background textures (inline SVG grain + subtle drafting dots, zero network requests) */
+  --bg-grain: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='220' height='220'%3E%3Cfilter id='g'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.8' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='220' height='220' filter='url(%23g)' opacity='0.032'/%3E%3C/svg%3E");
+  --bg-dots: radial-gradient(oklch(0.200 0.012 75 / 0.065) 1px, transparent 1px);
+  --surface-grid-line: oklch(0.200 0.012 75 / 0.045);
+
   color-scheme: light;
 }
 
@@ -169,6 +174,11 @@
 
   --focus-ring: var(--accent-ink);
 
+  /* Workshop background textures — Warm Obsidian fine grain + subtle dots */
+  --bg-grain: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='220' height='220'%3E%3Cfilter id='g'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.8' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='220' height='220' filter='url(%23g)' opacity='0.045'/%3E%3C/svg%3E");
+  --bg-dots: radial-gradient(oklch(0.955 0.008 82 / 0.06) 1px, transparent 1px);
+  --surface-grid-line: oklch(0.955 0.008 82 / 0.04);
+
   color-scheme: dark;
 }
 
@@ -185,10 +195,46 @@
   }
 
   body {
+    position: relative;
+    isolation: isolate;
     background-color: var(--surface-canvas);
     color: var(--ink-primary);
     line-height: 1.6;
     overflow-x: clip;
+  }
+
+  /* Workshop surface texture on a dedicated fixed ::before layer (dotfn-library pattern)
+     so GPU never repaints on scroll and dotfn-audit measures 100% of text contrast. */
+  body::before {
+    content: '';
+    position: fixed;
+    inset: 0;
+    z-index: -1;
+    pointer-events: none;
+    background-image: var(--bg-grain), var(--bg-dots);
+    background-size: 220px 220px, 24px 24px;
+  }
+
+  .surface-grid-subtle {
+    position: relative;
+    isolation: isolate;
+  }
+
+  .surface-grid-subtle::before {
+    content: '';
+    position: absolute;
+    inset: 0;
+    z-index: 0;
+    pointer-events: none;
+    background-image:
+      linear-gradient(to right, var(--surface-grid-line) 1px, transparent 1px),
+      linear-gradient(to bottom, var(--surface-grid-line) 1px, transparent 1px);
+    background-size: 28px 28px;
+  }
+
+  .surface-grid-subtle > * {
+    position: relative;
+    z-index: 1;
   }
 
   h1,
@@ -548,6 +594,11 @@ html.lenis body {
     color: #191510 !important;
     font-size: 10pt !important;
     line-height: 1.45 !important;
+  }
+
+  body::before,
+  .surface-grid-subtle::before {
+    display: none !important;
   }
 
   body {
