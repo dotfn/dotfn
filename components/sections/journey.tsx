@@ -1,10 +1,11 @@
 'use client';
 
 import { useRef, useState } from 'react';
+import Image from 'next/image';
 import gsap from 'gsap';
 import { ScrollTrigger } from 'gsap/ScrollTrigger';
 import { useGSAP } from '@gsap/react';
-import { ArrowRight } from 'lucide-react';
+import { ArrowRight, ArrowUpRight } from 'lucide-react';
 import { cn } from '@/lib/cn';
 import { JourneyLogoBadge, type JourneyLogoKey } from '@/components/logos/journey-logos';
 import { Button } from '@/components/ui/button';
@@ -15,10 +16,12 @@ gsap.registerPlugin(ScrollTrigger, useGSAP);
 
 type LaneKey = 'profesional' | 'academico';
 type LabelPlacement = 'inside' | 'left' | 'right';
+type MilestoneTier = 'software' | 'prototype' | 'field' | 'academic';
 
 interface JourneyMilestone {
   id: string;
   lane: LaneKey;
+  tier: MilestoneTier;
   track: number;
   logoKey: JourneyLogoKey;
   title: string;
@@ -26,10 +29,13 @@ interface JourneyMilestone {
   labelPlacement: LabelPlacement;
   role: string;
   summary: string;
+  shortDetail?: string;
   yearRange: string;
+  compactYear?: string;
   startYear: number;
   endYear: number;
   current?: boolean;
+  pointMilestone?: boolean;
 }
 
 const TIMELINE_START = 2018;
@@ -42,6 +48,7 @@ const PROFESSIONAL_ITEMS: JourneyMilestone[] = [
   {
     id: 'grupo-becon',
     lane: 'profesional',
+    tier: 'software',
     track: 0,
     logoKey: 'grupo-becon',
     title: 'Grupo Becon',
@@ -57,6 +64,7 @@ const PROFESSIONAL_ITEMS: JourneyMilestone[] = [
   {
     id: 'bondimdp',
     lane: 'profesional',
+    tier: 'software',
     track: 1,
     logoKey: 'bondimdp',
     title: 'BondiMDP',
@@ -72,6 +80,7 @@ const PROFESSIONAL_ITEMS: JourneyMilestone[] = [
   {
     id: 'productos-propios',
     lane: 'profesional',
+    tier: 'software',
     track: 2,
     logoKey: 'productos-propios',
     title: 'Productos propios',
@@ -84,12 +93,76 @@ const PROFESSIONAL_ITEMS: JourneyMilestone[] = [
     endYear: 2027,
     current: true,
   },
+  {
+    id: 'menu-r',
+    lane: 'profesional',
+    tier: 'prototype',
+    track: 0,
+    logoKey: 'menu-r',
+    title: 'menu-r',
+    barLabel: 'menu-r (prototipo)',
+    labelPlacement: 'left',
+    role: 'Prototipo · repo privado',
+    summary:
+      'De la cocina al código: carta digital en mesa con pedidos a caja y control del local (prototipo).',
+    yearRange: 'Dic 2024',
+    startYear: 2024 + 11 / 12,
+    endYear: 2025.0,
+    pointMilestone: true,
+  },
+  {
+    id: 'autoformacion',
+    lane: 'profesional',
+    tier: 'software',
+    track: 1,
+    logoKey: 'autoformacion',
+    title: 'Autoformación frontend',
+    barLabel: 'Autoformación',
+    labelPlacement: 'left',
+    role: 'GitHub',
+    summary: 'Frontend Mentor challenges y astro-personal-template (repos en github.com/dotfn).',
+    yearRange: 'Jun 2024',
+    startYear: 2024 + 5 / 12,
+    endYear: 2024 + 10 / 12,
+  },
+  {
+    id: 'freelance',
+    lane: 'profesional',
+    tier: 'software',
+    track: 2,
+    logoKey: 'freelance',
+    title: 'Freelance',
+    barLabel: 'Freelance',
+    labelPlacement: 'inside',
+    role: 'Sitios web locales',
+    summary:
+      'Sitios para pequeños negocios: Graciela Soria (Joyería y Orfebrería, MdP) y otros comercios locales.',
+    yearRange: '2023 – 2024',
+    startYear: 2023.0,
+    endYear: 2024 + 10 / 12,
+  },
+  {
+    id: 'gastronomia',
+    lane: 'profesional',
+    tier: 'field',
+    track: 3,
+    logoKey: 'gastronomia',
+    title: 'Gastronomía',
+    barLabel: 'Gastronomía',
+    labelPlacement: 'inside',
+    role: 'Camarero, caja y cocina',
+    summary: 'Trabajo en el terreno con clientes y ritmo bajo presión.',
+    yearRange: '2023 – 2024',
+    startYear: 2023.0,
+    endYear: 2024 + 10 / 12,
+  },
 ];
 
 const ACADEMIC_ITEMS: JourneyMilestone[] = [
   {
     id: 'utn',
     lane: 'academico',
+    tier: 'academic',
     track: 0,
     logoKey: 'utn',
     title: 'UTN',
@@ -97,7 +170,9 @@ const ACADEMIC_ITEMS: JourneyMilestone[] = [
     labelPlacement: 'inside',
     role: 'Tecnicatura en Programación',
     summary: 'Mar del Plata: arquitectura, algoritmos e ingeniería de software.',
+    shortDetail: 'Tec. en Programación',
     yearRange: '2025 – Actualidad',
+    compactYear: '2025 – Act.',
     startYear: 2025.0,
     endYear: 2027,
     current: true,
@@ -105,6 +180,7 @@ const ACADEMIC_ITEMS: JourneyMilestone[] = [
   {
     id: 'diseno-multimedial',
     lane: 'academico',
+    tier: 'academic',
     track: 0,
     logoKey: 'diseno-multimedial',
     title: 'UNLP',
@@ -112,13 +188,16 @@ const ACADEMIC_ITEMS: JourneyMilestone[] = [
     labelPlacement: 'inside',
     role: 'Lic. en Diseño Multimedial',
     summary: 'Facultad de Artes (3 años): interfaces, UX, prototipado y sistemas visuales.',
+    shortDetail: 'Diseño Multimedial',
     yearRange: '2019 – 2022',
+    compactYear: '2019 – 2022',
     startYear: 2019.0,
     endYear: 2022.9,
   },
   {
     id: 'artes-audiovisuales',
     lane: 'academico',
+    tier: 'academic',
     track: 1,
     logoKey: 'artes-audiovisuales',
     title: 'UNLP',
@@ -126,13 +205,16 @@ const ACADEMIC_ITEMS: JourneyMilestone[] = [
     labelPlacement: 'right',
     role: 'Artes Audiovisuales',
     summary: 'Facultad de Artes (1 año): narrativa visual, ritmo y composición digital.',
+    shortDetail: 'Artes Audiovisuales',
     yearRange: '2018',
+    compactYear: '2018',
     startYear: 2018.0,
     endYear: 2018.9,
   },
   {
     id: 'informatica',
     lane: 'academico',
+    tier: 'academic',
     track: 2,
     logoKey: 'informatica',
     title: 'UNLP',
@@ -140,7 +222,9 @@ const ACADEMIC_ITEMS: JourneyMilestone[] = [
     labelPlacement: 'right',
     role: 'Lic. en Informática',
     summary: 'Facultad de Informática (1 cuatrimestre): lógica de programación y estructuras.',
+    shortDetail: 'Lic. en Informática',
     yearRange: '2018',
+    compactYear: '2018',
     startYear: 2018.0,
     endYear: 2018.55,
   },
@@ -150,8 +234,6 @@ const LANES: { key: LaneKey; label: string; items: JourneyMilestone[] }[] = [
   { key: 'profesional', label: 'Profesional', items: PROFESSIONAL_ITEMS },
   { key: 'academico', label: 'Académico', items: ACADEMIC_ITEMS },
 ];
-
-const ALL_ITEMS: JourneyMilestone[] = [...PROFESSIONAL_ITEMS, ...ACADEMIC_ITEMS];
 
 function getYearPercent(year: number): number {
   return ((year - TIMELINE_START) / TIMELINE_SPAN) * 100;
@@ -168,6 +250,40 @@ function groupByTrack(items: JourneyMilestone[]): JourneyMilestone[][] {
   return Array.from({ length: maxTrack + 1 }, (_, trackIdx) =>
     items.filter((item) => item.track === trackIdx),
   );
+}
+
+function getDesktopBarClasses(tier: MilestoneTier, isHovered: boolean): string {
+  switch (tier) {
+    case 'software':
+      return isHovered
+        ? 'bg-[var(--accent-soft)] ring-1 ring-inset ring-[var(--accent-fill)]'
+        : 'bg-[var(--accent-soft)] ring-1 ring-inset ring-[var(--accent-border)]';
+    case 'prototype':
+      return isHovered
+        ? 'border border-dashed border-[var(--accent-fill)] bg-[var(--accent-soft)]'
+        : 'border border-dashed border-[var(--accent-border)] bg-[var(--surface-raised)]';
+    case 'field':
+      return isHovered
+        ? 'bg-[var(--surface-subtle)] ring-1 ring-inset ring-[var(--border-strong)]'
+        : 'bg-[var(--surface-subtle)] ring-1 ring-inset ring-[var(--border-subtle)]';
+    case 'academic':
+      return isHovered
+        ? 'bg-[var(--surface-raised)] ring-1 ring-inset ring-[var(--accent-ink)]'
+        : 'bg-[var(--surface-raised)] ring-1 ring-inset ring-[var(--border-strong)]';
+  }
+}
+
+function getMobileBarClass(tier: MilestoneTier): string {
+  switch (tier) {
+    case 'software':
+      return 'bg-[var(--accent-fill)]';
+    case 'prototype':
+      return 'border border-dashed border-[var(--accent-fill)] bg-[var(--accent-soft)]';
+    case 'field':
+      return 'bg-[var(--border-subtle)]';
+    case 'academic':
+      return 'bg-[var(--border-strong)]';
+  }
 }
 
 export function Journey() {
@@ -202,8 +318,8 @@ export function Journey() {
       <SectionHeader
         index="03 / Trayectoria"
         title="Producto, diseño y código"
-        description="Informática, arte, diseño e ingeniería de punta a punta."
-        className="mb-4"
+        description="Informática, arte, terreno con clientes e ingeniería de punta a punta."
+        className="mb-2"
         dataAttr={{ 'data-journey-heading': '' }}
         action={
           <Button
@@ -251,7 +367,6 @@ export function Journey() {
         <div className="border-b border-[var(--hairline)]">
           {LANES.map((lane, laneIdx) => {
             const tracks = groupByTrack(lane.items);
-            const isProfessional = lane.key === 'profesional';
 
             return (
               <div
@@ -261,13 +376,13 @@ export function Journey() {
                   laneIdx > 0 && 'border-t border-[var(--hairline)]',
                 )}
               >
-                <div className="pt-2 lg:flex lg:w-24 lg:shrink-0 lg:items-center lg:py-2 lg:pr-4">
+                <div className="pt-2 lg:flex lg:w-24 lg:shrink-0 lg:items-center lg:py-1 lg:pr-4">
                   <span className="font-[family-name:var(--font-sans)] text-xs font-medium text-[var(--ink-secondary)]">
                     {lane.label}
                   </span>
                 </div>
 
-                <div className="relative flex-1 py-2">
+                <div className="relative flex-1 py-1">
                   {/* Vertical year hairlines aligned 1:1 with axis ticks */}
                   <div aria-hidden="true" className="pointer-events-none absolute inset-0">
                     {YEAR_TICKS.map((year) => (
@@ -290,6 +405,10 @@ export function Journey() {
                             item.endYear,
                           );
                           const isHovered = hoveredId === item.id;
+                          const labelTone =
+                            item.tier === 'field'
+                              ? 'text-[var(--ink-secondary)]'
+                              : 'text-[var(--ink-primary)]';
 
                           return (
                             <div
@@ -299,14 +418,9 @@ export function Journey() {
                               onMouseLeave={() => setHoveredId(null)}
                               style={{ left: `${leftPct}%`, width: `${widthPct}%` }}
                               className={cn(
-                                'absolute inset-y-0 flex items-center rounded-[var(--radius-xs)] ring-1 ring-inset transition-[background-color,box-shadow] duration-[var(--dur-micro)] ease-[var(--ease-out)]',
-                                isProfessional
-                                  ? isHovered
-                                    ? 'bg-[var(--accent-soft)] ring-[var(--accent-fill)]'
-                                    : 'bg-[var(--accent-soft)] ring-[var(--accent-border)]'
-                                  : isHovered
-                                    ? 'bg-[var(--surface-raised)] ring-[var(--accent-ink)]'
-                                    : 'bg-[var(--surface-raised)] ring-[var(--border-strong)]',
+                                'absolute inset-y-0 flex items-center rounded-[var(--radius-xs)] transition-[background-color,box-shadow,border-color] duration-[var(--dur-micro)] ease-[var(--ease-out)]',
+                                item.pointMilestone && 'min-w-8',
+                                getDesktopBarClasses(item.tier, isHovered),
                               )}
                             >
                               <JourneyLogoBadge
@@ -317,15 +431,30 @@ export function Journey() {
                               />
 
                               {item.labelPlacement === 'inside' ? (
-                                <span className="min-w-0 whitespace-nowrap pl-2 pr-2 font-[family-name:var(--font-sans)] text-sm font-semibold leading-none text-[var(--ink-primary)]">
+                                <span
+                                  className={cn(
+                                    'min-w-0 whitespace-nowrap pl-2 pr-2 font-[family-name:var(--font-sans)] text-sm font-semibold leading-none',
+                                    labelTone,
+                                  )}
+                                >
                                   {item.barLabel}
                                 </span>
                               ) : item.labelPlacement === 'left' ? (
-                                <span className="pointer-events-none absolute right-full mr-2 whitespace-nowrap font-[family-name:var(--font-sans)] text-sm font-semibold leading-none text-[var(--ink-primary)]">
+                                <span
+                                  className={cn(
+                                    'pointer-events-none absolute right-full mr-2 whitespace-nowrap font-[family-name:var(--font-sans)] text-sm font-semibold leading-none',
+                                    labelTone,
+                                  )}
+                                >
                                   {item.barLabel}
                                 </span>
                               ) : (
-                                <span className="pointer-events-none absolute left-full ml-2 whitespace-nowrap font-[family-name:var(--font-sans)] text-sm font-semibold leading-none text-[var(--ink-primary)]">
+                                <span
+                                  className={cn(
+                                    'pointer-events-none absolute left-full ml-2 whitespace-nowrap font-[family-name:var(--font-sans)] text-sm font-semibold leading-none',
+                                    labelTone,
+                                  )}
+                                >
                                   {item.barLabel}
                                 </span>
                               )}
@@ -343,10 +472,7 @@ export function Journey() {
       </div>
 
       {/* Mobile condensed shared-axis 2018 -> 2026 Gantt (< 768px, 0 horizontal overflow) */}
-      <div
-        aria-hidden="true"
-        className="border-b border-[var(--hairline)] pb-2 md:hidden"
-      >
+      <div aria-hidden="true" className="border-b border-[var(--hairline)] pb-2 md:hidden">
         <div className="relative h-5 border-b border-[var(--hairline)] font-[family-name:var(--font-sans)] text-xs font-medium text-[var(--ink-muted)] tabular-nums">
           {MOBILE_YEAR_TICKS.map((year) => (
             <span
@@ -374,7 +500,6 @@ export function Journey() {
           <div className="relative flex flex-col gap-2">
             {LANES.map((lane) => {
               const tracks = groupByTrack(lane.items);
-              const isProfessional = lane.key === 'profesional';
 
               return (
                 <div key={lane.key} className="flex flex-col gap-1">
@@ -395,9 +520,8 @@ export function Journey() {
                               style={{ left: `${leftPct}%`, width: `${widthPct}%` }}
                               className={cn(
                                 'absolute inset-y-0 rounded-full',
-                                isProfessional
-                                  ? 'bg-[var(--accent-fill)]'
-                                  : 'bg-[var(--border-strong)]',
+                                item.pointMilestone && 'min-w-2',
+                                getMobileBarClass(item.tier),
                               )}
                             />
                           );
@@ -412,10 +536,12 @@ export function Journey() {
         </div>
       </div>
 
-      {/* Compact 7-row hairline list directly on canvas paper (0 cards, 0 nested borders) */}
-      <ol className="mt-4 border-b border-[var(--hairline)]">
-        {ALL_ITEMS.map((item) => {
+      {/* Compact 7-row hairline list for Profesional directly on canvas paper (0 cards) */}
+      <ol aria-label="Hitos profesionales" className="mt-2">
+        {PROFESSIONAL_ITEMS.map((item) => {
           const isHovered = hoveredId === item.id;
+          const isField = item.tier === 'field';
+          const isFreelance = item.id === 'freelance';
 
           return (
             <li
@@ -423,7 +549,7 @@ export function Journey() {
               onMouseEnter={() => setHoveredId(item.id)}
               onMouseLeave={() => setHoveredId(null)}
               className={cn(
-                'grid grid-cols-[24px_minmax(0,1fr)] items-start gap-x-3 border-t border-[var(--hairline)] py-2 transition-colors duration-[var(--dur-micro)] ease-[var(--ease-out)] lg:grid-cols-[24px_304px_minmax(0,1fr)_auto] lg:items-center lg:gap-x-4 lg:py-1',
+                'grid grid-cols-[24px_minmax(0,1fr)] items-start gap-x-3 border-t border-[var(--hairline)] py-2 transition-colors duration-[var(--dur-micro)] ease-[var(--ease-out)] lg:grid-cols-[24px_296px_minmax(0,1fr)_auto] lg:items-center lg:gap-x-4 lg:py-1',
                 isHovered && 'bg-[var(--surface-subtle)]',
               )}
             >
@@ -433,7 +559,14 @@ export function Journey() {
               <div className="min-w-0 lg:contents">
                 <div className="flex items-baseline justify-between gap-2 lg:block lg:min-w-0">
                   <div className="min-w-0 font-[family-name:var(--font-sans)] text-sm leading-snug">
-                    <span className="font-semibold text-[var(--ink-primary)]">{item.title}</span>
+                    <span
+                      className={cn(
+                        'font-semibold',
+                        isField ? 'text-[var(--ink-secondary)]' : 'text-[var(--ink-primary)]',
+                      )}
+                    >
+                      {item.title}
+                    </span>
                     <span className="hidden text-[var(--ink-secondary)] lg:inline">
                       {' · '}
                       {item.role}
@@ -449,13 +582,47 @@ export function Journey() {
                   </span>
                 </div>
 
-                <p className="mt-1 font-[family-name:var(--font-sans)] text-sm leading-snug text-[var(--ink-secondary)] lg:mt-0">
-                  <span className="font-medium text-[var(--ink-primary)] lg:hidden">
-                    {item.role}
-                    {': '}
-                  </span>
-                  {item.summary}
-                </p>
+                {isFreelance ? (
+                  <div className="flex flex-wrap items-center gap-x-2 gap-y-0 font-[family-name:var(--font-sans)] text-sm leading-snug text-[var(--ink-secondary)]">
+                    <span>
+                      <span className="font-medium text-[var(--ink-primary)] lg:hidden">
+                        {item.role}
+                        {': '}
+                      </span>
+                      Sitios para pequeños negocios:
+                    </span>
+                    <a
+                      href="https://gracielasoria.com"
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      title="Graciela Soria, Joyería y Orfebrería en Mar del Plata"
+                      className="inline-flex min-h-11 items-center gap-2 rounded-[var(--radius-xs)] font-[family-name:var(--font-sans)] text-sm font-medium text-[var(--accent-ink)] underline decoration-[var(--accent-border)] underline-offset-4 transition-colors duration-[var(--dur-micro)] hover:decoration-[var(--accent-ink)] lg:min-h-6"
+                    >
+                      <span className="relative inline-block h-6 w-10 shrink-0 overflow-hidden rounded-[4px] border border-[var(--border-subtle)] bg-[var(--logo-tile-bg)]">
+                        <Image
+                          src="/assets/graciela-soria-thumb.webp"
+                          alt="Captura del sitio web de Graciela Soria, Joyería y Orfebrería en Mar del Plata"
+                          width={40}
+                          height={24}
+                          sizes="40px"
+                          className="h-full w-full object-cover"
+                        />
+                      </span>
+                      <span>Graciela Soria</span>
+                      <ArrowUpRight size={14} strokeWidth={1.75} aria-hidden="true" />
+                    </a>
+                    <span className="hidden xl:inline">(Joyería, MdP) y otros locales.</span>
+                    <span className="xl:hidden">y otros comercios locales.</span>
+                  </div>
+                ) : (
+                  <p className="font-[family-name:var(--font-sans)] text-sm leading-snug text-[var(--ink-secondary)]">
+                    <span className="font-medium text-[var(--ink-primary)] lg:hidden">
+                      {item.role}
+                      {': '}
+                    </span>
+                    {item.summary}
+                  </p>
+                )}
 
                 <span
                   className={cn(
@@ -465,6 +632,52 @@ export function Journey() {
                 >
                   {item.yearRange}
                 </span>
+              </div>
+            </li>
+          );
+        })}
+      </ol>
+
+      {/* Compact 4-column Academic hairline strip (2x2 on mobile, 4-col on desktop) */}
+      <ol
+        aria-label="Formación académica"
+        className="grid grid-cols-2 border-y border-[var(--hairline)] lg:grid-cols-4"
+      >
+        {ACADEMIC_ITEMS.map((item, idx) => {
+          const isHovered = hoveredId === item.id;
+
+          return (
+            <li
+              key={item.id}
+              onMouseEnter={() => setHoveredId(item.id)}
+              onMouseLeave={() => setHoveredId(null)}
+              className={cn(
+                'flex items-start gap-2 py-2 transition-colors duration-[var(--dur-micro)] ease-[var(--ease-out)] lg:items-center lg:py-1',
+                idx % 2 === 1 && 'border-l border-[var(--hairline)] pl-3 lg:pl-4',
+                idx % 2 === 0 && 'pr-3 lg:pr-4',
+                idx >= 2 && 'border-t border-[var(--hairline)] lg:border-t-0',
+                idx > 0 && 'lg:border-l lg:border-[var(--hairline)] lg:pl-4',
+                isHovered && 'bg-[var(--surface-subtle)]',
+              )}
+            >
+              <JourneyLogoBadge logoKey={item.logoKey} size="sm" decorative />
+              <div className="min-w-0 flex-1">
+                <div className="flex items-baseline justify-between gap-2">
+                  <span className="font-[family-name:var(--font-sans)] text-sm font-semibold leading-snug text-[var(--ink-primary)]">
+                    {item.title}
+                  </span>
+                  <span
+                    className={cn(
+                      'shrink-0 whitespace-nowrap tabular-nums font-[family-name:var(--font-mono)] text-xs font-medium',
+                      item.current ? 'text-[var(--accent-ink)]' : 'text-[var(--ink-muted)]',
+                    )}
+                  >
+                    {item.compactYear ?? item.yearRange}
+                  </span>
+                </div>
+                <p className="truncate font-[family-name:var(--font-sans)] text-xs font-medium leading-snug text-[var(--ink-secondary)]">
+                  {item.shortDetail ?? item.role}
+                </p>
               </div>
             </li>
           );

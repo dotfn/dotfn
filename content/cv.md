@@ -24,6 +24,15 @@ Stack: TypeScript, Tauri. Sitio: https://lumus-control.vercel.app/
 Diseño y desarrollo en solitario de una app de menu bar para macOS que supervisa fórmulas y casks de Homebrew, marca paquetes desactualizados y aplica actualizaciones con un clic.
 Stack: Swift. Sitio: https://brewmenu.vercel.app/
 
+### Desarrollo web freelance · Sitios para comercios locales
+2023 – 2024 · Mar del Plata, Argentina
+Diseño y desarrollo de sitios web a medida para pequeños negocios locales, incluyendo Graciela Soria (Joyería y Orfebrería en Mar del Plata) y otros comercios de la ciudad. En paralelo, práctica intensiva de frontend en GitHub (Frontend Mentor y astro-personal-template).
+Stack: HTML, CSS, JavaScript, Astro, Diseño responsive. Sitio: https://gracielasoria.com
+
+### Gastronomía · Camarero, caja y cocina
+2023 – 2024 · Trabajo en el terreno · Mar del Plata, Argentina
+Atención directa a clientes, manejo de caja y operación en cocina bajo presión. De ese trabajo cotidiano nació menu-r (dic 2024), un prototipo propio en repo privado de carta digital en mesa con pedidos directos a caja y control para el local.
+
 ### Videojuego interactivo con sensores físicos · Proyecto universitario
 Único programador en un equipo interdisciplinario de 6 personas. Desarrollo de un videojuego interactivo presentado en una muestra pública con más de 100 asistentes, incluyendo una alfombra sensorizada como sistema de control físico.
 

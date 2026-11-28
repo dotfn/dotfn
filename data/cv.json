@@ -48,6 +48,20 @@
       "link": "https://brewmenu.vercel.app/"
     },
     {
+      "role": "Desarrollo web freelance · Sitios para comercios locales",
+      "period": "2023 – 2024",
+      "subtitle": "Mar del Plata, Argentina",
+      "description": "Diseño y desarrollo de sitios web a medida para pequeños negocios locales, incluyendo Graciela Soria (Joyería y Orfebrería en Mar del Plata) y otros comercios de la ciudad. En paralelo, práctica intensiva de frontend en GitHub (Frontend Mentor y astro-personal-template).",
+      "techs": "HTML, CSS, JavaScript, Astro, Diseño responsive",
+      "link": "https://gracielasoria.com"
+    },
+    {
+      "role": "Gastronomía · Camarero, caja y cocina",
+      "period": "2023 – 2024",
+      "subtitle": "Trabajo en el terreno · Mar del Plata, Argentina",
+      "description": "Atención directa a clientes, manejo de caja y operación en cocina bajo presión. De ese trabajo cotidiano nació menu-r (dic 2024), un prototipo propio en repo privado de carta digital en mesa con pedidos directos a caja y control para el local."
+    },
+    {
       "role": "Videojuego interactivo con sensores físicos",
       "period": "Proyecto universitario",
       "subtitle": "Único programador en un equipo interdisciplinario de 6 personas",

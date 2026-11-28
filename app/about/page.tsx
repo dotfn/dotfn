@@ -204,10 +204,31 @@ export default function AboutPage() {
             </h2>
             <p className="mt-3 max-w-[62ch] text-base leading-relaxed text-[var(--ink-secondary)]">
               Hoy me desempeño full-time como Full Stack Engineer en Grupo Becon desde Mar del
-              Plata, en paralelo a la evolución de BondiMDP y mis herramientas personales. Antes de
-              esa etapa también fui el único programador en un equipo universitario interdisciplinario
-              de seis personas, donde desarrollamos un videojuego interactivo controlado con una
-              alfombra sensorizada física que probaron más de 100 personas en muestra pública.
+              Plata, en paralelo a la evolución de BondiMDP y mis herramientas personales.
+            </p>
+            <p className="mt-4 max-w-[62ch] text-base leading-relaxed text-[var(--ink-secondary)]">
+              Entre 2023 y 2024 trabajé en gastronomía (camarero, caja y cocina), trato directo con
+              clientes y ritmo bajo presión, mientras hacía sitios web freelance para pequeños
+              comercios locales, como{' '}
+              <a
+                href="https://gracielasoria.com"
+                target="_blank"
+                rel="noopener noreferrer"
+                className="text-[var(--accent-ink)] underline decoration-[var(--accent-border)] underline-offset-4 hover:decoration-[var(--accent-ink)]"
+              >
+                Graciela Soria
+              </a>{' '}
+              (Joyería y Orfebrería en Mar del Plata). En junio de 2024 profundicé mi práctica
+              frontend con desafíos de Frontend Mentor y plantillas propias en Astro, y en diciembre
+              de 2024 armé el prototipo menu-r (en repo privado): una idea nacida en la cocina para
+              pedir desde una carta digital en la mesa con envío automático a caja y control del
+              restaurante.
+            </p>
+            <p className="mt-4 max-w-[62ch] text-base leading-relaxed text-[var(--ink-secondary)]">
+              Antes de esa etapa también fui el único programador en un equipo universitario
+              interdisciplinario de seis personas, donde desarrollamos un videojuego interactivo
+              controlado con una alfombra sensorizada física que probaron más de 100 personas en
+              muestra pública.
             </p>
             <p className="mt-4 max-w-[62ch] text-base leading-relaxed text-[var(--ink-secondary)]">
               En lo académico, mi recorrido cruza ingeniería y arte visual desde el inicio: cursé

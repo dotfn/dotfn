@@ -23,7 +23,11 @@ Además diseño, programo y mantengo productos propios en web, escritorio y macO
 
 ## Trayectoria y formación
 
-Hoy trabajo full-time como Full Stack Engineer en Grupo Becon desde Mar del Plata, en paralelo a la evolución de BondiMDP y mis herramientas personales. Anteriormente fui el único programador en un equipo interdisciplinario universitario de seis personas donde desarrollamos un videojuego interactivo controlado con una alfombra sensorizada física, probado por más de 100 asistentes en muestra pública.
+Hoy trabajo full-time como Full Stack Engineer en Grupo Becon desde Mar del Plata, en paralelo a la evolución de BondiMDP y mis herramientas personales.
+
+Entre 2023 y 2024 trabajé en gastronomía (camarero, caja y cocina), con trato directo a clientes y ritmo bajo presión, mientras hacía sitios web freelance para pequeños comercios locales, entre ellos Graciela Soria, Joyería y Orfebrería en Mar del Plata (https://gracielasoria.com). En junio de 2024 profundicé mi práctica frontend con desafíos de Frontend Mentor y astro-personal-template en GitHub, y en diciembre de 2024 armé el prototipo menu-r (repo privado): una idea nacida en la cocina para pedir desde una carta digital en la mesa con envío automático a caja y control del restaurante.
+
+Anteriormente fui el único programador en un equipo interdisciplinario universitario de seis personas donde desarrollamos un videojuego interactivo controlado con una alfombra sensorizada física, probado por más de 100 asistentes en muestra pública.
 
 En lo académico, cursé Licenciatura en Informática en la Facultad de Informática de la UNLP (2018), Licenciatura en Artes Audiovisuales (2018) y tres años de la Licenciatura en Diseño Multimedial en la Facultad de Artes de la UNLP (2019 a 2022). Desde 2025 curso la Tecnicatura Universitaria en Programación en la UTN Mar del Plata.
 

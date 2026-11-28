@@ -1,4 +1,5 @@
 import Image from 'next/image';
+import { Code2, Globe, QrCode, UtensilsCrossed } from 'lucide-react';
 import { cn } from '@/lib/cn';
 import { LogoItem } from '@/components/ui/logo-item';
 
@@ -6,6 +7,10 @@ export type JourneyLogoKey =
   | 'grupo-becon'
   | 'bondimdp'
   | 'productos-propios'
+  | 'menu-r'
+  | 'autoformacion'
+  | 'freelance'
+  | 'gastronomia'
   | 'utn'
   | 'diseno-multimedial'
   | 'artes-audiovisuales'
@@ -315,6 +320,106 @@ export function JourneyLogoBadge({
 
     case 'productos-propios':
       return <DotfnEmblem size={size} framed={framed} decorative={decorative} />;
+
+    case 'menu-r':
+      if (isSm) {
+        return (
+          <SmallLogoTile framed={framed}>
+            <QrCode
+              size={14}
+              strokeWidth={1.75}
+              aria-hidden="true"
+              style={{ color: TILE_EMERALD }}
+            />
+          </SmallLogoTile>
+        );
+      }
+      return (
+        <LogoItem variant={variant} className="bg-[var(--logo-tile-bg)] p-1">
+          <QrCode
+            size={isThumb ? 16 : 20}
+            strokeWidth={1.75}
+            aria-hidden={decorative ? 'true' : undefined}
+            aria-label={decorative ? undefined : 'menu-r prototipo'}
+            style={{ color: TILE_EMERALD }}
+          />
+        </LogoItem>
+      );
+
+    case 'autoformacion':
+      if (isSm) {
+        return (
+          <SmallLogoTile framed={framed}>
+            <Code2
+              size={14}
+              strokeWidth={1.75}
+              aria-hidden="true"
+              style={{ color: TILE_INK }}
+            />
+          </SmallLogoTile>
+        );
+      }
+      return (
+        <LogoItem variant={variant} className="bg-[var(--logo-tile-bg)] p-1">
+          <Code2
+            size={isThumb ? 16 : 20}
+            strokeWidth={1.75}
+            aria-hidden={decorative ? 'true' : undefined}
+            aria-label={decorative ? undefined : 'Autoformación frontend'}
+            style={{ color: TILE_INK }}
+          />
+        </LogoItem>
+      );
+
+    case 'freelance':
+      if (isSm) {
+        return (
+          <SmallLogoTile framed={framed}>
+            <Globe
+              size={14}
+              strokeWidth={1.75}
+              aria-hidden="true"
+              style={{ color: TILE_INK }}
+            />
+          </SmallLogoTile>
+        );
+      }
+      return (
+        <LogoItem variant={variant} className="bg-[var(--logo-tile-bg)] p-1">
+          <Globe
+            size={isThumb ? 16 : 20}
+            strokeWidth={1.75}
+            aria-hidden={decorative ? 'true' : undefined}
+            aria-label={decorative ? undefined : 'Desarrollo web freelance'}
+            style={{ color: TILE_INK }}
+          />
+        </LogoItem>
+      );
+
+    case 'gastronomia':
+      if (isSm) {
+        return (
+          <SmallLogoTile framed={framed}>
+            <UtensilsCrossed
+              size={14}
+              strokeWidth={1.75}
+              aria-hidden="true"
+              style={{ color: TILE_INACTIVE_DOT }}
+            />
+          </SmallLogoTile>
+        );
+      }
+      return (
+        <LogoItem variant={variant} className="bg-[var(--logo-tile-bg)] p-1">
+          <UtensilsCrossed
+            size={isThumb ? 16 : 20}
+            strokeWidth={1.75}
+            aria-hidden={decorative ? 'true' : undefined}
+            aria-label={decorative ? undefined : 'Experiencia en gastronomía'}
+            style={{ color: TILE_INACTIVE_DOT }}
+          />
+        </LogoItem>
+      );
 
     case 'utn':
       if (isSm) {
