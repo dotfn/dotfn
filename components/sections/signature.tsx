@@ -1,5 +1,6 @@
 'use client';
 
+import { BrandMark } from '@/components/ui/brand-mark';
 import { useEffect, useRef, useState, useSyncExternalStore } from 'react';
 
 function subscribeReducedMotion(cb: () => void) {
@@ -54,27 +55,9 @@ export function FooterSignature() {
         }}
         className="w-full"
       >
-        <svg
-          role="img"
-          aria-label="dotfn"
-          viewBox="0 0 360 180"
-          className="block h-auto w-full max-w-[260px] select-none sm:max-w-[360px]"
-        >
-          {/* Monochrome small dot optically centered on fn, exact dotphin proportions */}
-          <circle cx="32" cy="108" r="24" fill="var(--ink-primary)" />
-
-          <text
-            x="78"
-            y="148"
-            fill="var(--ink-primary)"
-            fontSize="156"
-            fontWeight="600"
-            letterSpacing="-1.2"
-            style={{ fontFamily: 'var(--font-sans), ui-sans-serif, system-ui, sans-serif' }}
-          >
-            fn
-          </text>
-        </svg>
+        <span role="img" aria-label="dotfn" className="block select-none text-[var(--ink-primary)]">
+          <BrandMark size="display" decorative />
+        </span>
       </div>
     </div>
   );

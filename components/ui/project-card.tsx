@@ -266,7 +266,7 @@ export function ProjectCard({
               role="radiogroup"
               aria-label="Simular estado de frescura de BondiMDP"
               onClick={(event) => event.stopPropagation()}
-              className="absolute bottom-3 left-3 z-20 inline-flex max-w-[calc(100%-24px)] flex-wrap items-center gap-1 rounded-[var(--radius-sm)] border border-[var(--border-control)] bg-[var(--surface-raised)] p-1 shadow-[var(--shadow-float)]"
+              className="absolute bottom-3 left-3 z-20 inline-flex max-w-[calc(100%-24px)] flex-wrap items-center gap-2"
             >
               <button
                 ref={liveBtnRef}
@@ -280,10 +280,10 @@ export function ProjectCard({
                   onFreshnessChange('live');
                 }}
                 className={cn(
-                  'tabular-nums inline-flex min-h-11 cursor-pointer items-center justify-center gap-1 rounded-[var(--radius-xs)] border px-2 py-1 font-[family-name:var(--font-sans)] text-xs font-semibold leading-none transition-[background-color,color,border-color,transform] duration-[var(--dur-micro)] ease-[var(--ease-out)] active:scale-[0.98] sm:px-3 lg:min-h-8',
+                  'tabular-nums inline-flex min-h-11 cursor-pointer items-center justify-center gap-1 rounded-[var(--radius-sm)] border px-3 py-1 font-[family-name:var(--font-sans)] text-xs font-semibold leading-none shadow-[var(--shadow-float)] transition-[background-color,color,border-color,transform] duration-[var(--dur-micro)] ease-[var(--ease-out)] active:scale-[0.98] sm:px-3 lg:min-h-8',
                   freshnessDemo === 'live'
                     ? 'border-transparent bg-[var(--accent-fill)] text-[var(--accent-on-fill)]'
-                    : 'border-transparent bg-transparent text-[var(--ink-secondary)] hover:bg-[var(--surface-subtle)] hover:text-[var(--ink-primary)]',
+                    : 'border-[var(--border-control)] bg-[var(--surface-raised)] text-[var(--ink-secondary)] hover:text-[var(--ink-primary)]',
                 )}
               >
                 <Radio size={14} strokeWidth={1.75} aria-hidden="true" />
@@ -301,10 +301,10 @@ export function ProjectCard({
                   onFreshnessChange('stale');
                 }}
                 className={cn(
-                  'tabular-nums inline-flex min-h-11 cursor-pointer items-center justify-center gap-1 rounded-[var(--radius-xs)] border px-2 py-1 font-[family-name:var(--font-sans)] text-xs font-semibold leading-none transition-[background-color,color,border-color,transform] duration-[var(--dur-micro)] ease-[var(--ease-out)] active:scale-[0.98] sm:px-3 lg:min-h-8',
+                  'tabular-nums inline-flex min-h-11 cursor-pointer items-center justify-center gap-1 rounded-[var(--radius-sm)] border px-3 py-1 font-[family-name:var(--font-sans)] text-xs font-semibold leading-none shadow-[var(--shadow-float)] transition-[background-color,color,border-color,transform] duration-[var(--dur-micro)] ease-[var(--ease-out)] active:scale-[0.98] sm:px-3 lg:min-h-8',
                   freshnessDemo === 'stale'
                     ? 'border-[var(--warm-border)] bg-[var(--warm-soft)] text-[var(--warm-ink)]'
-                    : 'border-transparent bg-transparent text-[var(--ink-secondary)] hover:bg-[var(--surface-subtle)] hover:text-[var(--ink-primary)]',
+                    : 'border-[var(--border-control)] bg-[var(--surface-raised)] text-[var(--ink-secondary)] hover:text-[var(--ink-primary)]',
                 )}
               >
                 <AlertTriangle size={14} strokeWidth={1.75} aria-hidden="true" />

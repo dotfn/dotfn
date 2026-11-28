@@ -55,13 +55,13 @@ export default async function HomeOpenGraphImage() {
             style={{
               display: 'flex',
               alignItems: 'center',
-              gap: '10px',
+              gap: '8.5px',
             }}
           >
             <div
               style={{
-                width: '16px',
-                height: '16px',
+                width: '17px',
+                height: '17px',
                 borderRadius: '999px',
                 backgroundColor: '#f3f1ec',
               }}
@@ -71,7 +71,6 @@ export default async function HomeOpenGraphImage() {
                 fontFamily: 'Urbanist',
                 fontSize: '32px',
                 fontWeight: 600,
-                letterSpacing: '-0.01em',
                 color: '#f3f1ec',
               }}
             >

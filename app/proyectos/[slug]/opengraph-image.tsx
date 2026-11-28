@@ -65,13 +65,13 @@ export default async function ProjectOpenGraphImage({
             style={{
               display: 'flex',
               alignItems: 'center',
-              gap: '9px',
+              gap: '8px',
             }}
           >
             <div
               style={{
-                width: '15px',
-                height: '15px',
+                width: '16px',
+                height: '16px',
                 borderRadius: '999px',
                 backgroundColor: '#f3f1ec',
               }}
@@ -81,7 +81,6 @@ export default async function ProjectOpenGraphImage({
                 fontFamily: 'Urbanist',
                 fontSize: '30px',
                 fontWeight: 600,
-                letterSpacing: '-0.01em',
                 color: '#f3f1ec',
               }}
             >
