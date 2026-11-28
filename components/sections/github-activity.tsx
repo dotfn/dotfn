@@ -280,7 +280,7 @@ export function GitHubActivity({ variant = 'default' }: GitHubActivityProps = {}
           size="sm"
           target="_blank"
           rel="noopener noreferrer"
-          className="font-[family-name:var(--font-mono)] text-sm text-[var(--ink-primary)] hover:text-[var(--accent-ink)] hover:no-underline"
+          className="font-[family-name:var(--font-mono)] text-xs font-medium text-[var(--ink-primary)] hover:text-[var(--accent-ink)] hover:no-underline"
         >
           <GithubIcon size={16} aria-hidden="true" />
           <span>@dotfn</span>
@@ -334,18 +334,22 @@ export function GitHubActivity({ variant = 'default' }: GitHubActivityProps = {}
       ) : (
         <>
           <div className="mb-4">
-            <p className="font-[family-name:var(--font-display)] text-[2rem] font-extrabold leading-none tracking-[-0.03em] text-[var(--ink-primary)] tabular-nums">
-              {displayedTotal.toLocaleString('es-AR')}{' '}
-              <span className="text-xl font-bold text-[var(--ink-secondary)]">contribuciones</span>
+            <p className="flex items-baseline gap-2">
+              <span className="font-[family-name:var(--font-display)] text-2xl font-extrabold leading-none tracking-[-0.03em] text-[var(--ink-primary)] tabular-nums">
+                {displayedTotal.toLocaleString('es-AR')}
+              </span>
+              <span className="font-[family-name:var(--font-sans)] text-sm font-semibold text-[var(--ink-secondary)]">
+                contribuciones
+              </span>
             </p>
-            <p className="mt-1 font-[family-name:var(--font-sans)] text-[13px] text-[var(--ink-muted)]">
+            <p className="mt-1 font-[family-name:var(--font-sans)] text-[13px] font-medium text-[var(--ink-muted)]">
               {rangeLabel}
             </p>
           </div>
 
           <div className="flex items-stretch gap-2">
             <div
-              className="flex w-7 shrink-0 flex-col justify-between pt-5 font-[family-name:var(--font-mono)] text-xs leading-none text-[var(--ink-muted)]"
+              className="flex w-7 shrink-0 flex-col justify-between pt-5 font-[family-name:var(--font-sans)] text-xs font-medium leading-none text-[var(--ink-muted)]"
               aria-hidden="true"
             >
               <span>Dom</span>
@@ -361,7 +365,7 @@ export function GitHubActivity({ variant = 'default' }: GitHubActivityProps = {}
                     <span
                       key={`m-${week.days[0]?.dateStr ?? wIdx}`}
                       style={{ left: `${(wIdx / displayedWeeks.length) * 100}%` }}
-                      className="pointer-events-none absolute top-0 whitespace-nowrap font-[family-name:var(--font-mono)] text-xs leading-none text-[var(--ink-muted)]"
+                      className="pointer-events-none absolute top-0 whitespace-nowrap font-[family-name:var(--font-mono)] text-xs font-medium leading-none text-[var(--ink-muted)]"
                     >
                       {week.monthLabel}
                     </span>
@@ -413,7 +417,7 @@ export function GitHubActivity({ variant = 'default' }: GitHubActivityProps = {}
           </div>
 
           <div className="mt-auto pt-4">
-            <div className="flex flex-wrap items-center justify-between gap-2 border-t border-[var(--hairline)] pt-4 font-[family-name:var(--font-sans)] text-xs text-[var(--ink-muted)]">
+            <div className="flex flex-wrap items-center justify-between gap-2 border-t border-[var(--hairline)] pt-4 font-[family-name:var(--font-sans)] text-xs font-medium text-[var(--ink-muted)]">
               <span>
                 {animating
                   ? 'Obteniendo historial de commits…'

@@ -103,7 +103,7 @@ export function Projects() {
         dataAttr={{ 'data-projects-heading': '' }}
         action={
           <>
-            <span className="tabular-nums font-[family-name:var(--font-mono)] text-xs text-[var(--ink-muted)]">
+            <span className="tabular-nums font-[family-name:var(--font-mono)] text-xs font-medium text-[var(--ink-muted)]">
               {showAll ? `0${mainCount}` : `0${featured.length}`} / 0{mainCount} productos
             </span>
             <Button
@@ -142,7 +142,7 @@ export function Projects() {
       />
 
       {/* Primary 2x2 Featured Showcase Grid */}
-      <div data-projects-grid className="grid grid-cols-1 gap-6 md:grid-cols-2">
+      <div data-projects-grid className="grid grid-cols-1 gap-4 sm:gap-6 md:grid-cols-2">
         {featured.map((project) => (
           <ProjectCard
             key={project.id}
@@ -178,7 +178,7 @@ export function Projects() {
                   >
                     <div className="min-w-0 flex-1">
                       <div className="flex flex-wrap items-center gap-2">
-                        <h3 className="font-[family-name:var(--font-sans)] text-base font-semibold text-[var(--ink-primary)]">
+                        <h3 className="font-[family-name:var(--font-sans)] text-sm font-semibold text-[var(--ink-primary)]">
                           {project.name}
                         </h3>
                         <span className="tabular-nums font-[family-name:var(--font-sans)] text-[13px] font-medium text-[var(--ink-muted)]">
@@ -206,7 +206,7 @@ export function Projects() {
       </ExpandableGrid>
 
       {/* Centered pill toggle over fading horizontal hairline */}
-      <div ref={toggleWrapRef} className="relative mt-8 flex items-center justify-center">
+      <div ref={toggleWrapRef} className="relative mt-6 flex items-center justify-center sm:mt-8">
         <span
           aria-hidden="true"
           className="pointer-events-none absolute inset-x-0 top-1/2 h-px -translate-y-1/2 bg-gradient-to-r from-transparent via-[var(--border-subtle)] to-transparent"
@@ -246,7 +246,7 @@ export function Projects() {
       </div>
 
       {/* Single typographic proof strip inside #trabajo */}
-      <ImpactStrip className="mt-10" />
+      <ImpactStrip className="mt-6 sm:mt-10" />
     </section>
   );
 }

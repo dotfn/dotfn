@@ -324,7 +324,7 @@ export function Focus() {
                           <span className="flex min-w-0 items-center gap-2">
                             <span
                               className={cn(
-                                'tabular-nums shrink-0 font-[family-name:var(--font-mono)] text-xs font-semibold',
+                                'tabular-nums shrink-0 font-[family-name:var(--font-mono)] text-xs font-medium',
                                 isActive ? 'text-[var(--accent-ink)]' : 'text-[var(--ink-muted)]',
                               )}
                             >
@@ -438,11 +438,11 @@ export function Focus() {
                     transition: { duration: MOTION_DUR.micro, ease: MOTION_EASE.out },
                   }}
                 >
-                  <p className="flex flex-wrap items-center gap-2 text-xs leading-none">
-                    <span className="tabular-nums font-[family-name:var(--font-mono)] font-semibold text-[var(--accent-ink)]">
+                  <p className="flex flex-wrap items-center gap-2 text-xs font-medium leading-none">
+                    <span className="tabular-nums font-[family-name:var(--font-mono)] font-medium text-[var(--accent-ink)]">
                       {activePhase.num}
                     </span>
-                    <span className="font-[family-name:var(--font-sans)] font-semibold text-[var(--ink-primary)]">
+                    <span className="font-[family-name:var(--font-sans)] font-medium text-[var(--ink-primary)]">
                       {activePhase.title}
                     </span>
                     <span aria-hidden="true" className="text-[var(--ink-muted)]">
@@ -452,7 +452,7 @@ export function Focus() {
                       {activePhase.days}
                     </span>
                   </p>
-                  <p className="mt-2 font-[family-name:var(--font-sans)] text-base font-semibold leading-snug text-[var(--ink-primary)]">
+                  <p className="mt-2 font-[family-name:var(--font-sans)] text-sm font-semibold leading-snug text-[var(--ink-primary)]">
                     {activePhase.takeaway}
                   </p>
                 </m.div>
@@ -473,7 +473,7 @@ export function Focus() {
                   aria-hidden="true"
                   className="transition-transform duration-[var(--dur-micro)] ease-[var(--ease-out)] group-hover:translate-x-1"
                 />
-                <span className="font-bold">BondiMDP</span>
+                <span className="font-semibold">BondiMDP</span>
               </Button>
             </div>
           </div>

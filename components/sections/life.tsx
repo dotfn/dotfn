@@ -57,7 +57,7 @@ function MarDelPlataCoastMap() {
         viewBox="0 0 320 168"
         role="img"
         aria-label="Mapa minimalista de la costa de Mar del Plata con referencias de Cursor MdP, BondiMDP y UTN"
-        className="block h-auto w-full"
+        className="mx-auto block h-auto max-h-[124px] w-full sm:max-h-none"
       >
         <path
           d="M214 0 L320 0 L320 168 L194 168 C206 146, 214 128, 224 108 C234 90, 244 78, 236 58 C228 42, 218 22, 214 0 Z"
@@ -203,7 +203,7 @@ function VinylWaveformGraphic() {
         viewBox="0 0 360 144"
         role="img"
         aria-label="Diagrama editorial de vinilo y forma de onda para el archivo de 79 releases de Macroblank"
-        className="block h-auto w-full"
+        className="mx-auto block h-auto max-h-[112px] w-full sm:max-h-none"
       >
         {/* Left drafting platter / vinyl geometry */}
         <g transform="translate(72, 72)">
@@ -307,7 +307,7 @@ function SensorMatDiagram() {
         viewBox="0 0 320 132"
         role="img"
         aria-label="Esquema de matriz 3 por 3 de alfombra de sensores táctiles del proyecto multimedial en la UNLP"
-        className="block h-auto w-full"
+        className="mx-auto block h-auto max-h-[108px] w-full sm:max-h-none"
       >
         {/* Outer mat housing */}
         <rect
@@ -396,7 +396,7 @@ function HackathonTile({ item }: { item: LifeItem }) {
   return (
     <article className="flex h-full flex-col justify-between rounded-[var(--radius-lg)] border border-[var(--border-subtle)] bg-[var(--surface-raised)] card-material p-2 lg:col-span-7">
       {/* TODO(nicolas): sumar foto real del equipo en la Hackathon Cursor MdP */}
-      <div className="surface-grid-subtle flex flex-col justify-between gap-4 overflow-hidden rounded-[12px] border border-[var(--border-subtle)] bg-[var(--surface-canvas)] p-5">
+      <div className="surface-grid-subtle flex flex-col justify-between gap-3 overflow-hidden rounded-[12px] border border-[var(--border-subtle)] bg-[var(--surface-canvas)] p-4 sm:gap-4 sm:p-5">
         <div className="flex items-center justify-between gap-3">
           <Chip variant="warm" shape="pill">
             Hackathon
@@ -407,21 +407,21 @@ function HackathonTile({ item }: { item: LifeItem }) {
         </div>
 
         <div className="flex flex-wrap items-end gap-4">
-          <span className="font-[family-name:var(--font-display)] text-[clamp(1.75rem,2.8vw,2.25rem)] font-extrabold leading-none tracking-[-0.03em] text-[var(--warm-ink)]">
+          <span className="font-[family-name:var(--font-display)] text-2xl font-extrabold leading-none tracking-[-0.03em] text-[var(--warm-ink)]">
             Equipo de 4
           </span>
           <div className="border-l border-[var(--hairline)] pl-4">
             <p className="font-[family-name:var(--font-sans)] text-sm font-semibold text-[var(--ink-primary)]">
               Cursor MdP · Agroindustria
             </p>
-            <p className="mt-1 font-[family-name:var(--font-sans)] text-xs text-[var(--ink-muted)]">
+            <p className="mt-1 font-[family-name:var(--font-sans)] text-xs font-medium text-[var(--ink-muted)]">
               Problema real → Prototipo → Demo funcional
             </p>
           </div>
         </div>
 
         <div className="space-y-2" aria-hidden="true">
-          <div className="grid grid-cols-4 gap-2 font-[family-name:var(--font-sans)] text-xs text-[var(--ink-muted)]">
+          <div className="grid grid-cols-4 gap-2 font-[family-name:var(--font-sans)] text-xs font-medium text-[var(--ink-muted)]">
             <span>Problema</span>
             <span>Prototipo</span>
             <span>Build</span>
@@ -436,7 +436,7 @@ function HackathonTile({ item }: { item: LifeItem }) {
         </div>
       </div>
 
-      <div className="flex flex-1 flex-col justify-between gap-4 px-4 pb-4 pt-5">
+      <div className="flex flex-1 flex-col justify-between gap-3 px-3 pb-3 pt-3 sm:gap-4 sm:px-4 sm:pb-4 sm:pt-5">
         <div>
           <h3 className="font-[family-name:var(--font-display)] text-[1.375rem] font-bold leading-[1.2] tracking-[-0.015em] text-[var(--ink-primary)]">
             {item.title}
@@ -446,8 +446,8 @@ function HackathonTile({ item }: { item: LifeItem }) {
           </p>
         </div>
 
-        <div className="flex items-center justify-between gap-4 border-t border-[var(--hairline)] pt-4">
-          <span className="font-[family-name:var(--font-sans)] text-xs text-[var(--ink-muted)]">
+        <div className="flex items-center justify-between gap-4 border-t border-[var(--hairline)] pt-3 sm:pt-4">
+          <span className="font-[family-name:var(--font-sans)] text-xs font-medium text-[var(--ink-muted)]">
             {item.kicker}
           </span>
           {item.href ? (
@@ -478,9 +478,9 @@ function CoastMapTile({ item }: { item: LifeItem }) {
       {/* TODO(nicolas): confirmar ciudad pública */}
       <MarDelPlataCoastMap />
 
-      <div className="flex flex-1 flex-col justify-between gap-4 px-4 pb-4 pt-5">
+      <div className="flex flex-1 flex-col justify-between gap-3 px-3 pb-3 pt-3 sm:gap-4 sm:px-4 sm:pb-4 sm:pt-5">
         <div>
-          <div className="flex items-center gap-2 font-[family-name:var(--font-mono)] text-xs text-[var(--ink-muted)] tabular-nums">
+          <div className="flex items-center gap-2 font-[family-name:var(--font-mono)] text-xs font-medium text-[var(--ink-muted)] tabular-nums">
             <MapPin
               size={14}
               strokeWidth={1.75}
@@ -507,7 +507,7 @@ function MusicArchiveTile({ item }: { item: LifeItem }) {
       {/* TODO(nicolas): confirmar hobbies o música más allá de Macroblank */}
       <VinylWaveformGraphic />
 
-      <div className="flex flex-1 flex-col justify-between gap-4 px-4 pb-4 pt-5">
+      <div className="flex flex-1 flex-col justify-between gap-3 px-3 pb-3 pt-3 sm:gap-4 sm:px-4 sm:pb-4 sm:pt-5">
         <div>
           <h3 className="font-[family-name:var(--font-display)] text-[1.375rem] font-bold leading-[1.2] tracking-[-0.015em] text-[var(--ink-primary)]">
             {item.title}
@@ -517,8 +517,8 @@ function MusicArchiveTile({ item }: { item: LifeItem }) {
           </p>
         </div>
 
-        <div className="flex items-center justify-between gap-4 border-t border-[var(--hairline)] pt-4">
-          <span className="font-[family-name:var(--font-sans)] text-xs text-[var(--ink-muted)]">
+        <div className="flex items-center justify-between gap-4 border-t border-[var(--hairline)] pt-3 sm:pt-4">
+          <span className="font-[family-name:var(--font-sans)] text-xs font-medium text-[var(--ink-muted)]">
             {item.kicker}
           </span>
           {item.href ? (
@@ -547,7 +547,7 @@ function MultimedialTile({ item }: { item: LifeItem }) {
   return (
     <article className="grid grid-cols-1 items-center gap-4 rounded-[var(--radius-lg)] border border-[var(--border-subtle)] bg-[var(--surface-raised)] card-material p-2 md:grid-cols-12 lg:col-span-12">
       {/* TODO(nicolas): sumar foto o frame del videojuego con alfombra de sensores (UNLP) */}
-      <div className="flex flex-col justify-center px-4 py-4 md:col-span-7">
+      <div className="flex flex-col justify-center px-3 py-3 sm:px-4 sm:py-4 md:col-span-7">
         <span className="font-[family-name:var(--font-sans)] text-[13px] font-medium text-[var(--ink-muted)]">
           {item.kicker} · {item.date}
         </span>

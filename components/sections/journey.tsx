@@ -262,7 +262,7 @@ export function Journey() {
                 )}
               >
                 <div className="pt-2 lg:flex lg:w-24 lg:shrink-0 lg:items-center lg:py-2 lg:pr-4">
-                  <span className="font-[family-name:var(--font-sans)] text-xs font-semibold text-[var(--ink-secondary)]">
+                  <span className="font-[family-name:var(--font-sans)] text-xs font-medium text-[var(--ink-secondary)]">
                     {lane.label}
                   </span>
                 </div>
@@ -347,7 +347,7 @@ export function Journey() {
         aria-hidden="true"
         className="border-b border-[var(--hairline)] pb-2 md:hidden"
       >
-        <div className="relative h-5 border-b border-[var(--hairline)] font-[family-name:var(--font-mono)] text-xs font-medium text-[var(--ink-muted)] tabular-nums">
+        <div className="relative h-5 border-b border-[var(--hairline)] font-[family-name:var(--font-sans)] text-xs font-medium text-[var(--ink-muted)] tabular-nums">
           {MOBILE_YEAR_TICKS.map((year) => (
             <span
               key={year}
@@ -378,7 +378,7 @@ export function Journey() {
 
               return (
                 <div key={lane.key} className="flex flex-col gap-1">
-                  <span className="font-[family-name:var(--font-sans)] text-xs font-semibold leading-none text-[var(--ink-secondary)]">
+                  <span className="font-[family-name:var(--font-sans)] text-xs font-medium leading-none text-[var(--ink-secondary)]">
                     {lane.label}
                   </span>
                   <div className="flex flex-col gap-1">

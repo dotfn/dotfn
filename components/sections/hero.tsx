@@ -67,7 +67,7 @@ export function Hero() {
                 Nicolás Jiménez
                 <span className="hidden sm:inline"> · Mar del Plata</span>
               </span>
-              <span className="block font-[family-name:var(--font-sans)] text-xs leading-tight text-[var(--ink-muted)] sm:hidden">
+              <span className="block font-[family-name:var(--font-sans)] text-xs font-medium leading-tight text-[var(--ink-muted)] sm:hidden">
                 Mar del Plata
               </span>
             </div>
@@ -81,7 +81,7 @@ export function Hero() {
             <em className="italic text-[var(--accent-ink)]">Forward Deployed.</em>
           </h1>
 
-          <p className="mt-3 max-w-[46ch] text-base leading-[1.45] tracking-[-0.01em] text-[var(--ink-secondary)] sm:mt-5 sm:text-lg sm:leading-[1.5]">
+          <p className="mt-3 max-w-[46ch] text-base leading-[1.5] tracking-[-0.01em] text-[var(--ink-secondary)] sm:mt-5">
             Diseño, programo y llevo a producción productos digitales con IA, sin handoff.
           </p>
 

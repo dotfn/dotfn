@@ -94,11 +94,11 @@ export function ImpactStrip({ className }: ImpactStripProps = {}) {
     <div
       ref={scopeRef}
       aria-label="Impacto en producción"
-      className={cn('border-y border-[var(--hairline)] py-8', className)}
+      className={cn('border-y border-[var(--hairline)] py-5 sm:py-8', className)}
     >
       <ul
         data-impact-strip
-        className="grid grid-cols-2 gap-x-6 gap-y-6 lg:grid-cols-4 lg:gap-x-0 lg:divide-x lg:divide-[var(--hairline)]"
+        className="grid grid-cols-2 gap-x-6 gap-y-4 sm:gap-y-6 lg:grid-cols-4 lg:gap-x-0 lg:divide-x lg:divide-[var(--hairline)]"
       >
         {IMPACT_METRICS.map((metric) => (
           <li key={metric.label} className="lg:px-6 lg:first:pl-0 lg:last:pr-0">
@@ -107,7 +107,7 @@ export function ImpactStrip({ className }: ImpactStripProps = {}) {
               data-impact-prefix={metric.prefix}
               data-impact-target={metric.target}
               data-impact-suffix={metric.suffix}
-              className="block font-[family-name:var(--font-display)] text-[clamp(2.5rem,4.4vw,4rem)] font-extrabold leading-none tracking-[-0.04em] text-[var(--ink-primary)] tabular-nums"
+              className="block font-[family-name:var(--font-display)] text-[2rem] font-bold leading-none tracking-[-0.04em] text-[var(--ink-primary)] tabular-nums lg:text-5xl"
             >
               {metric.value}
             </span>

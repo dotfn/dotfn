@@ -225,7 +225,7 @@ export function ProjectCard({
                     Mar del Plata · Agroindustria · Equipo de 4
                   </span>
                   <div>
-                    <span className="block font-[family-name:var(--font-display)] text-3xl font-bold leading-[1.08] tracking-[-0.03em] text-[var(--warm-ink)] sm:text-4xl">
+                    <span className="block font-[family-name:var(--font-display)] text-[1.375rem] font-bold leading-[1.12] tracking-[-0.02em] text-[var(--warm-ink)]">
                       De problema real a demo funcional
                     </span>
                     <span className="mt-2 block font-[family-name:var(--font-sans)] text-[13px] font-medium text-[var(--warm-ink)]">
@@ -300,7 +300,7 @@ export function ProjectCard({
         </div>
 
         {/* Content body */}
-        <div className="flex flex-1 flex-col px-4 pb-4 pt-3 sm:px-5 sm:pb-5 sm:pt-4">
+        <div className="flex flex-1 flex-col px-3 pb-3 pt-2 sm:px-5 sm:pb-5 sm:pt-4">
           {/* Header: highlight chip drops below title under 640px so title never truncates */}
           <div className="flex flex-col items-start gap-2 sm:flex-row sm:items-start sm:justify-between sm:gap-3">
             <div className="min-w-0">

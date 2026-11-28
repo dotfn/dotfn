@@ -9,7 +9,6 @@ import { useGSAP } from '@gsap/react';
 import {
   STACK_LAYERS,
   STACK_PRODUCTS,
-  type StackLayerId,
   type StackToolEntry,
   type StackToolName,
 } from '@/data/stack';
@@ -19,13 +18,6 @@ import { playTick } from '@/lib/sound';
 import { SectionHeader } from '@/components/ui/section-header';
 
 gsap.registerPlugin(ScrollTrigger, useGSAP);
-
-const INITIAL_LAYER_FOCUS: Record<StackLayerId, number> = {
-  'interfaz': 0,
-  'nativo': 0,
-  'backend-infra': 0,
-  'ia-flujo': 0,
-};
 
 const PRODUCT_COUNT = STACK_PRODUCTS.filter((p) => p.kind === 'product').length;
 const HACKATHON_COUNT = STACK_PRODUCTS.filter((p) => p.kind === 'hackathon').length;
@@ -134,18 +126,13 @@ function ProductMark({ id, className }: { id: string; className?: string }) {
 
 export function StackIndex() {
   const scopeRef = useRef<HTMLElement>(null);
-  const buttonRefs = useRef<Record<StackLayerId, Array<HTMLButtonElement | null>>>({
-    'interfaz': [],
-    'nativo': [],
-    'backend-infra': [],
-    'ia-flujo': [],
-  });
+  const allTools = STACK_LAYERS.flatMap((layer) => layer.tools);
+  const buttonRefs = useRef<Array<HTMLButtonElement | null>>([]);
 
   const [hoveredTool, setHoveredTool] = useState<StackToolName | null>(null);
   const [pinnedTool, setPinnedTool] = useState<StackToolName | null>(null);
   const [activeProjectId, setActiveProjectId] = useState<string | null>(null);
-  const [focusedIndexByLayer, setFocusedIndexByLayer] =
-    useState<Record<StackLayerId, number>>(INITIAL_LAYER_FOCUS);
+  const [focusedGlobalIndex, setFocusedGlobalIndex] = useState<number>(0);
 
   useGSAP(
     () => {
@@ -182,12 +169,10 @@ export function StackIndex() {
       : null;
 
   const handleToolClick = useCallback(
-    (layerId: StackLayerId, toolIndex: number, toolName: StackToolName) => {
+    (globalIndex: number, toolName: StackToolName) => {
       playTick();
       setActiveProjectId(null);
-      setFocusedIndexByLayer((prev) =>
-        prev[layerId] === toolIndex ? prev : { ...prev, [layerId]: toolIndex },
-      );
+      setFocusedGlobalIndex(globalIndex);
       setPinnedTool((prev) => {
         if (prev === toolName) {
           setHoveredTool(null);
@@ -200,18 +185,13 @@ export function StackIndex() {
   );
 
   const handleToolKeyDown = useCallback(
-    (
-      event: React.KeyboardEvent<HTMLButtonElement>,
-      layerId: StackLayerId,
-      toolIndex: number,
-      total: number,
-    ) => {
+    (event: React.KeyboardEvent<HTMLButtonElement>, globalIndex: number, total: number) => {
       let nextIndex: number | null = null;
 
       if (event.key === 'ArrowRight' || event.key === 'ArrowDown') {
-        nextIndex = (toolIndex + 1) % total;
+        nextIndex = (globalIndex + 1) % total;
       } else if (event.key === 'ArrowLeft' || event.key === 'ArrowUp') {
-        nextIndex = (toolIndex - 1 + total) % total;
+        nextIndex = (globalIndex - 1 + total) % total;
       } else if (event.key === 'Home') {
         nextIndex = 0;
       } else if (event.key === 'End') {
@@ -220,8 +200,8 @@ export function StackIndex() {
 
       if (nextIndex !== null) {
         event.preventDefault();
-        setFocusedIndexByLayer((prev) => ({ ...prev, [layerId]: nextIndex }));
-        buttonRefs.current[layerId][nextIndex]?.focus();
+        setFocusedGlobalIndex(nextIndex);
+        buttonRefs.current[nextIndex]?.focus();
       }
     },
     [],
@@ -255,14 +235,21 @@ export function StackIndex() {
         dataAttr={{ 'data-stack-heading': '' }}
       />
 
-      <div className="flex flex-col gap-8 lg:grid lg:grid-cols-12 lg:items-start lg:gap-8">
-        {/* 4 production layers with 15 always-visible tools (roving tabindex per layer) */}
-        <div className="divide-y divide-[var(--hairline)] border-t border-[var(--hairline)] lg:col-span-8">
-          {STACK_LAYERS.map((layer) => {
-            const activeFocusIndex = focusedIndexByLayer[layer.id];
+      <div className="flex flex-col gap-6 sm:gap-8 lg:grid lg:grid-cols-12 lg:items-start lg:gap-8">
+        {/* 4 production layers sharing one WAI-ARIA toolbar roving tabindex (1 Tab stop for all 15 tools) */}
+        <div
+          role="toolbar"
+          aria-label="Herramientas del stack en producción"
+          className="divide-y divide-[var(--hairline)] border-t border-[var(--hairline)] lg:col-span-8"
+        >
+          {STACK_LAYERS.map((layer, layerIdx) => {
+            const layerOffset = STACK_LAYERS.slice(0, layerIdx).reduce(
+              (acc, item) => acc + item.tools.length,
+              0,
+            );
 
             return (
-              <div key={layer.id} className="flex flex-col gap-3 py-5 last:pb-0">
+              <div key={layer.id} className="flex flex-col gap-2 py-3 sm:gap-3 sm:py-5 last:pb-0">
                 <div className="flex items-center justify-between gap-2">
                   <h3 className="font-[family-name:var(--font-sans)] text-[13px] font-medium leading-tight text-[var(--ink-muted)]">
                     {layer.label}
@@ -272,12 +259,9 @@ export function StackIndex() {
                   </span>
                 </div>
 
-                <div
-                  role="toolbar"
-                  aria-label={`Herramientas de ${layer.label}`}
-                  className={getLayerGridClass(layer.tools.length)}
-                >
+                <div className={getLayerGridClass(layer.tools.length)}>
                   {layer.tools.map((tool, toolIndex) => {
+                    const globalIndex = layerOffset + toolIndex;
                     const isPinned = pinnedTool === tool.name;
                     const isRelatedToProject =
                       activeProject !== null && activeProject.tools.includes(tool.name);
@@ -287,10 +271,10 @@ export function StackIndex() {
                       <button
                         key={tool.name}
                         ref={(node) => {
-                          buttonRefs.current[layer.id][toolIndex] = node;
+                          buttonRefs.current[globalIndex] = node;
                         }}
                         type="button"
-                        tabIndex={activeFocusIndex === toolIndex ? 0 : -1}
+                        tabIndex={focusedGlobalIndex === globalIndex ? 0 : -1}
                         aria-pressed={isPinned}
                         onMouseEnter={() => {
                           setActiveProjectId(null);
@@ -302,19 +286,17 @@ export function StackIndex() {
                         onFocus={() => {
                           setActiveProjectId(null);
                           setHoveredTool(tool.name);
-                          setFocusedIndexByLayer((prev) =>
-                            prev[layer.id] === toolIndex ? prev : { ...prev, [layer.id]: toolIndex },
-                          );
+                          setFocusedGlobalIndex(globalIndex);
                         }}
                         onBlur={() =>
                           setHoveredTool((prev) => (prev === tool.name ? null : prev))
                         }
                         onKeyDown={(event) =>
-                          handleToolKeyDown(event, layer.id, toolIndex, layer.tools.length)
+                          handleToolKeyDown(event, globalIndex, allTools.length)
                         }
-                        onClick={() => handleToolClick(layer.id, toolIndex, tool.name)}
+                        onClick={() => handleToolClick(globalIndex, tool.name)}
                         className={cn(
-                          'group relative inline-flex min-h-11 cursor-pointer items-center gap-2 py-2 transition-colors duration-[var(--dur-micro)] ease-[var(--ease-out)] lg:min-h-9',
+                          'group relative inline-flex min-h-11 cursor-pointer items-center gap-2 py-1 sm:py-2 transition-colors duration-[var(--dur-micro)] ease-[var(--ease-out)] lg:min-h-9',
                           isActive
                             ? 'text-[var(--ink-primary)]'
                             : 'text-[var(--ink-secondary)] hover:text-[var(--ink-primary)]',
@@ -339,7 +321,7 @@ export function StackIndex() {
                           ) : null}
                         </span>
 
-                        <span className="whitespace-nowrap font-[family-name:var(--font-sans)] text-sm font-medium leading-none tracking-[-0.01em]">
+                        <span className="whitespace-nowrap font-[family-name:var(--font-sans)] text-sm font-semibold leading-none tracking-[-0.01em]">
                           {tool.name}
                         </span>
 
@@ -410,7 +392,7 @@ export function StackIndex() {
                     setActiveProjectId((prev) => (prev === product.id ? null : prev))
                   }
                   className={cn(
-                    'group relative flex min-h-11 items-center gap-3 px-2 py-3 transition-[opacity,background-color,color] duration-[var(--dur-micro)] ease-[var(--ease-out)]',
+                    'group relative flex min-h-11 items-center gap-3 px-2 py-2 sm:py-3 transition-[opacity,background-color,color] duration-[var(--dur-micro)] ease-[var(--ease-out)]',
                     isHighlighted
                       ? 'bg-[var(--surface-raised)] opacity-100'
                       : 'bg-transparent hover:bg-[var(--surface-raised)]',
@@ -436,7 +418,7 @@ export function StackIndex() {
                   />
 
                   <span className="min-w-0 flex-1">
-                    <span className="block truncate font-[family-name:var(--font-sans)] text-sm font-medium leading-tight text-[var(--ink-primary)]">
+                    <span className="block truncate font-[family-name:var(--font-sans)] text-sm font-semibold leading-tight text-[var(--ink-primary)]">
                       {product.name}
                     </span>
                     <span className="mt-1 block truncate font-[family-name:var(--font-sans)] text-[13px] font-medium leading-tight text-[var(--ink-muted)]">

@@ -591,12 +591,12 @@ export function HeroProductDeckCaption({
         />
       </button>
 
-      {/* Interactive 5-segment progress rail + WCAG 2.2.2 Pause/Play control */}
-      <div className="flex shrink-0 items-center gap-2 lg:gap-1">
+      {/* Interactive 5-segment progress rail (WAI-ARIA roving tabindex, borderless 3px bottom bars >= 3:1 WCAG 1.4.11) + WCAG 2.2.2 Pause/Play control */}
+      <div className="flex shrink-0 items-center gap-2">
         <div
-          role="group"
+          role="tablist"
           aria-label="Seleccionar proyecto destacado"
-          className="flex items-center gap-0"
+          className="flex items-center gap-1"
         >
           {DECK_PRODUCTS.map((product, i) => {
             const isActive = i === displayIndex;
@@ -604,17 +604,34 @@ export function HeroProductDeckCaption({
               <button
                 key={product.id}
                 type="button"
+                role="tab"
+                aria-selected={isActive}
+                tabIndex={isActive ? 0 : -1}
                 aria-label={`Mostrar ${product.name}`}
-                aria-current={isActive ? 'true' : undefined}
                 onClick={() => {
                   playClick();
                   onSelectIndex(i);
                 }}
-                className="group inline-flex min-h-11 min-w-11 cursor-pointer items-center justify-center rounded-[var(--radius-xs)] border-0 bg-transparent p-0 transition-colors duration-[var(--dur-micro)] ease-[var(--ease-out)] hover:bg-[var(--surface-subtle)] lg:min-h-8 lg:min-w-7"
+                onKeyDown={(event) => {
+                  const total = DECK_PRODUCTS.length;
+                  let next: number | null = null;
+                  if (event.key === 'ArrowRight') next = (i + 1) % total;
+                  else if (event.key === 'ArrowLeft') next = (i - 1 + total) % total;
+                  else if (event.key === 'Home') next = 0;
+                  else if (event.key === 'End') next = total - 1;
+                  if (next !== null) {
+                    event.preventDefault();
+                    playClick();
+                    onSelectIndex(next);
+                    const tabs = event.currentTarget.parentElement?.querySelectorAll<HTMLButtonElement>('[role="tab"]');
+                    tabs?.[next]?.focus();
+                  }
+                }}
+                className="group relative inline-flex min-h-11 min-w-11 cursor-pointer items-end justify-center border-0 border-b-[3px] border-b-[var(--border-control)] bg-transparent p-0 transition-[border-color,background-color] duration-[var(--dur-micro)] ease-[var(--ease-out)] hover:border-b-[var(--ink-primary)] lg:h-6 lg:min-h-6 lg:w-6 lg:min-w-6"
               >
                 <span
                   aria-hidden="true"
-                  className="relative block h-[3px] w-6 overflow-hidden rounded-full bg-[var(--border-control)] transition-colors duration-[var(--dur-micro)] ease-[var(--ease-out)] group-hover:bg-[var(--ink-muted)]"
+                  className="pointer-events-none absolute inset-x-0 -bottom-[3px] block h-[3px] overflow-hidden"
                 >
                   {isActive && !isStaticProgress ? (
                     <m.span
@@ -622,7 +639,7 @@ export function HeroProductDeckCaption({
                       initial={{ scaleX: 0 }}
                       animate={{ scaleX: 1 }}
                       transition={{ duration: AUTOPLAY_INTERVAL_MS / 1000, ease: 'linear' }}
-                      className="block h-full w-full origin-left rounded-full bg-[var(--accent-fill)]"
+                      className="block h-full w-full origin-left bg-[var(--accent-fill)]"
                     />
                   ) : (
                     <m.span
@@ -633,7 +650,7 @@ export function HeroProductDeckCaption({
                         duration: reducedMotion ? 0 : MOTION_DUR.micro,
                         ease: MOTION_EASE.out,
                       }}
-                      className="block h-full w-full origin-left rounded-full bg-[var(--accent-fill)]"
+                      className="block h-full w-full origin-left bg-[var(--accent-fill)]"
                     />
                   )}
                 </span>
@@ -650,13 +667,14 @@ export function HeroProductDeckCaption({
             playClick();
             onTogglePause();
           }}
-          className="inline-flex min-h-11 min-w-11 cursor-pointer items-center justify-center rounded-[var(--radius-sm)] border-0 bg-transparent p-0 text-[var(--ink-secondary)] transition-[background-color,color,transform] duration-[var(--dur-micro)] ease-[var(--ease-out)] hover:bg-[var(--surface-subtle)] hover:text-[var(--ink-primary)] active:scale-[0.98] lg:min-h-8 lg:min-w-8"
+          className="inline-flex min-h-11 shrink-0 cursor-pointer items-center gap-1 rounded-[var(--radius-sm)] border-0 bg-transparent px-2 font-[family-name:var(--font-sans)] text-xs font-medium text-[var(--ink-secondary)] transition-[background-color,color,transform] duration-[var(--dur-micro)] ease-[var(--ease-out)] hover:bg-[var(--surface-subtle)] hover:text-[var(--ink-primary)] active:scale-[0.98] lg:min-h-8"
         >
           {isPaused ? (
-            <Play size={16} strokeWidth={1.75} aria-hidden="true" />
+            <Play size={14} strokeWidth={1.75} aria-hidden="true" />
           ) : (
-            <Pause size={16} strokeWidth={1.75} aria-hidden="true" />
+            <Pause size={14} strokeWidth={1.75} aria-hidden="true" />
           )}
+          <span>{isPaused ? 'Play' : 'Pausa'}</span>
         </button>
       </div>
     </div>
