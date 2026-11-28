@@ -2,6 +2,7 @@ import type { Metadata } from 'next';
 import Link from 'next/link';
 import { ArrowLeft, ArrowRight, ArrowUpRight, ChevronRight } from 'lucide-react';
 import projectsData from '@/data/projects.json';
+import { personRef, WEBSITE_ID } from '@/lib/schemas';
 import { canonical, pageMetadata, SITE_URL } from '@/lib/site';
 import { JsonLd } from '@/components/json-ld';
 import { PageViewTransition } from '@/components/motion/page-view-transition';
@@ -39,6 +40,7 @@ const collectionSchema = {
     'Índice de productos web, apps nativas para macOS, software de escritorio y prototipos construidos por Nicolás Jiménez (dotfn).',
   url: canonical('/proyectos'),
   inLanguage: 'es-AR',
+  isPartOf: { '@id': WEBSITE_ID },
   mainEntity: {
     '@type': 'ItemList',
     name: 'Proyectos de Nicolás Jiménez (dotfn)',
@@ -49,17 +51,12 @@ const collectionSchema = {
       name: project.name,
       url: canonical(`/proyectos/${project.id}`),
       item: {
-        '@type': project.caseStudy?.schemaType ?? 'CreativeWork',
+        '@type': 'CreativeWork',
         name: project.name,
         description: project.description,
         url: canonical(`/proyectos/${project.id}`),
-        ...(project.image ? { image: canonical(project.image) } : {}),
-        creator: {
-          '@type': 'Person',
-          name: 'Nicolás Jiménez',
-          alternateName: 'dotfn',
-          url: SITE_URL,
-        },
+        image: canonical(`/proyectos/${project.id}/opengraph-image`),
+        creator: personRef,
       },
     })),
   },

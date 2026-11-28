@@ -19,16 +19,16 @@ export default function PebaCoursePage() {
       <Link
         href="/"
         aria-label="dotfn.dev"
-        className="mb-6 inline-flex min-h-11 items-center gap-2 font-[family-name:var(--font-display)] text-base font-extrabold tracking-[-0.02em] text-[var(--ink-primary)] no-underline"
+        className="mb-6 inline-flex min-h-11 items-center gap-2 font-[family-name:var(--font-display)] text-lg font-extrabold tracking-[-0.02em] text-[var(--ink-primary)] no-underline transition-opacity duration-[var(--dur-micro)] hover:opacity-80"
       >
-        <span className="inline-block h-2.5 w-2.5 rounded-full bg-[var(--accent-fill)]" aria-hidden="true" />
+        <span className="inline-block h-3 w-3 rounded-full bg-[var(--accent-fill)]" aria-hidden="true" />
         <span>fn</span>
       </Link>
 
       <main className="relative w-full max-w-[460px] overflow-hidden rounded-[var(--radius-lg)] border border-[var(--border-subtle)] bg-[var(--surface-raised)] p-6 sm:p-8">
         <div
           aria-hidden="true"
-          className="absolute inset-x-0 top-0 grid h-1.5 grid-cols-3"
+          className="absolute inset-x-0 top-0 grid h-1 grid-cols-3"
         >
           <span className="bg-[oklch(0.67_0.13_180)]" />
           <span className="bg-[oklch(0.84_0.16_88)]" />
@@ -55,7 +55,7 @@ export default function PebaCoursePage() {
         </div>
 
         <div className="inline-flex items-center gap-2 font-[family-name:var(--font-mono)] text-xs font-semibold uppercase tracking-[0.08em] text-[var(--accent-ink)]">
-          <Video size={15} aria-hidden="true" />
+          <Video size={16} strokeWidth={1.75} aria-hidden="true" />
           <span>Curso virtual · PEBa</span>
         </div>
 
@@ -109,19 +109,19 @@ export default function PebaCoursePage() {
             href="https://meet.google.com/tpq-wpih-ptr"
             target="_blank"
             rel="noopener noreferrer"
-            className="inline-flex min-h-12 items-center justify-center gap-2 rounded-[var(--radius-md)] bg-[var(--accent-fill)] px-4 py-3 font-[family-name:var(--font-display)] text-sm font-bold text-[var(--accent-on-fill)] no-underline transition-[background-color,transform] duration-[var(--dur-fast)] hover:bg-[var(--accent-fill-hov)] active:scale-[0.98]"
+            className="inline-flex min-h-12 items-center justify-center gap-2 rounded-[var(--radius-md)] bg-[var(--accent-fill)] px-4 py-3 font-[family-name:var(--font-sans)] text-sm font-semibold text-[var(--accent-on-fill)] no-underline transition-[background-color,transform] duration-[var(--dur-micro)] hover:bg-[var(--accent-fill-hov)] active:scale-[0.98]"
           >
             <span>1ra hora</span>
-            <ArrowRight size={15} aria-hidden="true" />
+            <ArrowRight size={16} strokeWidth={1.75} aria-hidden="true" />
           </a>
           <a
             href="https://meet.google.com/gmh-enom-fes"
             target="_blank"
             rel="noopener noreferrer"
-            className="inline-flex min-h-12 items-center justify-center gap-2 rounded-[var(--radius-md)] bg-[var(--accent-fill)] px-4 py-3 font-[family-name:var(--font-display)] text-sm font-bold text-[var(--accent-on-fill)] no-underline transition-[background-color,transform] duration-[var(--dur-fast)] hover:bg-[var(--accent-fill-hov)] active:scale-[0.98]"
+            className="inline-flex min-h-12 items-center justify-center gap-2 rounded-[var(--radius-md)] bg-[var(--accent-fill)] px-4 py-3 font-[family-name:var(--font-sans)] text-sm font-semibold text-[var(--accent-on-fill)] no-underline transition-[background-color,transform] duration-[var(--dur-micro)] hover:bg-[var(--accent-fill-hov)] active:scale-[0.98]"
           >
             <span>2da hora</span>
-            <ArrowRight size={15} aria-hidden="true" />
+            <ArrowRight size={16} strokeWidth={1.75} aria-hidden="true" />
           </a>
         </div>
 
@@ -129,10 +129,10 @@ export default function PebaCoursePage() {
           href="https://chat.whatsapp.com/KvNbNNaMWJj6xX0AypuhQY?s=cl&p=i&mlu=4"
           target="_blank"
           rel="noopener noreferrer"
-          className="mt-3 inline-flex min-h-12 w-full items-center justify-center gap-2 rounded-[var(--radius-md)] border border-[var(--border-control)] bg-[var(--surface-subtle)] px-4 py-3 font-[family-name:var(--font-display)] text-sm font-bold text-[var(--ink-primary)] no-underline transition-[border-color,color,transform] duration-[var(--dur-fast)] hover:border-[var(--accent-ink)] hover:text-[var(--accent-ink)] active:scale-[0.98]"
+          className="mt-3 inline-flex min-h-12 w-full items-center justify-center gap-2 rounded-[var(--radius-md)] border border-[var(--border-control)] bg-[var(--surface-subtle)] px-4 py-3 font-[family-name:var(--font-sans)] text-sm font-semibold text-[var(--ink-primary)] no-underline transition-[border-color,color,transform] duration-[var(--dur-micro)] hover:border-[var(--accent-ink)] hover:text-[var(--accent-ink)] active:scale-[0.98]"
         >
           <span>Grupo de WhatsApp</span>
-          <ArrowRight size={15} aria-hidden="true" />
+          <ArrowRight size={16} strokeWidth={1.75} aria-hidden="true" />
         </a>
 
         <p className="mt-4 text-center text-xs text-[var(--ink-muted)]">

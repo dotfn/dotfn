@@ -1,5 +1,6 @@
 import { ImageResponse } from 'next/og';
 import projectsData from '@/data/projects.json';
+import { getOgFonts, readPublicImageDataUri } from '@/lib/og-fonts';
 import type { ProjectItem } from '@/components/ui/project-card';
 
 export const alt = 'Caso de estudio · dotfn.dev';
@@ -26,11 +27,14 @@ export default async function ProjectOpenGraphImage({
   const project =
     PUBLISHED_PROJECTS.find((item) => item.id === slug) ?? PUBLISHED_PROJECTS[0];
 
+  const fonts = getOgFonts();
   const isWarm = project.id === 'bondimdp' || project.id === 'hackathon-cursor-mdp';
   const badgeBg = isWarm ? '#302516' : '#163024';
   const badgeBorder = isWarm ? '#7d5b2c' : '#2c7a57';
   const badgeInk = isWarm ? '#f0be6a' : '#5ae0a0';
-  const stackTags = (project.stack ?? project.tech).slice(0, 4);
+  const stackTags = (project.stack ?? project.tech).slice(0, 3);
+  const titleFontSize = project.name.length > 15 ? '46px' : '54px';
+  const screenshotUri = project.image ? readPublicImageDataUri(project.image) : null;
 
   return new ImageResponse(
     (
@@ -43,9 +47,8 @@ export default async function ProjectOpenGraphImage({
           justifyContent: 'space-between',
           backgroundColor: '#14120f',
           color: '#f3f1ec',
-          padding: '56px 64px',
-          fontFamily:
-            'system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif',
+          padding: '44px 56px',
+          fontFamily: 'Inter',
           position: 'relative',
         }}
       >
@@ -75,6 +78,7 @@ export default async function ProjectOpenGraphImage({
             />
             <span
               style={{
+                fontFamily: 'Bricolage Grotesque',
                 fontSize: '32px',
                 fontWeight: 800,
                 letterSpacing: '-0.04em',
@@ -89,12 +93,13 @@ export default async function ProjectOpenGraphImage({
             style={{
               display: 'flex',
               alignItems: 'center',
-              gap: '12px',
-              padding: '10px 18px',
+              gap: '10px',
+              padding: '8px 18px',
               borderRadius: '999px',
               backgroundColor: '#1e1b17',
               border: '1px solid #35312c',
-              fontSize: '20px',
+              fontSize: '18px',
+              fontWeight: 600,
               color: '#b8b2a8',
             }}
           >
@@ -104,122 +109,216 @@ export default async function ProjectOpenGraphImage({
           </div>
         </div>
 
-        {/* Center editorial focus */}
+        {/* Center 2-column composition */}
         <div
           style={{
             display: 'flex',
-            flexDirection: 'column',
-            gap: '22px',
-            maxWidth: '980px',
+            flexDirection: 'row',
+            alignItems: 'center',
+            justifyContent: 'space-between',
+            gap: '40px',
+            width: '100%',
           }}
         >
-          <div style={{ display: 'flex' }}>
+          {/* Left editorial column */}
+          <div
+            style={{
+              display: 'flex',
+              flexDirection: 'column',
+              gap: '18px',
+              width: '540px',
+            }}
+          >
+            <div style={{ display: 'flex' }}>
+              <div
+                style={{
+                  display: 'flex',
+                  alignItems: 'center',
+                  padding: '7px 16px',
+                  borderRadius: '999px',
+                  backgroundColor: badgeBg,
+                  border: `1px solid ${badgeBorder}`,
+                  color: badgeInk,
+                  fontSize: '19px',
+                  fontWeight: 600,
+                }}
+              >
+                {project.highlight}
+              </div>
+            </div>
+
             <div
               style={{
-                display: 'flex',
-                alignItems: 'center',
-                padding: '8px 18px',
-                borderRadius: '999px',
-                backgroundColor: badgeBg,
-                border: `1px solid ${badgeBorder}`,
-                color: badgeInk,
+                fontFamily: 'Bricolage Grotesque',
+                fontSize: titleFontSize,
+                fontWeight: 800,
+                lineHeight: 1.04,
+                letterSpacing: '-0.04em',
+                color: '#f3f1ec',
+              }}
+            >
+              {project.name}
+            </div>
+
+            <div
+              style={{
                 fontSize: '22px',
-                fontWeight: 600,
+                lineHeight: 1.42,
+                color: '#c2bcb2',
               }}
             >
-              {project.highlight}
+              {project.description}
             </div>
+
+            {project.stats && project.stats.length > 0 ? (
+              <div
+                style={{
+                  display: 'flex',
+                  alignItems: 'center',
+                  gap: '24px',
+                  marginTop: '6px',
+                }}
+              >
+                {project.stats.slice(0, 2).map((stat) => (
+                  <div
+                    key={stat.label}
+                    style={{
+                      display: 'flex',
+                      alignItems: 'baseline',
+                      gap: '8px',
+                    }}
+                  >
+                    <span
+                      style={{
+                        fontFamily: 'Bricolage Grotesque',
+                        fontSize: '28px',
+                        fontWeight: 800,
+                        color: '#5ae0a0',
+                      }}
+                    >
+                      {stat.value}
+                    </span>
+                    <span
+                      style={{
+                        fontSize: '18px',
+                        color: '#9c968c',
+                      }}
+                    >
+                      {stat.label}
+                    </span>
+                  </div>
+                ))}
+              </div>
+            ) : (
+              <div
+                style={{
+                  display: 'flex',
+                  alignItems: 'center',
+                  gap: '10px',
+                  marginTop: '6px',
+                }}
+              >
+                {stackTags.map((tool) => (
+                  <div
+                    key={tool}
+                    style={{
+                      display: 'flex',
+                      padding: '7px 13px',
+                      borderRadius: '8px',
+                      backgroundColor: '#1e1b17',
+                      border: '1px solid #35312c',
+                      color: '#d4cec4',
+                      fontSize: '17px',
+                      fontWeight: 600,
+                    }}
+                  >
+                    {tool}
+                  </div>
+                ))}
+              </div>
+            )}
           </div>
 
+          {/* Right visual frame (508 x 332 concentric 20/12 card) */}
           <div
             style={{
-              fontSize: '68px',
-              fontWeight: 800,
-              lineHeight: 1.04,
-              letterSpacing: '-0.04em',
-              color: '#f3f1ec',
+              display: 'flex',
+              width: '508px',
+              height: '332px',
+              borderRadius: '20px',
+              padding: '10px',
+              backgroundColor: '#1e1b17',
+              border: '1px solid #35312c',
             }}
           >
-            {project.name}
-          </div>
-
-          <div
-            style={{
-              fontSize: '28px',
-              lineHeight: 1.4,
-              color: '#c2bcb2',
-            }}
-          >
-            {project.description}
-          </div>
-
-          {/* Stats or Stack row */}
-          {project.stats && project.stats.length > 0 ? (
-            <div
-              style={{
-                display: 'flex',
-                alignItems: 'center',
-                gap: '32px',
-                marginTop: '8px',
-              }}
-            >
-              {project.stats.map((stat) => (
+            {screenshotUri ? (
+              <img
+                src={screenshotUri}
+                alt={project.name}
+                width={488}
+                height={312}
+                style={{
+                  width: '100%',
+                  height: '100%',
+                  objectFit: 'cover',
+                  borderRadius: '12px',
+                }}
+              />
+            ) : (
+              <div
+                style={{
+                  display: 'flex',
+                  flexDirection: 'column',
+                  justifyContent: 'space-between',
+                  width: '100%',
+                  height: '100%',
+                  borderRadius: '12px',
+                  backgroundColor: '#261e13',
+                  border: '1px solid #634823',
+                  padding: '28px 32px',
+                }}
+              >
+                <span
+                  style={{
+                    fontSize: '16px',
+                    fontWeight: 600,
+                    color: '#e5b970',
+                  }}
+                >
+                  MAR DEL PLATA · EQUIPO DE 4
+                </span>
                 <div
-                  key={stat.label}
                   style={{
                     display: 'flex',
-                    alignItems: 'baseline',
-                    gap: '8px',
+                    flexDirection: 'column',
+                    gap: '10px',
                   }}
                 >
                   <span
                     style={{
-                      fontSize: '30px',
+                      fontFamily: 'Bricolage Grotesque',
+                      fontSize: '88px',
                       fontWeight: 800,
-                      color: '#5ae0a0',
+                      lineHeight: 0.96,
+                      letterSpacing: '-0.04em',
+                      color: '#f0be6a',
                     }}
                   >
-                    {stat.value}
+                    &lt;6h
                   </span>
                   <span
                     style={{
-                      fontSize: '20px',
-                      color: '#9c968c',
+                      fontSize: '19px',
+                      lineHeight: 1.38,
+                      color: '#e5d4b7',
                     }}
                   >
-                    {stat.label}
+                    De problema real en agroindustria a demo funcional con agentes IA.
                   </span>
                 </div>
-              ))}
-            </div>
-          ) : (
-            <div
-              style={{
-                display: 'flex',
-                alignItems: 'center',
-                gap: '12px',
-                marginTop: '8px',
-              }}
-            >
-              {stackTags.map((tool) => (
-                <div
-                  key={tool}
-                  style={{
-                    display: 'flex',
-                    padding: '8px 14px',
-                    borderRadius: '8px',
-                    backgroundColor: '#1e1b17',
-                    border: '1px solid #35312c',
-                    color: '#d4cec4',
-                    fontSize: '18px',
-                    fontWeight: 500,
-                  }}
-                >
-                  {tool}
-                </div>
-              ))}
-            </div>
-          )}
+              </div>
+            )}
+          </div>
         </div>
 
         {/* Bottom footer bar */}
@@ -229,12 +328,12 @@ export default async function ProjectOpenGraphImage({
             alignItems: 'center',
             justifyContent: 'space-between',
             borderTop: '1px solid #2b2722',
-            paddingTop: '24px',
-            fontSize: '20px',
+            paddingTop: '18px',
+            fontSize: '19px',
             color: '#9c968c',
           }}
         >
-          <span>Nicolás Jiménez · Full Stack Engineer</span>
+          <span>Nicolás Jiménez · Mar del Plata</span>
           <span style={{ color: '#5ae0a0', fontWeight: 600 }}>
             {`dotfn.dev/proyectos/${project.id}`}
           </span>
@@ -243,6 +342,7 @@ export default async function ProjectOpenGraphImage({
     ),
     {
       ...size,
+      fonts,
     },
   );
 }

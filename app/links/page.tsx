@@ -15,6 +15,7 @@ export const metadata: Metadata = pageMetadata({
     'Encontrá todos los enlaces de Nicolás Jiménez (@dotfn): LinkedIn, proyectos publicados, GitHub, X y CV.',
   path: '/links',
   ogType: 'profile',
+  robots: { index: false, follow: true },
 });
 
 export default function LinksPage() {

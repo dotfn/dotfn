@@ -12,58 +12,58 @@ export function CVHeader() {
 
       <ul className="mt-4 flex flex-wrap gap-x-4 gap-y-1 font-[family-name:var(--font-mono)] text-xs text-[var(--ink-muted)]">
         <li className="inline-flex min-h-11 items-center gap-2 lg:min-h-7">
-          <MapPin size={13} aria-hidden="true" />
+          <MapPin size={14} strokeWidth={1.75} aria-hidden="true" />
           <span>{cvData.location}</span>
         </li>
         <li className="inline-flex items-center gap-2">
-          <Mail size={13} aria-hidden="true" />
+          <Mail size={14} strokeWidth={1.75} aria-hidden="true" />
           <a
             href={`mailto:${cvData.email}`}
-            className="inline-flex min-h-11 items-center text-[var(--ink-secondary)] underline decoration-[var(--border-strong)] underline-offset-4 hover:text-[var(--accent-ink)] hover:decoration-[var(--accent-ink)] lg:min-h-7"
+            className="inline-flex min-h-11 items-center text-[var(--ink-secondary)] underline decoration-[var(--border-strong)] underline-offset-4 transition-colors duration-[var(--dur-micro)] ease-[var(--ease-out)] hover:text-[var(--accent-ink)] hover:decoration-[var(--accent-ink)] lg:min-h-7"
           >
             {cvData.email}
           </a>
         </li>
         <li className="inline-flex items-center gap-2">
-          <LinkedInIcon size={13} aria-hidden="true" />
+          <LinkedInIcon size={14} aria-hidden="true" />
           <a
             href={cvData.linkedin}
             target="_blank"
             rel="noopener noreferrer"
-            className="inline-flex min-h-11 items-center text-[var(--ink-secondary)] underline decoration-[var(--border-strong)] underline-offset-4 hover:text-[var(--accent-ink)] hover:decoration-[var(--accent-ink)] lg:min-h-7"
+            className="inline-flex min-h-11 items-center text-[var(--ink-secondary)] underline decoration-[var(--border-strong)] underline-offset-4 transition-colors duration-[var(--dur-micro)] ease-[var(--ease-out)] hover:text-[var(--accent-ink)] hover:decoration-[var(--accent-ink)] lg:min-h-7"
           >
             linkedin.com/in/dotfn
           </a>
         </li>
         <li className="inline-flex items-center gap-2">
-          <GithubIcon size={13} aria-hidden="true" />
+          <GithubIcon size={14} aria-hidden="true" />
           <a
             href={cvData.github}
             target="_blank"
             rel="noopener noreferrer"
-            className="inline-flex min-h-11 items-center text-[var(--ink-secondary)] underline decoration-[var(--border-strong)] underline-offset-4 hover:text-[var(--accent-ink)] hover:decoration-[var(--accent-ink)] lg:min-h-7"
+            className="inline-flex min-h-11 items-center text-[var(--ink-secondary)] underline decoration-[var(--border-strong)] underline-offset-4 transition-colors duration-[var(--dur-micro)] ease-[var(--ease-out)] hover:text-[var(--accent-ink)] hover:decoration-[var(--accent-ink)] lg:min-h-7"
           >
             github.com/dotfn
           </a>
         </li>
         <li className="inline-flex items-center gap-2">
-          <XIcon size={13} aria-hidden="true" />
+          <XIcon size={14} aria-hidden="true" />
           <a
             href={cvData.x}
             target="_blank"
             rel="noopener noreferrer"
-            className="inline-flex min-h-11 items-center text-[var(--ink-secondary)] underline decoration-[var(--border-strong)] underline-offset-4 hover:text-[var(--accent-ink)] hover:decoration-[var(--accent-ink)] lg:min-h-7"
+            className="inline-flex min-h-11 items-center text-[var(--ink-secondary)] underline decoration-[var(--border-strong)] underline-offset-4 transition-colors duration-[var(--dur-micro)] ease-[var(--ease-out)] hover:text-[var(--accent-ink)] hover:decoration-[var(--accent-ink)] lg:min-h-7"
           >
             x.com/dotfn_
           </a>
         </li>
         <li className="inline-flex items-center gap-2">
-          <Globe size={13} aria-hidden="true" />
+          <Globe size={14} strokeWidth={1.75} aria-hidden="true" />
           <a
             href={cvData.website}
             target="_blank"
             rel="noopener noreferrer"
-            className="inline-flex min-h-11 items-center text-[var(--ink-secondary)] underline decoration-[var(--border-strong)] underline-offset-4 hover:text-[var(--accent-ink)] hover:decoration-[var(--accent-ink)] lg:min-h-7"
+            className="inline-flex min-h-11 items-center text-[var(--ink-secondary)] underline decoration-[var(--border-strong)] underline-offset-4 transition-colors duration-[var(--dur-micro)] ease-[var(--ease-out)] hover:text-[var(--accent-ink)] hover:decoration-[var(--accent-ink)] lg:min-h-7"
           >
             dotfn.dev
           </a>

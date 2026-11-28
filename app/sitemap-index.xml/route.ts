@@ -1,3 +1,4 @@
+import { SITE_LASTMOD } from '@/lib/lastmod';
 import { SITE_URL } from '@/lib/site';
 
 export const dynamic = 'force-static';
@@ -7,6 +8,7 @@ export function GET() {
 <sitemapindex xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
   <sitemap>
     <loc>${SITE_URL}/sitemap-0.xml</loc>
+    <lastmod>${SITE_LASTMOD}</lastmod>
   </sitemap>
 </sitemapindex>`;
 

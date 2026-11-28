@@ -1,8 +1,13 @@
 import cvData from '@/data/cv.json';
+import { getRouteLastmod } from './lastmod';
 import { PUBLISHED_PROJECTS } from './routes';
 import { PUBLIC_CITY, SITE_NAME, SITE_URL } from './site';
 
 type JsonLd = Record<string, unknown>;
+
+export const PERSON_ID = `${SITE_URL}/#person`;
+export const WEBSITE_ID = `${SITE_URL}/#website`;
+export const personRef = { '@id': PERSON_ID } as const;
 
 const postalAddress = {
   '@type': 'PostalAddress',
@@ -17,6 +22,7 @@ const alumniOf = Array.from(new Set(cvData.education.map((edu) => edu.school))).
 
 const person = {
   '@type': 'Person',
+  '@id': PERSON_ID,
   name: 'Nicolás Jiménez',
   alternateName: 'dotfn',
   url: SITE_URL,
@@ -38,16 +44,13 @@ export const personSchema: JsonLd = {
 export const websiteSchema: JsonLd = {
   '@context': 'https://schema.org',
   '@type': 'WebSite',
+  '@id': WEBSITE_ID,
   name: SITE_NAME,
   alternateName: 'dotfn.dev',
   url: SITE_URL,
   inLanguage: 'es-AR',
-  author: {
-    '@type': 'Person',
-    name: 'Nicolás Jiménez',
-    alternateName: 'dotfn',
-    url: SITE_URL,
-  },
+  author: personRef,
+  publisher: personRef,
 };
 
 export const projectsItemListSchema: JsonLd = {
@@ -66,25 +69,46 @@ export const projectsItemListSchema: JsonLd = {
       name: project.name,
       description: project.description,
       url: `${SITE_URL}/proyectos/${project.id}`,
-      ...('image' in project && project.image ? { image: `${SITE_URL}${project.image}` } : {}),
-      creator: {
-        '@type': 'Person',
-        name: 'Nicolás Jiménez',
-        url: SITE_URL,
-      },
+      image: `${SITE_URL}/proyectos/${project.id}/opengraph-image`,
+      creator: personRef,
     },
   })),
 };
 
 export const bondiMDPSchema: JsonLd = {
   '@context': 'https://schema.org',
-  '@type': 'SoftwareApplication',
+  '@type': 'Article',
+  headline: 'BondiMDP: arribos en vivo para 21.000 personas',
   name: 'BondiMDP',
-  url: 'https://bondimdp.com.ar',
-  applicationCategory: 'TravelApplication',
-  operatingSystem: 'All',
   description:
-    'Plataforma digital para mejorar la experiencia del transporte público en Mar del Plata mediante información de arribos en tiempo real.',
+    'Caso de estudio de BondiMDP: plataforma digital para mejorar la experiencia del transporte público en Mar del Plata mediante información de arribos en tiempo real.',
+  url: `${SITE_URL}/proyectos/bondimdp`,
+  mainEntityOfPage: {
+    '@type': 'WebPage',
+    '@id': `${SITE_URL}/proyectos/bondimdp`,
+  },
+  image: `${SITE_URL}/proyectos/bondimdp/opengraph-image`,
+  inLanguage: 'es-AR',
+  datePublished: '2026-01-15T12:00:00-03:00',
+  dateModified: getRouteLastmod('/proyectos/bondimdp'),
+  author: personRef,
+  publisher: personRef,
+  isPartOf: { '@id': WEBSITE_ID },
+  about: {
+    '@type': 'SoftwareApplication',
+    name: 'BondiMDP',
+    url: 'https://bondimdp.com.ar',
+    applicationCategory: 'TravelApplication',
+    operatingSystem: 'Web, iOS, Android',
+    description:
+      'Plataforma digital para mejorar la experiencia del transporte público en Mar del Plata mediante información de arribos en tiempo real.',
+    author: personRef,
+    offers: {
+      '@type': 'Offer',
+      price: '0',
+      priceCurrency: 'ARS',
+    },
+  },
 };
 
 export const howHeWorksSchema: JsonLd = {
@@ -144,6 +168,7 @@ export const aboutSchema: JsonLd = {
   '@type': 'ProfilePage',
   url: `${SITE_URL}/about`,
   name: 'Sobre Nicolás Jiménez (dotfn)',
+  isPartOf: { '@id': WEBSITE_ID },
   mainEntity: {
     ...person,
     image: `${SITE_URL}/contact-profile.jpg`,
@@ -164,8 +189,10 @@ export const contactSchema: JsonLd = {
   '@context': 'https://schema.org',
   '@type': 'ContactPage',
   url: `${SITE_URL}/contact`,
+  isPartOf: { '@id': WEBSITE_ID },
   mainEntity: {
     '@type': 'Person',
+    '@id': PERSON_ID,
     name: 'Nicolás Jiménez',
     alternateName: 'dotfn',
     email: 'dotfn.contact@gmail.com',
@@ -178,8 +205,10 @@ export const cvSchema: JsonLd = {
   '@context': 'https://schema.org',
   '@type': 'ProfilePage',
   url: `${SITE_URL}/cv`,
+  isPartOf: { '@id': WEBSITE_ID },
   mainEntity: {
     '@type': 'Person',
+    '@id': PERSON_ID,
     name: cvData.name,
     alternateName: 'dotfn',
     url: SITE_URL,
@@ -200,6 +229,7 @@ export const linksSchema: JsonLd = {
   '@type': 'ProfilePage',
   url: `${SITE_URL}/links`,
   name: 'Links de Nicolás Jiménez (@dotfn)',
+  isPartOf: { '@id': WEBSITE_ID },
   mainEntity: {
     ...person,
     image: `${SITE_URL}/contact-profile.jpg`,

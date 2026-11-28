@@ -1,13 +1,13 @@
+import { getRouteLastmod } from '@/lib/lastmod';
 import { INDEXABLE_ROUTES } from '@/lib/routes';
 import { SITE_URL } from '@/lib/site';
 
 export const dynamic = 'force-static';
 
 export function GET() {
-  const lastmod = new Date().toISOString().slice(0, 10);
-
   const urls = INDEXABLE_ROUTES.map((route) => {
     const loc = new URL(route.path, SITE_URL).toString();
+    const lastmod = getRouteLastmod(route.path);
     const lines = [`    <loc>${loc}</loc>`, `    <lastmod>${lastmod}</lastmod>`];
     if (route.changefreq) {
       lines.push(`    <changefreq>${route.changefreq}</changefreq>`);

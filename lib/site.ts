@@ -4,9 +4,10 @@ export const SITE_URL = 'https://dotfn.dev';
 export const SITE_NAME = 'dotfn';
 export const PUBLIC_CITY = 'Mar del Plata';
 export const PUBLIC_LOCATION = 'Mar del Plata, Argentina'; // TODO(nicolas): confirmar ciudad pública (Mar del Plata vs Buenos Aires)
-export const DEFAULT_OG_IMAGE = '/og-image.jpg';
+// TODO(nicolas): confirmar método de verificación de Google Search Console (DNS vs meta google-site-verification)
+export const DEFAULT_OG_IMAGE = '/opengraph-image';
 export const OG_IMAGE_ALT =
-  'Nicolás Jiménez (dotfn) · Full Stack Engineer con mentalidad Forward Deployed y co-creador de BondiMDP';
+  'Nicolás Jiménez (dotfn) · Diseño, código e IA de punta a punta · Full Stack con mentalidad Forward Deployed';
 
 /** Build the canonical URL for a path on dotfn.dev. */
 export function canonical(path = '/') {
@@ -21,6 +22,7 @@ interface PageMetadataOptions {
   ogImage?: string;
   ogAlt?: string;
   noIndex?: boolean;
+  robots?: Metadata['robots'];
 }
 
 /** Shared metadata: canonical, hreflang, Open Graph, Twitter and robots. */
@@ -32,9 +34,11 @@ export function pageMetadata({
   ogImage = DEFAULT_OG_IMAGE,
   ogAlt = OG_IMAGE_ALT,
   noIndex = false,
+  robots,
 }: PageMetadataOptions): Metadata {
   const url = canonical(path);
   const image = canonical(ogImage);
+  const resolvedRobots = robots ?? (noIndex ? { index: false, follow: false } : undefined);
 
   return {
     title: { absolute: title },
@@ -43,7 +47,7 @@ export function pageMetadata({
       canonical: url,
       languages: { es: url, 'x-default': url },
     },
-    robots: noIndex ? { index: false, follow: false } : undefined,
+    robots: resolvedRobots,
     openGraph: {
       type: ogType,
       url,

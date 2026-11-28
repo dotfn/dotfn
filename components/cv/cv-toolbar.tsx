@@ -193,12 +193,13 @@ export function CVToolbar() {
           title="Volver al Inicio"
           className="shrink-0"
         >
-          <ArrowLeft size={16} aria-hidden="true" />
+          <ArrowLeft size={16} strokeWidth={1.75} aria-hidden="true" />
         </Button>
 
         <div className="relative flex flex-1 items-center">
           <Search
             size={16}
+            strokeWidth={1.75}
             className="pointer-events-none absolute left-3 text-[var(--ink-muted)]"
             aria-hidden="true"
           />
@@ -212,7 +213,7 @@ export function CVToolbar() {
             placeholder="Buscar en el CV…"
             autoComplete="off"
             enterKeyHint="search"
-            className={`min-h-11 w-full rounded-[var(--radius-sm)] border border-[var(--border-control)] bg-[var(--surface-raised)] py-2 pl-10 text-base text-[var(--ink-primary)] placeholder:text-[var(--ink-muted)] focus:border-[var(--accent-ink)] lg:min-h-9 lg:text-sm ${hasQuery ? 'pr-20' : 'pr-3'}`}
+            className={`min-h-11 w-full rounded-[var(--radius-sm)] border border-[var(--border-control)] bg-[var(--surface-raised)] py-2 pl-10 text-base text-[var(--ink-primary)] placeholder:text-[var(--ink-muted)] transition-colors duration-[var(--dur-micro)] ease-[var(--ease-out)] focus:border-[var(--accent-ink)] lg:min-h-9 lg:text-sm ${hasQuery ? 'pr-20' : 'pr-3'}`}
           />
           {count ? (
             <span
@@ -231,7 +232,7 @@ export function CVToolbar() {
               aria-label="Limpiar búsqueda"
               className="absolute right-1 min-h-9 min-w-9 rounded-[var(--radius-xs)] text-[var(--ink-muted)] hover:bg-transparent hover:text-[var(--ink-primary)]"
             >
-              <X size={15} aria-hidden="true" />
+              <X size={16} strokeWidth={1.75} aria-hidden="true" />
             </Button>
           ) : null}
         </div>
@@ -245,7 +246,7 @@ export function CVToolbar() {
             aria-label="Resultado anterior"
             title="Anterior"
           >
-            <ChevronUp size={16} aria-hidden="true" />
+            <ChevronUp size={16} strokeWidth={1.75} aria-hidden="true" />
           </Button>
           <Button
             variant="secondary"
@@ -255,7 +256,7 @@ export function CVToolbar() {
             aria-label="Resultado siguiente"
             title="Siguiente"
           >
-            <ChevronDown size={16} aria-hidden="true" />
+            <ChevronDown size={16} strokeWidth={1.75} aria-hidden="true" />
           </Button>
         </div>
 
@@ -267,7 +268,7 @@ export function CVToolbar() {
           aria-label="Imprimir o guardar como PDF"
           className="min-w-11 shrink-0 rounded-[var(--radius-sm)] sm:min-w-0"
         >
-          <Printer size={16} aria-hidden="true" />
+          <Printer size={16} strokeWidth={1.75} aria-hidden="true" />
           <span className="hidden sm:inline">PDF</span>
         </Button>
 
@@ -280,7 +281,7 @@ export function CVToolbar() {
           aria-live="polite"
           className="min-w-11 shrink-0 rounded-[var(--radius-sm)] sm:min-w-0"
         >
-          <Share2 size={16} aria-hidden="true" />
+          <Share2 size={16} strokeWidth={1.75} aria-hidden="true" />
           <span className="hidden sm:inline">{copied ? '¡Copiado!' : 'Compartir'}</span>
         </Button>
 

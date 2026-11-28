@@ -4,6 +4,8 @@ import Link from 'next/link';
 import { notFound } from 'next/navigation';
 import { ArrowLeft, ArrowRight, ArrowUpRight, ChevronRight } from 'lucide-react';
 import projectsData from '@/data/projects.json';
+import { getRouteLastmod } from '@/lib/lastmod';
+import { personRef, WEBSITE_ID } from '@/lib/schemas';
 import { canonical, pageMetadata, PUBLIC_CITY, SITE_URL } from '@/lib/site';
 import { GithubIcon } from '@/components/icons';
 import { JsonLd } from '@/components/json-ld';
@@ -17,6 +19,54 @@ import { ProjectCard, type ProjectItem } from '@/components/ui/project-card';
 const PUBLISHED_PROJECTS = (projectsData as ProjectItem[]).filter(
   (project) => !project.archive && project.caseStudy,
 );
+
+const PROJECT_PUBLISHED_ISO: Record<string, string> = {
+  bondimdp: '2026-01-15T12:00:00-03:00',
+  'dotfn-macroblank': '2026-02-10T12:00:00-03:00',
+  dotphin: '2026-03-01T12:00:00-03:00',
+  'lumus-control': '2025-10-15T12:00:00-03:00',
+  brewmenu: '2025-08-15T12:00:00-03:00',
+  'hackathon-cursor-mdp': '2026-03-15T12:00:00-03:00',
+};
+
+interface GalleryShot {
+  src: string;
+  alt: string;
+  caption: string;
+  width: number;
+  height: number;
+}
+
+// TODO(nicolas): sumar capturas en uso de BondiMDP, macroblank y hackathon
+const IN_USE_GALLERY: Record<string, readonly GalleryShot[]> = {
+  dotphin: [
+    {
+      src: '/assets/dotphin-app.png',
+      alt: 'Interfaz de dotphin en macOS con paneles divididos, estado de Git y terminal integrada',
+      caption: 'Paneles divididos en macOS con terminal SwiftTerm sincronizada al directorio activo.',
+      width: 2560,
+      height: 1638,
+    },
+  ],
+  'lumus-control': [
+    {
+      src: '/assets/lumus-control-demo.png',
+      alt: 'Vista en uso de lumus-control mostrando la escena 3D de la habitación y controles de lámparas WiZ',
+      caption: 'Escena 3D interactiva en Three.js para controlar cada luminaria WiZ por UDP en red local.',
+      width: 3378,
+      height: 1966,
+    },
+  ],
+  brewmenu: [
+    {
+      src: '/assets/brewmenu.png',
+      alt: 'Popover nativo de brewmenu en la barra de menú de macOS listando fórmulas y casks de Homebrew',
+      caption: 'Popover nativo en SwiftUI desde la barra de menú con actualizaciones de Homebrew en un clic.',
+      width: 1920,
+      height: 1440,
+    },
+  ],
+};
 
 function getPublishedProject(slug: string): ProjectItem | undefined {
   return PUBLISHED_PROJECTS.find((project) => project.id === slug);
@@ -71,16 +121,13 @@ export default async function ProjectCaseStudyPage({ params }: ProjectCaseStudyP
   const { caseStudy } = project;
   const isWarmBadge = project.id === 'bondimdp' || project.id === 'hackathon-cursor-mdp';
   const siblings = getSiblingProjects(project.id);
-  const pageUrl = canonical(`/proyectos/${project.id}`);
-  const ogImageUrl = canonical(`/proyectos/${project.id}/opengraph-image`);
+  const routePath = `/proyectos/${project.id}`;
+  const pageUrl = canonical(routePath);
+  const ogImageUrl = canonical(`${routePath}/opengraph-image`);
   const stackList = project.stack && project.stack.length > 0 ? project.stack : project.tech;
-
-  const creatorSchema = {
-    '@type': 'Person',
-    name: 'Nicolás Jiménez',
-    alternateName: 'dotfn',
-    url: SITE_URL,
-  };
+  const galleryShots = IN_USE_GALLERY[project.id] ?? [];
+  const datePublished = PROJECT_PUBLISHED_ISO[project.id] ?? `${project.year}-01-01T12:00:00-03:00`;
+  const dateModified = getRouteLastmod(routePath);
 
   const breadcrumbSchema = {
     '@context': 'https://schema.org',
@@ -92,41 +139,49 @@ export default async function ProjectCaseStudyPage({ params }: ProjectCaseStudyP
     ],
   };
 
-  const mainEntitySchema =
+  const aboutEntity =
     caseStudy.schemaType === 'SoftwareApplication'
       ? {
-          '@context': 'https://schema.org',
           '@type': 'SoftwareApplication',
           name: project.name,
-          description: caseStudy.seoDescription,
           url: project.url ?? pageUrl,
-          mainEntityOfPage: pageUrl,
           applicationCategory: caseStudy.applicationCategory ?? 'UtilitiesApplication',
           operatingSystem: caseStudy.operatingSystem ?? 'Web',
-          datePublished: project.year,
-          inLanguage: 'es-AR',
-          image: project.image ? canonical(project.image) : ogImageUrl,
-          author: creatorSchema,
+          author: personRef,
           offers: {
             '@type': 'Offer',
             price: '0',
-            priceCurrency: 'USD',
+            priceCurrency: project.id === 'bondimdp' ? 'ARS' : 'USD',
           },
         }
       : {
-          '@context': 'https://schema.org',
           '@type': 'CreativeWork',
           name: project.name,
-          headline: caseStudy.h1,
-          description: caseStudy.seoDescription,
           url: project.url ?? pageUrl,
-          mainEntityOfPage: pageUrl,
-          datePublished: project.year,
-          inLanguage: 'es-AR',
-          image: project.image ? canonical(project.image) : ogImageUrl,
-          keywords: stackList.join(', '),
-          creator: creatorSchema,
+          creator: personRef,
         };
+
+  const articleSchema = {
+    '@context': 'https://schema.org',
+    '@type': 'Article',
+    headline: caseStudy.h1,
+    name: project.name,
+    description: caseStudy.seoDescription,
+    url: pageUrl,
+    image: ogImageUrl,
+    inLanguage: 'es-AR',
+    datePublished,
+    dateModified,
+    author: personRef,
+    publisher: personRef,
+    isPartOf: { '@id': WEBSITE_ID },
+    mainEntityOfPage: {
+      '@type': 'WebPage',
+      '@id': pageUrl,
+    },
+    keywords: stackList.join(', '),
+    about: aboutEntity,
+  };
 
   const eventSchema = caseStudy.isEvent
     ? {
@@ -145,13 +200,13 @@ export default async function ProjectCaseStudyPage({ params }: ProjectCaseStudyP
             addressCountry: 'AR',
           },
         },
-        performer: creatorSchema,
+        performer: personRef,
       }
     : null;
 
   return (
     <>
-      <JsonLd data={mainEntitySchema} />
+      <JsonLd data={articleSchema} />
       {eventSchema ? <JsonLd data={eventSchema} /> : null}
       <JsonLd data={breadcrumbSchema} />
       <SiteHeader />
@@ -159,7 +214,7 @@ export default async function ProjectCaseStudyPage({ params }: ProjectCaseStudyP
       <PageViewTransition>
         <main
           id="main"
-          className="mx-auto max-w-[920px] px-4 pt-12 pb-[var(--section-y)] sm:px-6 lg:px-12"
+          className="mx-auto max-w-[1160px] px-4 pt-12 pb-[var(--section-y)] sm:px-6 lg:px-12"
         >
           {/* Visible Breadcrumbs */}
           <nav aria-label="Breadcrumb" className="mb-6">
@@ -193,7 +248,7 @@ export default async function ProjectCaseStudyPage({ params }: ProjectCaseStudyP
           </nav>
 
           {/* Header Meta + Display H1 */}
-          <header>
+          <header className="max-w-[780px]">
             <div className="flex flex-wrap items-center gap-3">
               <span className="tabular-nums font-[family-name:var(--font-mono)] text-xs font-semibold uppercase tracking-[0.08em] text-[var(--ink-muted)]">
                 {project.category} · {project.year}
@@ -214,228 +269,301 @@ export default async function ProjectCaseStudyPage({ params }: ProjectCaseStudyP
             <p className="mt-4 max-w-[60ch] text-lg leading-[1.55] text-[var(--ink-secondary)]">
               {project.description}
             </p>
-
-            {project.url || project.repoUrl ? (
-              <div className="mt-6 flex flex-wrap items-center gap-3">
-                {project.url ? (
-                  <Button
-                    href={project.url}
-                    target="_blank"
-                    rel="noopener noreferrer"
-                    variant="primary"
-                    size="md"
-                    magnetic
-                  >
-                    <span>Abrir sitio</span>
-                    <ArrowUpRight size={16} strokeWidth={1.75} aria-hidden="true" />
-                  </Button>
-                ) : null}
-
-                {project.repoUrl ? (
-                  <Button
-                    href={project.repoUrl}
-                    target="_blank"
-                    rel="noopener noreferrer"
-                    variant="secondary"
-                    size="md"
-                  >
-                    <GithubIcon size={16} aria-hidden="true" />
-                    <span>Ver en GitHub</span>
-                    <ArrowUpRight size={14} strokeWidth={1.75} aria-hidden="true" />
-                  </Button>
-                ) : null}
-              </div>
-            ) : null}
           </header>
 
-          {/* Hero Visual (Single concentric frame: 20 -> 12) */}
-          <figure className="card-material mt-8 rounded-[var(--radius-lg)] border border-[var(--border-subtle)] bg-[var(--surface-raised)] p-2">
-            <div className="relative aspect-[16/10] w-full overflow-hidden rounded-[12px] bg-[var(--surface-canvas)]">
-              {project.image ? (
-                <Image
-                  src={project.image}
-                  alt={`Vista principal de ${project.name}`}
-                  fill
-                  priority
-                  sizes="(max-width: 960px) 100vw, 860px"
-                  className="object-cover"
-                />
-              ) : (
-                <div className="flex h-full w-full flex-col justify-between bg-[var(--warm-soft)] p-6 sm:p-8">
-                  <span className="font-[family-name:var(--font-mono)] text-xs font-semibold uppercase tracking-[0.08em] text-[var(--warm-ink)]">
-                    Mar del Plata · Agroindustria · Equipo de 4
-                  </span>
-                  <div>
-                    <span className="tabular-nums block font-[family-name:var(--font-mono)] text-5xl font-bold leading-none tracking-[-0.04em] text-[var(--warm-ink)] sm:text-6xl">
-                      &lt;6h
-                    </span>
-                    <span className="mt-3 block max-w-[44ch] text-sm font-medium text-[var(--warm-ink)] sm:text-base">
-                      De problema real a solución funcional navegable con agentes IA.
-                    </span>
-                  </div>
+          {/* 8/4 Desktop Layout: Main Visual + Narrative on Left, Sticky Meta Sidebar on Right */}
+          <div className="mt-8 grid grid-cols-1 gap-8 lg:grid-cols-12 lg:items-start lg:gap-10">
+            {/* Primary 8-column flow */}
+            <div className="min-w-0 lg:col-span-8">
+              {/* Hero Visual (Single concentric frame: 20 -> 12) */}
+              <figure className="card-material rounded-[var(--radius-lg)] border border-[var(--border-subtle)] bg-[var(--surface-raised)] p-2">
+                <div className="relative aspect-[16/10] w-full overflow-hidden rounded-[12px] bg-[var(--surface-canvas)]">
+                  {project.image ? (
+                    <Image
+                      src={project.image}
+                      alt={`Vista principal de ${project.name}`}
+                      fill
+                      priority
+                      sizes="(max-width: 1024px) 100vw, 720px"
+                      className="object-cover"
+                    />
+                  ) : (
+                    <div className="flex h-full w-full flex-col justify-between bg-[var(--warm-soft)] p-6 sm:p-8">
+                      <span className="font-[family-name:var(--font-mono)] text-xs font-semibold uppercase tracking-[0.08em] text-[var(--warm-ink)]">
+                        Mar del Plata · Agroindustria · Equipo de 4
+                      </span>
+                      <div>
+                        <span className="tabular-nums block font-[family-name:var(--font-mono)] text-5xl font-bold leading-none tracking-[-0.04em] text-[var(--warm-ink)] sm:text-6xl">
+                          &lt;6h
+                        </span>
+                        <span className="mt-3 block max-w-[44ch] text-sm font-medium text-[var(--warm-ink)] sm:text-base">
+                          De problema real a solución funcional navegable con agentes IA.
+                        </span>
+                      </div>
+                    </div>
+                  )}
                 </div>
-              )}
-            </div>
-          </figure>
+              </figure>
 
-          {/* Optional Stats Strip */}
-          {project.stats && project.stats.length > 0 ? (
-            <div
-              aria-label={`Métricas de ${project.name}`}
-              className="mt-8 border-y border-[var(--hairline)] py-6"
-            >
-              <dl className="grid grid-cols-1 gap-6 sm:grid-cols-3 sm:gap-0 sm:divide-x sm:divide-[var(--hairline)]">
-                {project.stats.map((stat) => (
-                  <div
-                    key={stat.label}
-                    className="flex flex-col sm:px-6 sm:first:pl-0 sm:last:pr-0"
+              {/* Structured Case Study Narrative */}
+              <article className="mt-12 space-y-12">
+                <section aria-labelledby="problema-heading">
+                  <span className="block font-[family-name:var(--font-mono)] text-xs font-semibold uppercase tracking-[0.08em] text-[var(--ink-muted)]">
+                    01 / Contexto
+                  </span>
+                  <h2
+                    id="problema-heading"
+                    className="mt-2 text-[clamp(1.5rem,2.2vw,2rem)] font-bold leading-[1.12] tracking-[-0.025em] text-[var(--ink-primary)]"
                   >
-                    <dt className="order-2 mt-1 text-sm text-[var(--ink-secondary)]">
-                      {stat.label}
+                    El problema
+                  </h2>
+                  <p className="mt-4 max-w-[62ch] text-base leading-[1.6] text-[var(--ink-secondary)]">
+                    {caseStudy.problem}
+                  </p>
+                </section>
+
+                <section aria-labelledby="enfoque-heading">
+                  <span className="block font-[family-name:var(--font-mono)] text-xs font-semibold uppercase tracking-[0.08em] text-[var(--ink-muted)]">
+                    02 / Solución
+                  </span>
+                  <h2
+                    id="enfoque-heading"
+                    className="mt-2 text-[clamp(1.5rem,2.2vw,2rem)] font-bold leading-[1.12] tracking-[-0.025em] text-[var(--ink-primary)]"
+                  >
+                    Enfoque y decisiones
+                  </h2>
+                  <p className="mt-4 max-w-[62ch] text-base leading-[1.6] text-[var(--ink-secondary)]">
+                    {caseStudy.approach}
+                  </p>
+
+                  <ol className="grouped-list mt-6" aria-label="Decisiones de diseño e ingeniería">
+                    {caseStudy.decisions.map((decision, idx) => (
+                      <li
+                        key={decision}
+                        className="grouped-row flex items-start gap-4 px-5 py-4"
+                      >
+                        <span className="tabular-nums mt-1 shrink-0 font-[family-name:var(--font-mono)] text-xs font-semibold text-[var(--accent-ink)]">
+                          0{idx + 1}
+                        </span>
+                        <p className="text-sm leading-relaxed text-[var(--ink-primary)]">
+                          {decision}
+                        </p>
+                      </li>
+                    ))}
+                  </ol>
+                </section>
+
+                {galleryShots.length > 0 ? (
+                  <section aria-labelledby="en-uso-heading">
+                    <span className="block font-[family-name:var(--font-mono)] text-xs font-semibold uppercase tracking-[0.08em] text-[var(--ink-muted)]">
+                      03 / Producto
+                    </span>
+                    <h2
+                      id="en-uso-heading"
+                      className="mt-2 text-[clamp(1.5rem,2.2vw,2rem)] font-bold leading-[1.12] tracking-[-0.025em] text-[var(--ink-primary)]"
+                    >
+                      En uso
+                    </h2>
+                    <div className="mt-6 space-y-6">
+                      {galleryShots.map((shot) => (
+                        <figure
+                          key={shot.src}
+                          className="card-material rounded-[var(--radius-lg)] border border-[var(--border-subtle)] bg-[var(--surface-raised)] p-2"
+                        >
+                          <div className="overflow-hidden rounded-[12px] bg-[var(--surface-canvas)]">
+                            <Image
+                              src={shot.src}
+                              alt={shot.alt}
+                              width={shot.width}
+                              height={shot.height}
+                              sizes="(max-width: 1024px) 100vw, 720px"
+                              className="h-auto w-full object-cover"
+                            />
+                          </div>
+                          <figcaption className="px-3 pt-3 pb-2 text-sm text-[var(--ink-secondary)]">
+                            {shot.caption}
+                          </figcaption>
+                        </figure>
+                      ))}
+                    </div>
+                  </section>
+                ) : null}
+
+                <section aria-labelledby="resultado-heading">
+                  <span className="block font-[family-name:var(--font-mono)] text-xs font-semibold uppercase tracking-[0.08em] text-[var(--ink-muted)]">
+                    {galleryShots.length > 0 ? '04 / Impacto' : '03 / Impacto'}
+                  </span>
+                  <h2
+                    id="resultado-heading"
+                    className="mt-2 text-[clamp(1.5rem,2.2vw,2rem)] font-bold leading-[1.12] tracking-[-0.025em] text-[var(--ink-primary)]"
+                  >
+                    Resultado
+                  </h2>
+                  <p className="mt-4 max-w-[62ch] text-base leading-[1.6] text-[var(--ink-secondary)]">
+                    {caseStudy.outcome}
+                  </p>
+
+                  {project.url || project.repoUrl ? (
+                    <div className="mt-6 flex flex-wrap items-center gap-4">
+                      {project.url ? (
+                        <Button
+                          href={project.url}
+                          target="_blank"
+                          rel="noopener noreferrer"
+                          variant="link"
+                          size="md"
+                        >
+                          <span>Abrir sitio ({project.urlLabel ?? project.name})</span>
+                          <ArrowUpRight size={14} strokeWidth={1.75} aria-hidden="true" />
+                        </Button>
+                      ) : null}
+
+                      {project.repoUrl ? (
+                        <Button
+                          href={project.repoUrl}
+                          target="_blank"
+                          rel="noopener noreferrer"
+                          variant="link"
+                          size="md"
+                          className="text-[var(--ink-secondary)] hover:text-[var(--ink-primary)]"
+                        >
+                          <GithubIcon size={14} aria-hidden="true" />
+                          <span>Ver en GitHub</span>
+                          <ArrowUpRight size={14} strokeWidth={1.75} aria-hidden="true" />
+                        </Button>
+                      ) : null}
+                    </div>
+                  ) : null}
+                </section>
+              </article>
+            </div>
+
+            {/* Sticky 4-column Metadata Sidebar */}
+            <aside
+              aria-label={`Ficha técnica de ${project.name}`}
+              className="lg:sticky lg:top-24 lg:col-span-4"
+            >
+              <div className="card-material rounded-[var(--radius-lg)] border border-[var(--border-subtle)] bg-[var(--surface-raised)] p-6">
+                {/* Impact Stats */}
+                {project.stats && project.stats.length > 0 ? (
+                  <div className="mb-6 border-b border-[var(--hairline)] pb-6">
+                    <span className="block font-[family-name:var(--font-mono)] text-xs font-semibold uppercase tracking-[0.08em] text-[var(--ink-muted)]">
+                      Impacto medido
+                    </span>
+                    <dl className="mt-4 grid grid-cols-3 gap-3">
+                      {project.stats.map((stat) => (
+                        <div key={stat.label} className="flex flex-col">
+                          <dt className="order-2 mt-1 text-xs text-[var(--ink-secondary)]">
+                            {stat.label}
+                          </dt>
+                          <dd className="order-1 tabular-nums font-[family-name:var(--font-display)] text-2xl font-extrabold leading-none tracking-[-0.03em] text-[var(--ink-primary)]">
+                            {stat.value}
+                          </dd>
+                        </div>
+                      ))}
+                    </dl>
+                  </div>
+                ) : null}
+
+                {/* Project Metadata */}
+                <dl className="space-y-4">
+                  <div className="border-b border-[var(--hairline)] pb-4">
+                    <dt className="font-[family-name:var(--font-mono)] text-xs font-medium text-[var(--ink-muted)]">
+                      Rol
                     </dt>
-                    <dd className="order-1 tabular-nums font-[family-name:var(--font-display)] text-[clamp(2rem,3.6vw,2.75rem)] font-extrabold leading-none tracking-[-0.04em] text-[var(--ink-primary)]">
-                      {stat.value}
+                    <dd className="mt-1 text-sm font-medium text-[var(--ink-primary)]">
+                      {caseStudy.role}
                     </dd>
                   </div>
-                ))}
-              </dl>
-            </div>
-          ) : null}
 
-          {/* Role / Timeline / Stack Summary */}
-          <dl className="grouped-list mt-8">
-            <div className="grouped-row flex flex-col justify-between gap-2 px-5 py-4 sm:flex-row sm:items-center">
-              <dt className="font-[family-name:var(--font-mono)] text-xs font-medium text-[var(--ink-muted)]">
-                Rol
-              </dt>
-              <dd className="text-sm font-medium text-[var(--ink-primary)] sm:text-right">
-                {caseStudy.role}
-              </dd>
-            </div>
-            <div className="grouped-row flex flex-col justify-between gap-2 px-5 py-4 sm:flex-row sm:items-center">
-              <dt className="font-[family-name:var(--font-mono)] text-xs font-medium text-[var(--ink-muted)]">
-                Período
-              </dt>
-              <dd className="tabular-nums text-sm font-medium text-[var(--ink-primary)] sm:text-right">
-                {caseStudy.timeline}
-              </dd>
-            </div>
-            <div className="grouped-row flex flex-col justify-between gap-3 px-5 py-4 sm:flex-row sm:items-center">
-              <dt className="shrink-0 font-[family-name:var(--font-mono)] text-xs font-medium text-[var(--ink-muted)]">
-                Stack
-              </dt>
-              <dd>
-                <ul
-                  className="flex flex-wrap gap-2 sm:justify-end"
-                  aria-label={`Stack de ${project.name}`}
-                >
-                  {stackList.map((tool) => (
-                    <li key={tool}>
-                      <Chip variant="neutral" shape="tag">
-                        {tool}
-                      </Chip>
-                    </li>
-                  ))}
-                </ul>
-              </dd>
-            </div>
-          </dl>
+                  <div className="border-b border-[var(--hairline)] pb-4">
+                    <dt className="font-[family-name:var(--font-mono)] text-xs font-medium text-[var(--ink-muted)]">
+                      Período
+                    </dt>
+                    <dd className="tabular-nums mt-1 text-sm font-medium text-[var(--ink-primary)]">
+                      {caseStudy.timeline}
+                    </dd>
+                  </div>
 
-          {/* Structured Case Study Narrative */}
-          <article className="mt-12 space-y-12">
-            <section aria-labelledby="problema-heading">
-              <span className="block font-[family-name:var(--font-mono)] text-xs font-semibold uppercase tracking-[0.08em] text-[var(--ink-muted)]">
-                01 / Contexto
-              </span>
-              <h2
-                id="problema-heading"
-                className="mt-2 text-[clamp(1.5rem,2.2vw,2rem)] font-bold leading-[1.12] tracking-[-0.025em] text-[var(--ink-primary)]"
-              >
-                El problema
-              </h2>
-              <p className="mt-4 max-w-[64ch] text-base leading-[1.6] text-[var(--ink-secondary)]">
-                {caseStudy.problem}
-              </p>
-            </section>
+                  <div className="border-b border-[var(--hairline)] pb-4">
+                    <dt className="font-[family-name:var(--font-mono)] text-xs font-medium text-[var(--ink-muted)]">
+                      Stack
+                    </dt>
+                    <dd className="mt-2">
+                      <ul
+                        className="flex flex-wrap gap-2"
+                        aria-label={`Stack de ${project.name}`}
+                      >
+                        {stackList.map((tool) => (
+                          <li key={tool}>
+                            <Chip variant="neutral" shape="tag">
+                              {tool}
+                            </Chip>
+                          </li>
+                        ))}
+                      </ul>
+                    </dd>
+                  </div>
+                </dl>
 
-            <section aria-labelledby="enfoque-heading">
-              <span className="block font-[family-name:var(--font-mono)] text-xs font-semibold uppercase tracking-[0.08em] text-[var(--ink-muted)]">
-                02 / Solución
-              </span>
-              <h2
-                id="enfoque-heading"
-                className="mt-2 text-[clamp(1.5rem,2.2vw,2rem)] font-bold leading-[1.12] tracking-[-0.025em] text-[var(--ink-primary)]"
-              >
-                Enfoque y decisiones
-              </h2>
-              <p className="mt-4 max-w-[64ch] text-base leading-[1.6] text-[var(--ink-secondary)]">
-                {caseStudy.approach}
-              </p>
+                {/* Live / Repo Action Buttons */}
+                {project.url || project.repoUrl ? (
+                  <div className="mt-6 flex flex-col gap-3">
+                    {project.url ? (
+                      <Button
+                        href={project.url}
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        variant="primary"
+                        size="md"
+                        magnetic
+                        className="w-full"
+                      >
+                        <span>Abrir sitio</span>
+                        <ArrowUpRight size={16} strokeWidth={1.75} aria-hidden="true" />
+                      </Button>
+                    ) : null}
 
-              <ol className="grouped-list mt-6" aria-label="Decisiones de diseño e ingeniería">
-                {caseStudy.decisions.map((decision, idx) => (
-                  <li
-                    key={decision}
-                    className="grouped-row flex items-start gap-4 px-5 py-4"
+                    {project.repoUrl ? (
+                      <Button
+                        href={project.repoUrl}
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        variant="secondary"
+                        size="md"
+                        className="w-full"
+                      >
+                        <GithubIcon size={16} aria-hidden="true" />
+                        <span>Ver en GitHub</span>
+                        <ArrowUpRight size={14} strokeWidth={1.75} aria-hidden="true" />
+                      </Button>
+                    ) : null}
+                  </div>
+                ) : null}
+
+                {/* Sidebar Contact CTA */}
+                <div className="mt-6 border-t border-[var(--hairline)] pt-6">
+                  <span className="block font-[family-name:var(--font-mono)] text-xs font-medium text-[var(--ink-muted)]">
+                    Disponible · Respuesta &lt;24 h
+                  </span>
+                  <p className="mt-2 text-sm font-semibold text-[var(--ink-primary)]">
+                    ¿Querés charlar sobre un proyecto similar?
+                  </p>
+                  <Button
+                    href="https://www.linkedin.com/in/dotfn"
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    variant={project.url ? 'secondary' : 'primary'}
+                    size="md"
+                    className="mt-4 w-full"
                   >
-                    <span className="tabular-nums mt-1 shrink-0 font-[family-name:var(--font-mono)] text-xs font-semibold text-[var(--accent-ink)]">
-                      0{idx + 1}
-                    </span>
-                    <p className="text-sm leading-relaxed text-[var(--ink-primary)]">
-                      {decision}
-                    </p>
-                  </li>
-                ))}
-              </ol>
-            </section>
-
-            <section aria-labelledby="resultado-heading">
-              <span className="block font-[family-name:var(--font-mono)] text-xs font-semibold uppercase tracking-[0.08em] text-[var(--ink-muted)]">
-                03 / Impacto
-              </span>
-              <h2
-                id="resultado-heading"
-                className="mt-2 text-[clamp(1.5rem,2.2vw,2rem)] font-bold leading-[1.12] tracking-[-0.025em] text-[var(--ink-primary)]"
-              >
-                Resultado
-              </h2>
-              <p className="mt-4 max-w-[64ch] text-base leading-[1.6] text-[var(--ink-secondary)]">
-                {caseStudy.outcome}
-              </p>
-
-              {project.url || project.repoUrl ? (
-                <div className="mt-6 flex flex-wrap items-center gap-4">
-                  {project.url ? (
-                    <Button
-                      href={project.url}
-                      target="_blank"
-                      rel="noopener noreferrer"
-                      variant="link"
-                      size="md"
-                    >
-                      <span>Abrir sitio ({project.urlLabel ?? project.name})</span>
-                      <ArrowUpRight size={14} strokeWidth={1.75} aria-hidden="true" />
-                    </Button>
-                  ) : null}
-
-                  {project.repoUrl ? (
-                    <Button
-                      href={project.repoUrl}
-                      target="_blank"
-                      rel="noopener noreferrer"
-                      variant="link"
-                      size="md"
-                      className="text-[var(--ink-secondary)] hover:text-[var(--ink-primary)]"
-                    >
-                      <GithubIcon size={14} aria-hidden="true" />
-                      <span>Ver en GitHub</span>
-                      <ArrowUpRight size={14} strokeWidth={1.75} aria-hidden="true" />
-                    </Button>
-                  ) : null}
+                    <span>Hablemos por LinkedIn</span>
+                    <ArrowUpRight size={16} strokeWidth={1.75} aria-hidden="true" />
+                  </Button>
                 </div>
-              ) : null}
-            </section>
-          </article>
+              </div>
+            </aside>
+          </div>
 
           {/* Sibling Projects */}
           <section
@@ -468,50 +596,25 @@ export default async function ProjectCaseStudyPage({ params }: ProjectCaseStudyP
             </div>
           </section>
 
-          {/* Internal Linking & LinkedIn Conversion Footer */}
-          <aside
-            aria-label="Contacto y navegación"
-            className="registration-marks card-material mt-12 rounded-[var(--radius-lg)] border border-[var(--border-subtle)] bg-[var(--surface-raised)] p-6 sm:p-8"
+          {/* Internal Navigation Strip */}
+          <nav
+            aria-label="Enlaces internos del caso"
+            className="mt-12 flex flex-wrap items-center gap-x-6 gap-y-2 border-t border-[var(--hairline)] pt-6"
           >
-            <div className="flex flex-col gap-6 sm:flex-row sm:items-center sm:justify-between">
-              <div className="min-w-0">
-                <span className="block font-[family-name:var(--font-mono)] text-xs font-semibold uppercase tracking-[0.08em] text-[var(--ink-muted)]">
-                  Disponible · Respuesta &lt;24h
-                </span>
-                <h2 className="mt-2 text-[clamp(1.5rem,2.2vw,2rem)] font-bold leading-[1.12] tracking-[-0.025em] text-[var(--ink-primary)]">
-                  ¿Querés charlar sobre un proyecto?
-                </h2>
-              </div>
-
-              <Button
-                href="https://www.linkedin.com/in/dotfn"
-                target="_blank"
-                rel="noopener noreferrer"
-                variant="primary"
-                size="md"
-                magnetic
-              >
-                <span>Hablemos por LinkedIn</span>
-                <ArrowUpRight size={16} strokeWidth={1.75} aria-hidden="true" />
-              </Button>
-            </div>
-
-            <nav
-              aria-label="Enlaces internos del caso"
-              className="mt-6 flex flex-wrap items-center gap-x-6 gap-y-2 border-t border-[var(--hairline)] pt-5"
-            >
-              <Button href="/#trabajo" variant="link" size="sm">
-                <ArrowLeft size={14} strokeWidth={1.75} aria-hidden="true" />
-                <span>Volver a Trabajo en inicio</span>
-              </Button>
-              <Button href="/proyectos" variant="link" size="sm">
-                <span>Todos los proyectos</span>
-              </Button>
-              <Button href="/cv" variant="link" size="sm">
-                <span>Ver CV</span>
-              </Button>
-            </nav>
-          </aside>
+            <Button href="/#trabajo" variant="link" size="sm">
+              <ArrowLeft size={14} strokeWidth={1.75} aria-hidden="true" />
+              <span>Volver a Trabajo en inicio</span>
+            </Button>
+            <Button href="/proyectos" variant="link" size="sm">
+              <span>Todos los proyectos</span>
+            </Button>
+            <Button href="/cv" variant="link" size="sm">
+              <span>Ver CV</span>
+            </Button>
+            <Button href="/contact" variant="link" size="sm">
+              <span>Contacto</span>
+            </Button>
+          </nav>
         </main>
       </PageViewTransition>
 

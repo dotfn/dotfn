@@ -11,7 +11,6 @@ export const metadata: Metadata = {
   title: { absolute: '404 · Página no encontrada · dotfn' },
   description:
     'La página que buscás no existe. Volvé al inicio o explorá los proyectos, el CV y los enlaces de Nicolás Jiménez (dotfn).',
-  robots: { index: false, follow: true },
 };
 
 const FEATURED_IDS = ['bondimdp', 'dotfn-macroblank', 'dotphin', 'lumus-control'] as const;
@@ -90,7 +89,7 @@ export default function NotFound() {
                 ) : null}
                 <div className="flex flex-1 flex-col gap-1 px-3 pt-3 pb-2">
                   <div className="flex items-center justify-between gap-2">
-                    <span className="font-[family-name:var(--font-display)] text-base font-bold text-[var(--ink-primary)]">
+                    <span className="font-[family-name:var(--font-sans)] text-base font-bold text-[var(--ink-primary)]">
                       {project.name}
                     </span>
                     <ArrowRight

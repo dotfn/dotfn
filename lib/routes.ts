@@ -52,6 +52,5 @@ export const INDEXABLE_ROUTES: readonly IndexableRoute[] = [
   { path: '/about', changefreq: 'monthly', priority: 0.8 },
   { path: '/cv', changefreq: 'monthly', priority: 0.8 },
   { path: '/contact', changefreq: 'monthly', priority: 0.7 },
-  { path: '/links', changefreq: 'monthly', priority: 0.6 },
   { path: '/privacy', changefreq: 'yearly', priority: 0.3 },
 ];
