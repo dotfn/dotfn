@@ -1,6 +1,6 @@
 'use client';
 
-import { useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { AnimatePresence, m } from 'motion/react';
 import { Check, Copy } from 'lucide-react';
 import { cn } from '@/lib/cn';
@@ -39,12 +39,27 @@ export function CopyEmailButton({
   className?: string;
 }) {
   const [copied, setCopied] = useState(false);
+  const timerRef = useRef<number | null>(null);
+
+  useEffect(() => {
+    return () => {
+      if (timerRef.current !== null) {
+        window.clearTimeout(timerRef.current);
+      }
+    };
+  }, []);
 
   const handleCopy = async () => {
     if (await copyText(email)) {
       playSuccess();
       setCopied(true);
-      setTimeout(() => setCopied(false), 2000);
+      if (timerRef.current !== null) {
+        window.clearTimeout(timerRef.current);
+      }
+      timerRef.current = window.setTimeout(() => {
+        setCopied(false);
+        timerRef.current = null;
+      }, 2000);
     }
   };
 
@@ -67,7 +82,7 @@ export function CopyEmailButton({
             transition={{ duration: MOTION_DUR.micro, ease: MOTION_EASE.out }}
             className="inline-flex items-center gap-2"
           >
-            <Check size={14} className="text-[var(--accent-ink)]" aria-hidden="true" />
+            <Check size={14} strokeWidth={1.75} className="text-[var(--accent-ink)]" aria-hidden="true" />
             <span>¡Copiado!</span>
           </m.span>
         ) : (
@@ -79,7 +94,7 @@ export function CopyEmailButton({
             transition={{ duration: MOTION_DUR.micro, ease: MOTION_EASE.out }}
             className="inline-flex items-center gap-2"
           >
-            <Copy size={14} aria-hidden="true" />
+            <Copy size={14} strokeWidth={1.75} aria-hidden="true" />
             <span>{email}</span>
           </m.span>
         )}

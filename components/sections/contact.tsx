@@ -7,7 +7,8 @@ import { ScrollTrigger } from 'gsap/ScrollTrigger';
 import { useGSAP } from '@gsap/react';
 import { AnimatePresence, m } from 'motion/react';
 import { ArrowUpRight, Check, FileText, Mail } from 'lucide-react';
-import { MOTION_DUR, MOTION_EASE } from '@/lib/motion';
+import { GSAP_ENTER, MOTION_DUR, MOTION_EASE } from '@/lib/motion';
+import { PUBLIC_LOCATION } from '@/lib/site';
 import { CopyEmailButton } from '@/components/copy-email-button';
 import { GithubIcon, LinkedInIcon, XIcon } from '@/components/icons';
 import { SpotlightCard } from '@/components/motion/spotlight-card';
@@ -91,10 +92,7 @@ export function ContactSection() {
       const mm = gsap.matchMedia();
       mm.add('(prefers-reduced-motion: no-preference)', () => {
         gsap.from('[data-contact-band]', {
-          y: 24,
-          opacity: 0,
-          duration: 0.72,
-          ease: 'power3.out',
+          ...GSAP_ENTER,
           clearProps: 'transform,opacity',
           scrollTrigger: {
             trigger: '[data-contact-band]',
@@ -131,7 +129,7 @@ export function ContactSection() {
     playSuccess();
     showToast(
       copied
-        ? 'Mensaje copiado — pegalo en LinkedIn'
+        ? 'Mensaje copiado. Pegalo en LinkedIn'
         : 'Abriendo LinkedIn…',
     );
   };
@@ -145,12 +143,12 @@ export function ContactSection() {
     <section
       ref={scopeRef}
       id="contacto"
-      className="mx-auto max-w-[1160px] scroll-mt-20 px-4 pt-12 pb-16 sm:px-6 sm:pt-16 sm:pb-24 lg:px-12"
+      className="mx-auto max-w-[1160px] scroll-mt-20 px-4 py-[var(--section-y)] sm:px-6 lg:px-12"
     >
       <div data-contact-band>
         <SpotlightCard
           as="div"
-          className="relative overflow-hidden rounded-[var(--radius-lg)] border border-[var(--border-subtle)] bg-[var(--surface-subtle)] p-6 sm:p-10 lg:p-12"
+          className="registration-marks relative overflow-hidden rounded-[var(--radius-lg)] border border-[var(--border-subtle)] bg-[var(--surface-subtle)] p-6 sm:p-10 lg:p-12"
         >
           {/* Identity & availability */}
           <div className="flex flex-wrap items-center gap-4 sm:gap-5">
@@ -175,7 +173,7 @@ export function ContactSection() {
             </div>
           </div>
 
-          <h2 className="mt-6 max-w-[18ch] text-[clamp(2rem,4.5vw,3.5rem)] font-extrabold leading-[1.06] tracking-[-0.03em] text-[var(--ink-primary)]">
+          <h2 className="mt-6 max-w-[18ch] text-[clamp(2rem,3.4vw,3rem)] font-extrabold leading-[1.04] tracking-[-0.03em] text-[var(--ink-primary)]">
             ¿Tenés un proyecto en mente?{' '}
             <span className="italic text-[var(--accent-ink)]">Hablemos.</span>
           </h2>
@@ -227,7 +225,7 @@ export function ContactSection() {
             </AnimatePresence>
           </div>
 
-          {/* Primary channels: LinkedIn & X side by side — full 50/50 grid width */}
+          {/* Primary channels: LinkedIn & X side by side, full 50/50 grid width */}
           <div className="mt-6 grid max-w-2xl grid-cols-1 gap-3 sm:grid-cols-2">
             <Button
               href={LINKEDIN_URL}
@@ -239,11 +237,12 @@ export function ContactSection() {
               className="min-h-14 w-full justify-between px-5"
             >
               <span className="inline-flex items-center gap-3">
-                <LinkedInIcon size={18} aria-hidden="true" />
-                <span>Escribime por LinkedIn</span>
+                <LinkedInIcon size={20} strokeWidth={1.75} aria-hidden="true" />
+                <span>Hablemos por LinkedIn</span>
               </span>
               <ArrowUpRight
                 size={16}
+                strokeWidth={1.75}
                 aria-hidden="true"
                 className="shrink-0 transition-transform duration-[var(--dur-micro)] ease-[var(--ease-out)] group-hover:translate-x-0.5 group-hover:-translate-y-0.5"
               />
@@ -259,11 +258,12 @@ export function ContactSection() {
               className="min-h-14 w-full justify-between px-5"
             >
               <span className="inline-flex items-center gap-3">
-                <XIcon size={17} aria-hidden="true" />
+                <XIcon size={20} aria-hidden="true" />
                 <span>Mandame un DM en X</span>
               </span>
               <ArrowUpRight
                 size={16}
+                strokeWidth={1.75}
                 aria-hidden="true"
                 className="shrink-0 transition-transform duration-[var(--dur-micro)] ease-[var(--ease-out)] group-hover:translate-x-0.5 group-hover:-translate-y-0.5"
               />
@@ -283,7 +283,7 @@ export function ContactSection() {
                   className="inline-flex"
                 >
                   <Chip variant="accent" shape="pill" className="font-semibold">
-                    <Check size={14} aria-hidden="true" />
+                    <Check size={14} strokeWidth={1.75} aria-hidden="true" />
                     <span>{toastMessage}</span>
                   </Chip>
                 </m.div>
@@ -291,7 +291,7 @@ export function ContactSection() {
             </AnimatePresence>
           </div>
 
-          {/* Secondary bar: Email (copy + prefilled mailto), CV, GitHub — no duplicate LinkedIn/X */}
+          {/* Secondary bar: Email (copy + prefilled mailto), CV, GitHub (no duplicate LinkedIn/X) */}
           <div
             id="contactFooter"
             className="mt-6 flex flex-wrap items-center justify-between gap-4 border-t border-[var(--hairline)] pt-6"
@@ -299,9 +299,9 @@ export function ContactSection() {
             <div className="flex flex-wrap items-center gap-3">
               <CopyEmailButton email={CONTACT_EMAIL} />
               <Button href={mailtoHref} variant="link" size="sm" id="contactEmailLink">
-                <Mail size={14} aria-hidden="true" />
+                <Mail size={14} strokeWidth={1.75} aria-hidden="true" />
                 <span>Abrir email</span>
-                <ArrowUpRight size={13} aria-hidden="true" />
+                <ArrowUpRight size={14} strokeWidth={1.75} aria-hidden="true" />
               </Button>
               <Button
                 href="/cv"
@@ -309,7 +309,7 @@ export function ContactSection() {
                 size="sm"
                 className="text-[var(--ink-secondary)] hover:text-[var(--ink-primary)]"
               >
-                <FileText size={14} aria-hidden="true" />
+                <FileText size={14} strokeWidth={1.75} aria-hidden="true" />
                 <span>Ver CV</span>
               </Button>
               <Button
@@ -320,14 +320,15 @@ export function ContactSection() {
                 size="sm"
                 className="text-[var(--ink-secondary)] hover:text-[var(--ink-primary)]"
               >
-                <GithubIcon size={14} aria-hidden="true" />
+                <GithubIcon size={14} strokeWidth={1.75} aria-hidden="true" />
                 <span>GitHub</span>
               </Button>
             </div>
 
+            {/* TODO(nicolas): confirmar ciudad pública */}
             <span className="font-[family-name:var(--font-mono)] text-xs text-[var(--ink-secondary)]">
               Escribiendo código desde{' '}
-              <strong className="font-semibold text-[var(--ink-primary)]">Argentina</strong>
+              <strong className="font-semibold text-[var(--ink-primary)]">{PUBLIC_LOCATION}</strong>
             </span>
           </div>
         </SpotlightCard>
