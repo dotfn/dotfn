@@ -24,12 +24,13 @@ export function UtnLogo({ className }: { className?: string }) {
       viewBox="0 0 595.3 930"
       role="img"
       aria-label="Universidad Tecnológica Nacional"
+      style={{ color: TILE_INK }}
       className={className}
     >
       <path
         clipRule="evenodd"
         fillRule="evenodd"
-        fill={TILE_INK}
+        fill="currentColor"
         d="m246.6 0h102v190.8c80.8-22.4 140.4-96.7 140.4-184.4h106.3c0 146.5-106.8 268.9-246.6 293.2v4.4h233.9v104.2h-214.4c130 31.8 227 149.5 227 289.1h-106.2c0-87.7-59.6-162-140.3-184.4v186.5h-102v-186.5c-80.7 22.4-140.3 96.7-140.3 184.4h-106.4c0-139.6 97-257.3 227-289.1h-214.2v-104.2h233.9v-4.4c-139.9-24.3-246.7-146.7-246.7-293.2h106.3c0 87.7 59.6 162 140.3 184.4z"
       />
       <text
@@ -39,7 +40,7 @@ export function UtnLogo({ className }: { className?: string }) {
         fontFamily="var(--font-sans), Arial, sans-serif"
         fontSize="190"
         fontWeight="900"
-        fill={TILE_INK}
+        fill="currentColor"
       >
         UTN
       </text>
@@ -75,6 +76,7 @@ export function FdaLogo({
       viewBox="0 0 240 240"
       role="img"
       aria-label={label}
+      style={{ color: TILE_INK }}
       className={className}
     >
       {FDA_DOTS.map((d) => (
@@ -93,7 +95,7 @@ export function FdaLogo({
         fontFamily="var(--font-display), Arial, sans-serif"
         fontSize="46"
         fontWeight="800"
-        fill={TILE_INK}
+        fill="currentColor"
       >
         FDA
       </text>

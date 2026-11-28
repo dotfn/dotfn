@@ -34,8 +34,7 @@ const TRACKED_SECTION_IDS = [
   'contacto',
 ] as const;
 
-const FOCUS_LINK_CLASS =
-  'focus-visible:outline-2 focus-visible:outline-offset-3 focus-visible:outline-[var(--focus-ring)]';
+const FOCUS_LINK_CLASS = '';
 
 export function SiteHeader() {
   const pathname = usePathname();
@@ -51,10 +50,8 @@ export function SiteHeader() {
     );
     if (elements.length === 0) return;
 
-    const visibleMap = new Map<string, IntersectionObserverEntry>();
-
     const pickActive = () => {
-      if (window.scrollY < 120) {
+      if (window.scrollY < 100) {
         setActiveSection('inicio');
         return;
       }
@@ -66,29 +63,19 @@ export function SiteHeader() {
         return;
       }
 
-      const intersecting = TRACKED_SECTION_IDS.filter((id) => visibleMap.get(id)?.isIntersecting);
-      if (intersecting.length > 0) {
-        setActiveSection(intersecting[intersecting.length - 1]);
-        return;
-      }
-
-      // Fallback by vertical band midpoint so fast scroll never loses sync
-      const probeY = window.innerHeight * 0.42;
-      let fallbackId: string = 'inicio';
+      const probeY = Math.min(260, window.innerHeight * 0.34);
+      let current: string = 'inicio';
       for (const el of elements) {
         const rect = el.getBoundingClientRect();
         if (rect.top <= probeY) {
-          fallbackId = el.id;
+          current = el.id;
         }
       }
-      setActiveSection(fallbackId);
+      setActiveSection(current);
     };
 
     const observer = new IntersectionObserver(
-      (entries) => {
-        for (const entry of entries) {
-          visibleMap.set(entry.target.id, entry);
-        }
+      () => {
         pickActive();
       },
       { rootMargin: '-40% 0px -55% 0px', threshold: 0 },

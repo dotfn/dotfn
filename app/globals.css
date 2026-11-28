@@ -305,14 +305,21 @@
     background-color: var(--accent-soft);
     color: var(--ink-primary);
   }
+}
 
-  :focus-visible,
-  a:focus-visible,
-  button:focus-visible,
-  [tabindex]:focus-visible {
-    outline: 2px solid var(--focus-ring);
-    outline-offset: 3px;
-  }
+/* Uniform focus ring across every interactive element including nav and footer (N5) */
+a,
+button,
+[tabindex] {
+  outline-color: var(--focus-ring);
+}
+
+:focus-visible,
+a:focus-visible,
+button:focus-visible,
+[tabindex]:focus-visible {
+  outline: 2px solid var(--focus-ring) !important;
+  outline-offset: 3px;
 }
 
 /* ── Subtle Live Grain (fine pointers + motion allowed only) ── */

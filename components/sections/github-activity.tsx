@@ -318,9 +318,9 @@ export function GitHubActivity({ variant = 'default' }: GitHubActivityProps = {}
         </div>
       ) : (
         <div>
-          <div className="flex items-stretch gap-2 pt-5">
+          <div className="flex items-stretch gap-2">
             <div
-              className="flex w-7 shrink-0 flex-col justify-between font-[family-name:var(--font-mono)] text-xs leading-none text-[var(--ink-muted)]"
+              className="flex w-7 shrink-0 flex-col justify-between pt-5 font-[family-name:var(--font-mono)] text-xs leading-none text-[var(--ink-muted)]"
               aria-hidden="true"
             >
               <span>Dom</span>
@@ -329,50 +329,61 @@ export function GitHubActivity({ variant = 'default' }: GitHubActivityProps = {}
               <span>Sáb</span>
             </div>
 
-            <div
-              className="grid min-w-0 flex-1 gap-[3px]"
-              style={{
-                gridTemplateColumns: `repeat(${displayedWeeks.length}, minmax(0, 1fr))`,
-              }}
-            >
-              {displayedWeeks.map((week, wIdx) => (
-                <div
-                  key={week.days[0]?.dateStr ?? wIdx}
-                  className="relative flex min-w-0 flex-col gap-[3px]"
-                >
-                  {week.monthLabel ? (
-                    <span className="pointer-events-none absolute -top-5 left-0 whitespace-nowrap font-[family-name:var(--font-mono)] text-xs leading-none text-[var(--ink-muted)]">
+            <div className="min-w-0 flex-1">
+              <div className="relative mb-1 h-4 w-full overflow-hidden" aria-hidden="true">
+                {displayedWeeks.map((week, wIdx) =>
+                  week.monthLabel ? (
+                    <span
+                      key={`m-${week.days[0]?.dateStr ?? wIdx}`}
+                      style={{ left: `${(wIdx / displayedWeeks.length) * 100}%` }}
+                      className="pointer-events-none absolute top-0 whitespace-nowrap font-[family-name:var(--font-mono)] text-xs leading-none text-[var(--ink-muted)]"
+                    >
                       {week.monthLabel}
                     </span>
-                  ) : null}
-                  {week.days.map((day, dIdx) => {
-                    const level =
-                      scan && scan.progress < wIdx / displayedWeeks.length
-                        ? randomLevel(wIdx, dIdx, scan.tick)
-                        : day.level;
-                    return (
-                      <span
-                        key={day.dateStr}
-                        className="contrib-cell block aspect-square w-full rounded-[2px]"
-                        data-level={level}
-                        title={
-                          animating
-                            ? 'Analizando actividad…'
-                            : `${day.count} contribuciones el ${day.dateObj.toLocaleDateString(
-                                'es-AR',
-                                {
-                                  weekday: 'long',
-                                  year: 'numeric',
-                                  month: 'long',
-                                  day: 'numeric',
-                                },
-                              )}`
-                        }
-                      />
-                    );
-                  })}
-                </div>
-              ))}
+                  ) : null,
+                )}
+              </div>
+
+              <div
+                className="grid min-w-0 gap-[3px]"
+                style={{
+                  gridTemplateColumns: `repeat(${displayedWeeks.length}, minmax(0, 1fr))`,
+                }}
+              >
+                {displayedWeeks.map((week, wIdx) => (
+                  <div
+                    key={week.days[0]?.dateStr ?? wIdx}
+                    className="flex min-w-0 flex-col gap-[3px]"
+                  >
+                    {week.days.map((day, dIdx) => {
+                      const level =
+                        scan && scan.progress < wIdx / displayedWeeks.length
+                          ? randomLevel(wIdx, dIdx, scan.tick)
+                          : day.level;
+                      return (
+                        <span
+                          key={day.dateStr}
+                          className="contrib-cell block aspect-square w-full rounded-[2px]"
+                          data-level={level}
+                          title={
+                            animating
+                              ? 'Analizando actividad…'
+                              : `${day.count} contribuciones el ${day.dateObj.toLocaleDateString(
+                                  'es-AR',
+                                  {
+                                    weekday: 'long',
+                                    year: 'numeric',
+                                    month: 'long',
+                                    day: 'numeric',
+                                  },
+                                )}`
+                          }
+                        />
+                      );
+                    })}
+                  </div>
+                ))}
+              </div>
             </div>
           </div>
 

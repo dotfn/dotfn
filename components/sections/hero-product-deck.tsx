@@ -307,8 +307,8 @@ export function HeroProductDeck({
   const displayIndex = hoveredIndex ?? activeIndex;
   const displayProduct = DECK_PRODUCTS[displayIndex];
 
-  // Diagonal Z-receding fan calibrated to stay strictly inside the 1160px container at 1440px
-  const xBase = compact ? -12 : -72;
+  // Diagonal Z-receding fan calibrated to stay strictly inside the 1160px container at 1440px (<= 1252px)
+  const xBase = compact ? -12 : -82;
   const yBase = compact ? 22 : 42;
   const xStep = compact ? 12 : 24;
   const yStep = compact ? -13 : -24;
@@ -542,7 +542,7 @@ export function HeroProductDeckCaption({
   const isStaticProgress = reducedMotion || isPaused || hoveredIndex !== null || focusWithin;
 
   return (
-    <div className="flex min-h-11 flex-wrap items-center justify-between gap-2 sm:flex-nowrap sm:gap-4">
+    <div className="flex min-h-11 flex-col items-stretch gap-2 sm:flex-row sm:flex-nowrap sm:items-center sm:justify-between sm:gap-4">
       <button
         type="button"
         onClick={() => navigateToProject(displayProduct)}
@@ -582,7 +582,7 @@ export function HeroProductDeckCaption({
         <div
           role="group"
           aria-label="Seleccionar proyecto destacado"
-          className="flex items-center"
+          className="flex items-center gap-1"
         >
           {DECK_PRODUCTS.map((product, i) => {
             const isActive = i === displayIndex;
@@ -596,7 +596,12 @@ export function HeroProductDeckCaption({
                   playClick();
                   onSelectIndex(i);
                 }}
-                className="inline-flex min-h-11 min-w-11 cursor-pointer items-center justify-center rounded-[var(--radius-xs)] px-0.5 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--focus-ring)] lg:min-h-6 lg:min-w-6"
+                className={cn(
+                  'inline-flex min-h-11 min-w-11 cursor-pointer items-center justify-center rounded-[var(--radius-xs)] border bg-[var(--surface-raised)] px-1 transition-[border-color,background-color] duration-[var(--dur-micro)] ease-[var(--ease-out)] hover:border-[var(--accent-ink)] lg:min-h-6 lg:min-w-8',
+                  isActive
+                    ? 'border-[var(--accent-fill)]'
+                    : 'border-[var(--border-control)]',
+                )}
               >
                 <span
                   aria-hidden="true"
