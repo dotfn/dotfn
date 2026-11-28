@@ -1,13 +1,16 @@
-# build output
-dist/
+# Next.js build & generated files
+.next/
+out/
+next-env.d.ts
+*.tsbuildinfo
+lib/markdown-docs.ts
 
-# Vercel (salida de `astro build` con @astrojs/vercel; no commitear)
-.vercel/output
+# Vercel
+.vercel
 
-# generated types
-.astro/
-.agents/
-skills-lock.json
+# audit artifacts
+audit/
+
 # dependencies
 node_modules/
 
