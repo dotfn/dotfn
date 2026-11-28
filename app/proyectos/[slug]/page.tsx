@@ -41,7 +41,7 @@ interface GalleryShot {
 const IN_USE_GALLERY: Record<string, readonly GalleryShot[]> = {
   bondimdp: [
     {
-      src: '/assets/aticma-awards-2026.webp',
+      src: '/assets/aticma-awards-2026-equipo.webp',
       alt: 'BondiMDP en la recepción del premio Proyecto Destacado Mar del Dev en los ATiCMA Awards 2026',
       caption:
         'ATiCMA Awards 2026 · Proyecto Destacado Mar del Dev · Recepción del premio por BondiMDP.',
