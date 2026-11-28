@@ -1,19 +1,19 @@
-# Contact · Nicolás Jiménez (dotfn)
+# Contacto · Nicolás Jiménez (dotfn)
 
-Disponible para proyectos full stack, UX/UI y flujos con IA. Escribime directo y te respondo en menos de 24 h.
+Disponible para proyectos full stack, UX/UI y flujos con IA. Escribime directo por LinkedIn o X y te respondo en menos de 24 h.
 
-## Contacto directo
+## Canales directos
 
-- Email: dotfn.contact@gmail.com
 - LinkedIn: https://www.linkedin.com/in/dotfn
-- GitHub: https://github.com/dotfn
 - X: https://x.com/dotfn_
+- GitHub: https://github.com/dotfn
+- Email: dotfn.contact@gmail.com
 
 ## Datos de contacto (NAP)
 
 - Nombre: Nicolás Jiménez (dotfn)
-- Ubicación: Buenos Aires, Argentina
+- Ubicación: Mar del Plata, Argentina
 - Email: dotfn.contact@gmail.com
 - Tiempo de respuesta: menos de 24 h
 
-Más información: https://dotfn.dev/about · CV: https://dotfn.dev/cv
+Sobre mí: https://dotfn.dev/about · Proyectos: https://dotfn.dev/proyectos · CV: https://dotfn.dev/cv

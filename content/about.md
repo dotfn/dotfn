@@ -1,22 +1,39 @@
-# About · Nicolás Jiménez (dotfn)
+# Sobre Nicolás Jiménez (dotfn)
 
-Soy Nico, Full Stack Engineer con mentalidad Forward Deployed: diseño, programo y llevo a producción productos digitales con IA, sin handoff.
+Soy Nicolás Jiménez (dotfn), Full Stack Engineer con mentalidad Forward Deployed desde Mar del Plata, Argentina. Diseño, programo y llevo productos digitales a producción de punta a punta, combinando diseño multimedial, ingeniería de software e inteligencia artificial sin handoff entre equipos.
 
-## Cómo trabajo
+## Quién soy y cómo trabajo
 
-Valido el problema real, prototipo en Figma y construyo en React, Next.js o Astro hasta el deploy. Uso agentes IA para ir rápido, con criterio humano en cada línea.
+Mi forma de trabajar arranca cerca del problema real. Antes de escribir código hablo con quien lo sufre, reviso dónde se rompe la experiencia actual y defino qué tiene sentido resolver primero. Prototipo en Figma, construyo en React, Next.js, TypeScript, Astro, Tauri o SwiftUI, y acompaño el producto en producción midiendo cómo se usa de verdad.
 
-## Un caso real: BondiMDP
+Uso agentes de IA como Claude y Cursor todos los días para acortar la distancia entre una idea y algo usable, pero bajo una regla simple: la herramienta da velocidad y el criterio humano decide cada línea que sale a producción. Uso Linux hace más de diez años y automatizo flujos desde la terminal.
 
-Co-creé BondiMDP (https://bondimdp.com.ar), una PWA de transporte en tiempo real para Mar del Plata que superó los 21.000 usuarios orgánicos sin marketing, enfocada en feedback claro y datos honestos.
+## Productos publicados
 
-## Por qué pienso distinto
+Co-creé BondiMDP en enero de 2026: una PWA de transporte público en tiempo real para Mar del Plata que superó los 21.000 usuarios únicos de forma orgánica (más de 87.000 sesiones y cerca de 300.000 vistas en su primer mes), con cobertura en diarios, radio y TV locales.
 
-Pasé por Informática, Artes Audiovisuales y Diseño Multimedial (UNLP), y hoy curso Programación en la UTN. Esa mezcla une negocio, UX y código en una sola persona.
+Además diseño, programo y mantengo productos propios en web, escritorio y macOS:
 
-## Contacto (NAP)
+- BondiMDP (21k+ usuarios): https://dotfn.dev/proyectos/bondimdp
+- dotfn-macroblank (79 releases · 3D Stack): https://dotfn.dev/proyectos/dotfn-macroblank
+- dotphin (App nativa macOS en SwiftUI): https://dotfn.dev/proyectos/dotphin
+- lumus-control (Control local de lámparas WiZ en Tauri y Three.js): https://dotfn.dev/proyectos/lumus-control
+- brewmenu (Menu bar nativo en Swift para Homebrew): https://dotfn.dev/proyectos/brewmenu
+- Hackathon Cursor MdP (<6 h · Equipo de 4): https://dotfn.dev/proyectos/hackathon-cursor-mdp
+
+## Trayectoria y formación
+
+Hoy trabajo full-time como Full Stack Engineer en Grupo Becon desde Mar del Plata, en paralelo a la evolución de BondiMDP y mis herramientas personales. Anteriormente fui el único programador en un equipo interdisciplinario universitario de seis personas donde desarrollamos un videojuego interactivo controlado con una alfombra sensorizada física, probado por más de 100 asistentes en muestra pública.
+
+En lo académico, cursé Licenciatura en Informática en la Facultad de Informática de la UNLP (2018), Licenciatura en Artes Audiovisuales (2018) y tres años de la Licenciatura en Diseño Multimedial en la Facultad de Artes de la UNLP (2019 a 2022). Desde 2025 curso la Tecnicatura Universitaria en Programación en la UTN Mar del Plata.
+
+## Datos de contacto (NAP)
 
 - Nombre: Nicolás Jiménez (dotfn)
-- Ubicación: Buenos Aires, Argentina
+- Ubicación: Mar del Plata, Argentina
+- LinkedIn: https://www.linkedin.com/in/dotfn
+- X: https://x.com/dotfn_
 - Email: dotfn.contact@gmail.com
 - Sitio web: https://dotfn.dev
+
+Ver proyectos: https://dotfn.dev/proyectos · Ver CV: https://dotfn.dev/cv · Contacto: https://dotfn.dev/contact

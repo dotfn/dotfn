@@ -1,6 +1,6 @@
-# Nicolás Jiménez · Full Stack Engineer · AI-Augmented Developer · Forward Deployed
+# Nicolás Jiménez · Full Stack Engineer · Mentalidad Forward Deployed
 
-Buenos Aires, Argentina · dotfn.contact@gmail.com · https://dotfn.dev
+Mar del Plata, Argentina · dotfn.contact@gmail.com · https://dotfn.dev
 
 Full Stack Engineer con mentalidad Forward Deployed: me acerco al problema real, construyo la solución de punta a punta con IA en el proceso y la llevo a producción. Hoy soy Full Stack Engineer en Grupo Becon. Co-creé BondiMDP, una PWA de transporte público en tiempo real para Mar del Plata con más de 21.000 usuarios orgánicos y cobertura en medios locales. Mi formación en diseño multimedial me permite llevar un producto desde la investigación y Figma hasta React/Next.js en producción, sin handoff. Uso agentes de IA (Claude, Cursor) para ir rápido, pero cada línea que sale la reviso y la decido yo.
 

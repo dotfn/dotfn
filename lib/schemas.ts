@@ -1,7 +1,19 @@
 import cvData from '@/data/cv.json';
-import { SITE_URL } from './site';
+import { PUBLISHED_PROJECTS } from './routes';
+import { PUBLIC_CITY, SITE_NAME, SITE_URL } from './site';
 
 type JsonLd = Record<string, unknown>;
+
+const postalAddress = {
+  '@type': 'PostalAddress',
+  addressLocality: PUBLIC_CITY,
+  addressCountry: 'AR',
+};
+
+const alumniOf = Array.from(new Set(cvData.education.map((edu) => edu.school))).map((school) => ({
+  '@type': 'EducationalOrganization',
+  name: school,
+}));
 
 const person = {
   '@type': 'Person',
@@ -9,6 +21,8 @@ const person = {
   alternateName: 'dotfn',
   url: SITE_URL,
   jobTitle: 'Full Stack Engineer',
+  address: postalAddress,
+  alumniOf,
   worksFor: { '@type': 'Organization', name: 'Grupo Becon' },
   sameAs: ['https://github.com/dotfn', 'https://www.linkedin.com/in/dotfn', 'https://x.com/dotfn_'],
 };
@@ -18,7 +32,48 @@ export const personSchema: JsonLd = {
   ...person,
   image: `${SITE_URL}/contact-profile.jpg`,
   description:
-    'Full Stack Engineer con mentalidad Forward Deployed. Co-creador de BondiMDP, PWA de transporte público usada por más de 21.000 personas en Mar del Plata, y autor de productos propios como dotphin, dotfn-macroblank, lumus-control y brewmenu. Combina diseño, código e IA de punta a punta.',
+    'Full Stack Engineer con mentalidad Forward Deployed desde Mar del Plata, Argentina. Co-creador de BondiMDP, PWA de transporte público usada por más de 21.000 personas, y autor de dotphin, dotfn-macroblank, lumus-control y brewmenu. Combina diseño, código e IA de punta a punta.',
+};
+
+export const websiteSchema: JsonLd = {
+  '@context': 'https://schema.org',
+  '@type': 'WebSite',
+  name: SITE_NAME,
+  alternateName: 'dotfn.dev',
+  url: SITE_URL,
+  inLanguage: 'es-AR',
+  author: {
+    '@type': 'Person',
+    name: 'Nicolás Jiménez',
+    alternateName: 'dotfn',
+    url: SITE_URL,
+  },
+};
+
+export const projectsItemListSchema: JsonLd = {
+  '@context': 'https://schema.org',
+  '@type': 'ItemList',
+  name: 'Proyectos de Nicolás Jiménez (dotfn)',
+  url: `${SITE_URL}/proyectos`,
+  numberOfItems: PUBLISHED_PROJECTS.length,
+  itemListElement: PUBLISHED_PROJECTS.map((project, index) => ({
+    '@type': 'ListItem',
+    position: index + 1,
+    name: project.name,
+    url: `${SITE_URL}/proyectos/${project.id}`,
+    item: {
+      '@type': 'CreativeWork',
+      name: project.name,
+      description: project.description,
+      url: `${SITE_URL}/proyectos/${project.id}`,
+      ...('image' in project && project.image ? { image: `${SITE_URL}${project.image}` } : {}),
+      creator: {
+        '@type': 'Person',
+        name: 'Nicolás Jiménez',
+        url: SITE_URL,
+      },
+    },
+  })),
 };
 
 export const bondiMDPSchema: JsonLd = {
@@ -86,41 +141,53 @@ export const howHeWorksSchema: JsonLd = {
 
 export const aboutSchema: JsonLd = {
   '@context': 'https://schema.org',
-  '@type': 'AboutPage',
+  '@type': 'ProfilePage',
+  url: `${SITE_URL}/about`,
+  name: 'Sobre Nicolás Jiménez (dotfn)',
   mainEntity: {
     ...person,
+    image: `${SITE_URL}/contact-profile.jpg`,
     email: 'dotfn.contact@gmail.com',
-    address: { '@type': 'PostalAddress', addressLocality: 'Buenos Aires', addressCountry: 'AR' },
+    description:
+      'Full Stack Engineer y diseñador en Mar del Plata, Argentina. Co-creador de BondiMDP y autor de productos propios en web, escritorio y macOS.',
+  },
+  breadcrumb: {
+    '@type': 'BreadcrumbList',
+    itemListElement: [
+      { '@type': 'ListItem', position: 1, name: 'Inicio', item: SITE_URL },
+      { '@type': 'ListItem', position: 2, name: 'Sobre mí', item: `${SITE_URL}/about` },
+    ],
   },
 };
 
 export const contactSchema: JsonLd = {
   '@context': 'https://schema.org',
   '@type': 'ContactPage',
+  url: `${SITE_URL}/contact`,
   mainEntity: {
     '@type': 'Person',
     name: 'Nicolás Jiménez',
     alternateName: 'dotfn',
     email: 'dotfn.contact@gmail.com',
     url: SITE_URL,
-    address: { '@type': 'PostalAddress', addressLocality: 'Buenos Aires', addressCountry: 'AR' },
+    address: postalAddress,
   },
 };
 
 export const cvSchema: JsonLd = {
   '@context': 'https://schema.org',
   '@type': 'ProfilePage',
+  url: `${SITE_URL}/cv`,
   mainEntity: {
     '@type': 'Person',
     name: cvData.name,
     alternateName: 'dotfn',
+    url: SITE_URL,
     description: cvData.summary,
     jobTitle: cvData.title,
+    address: postalAddress,
     knowsAbout: [...cvData.technologies, ...cvData.skills],
-    alumniOf: cvData.education.map((edu) => ({
-      '@type': 'EducationalOrganization',
-      name: edu.school,
-    })),
+    alumniOf,
     worksFor: [
       { '@type': 'Organization', name: 'Grupo Becon' },
       { '@type': 'Project', name: 'BondiMDP', url: 'https://bondimdp.com.ar' },
@@ -130,9 +197,18 @@ export const cvSchema: JsonLd = {
 
 export const linksSchema: JsonLd = {
   '@context': 'https://schema.org',
-  '@type': 'BreadcrumbList',
-  itemListElement: [
-    { '@type': 'ListItem', position: 1, name: 'Inicio', item: SITE_URL },
-    { '@type': 'ListItem', position: 2, name: 'Enlaces', item: `${SITE_URL}/links` },
-  ],
+  '@type': 'ProfilePage',
+  url: `${SITE_URL}/links`,
+  name: 'Links de Nicolás Jiménez (@dotfn)',
+  mainEntity: {
+    ...person,
+    image: `${SITE_URL}/contact-profile.jpg`,
+  },
+  breadcrumb: {
+    '@type': 'BreadcrumbList',
+    itemListElement: [
+      { '@type': 'ListItem', position: 1, name: 'Inicio', item: SITE_URL },
+      { '@type': 'ListItem', position: 2, name: 'Links', item: `${SITE_URL}/links` },
+    ],
+  },
 };

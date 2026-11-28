@@ -1,67 +1,109 @@
 # Nicolás Jiménez (dotfn)
 
-Full Stack Engineer con mentalidad Forward Deployed. Diseño, programo y llevo a producción productos digitales con IA — sin handoff.
+Full Stack Engineer con mentalidad Forward Deployed desde Mar del Plata, Argentina. Diseño, programo y llevo a producción productos digitales con IA, sin handoff.
 
-- 21k+ usuarios en BondiMDP
-- 6 productos publicados
-- <6 h Hackathon Cursor MdP
+- 21k+ personas usan BondiMDP
 - Disponible · Respuesta <24 h
+- Contacto principal: LinkedIn (https://www.linkedin.com/in/dotfn) · X (https://x.com/dotfn_)
 
-## 01 / Casos de impacto
+## 01 / Trabajo
+
+Franja de impacto: 21k+ usuarios · +87k sesiones · 79 releases · <6h hackathon
 
 ### BondiMDP
-La app de colectivos que había fallaba donde más importa: pasos de más, interfaz confusa y colectivos "llegando" que ya habían pasado. Rediseñamos la experiencia desde el problema: feedback mientras cargan los datos y aviso cuando la información puede estar desactualizada. Resultado: 21.000+ usuarios orgánicos y cobertura en diarios, radio y TV.
-21k+ usuarios únicos · +87k sesiones · ~300k vistas de página
-Stack: React, Next.js, PWA, Geolocalización. Sitio: https://bondimdp.com.ar
+Arribos en tiempo real para Mar del Plata con avisos honestos de frescura. Rediseñamos la experiencia desde el problema real: feedback mientras cargan los datos y aviso cuando la información puede estar desactualizada. Superó los 21.000 usuarios únicos de forma orgánica, con más de 87.000 sesiones, cerca de 300.000 vistas y cobertura en diarios, radio y TV locales.
+- Stack: Next.js, PWA, GPS
+- Caso completo: https://dotfn.dev/proyectos/bondimdp
+- Sitio: https://bondimdp.com.ar
 
-### Hackathon Cursor MdP
-Problema real de la agroindustria → solución funcional en menos de 6 horas, con flujos agénticos y equipo de 4.
+### dotfn-macroblank
+Archivo interactivo de Barbercut/Macroblank con pila 3D, View Transitions y Web Audio. 79 releases en un archivo editorial 3D.
+- Stack: Next.js 16, Motion, Web Audio
+- Caso completo: https://dotfn.dev/proyectos/dotfn-macroblank
+- Sitio: https://dotfn-macroblank.vercel.app
+- Repositorio: https://github.com/dotfn/dotfn-macroblank
+
+### dotphin
+Gestor de archivos nativo para macOS con paneles divididos, terminal integrada y Git.
+- Stack: SwiftUI, macOS, SwiftTerm
+- Caso completo: https://dotfn.dev/proyectos/dotphin
+- Sitio: https://dotphin.vercel.app
+- Repositorio: https://github.com/dotfn/dotphin
 
 ### lumus-control
-App de escritorio (Tauri) para controlar lámparas WiZ por red local en Mac, Windows y Linux.
-Stack: TypeScript, Tauri. Sitio: https://lumus-control.vercel.app/
+Control local de lámparas WiZ en Mac, Windows y Linux con habitación 3D en Three.js, sin depender de la nube.
+- Stack: Tauri, Three.js, TypeScript
+- Caso completo: https://dotfn.dev/proyectos/lumus-control
+- Sitio: https://lumus-control.vercel.app
+- Repositorio: https://github.com/dotfn/lumus-control
 
 ### brewmenu
-App nativa de barra de menú para macOS (Swift): ve tus fórmulas y casks de Homebrew y actualizalos en un clic.
-Stack: Swift. Sitio: https://brewmenu.vercel.app/
+App nativa en Swift para monitorear y actualizar tus paquetes de Homebrew desde la barra de menú de macOS.
+- Stack: Swift, SwiftUI, Astro
+- Caso completo: https://dotfn.dev/proyectos/brewmenu
+- Sitio: https://brewmenu.vercel.app
+- Repositorio: https://github.com/dotfn/brewmenu
 
-## 02 / Proceso — De la idea a producción en días, no meses
+### Hackathon Cursor MdP
+De problema real de agroindustria a solución funcional en menos de 6 horas, con flujos agénticos en un equipo de 4 personas.
+- Stack: Cursor, Agentes IA
+- Caso completo: https://dotfn.dev/proyectos/hackathon-cursor-mdp
 
-Un flujo directo con IA donde suma velocidad y criterio humano en cada decisión.
+Índice completo de proyectos: https://dotfn.dev/proyectos
 
-1. **01 · Día 1–2 · Problema:** Valido el problema real antes de escribir código. (BondiMDP · 21k+)
-2. **02 · Día 3–6 · Diseño:** Prototipo interactivo en Figma listo para construir. (Sin handoff)
-3. **03 · Día 7–14 · Build + IA:** React, Next.js y agentes IA; reviso cada línea. (Hackathon <6 h)
-4. **04 · Día 15+ · Producción:** Deploy, métricas reales e iteración continua. (lumus · brewmenu · dotphin)
+## 02 / Stack en producción
 
-## 03 / Constancia
+Herramientas que uso en productos publicados, organizadas por capa:
 
-Actividad de commits en GitHub en vivo (calendario de contribuciones del último año): https://github.com/dotfn
+- **Interfaz:** React, Next.js, Astro, Tailwind CSS, Three.js, GSAP
+- **Nativo:** Swift / SwiftUI, Tauri
+- **Backend e infra:** Node.js, Supabase, Python, Vercel
+- **IA y flujo:** Claude, Cursor, Gemini
 
-## 04 / Foco actual: Human in the Loop
+## 03 / Trayectoria profesional y académica
 
-Agentes IA para velocidad; revisión y criterio humano en cada línea que sale a producción.
+Producto, diseño y código desde 2018 hasta hoy.
 
-## 05 / Trayectoria
+### Profesional
+- Sep 2026 - Actualidad: Full Stack Engineer en Grupo Becon (Full-time · Mar del Plata, Argentina).
+- Ene 2026 - Actualidad: Co-creador y desarrollador en BondiMDP (PWA de transporte en tiempo real con más de 21.000 usuarios orgánicos).
+- 2025 - Actualidad: Productos propios (dotphin, dotfn-macroblank, lumus-control y brewmenu: diseñados, programados y mantenidos en producción).
 
-Informática, arte y diseño antes de programar: hoy pienso producto, UX y código juntos.
+### Académico
+- 2025 - Actualidad: Tecnicatura Universitaria en Programación (UTN Mar del Plata).
+- 2019 - 2022: Licenciatura en Diseño Multimedial (UNLP · Facultad de Artes, 3 años cursados).
+- 2018: Licenciatura en Artes Audiovisuales (UNLP · Facultad de Artes, 1 año cursado).
+- 2018: Licenciatura en Informática (UNLP · Facultad de Informática, 1 cuatrimestre cursado).
 
-- Sep 2026-Presente: Full Stack Engineer, Grupo Becon — Desarrollo full stack full-time desde Mar del Plata.
-- Ene 2026-Presente: Co-creador & desarrollador, BondiMDP — PWA de transporte en tiempo real con más de 21.000 usuarios orgánicos.
-- 2025-Presente: Productos propios — lumus-control y brewmenu: diseñados, programados y mantenidos en producción.
-- 2025-Presente: Tecnicatura en Programación (UTN - MDP) — Fundamentos sólidos en arquitectura, algoritmos y desarrollo de software.
-- 2019-2022: Licenciatura en Diseño Multimedial (UNLP - FDA) — UX/UI, prototipado y desarrollo interactivo integrando diseño y tecnología.
-- 2018: Artes Audiovisuales (UNLP - FDA) — Narrativa, lenguaje visual y comunicación aplicada a experiencias digitales.
-- 2018: Licenciatura en Informática (UNLP - FI) — Primer acercamiento formal a la programación y al pensamiento lógico.
+## 04 / Proceso: de la idea a producción
 
-## Contacto
+Un flujo directo con agentes de IA para ganar velocidad y criterio humano en cada línea que sale a producción.
 
-¿Tenés un problema real que necesita llegar a producción? Escribime a dotfn.contact@gmail.com. Respuesta en menos de 24 h.
+1. **01 · Día 1-2 · Problema:** Hablo con quien lo sufre y valido el problema real antes de escribir código. (BondiMDP · 21k+)
+2. **02 · Día 3-6 · Diseño:** Prototipo interactivo en Figma listo para construir, sin handoff.
+3. **03 · Día 7-14 · Build + IA:** React, Next.js, Swift o Tauri con agentes IA; reviso y decido cada línea. (Hackathon <6 h)
+4. **04 · Día 15-21 · Producción:** Deploy, medición con usuarios reales e iteración continua.
 
-- LinkedIn: https://www.linkedin.com/in/dotfn
-- GitHub: https://github.com/dotfn
+## 05 / Vida y constancia
+
+- **Hackathons:** Hackathon Cursor MdP (<6 h, equipo de 4, problema real de agroindustria).
+- **Música y archivo editorial:** Archivo interactivo 3D de Barbercut/Macroblank con 79 releases y Web Audio.
+- **Diseño multimedial y arte:** Formación en Facultad de Artes (UNLP) y proyectos de hardware + software interactivo.
+- **Constancia en GitHub:** Actividad pública de commits del último año en https://github.com/dotfn.
+
+## 06 / Contacto
+
+¿Tenés un producto para llevar a producción? Escribime directo por LinkedIn o X. Respondo en menos de 24 h.
+
+- LinkedIn (canal principal): https://www.linkedin.com/in/dotfn
 - X: https://x.com/dotfn_
+- GitHub: https://github.com/dotfn
+- Email: dotfn.contact@gmail.com
+
+### Páginas del sitio
+- Proyectos: https://dotfn.dev/proyectos
+- Sobre mí: https://dotfn.dev/about
 - CV: https://dotfn.dev/cv
 - Links: https://dotfn.dev/links
-- About: https://dotfn.dev/about
-- Privacy: https://dotfn.dev/privacy
+- Contacto: https://dotfn.dev/contact
+- Privacidad: https://dotfn.dev/privacy

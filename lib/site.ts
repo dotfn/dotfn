@@ -2,6 +2,8 @@ import type { Metadata } from 'next';
 
 export const SITE_URL = 'https://dotfn.dev';
 export const SITE_NAME = 'dotfn';
+export const PUBLIC_CITY = 'Mar del Plata';
+export const PUBLIC_LOCATION = 'Mar del Plata, Argentina'; // TODO(nicolas): confirmar ciudad pública (Mar del Plata vs Buenos Aires)
 export const DEFAULT_OG_IMAGE = '/og-image.jpg';
 export const OG_IMAGE_ALT =
   'Nicolás Jiménez (dotfn) · Full Stack Engineer con mentalidad Forward Deployed y co-creador de BondiMDP';
@@ -17,6 +19,7 @@ interface PageMetadataOptions {
   path: string;
   ogType?: 'website' | 'profile' | 'article';
   ogImage?: string;
+  ogAlt?: string;
   noIndex?: boolean;
 }
 
@@ -27,6 +30,7 @@ export function pageMetadata({
   path,
   ogType = 'website',
   ogImage = DEFAULT_OG_IMAGE,
+  ogAlt = OG_IMAGE_ALT,
   noIndex = false,
 }: PageMetadataOptions): Metadata {
   const url = canonical(path);
@@ -45,7 +49,7 @@ export function pageMetadata({
       url,
       title,
       description,
-      images: [{ url: image, width: 1200, height: 630, alt: OG_IMAGE_ALT }],
+      images: [{ url: image, width: 1200, height: 630, alt: ogAlt }],
       siteName: SITE_NAME,
       locale: 'es_AR',
     },
@@ -53,7 +57,7 @@ export function pageMetadata({
       card: 'summary_large_image',
       title,
       description,
-      images: [{ url: image, alt: OG_IMAGE_ALT }],
+      images: [{ url: image, alt: ogAlt }],
       site: '@dotfn_',
     },
   };

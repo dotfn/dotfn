@@ -5,40 +5,40 @@
   "avatar": "/contact-profile.jpg",
   "links": [
     {
-      "label": "Curriculum Vitae",
-      "url": "/cv",
-      "icon": "cv",
-      "description": "Versión web interactiva & PDF"
-    },
-    {
       "label": "LinkedIn",
       "url": "https://www.linkedin.com/in/dotfn",
       "icon": "in",
-      "description": "Perfil profesional"
+      "description": "Perfil profesional y contacto directo"
+    },
+    {
+      "label": "Proyectos",
+      "url": "/proyectos",
+      "icon": "pf",
+      "description": "Casos y productos publicados"
     },
     {
       "label": "GitHub",
       "url": "https://github.com/dotfn",
       "icon": "gh",
-      "description": "Repositorios & proyectos"
+      "description": "Repositorios y código abierto"
     },
     {
       "label": "X (Twitter)",
       "url": "https://x.com/dotfn_",
       "icon": "x",
-      "description": "Pensamientos & tecnología"
-    },
-    {
-      "label": "Sitio Web",
-      "url": "https://dotfn.dev",
-      "icon": "pf",
-      "description": "Sitio web & Blog"
+      "description": "Pensamientos y tecnología"
     },
     {
       "label": "Email",
       "url": "mailto:dotfn.contact@gmail.com",
       "icon": "em",
       "description": "Escribime directo"
+    },
+    {
+      "label": "Curriculum Vitae",
+      "url": "/cv",
+      "icon": "cv",
+      "description": "Versión web interactiva y PDF"
     }
   ],
   "footer": "Gracias por pasar · Hablamos pronto"

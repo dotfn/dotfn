@@ -41,5 +41,14 @@ export function proxy(request: NextRequest) {
 }
 
 export const config = {
-  matcher: ['/', '/cv', '/links', '/about', '/contact', '/privacy'],
+  matcher: [
+    '/',
+    '/proyectos',
+    '/proyectos/:path*',
+    '/cv',
+    '/links',
+    '/about',
+    '/contact',
+    '/privacy',
+  ],
 };

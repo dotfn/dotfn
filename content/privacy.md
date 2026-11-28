@@ -1,6 +1,6 @@
-# Privacy Policy · dotfn.dev
+# Política de privacidad · dotfn.dev
 
-Última actualización: 2026-08-25
+Última actualización: 2026-11-28
 
 dotfn.dev es el sitio personal de Nicolás Jiménez. No tiene cuentas de usuario, no guarda datos de formularios en un servidor propio y no vende datos a terceros.
 
@@ -18,7 +18,7 @@ Solo se guardan preferencias locales en el localStorage de tu navegador: el modo
 
 ## Si me escribís
 
-Los links de contacto abren tu cliente de email hacia dotfn.contact@gmail.com. Ese contenido se maneja como cualquier correo, fuera de este sitio.
+Los enlaces de contacto te llevan a LinkedIn (https://www.linkedin.com/in/dotfn), X (https://x.com/dotfn_) o abren tu cliente de email hacia dotfn.contact@gmail.com. Esos mensajes se manejan fuera de este sitio según la política de cada plataforma o de tu proveedor de correo: no quedan guardados en ninguna base de datos de dotfn.dev.
 
 ## Hosting
 
