@@ -18,18 +18,18 @@ interface ImpactMetric {
 
 const IMPACT_METRICS: readonly ImpactMetric[] = [
   {
-    value: '21k+',
+    value: '22,9k',
     prefix: '',
-    target: 21,
-    suffix: 'k+',
-    label: 'usuarios en BondiMDP',
+    target: 22.9,
+    suffix: 'k',
+    label: 'usuarios en BondiMDP (90 días)',
   },
   {
-    value: '+87k',
-    prefix: '+',
-    target: 87,
+    value: '763k',
+    prefix: '',
+    target: 763,
     suffix: 'k',
-    label: 'sesiones en el 1er mes',
+    label: 'vistas en el 1er trimestre',
   },
   {
     value: '79',
@@ -78,7 +78,10 @@ export function ImpactStrip({ className }: ImpactStripProps = {}) {
               once: true,
             },
             onUpdate: () => {
-              el.textContent = `${prefix}${Math.round(counter.val)}${suffix}`;
+              const formatted = Number.isInteger(target)
+                ? String(Math.round(counter.val))
+                : counter.val.toFixed(1).replace('.', ',');
+              el.textContent = `${prefix}${formatted}${suffix}`;
             },
             onComplete: () => {
               el.textContent = finalText;

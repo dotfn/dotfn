@@ -1,6 +1,6 @@
 # Nicolás Jiménez (@dotfn)
 
-Full Stack Engineer · Mentalidad Forward Deployed | Diseño, código e IA sin handoff · Co-creador de BondiMDP (21k+ usuarios)
+Full Stack Engineer · Mentalidad Forward Deployed | Diseño, código e IA sin handoff · Cofundador de BondiMDP (22,9k usuarios en 90 días)
 
 Mar del Plata, Argentina
 
@@ -16,6 +16,6 @@ Mar del Plata, Argentina
 ## En dotfn.dev
 
 - Sobre mí: https://dotfn.dev/about (trayectoria, formación en UTN y UNLP, y cómo trabajo)
-- BondiMDP: https://dotfn.dev/proyectos/bondimdp (21k+ usuarios · transporte en vivo en Mar del Plata)
+- BondiMDP: https://dotfn.dev/proyectos/bondimdp (22,9k usuarios en 90 días · transporte en vivo en Mar del Plata)
 
 Gracias por pasar · Hablamos pronto

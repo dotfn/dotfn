@@ -21,7 +21,7 @@ const PUBLISHED_PROJECTS = (projectsData as ProjectItem[]).filter(
 );
 
 const PROJECT_PUBLISHED_ISO: Record<string, string> = {
-  bondimdp: '2026-01-15T12:00:00-03:00',
+  bondimdp: '2026-04-29T12:00:00-03:00',
   'dotfn-macroblank': '2026-02-10T12:00:00-03:00',
   dotphin: '2026-03-01T12:00:00-03:00',
   'lumus-control': '2025-10-15T12:00:00-03:00',
@@ -37,8 +37,18 @@ interface GalleryShot {
   height: number;
 }
 
-// TODO(nicolas): sumar capturas en uso de BondiMDP, macroblank y hackathon
+// TODO(nicolas): sumar capturas en uso de macroblank y hackathon
 const IN_USE_GALLERY: Record<string, readonly GalleryShot[]> = {
+  bondimdp: [
+    {
+      src: '/assets/aticma-awards-2026.webp',
+      alt: 'BondiMDP en la recepción del premio Proyecto Destacado Mar del Dev en los ATiCMA Awards 2026',
+      caption:
+        'ATiCMA Awards 2026 · Proyecto Destacado Mar del Dev · Recepción del premio por BondiMDP.',
+      width: 928,
+      height: 580,
+    },
+  ],
   dotphin: [
     {
       src: '/assets/dotphin-app.png',
@@ -147,7 +157,14 @@ export default async function ProjectCaseStudyPage({ params }: ProjectCaseStudyP
           url: project.url ?? pageUrl,
           applicationCategory: caseStudy.applicationCategory ?? 'UtilitiesApplication',
           operatingSystem: caseStudy.operatingSystem ?? 'Web',
-          author: personRef,
+          ...(project.id === 'bondimdp'
+            ? {
+                datePublished: '2026-04-29',
+                author: personRef,
+              }
+            : { author: personRef }),
+          ...(project.repoUrl ? { codeRepository: project.repoUrl } : {}),
+          ...(caseStudy.award ? { award: caseStudy.award } : {}),
           offers: {
             '@type': 'Offer',
             price: '0',
@@ -159,6 +176,7 @@ export default async function ProjectCaseStudyPage({ params }: ProjectCaseStudyP
           name: project.name,
           url: project.url ?? pageUrl,
           creator: personRef,
+          ...(caseStudy.award ? { award: caseStudy.award } : {}),
         };
 
   const articleSchema = {
@@ -356,13 +374,13 @@ export default async function ProjectCaseStudyPage({ params }: ProjectCaseStudyP
                 {galleryShots.length > 0 ? (
                   <section aria-labelledby="en-uso-heading">
                     <span className="block font-[family-name:var(--font-mono)] text-xs font-semibold uppercase tracking-[0.08em] text-[var(--ink-muted)]">
-                      03 / Producto
+                      {project.id === 'bondimdp' ? '03 / Premio' : '03 / Producto'}
                     </span>
                     <h2
                       id="en-uso-heading"
                       className="mt-2 text-[clamp(1.5rem,2.2vw,2rem)] font-bold leading-[1.12] tracking-[-0.025em] text-[var(--ink-primary)]"
                     >
-                      En uso
+                      {project.id === 'bondimdp' ? 'ATiCMA Awards 2026' : 'En uso'}
                     </h2>
                     <div className="mt-6 space-y-6">
                       {galleryShots.map((shot) => (
@@ -402,6 +420,80 @@ export default async function ProjectCaseStudyPage({ params }: ProjectCaseStudyP
                   <p className="mt-4 max-w-[62ch] text-base leading-[1.6] text-[var(--ink-secondary)]">
                     {caseStudy.outcome}
                   </p>
+
+                  {caseStudy.metricsPeriods && caseStudy.metricsPeriods.length > 0 ? (
+                    <div className="mt-6 space-y-6">
+                      {caseStudy.metricsPeriods.map((period) => (
+                        <div
+                          key={period.title}
+                          className="card-material rounded-[var(--radius-lg)] border border-[var(--border-subtle)] bg-[var(--surface-raised)] p-5"
+                        >
+                          <div className="flex flex-wrap items-baseline justify-between gap-2 border-b border-[var(--hairline)] pb-3">
+                            <h3 className="text-base font-bold text-[var(--ink-primary)]">
+                              {period.title}
+                            </h3>
+                            <span className="font-[family-name:var(--font-mono)] text-xs font-medium text-[var(--ink-muted)]">
+                              {period.source}
+                            </span>
+                          </div>
+                          <dl
+                            className={
+                              period.items.length === 4
+                                ? 'mt-4 grid grid-cols-2 gap-4'
+                                : 'mt-4 grid grid-cols-2 gap-4 sm:grid-cols-3'
+                            }
+                          >
+                            {period.items.map((metric) => (
+                              <div key={metric.label} className="flex flex-col">
+                                <dt className="order-2 mt-1 text-xs leading-snug text-[var(--ink-secondary)]">
+                                  {metric.label}
+                                </dt>
+                                <dd className="order-1 tabular-nums font-[family-name:var(--font-display)] text-xl font-extrabold leading-none tracking-[-0.03em] text-[var(--ink-primary)]">
+                                  {metric.value}
+                                </dd>
+                              </div>
+                            ))}
+                          </dl>
+                        </div>
+                      ))}
+                    </div>
+                  ) : null}
+
+                  {caseStudy.press && caseStudy.press.length > 0 ? (
+                    <div className="mt-8">
+                      <h3 className="font-[family-name:var(--font-mono)] text-xs font-semibold uppercase tracking-[0.08em] text-[var(--ink-muted)]">
+                        Prensa y reconocimiento
+                      </h3>
+                      <ul className="grouped-list mt-3">
+                        {caseStudy.press.map((entry) => (
+                          <li key={entry.outlet} className="grouped-row px-5 py-4">
+                            <div className="flex flex-wrap items-baseline justify-between gap-2">
+                              <span className="text-sm font-semibold text-[var(--ink-primary)]">
+                                {entry.outlet}
+                              </span>
+                              <span className="tabular-nums font-[family-name:var(--font-mono)] text-xs text-[var(--ink-muted)]">
+                                {entry.date}
+                              </span>
+                            </div>
+                            <p className="mt-1 text-sm leading-relaxed text-[var(--ink-secondary)]">
+                              {entry.url ? (
+                                <a
+                                  href={entry.url}
+                                  target="_blank"
+                                  rel="noopener noreferrer"
+                                  className="text-[var(--accent-ink)] underline decoration-[var(--accent-border)] underline-offset-4 hover:decoration-[var(--accent-ink)]"
+                                >
+                                  {entry.title}
+                                </a>
+                              ) : (
+                                entry.title
+                              )}
+                            </p>
+                          </li>
+                        ))}
+                      </ul>
+                    </div>
+                  ) : null}
 
                   {project.url || project.repoUrl ? (
                     <div className="mt-6 flex flex-wrap items-center gap-4">
@@ -475,6 +567,28 @@ export default async function ProjectCaseStudyPage({ params }: ProjectCaseStudyP
                       {caseStudy.role}
                     </dd>
                   </div>
+
+                  {caseStudy.team ? (
+                    <div className="border-b border-[var(--hairline)] pb-4">
+                      <dt className="font-[family-name:var(--font-mono)] text-xs font-medium text-[var(--ink-muted)]">
+                        Equipo
+                      </dt>
+                      <dd className="mt-1 text-sm font-medium text-[var(--ink-primary)]">
+                        {caseStudy.team}
+                      </dd>
+                    </div>
+                  ) : null}
+
+                  {caseStudy.award ? (
+                    <div className="border-b border-[var(--hairline)] pb-4">
+                      <dt className="font-[family-name:var(--font-mono)] text-xs font-medium text-[var(--ink-muted)]">
+                        Premio
+                      </dt>
+                      <dd className="mt-1 text-sm font-medium text-[var(--warm-ink)]">
+                        {caseStudy.award}
+                      </dd>
+                    </div>
+                  ) : null}
 
                   <div className="border-b border-[var(--hairline)] pb-4">
                     <dt className="font-[family-name:var(--font-mono)] text-xs font-medium text-[var(--ink-muted)]">

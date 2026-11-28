@@ -143,7 +143,7 @@ export function Hero() {
         className="mt-6 grid grid-cols-1 gap-3 border-t border-[var(--hairline)] pt-4 sm:mt-8 sm:gap-4 sm:pt-5 lg:grid-cols-12 lg:items-center lg:gap-6"
       >
         <div className="flex min-h-11 items-center lg:col-span-6 xl:col-span-7">
-          <StatItem variant="hero" value="21k+" label="personas usan BondiMDP" />
+          <StatItem variant="hero" value="22,9k" label="usuarios en BondiMDP (90 días)" />
         </div>
 
         <div className="lg:col-span-6 xl:col-span-5">

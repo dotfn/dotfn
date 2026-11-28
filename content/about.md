@@ -10,11 +10,11 @@ Uso agentes de IA como Claude y Cursor todos los días para acortar la distancia
 
 ## Productos publicados
 
-Co-creé BondiMDP en enero de 2026: una PWA de transporte público en tiempo real para Mar del Plata que superó los 21.000 usuarios únicos de forma orgánica (más de 87.000 sesiones y cerca de 300.000 vistas en su primer mes), con cobertura en diarios, radio y TV locales.
+Cofundé BondiMDP (desarrollo desde enero de 2026, lanzamiento el 29 abr 2026): una PWA gratuita sin registro (también en Google Play) de colectivos en tiempo real para Mar del Plata. Creció 100% de forma orgánica: 19.267 usuarios únicos y 87.784 sesiones en su primer mes (29 abr - 27 may 2026) y 22.893 usuarios activos en 90 días (133.694 sesiones y 763k vistas en el primer trimestre, 26 may - 23 ago 2026), con cobertura en Diario La Capital, Mi8 y Noticias de Bariloche, y ganadora en los ATiCMA Awards 2026 (Proyecto Destacado Mar del Dev).
 
 Además diseño, programo y mantengo productos propios en web, escritorio y macOS:
 
-- BondiMDP (21k+ usuarios): https://dotfn.dev/proyectos/bondimdp
+- BondiMDP (22,9k usuarios en 90 días · ATiCMA Awards 2026): https://dotfn.dev/proyectos/bondimdp
 - dotfn-macroblank (79 releases · 3D Stack): https://dotfn.dev/proyectos/dotfn-macroblank
 - dotphin (App nativa macOS en SwiftUI): https://dotfn.dev/proyectos/dotphin
 - lumus-control (Control local de lámparas WiZ en Tauri y Three.js): https://dotfn.dev/proyectos/lumus-control

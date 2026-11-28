@@ -37,8 +37,9 @@ export const personSchema: JsonLd = {
   '@context': 'https://schema.org',
   ...person,
   image: `${SITE_URL}/contact-profile.jpg`,
+  award: 'ATiCMA Awards 2026: Proyecto Destacado Mar del Dev (Ganador con BondiMDP)',
   description:
-    'Full Stack Engineer con mentalidad Forward Deployed desde Mar del Plata, Argentina. Co-creador de BondiMDP, PWA de transporte público usada por más de 21.000 personas, y autor de dotphin, dotfn-macroblank, lumus-control y brewmenu. Combina diseño, código e IA de punta a punta.',
+    'Full Stack Engineer con mentalidad Forward Deployed desde Mar del Plata, Argentina. Cofundador de BondiMDP (22.893 usuarios activos en 90 días, ganadora de los ATiCMA Awards 2026), y autor de dotphin, dotfn-macroblank, lumus-control y brewmenu. Combina diseño, código e IA de punta a punta.',
 };
 
 export const websiteSchema: JsonLd = {
@@ -78,10 +79,10 @@ export const projectsItemListSchema: JsonLd = {
 export const bondiMDPSchema: JsonLd = {
   '@context': 'https://schema.org',
   '@type': 'Article',
-  headline: 'BondiMDP: arribos en vivo para 21.000 personas',
+  headline: 'BondiMDP: arribos en vivo para 22.893 usuarios en 90 días',
   name: 'BondiMDP',
   description:
-    'Caso de estudio de BondiMDP: plataforma digital para mejorar la experiencia del transporte público en Mar del Plata mediante información de arribos en tiempo real.',
+    'Caso de estudio de BondiMDP: PWA de arribos en tiempo real para Mar del Plata con 22.893 usuarios activos en 90 días, 100% orgánica y ganadora de los ATiCMA Awards 2026.',
   url: `${SITE_URL}/proyectos/bondimdp`,
   mainEntityOfPage: {
     '@type': 'WebPage',
@@ -89,7 +90,7 @@ export const bondiMDPSchema: JsonLd = {
   },
   image: `${SITE_URL}/proyectos/bondimdp/opengraph-image`,
   inLanguage: 'es-AR',
-  datePublished: '2026-01-15T12:00:00-03:00',
+  datePublished: '2026-04-29T12:00:00-03:00',
   dateModified: getRouteLastmod('/proyectos/bondimdp'),
   author: personRef,
   publisher: personRef,
@@ -99,9 +100,12 @@ export const bondiMDPSchema: JsonLd = {
     name: 'BondiMDP',
     url: 'https://bondimdp.com.ar',
     applicationCategory: 'TravelApplication',
-    operatingSystem: 'Web, iOS, Android',
+    operatingSystem: 'Web, Android (Google Play), iOS',
+    datePublished: '2026-04-29',
+    codeRepository: 'https://github.com/cuando-llega-mi-bondi/cuando-llega-mi-bondi',
+    award: 'ATiCMA Awards 2026: Proyecto Destacado Mar del Dev (Ganador)',
     description:
-      'Plataforma digital para mejorar la experiencia del transporte público en Mar del Plata mediante información de arribos en tiempo real.',
+      'Plataforma digital cofundada por Nicolás Jiménez para mejorar el transporte público en Mar del Plata mediante arribos en tiempo real (50 líneas, +500 paradas).',
     author: personRef,
     offers: {
       '@type': 'Offer',
@@ -174,7 +178,7 @@ export const aboutSchema: JsonLd = {
     image: `${SITE_URL}/contact-profile.jpg`,
     email: 'dotfn.contact@gmail.com',
     description:
-      'Full Stack Engineer y diseñador en Mar del Plata, Argentina. Co-creador de BondiMDP y autor de productos propios en web, escritorio y macOS.',
+      'Full Stack Engineer y diseñador en Mar del Plata, Argentina. Cofundador de BondiMDP y autor de productos propios en web, escritorio y macOS.',
   },
   breadcrumb: {
     '@type': 'BreadcrumbList',

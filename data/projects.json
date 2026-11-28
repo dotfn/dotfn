@@ -4,38 +4,87 @@
     "name": "BondiMDP",
     "category": "PWA · Transporte en vivo",
     "year": "2026",
-    "highlight": "Caso de Éxito",
+    "highlight": "Ganador · ATiCMA 2026",
     "description": "Arribos en tiempo real para Mar del Plata con avisos honestos de frescura.",
     "url": "https://bondimdp.com.ar",
     "urlLabel": "bondimdp.com.ar",
+    "repoUrl": "https://github.com/cuando-llega-mi-bondi/cuando-llega-mi-bondi",
     "image": "/assets/bondi-mdp-home.png",
     "icon": "/assets/bondimdp-icono.jpg",
     "tech": ["Next.js", "PWA", "GPS"],
     "stack": ["Next.js", "React", "Tailwind CSS", "Vercel", "Claude", "Cursor"],
     "featured": true,
     "stats": [
-      { "value": "21k+", "label": "usuarios" },
-      { "value": "+87k", "label": "sesiones" },
-      { "value": "~300k", "label": "vistas" }
+      { "value": "22,9k", "label": "usuarios (90 días)" },
+      { "value": "763k", "label": "vistas (90 días)" },
+      { "value": "1,94 s", "label": "LCP · 100% orgánico" }
     ],
     "caseStudy": {
       "seoTitle": "BondiMDP · Colectivos en tiempo real en Mar del Plata",
-      "seoDescription": "Caso de estudio de BondiMDP: PWA de arribos en tiempo real para Mar del Plata con más de 21.000 usuarios orgánicos y avisos honestos de frescura.",
-      "h1": "BondiMDP: arribos en vivo para 21.000 personas",
-      "role": "Co-creador · Diseño UX/UI y Desarrollo Frontend",
-      "timeline": "Ene 2026 · En producción",
+      "seoDescription": "Caso de estudio de BondiMDP: PWA de arribos en tiempo real para Mar del Plata con 22.893 usuarios activos en 90 días, 100% orgánica y ganadora de los ATiCMA Awards 2026.",
+      "h1": "BondiMDP: arribos en vivo para 22.893 usuarios en 90 días",
+      "role": "Cofundador · Diseño UX/UI y Desarrollo Frontend",
+      "timeline": "Ene 2026 (desarrollo) · 29 abr 2026 (lanzamiento)",
+      "award": "ATiCMA Awards 2026 · Proyecto Destacado Mar del Dev (Ganador)",
       "problem": "La aplicación oficial de colectivos en Mar del Plata fallaba justo en la parada: demasiados pasos para consultar un ramal, interfaz confusa y unidades marcadas como llegando que ya habían pasado porque el GPS dejaba de reportar sin avisarle al pasajero.",
-      "approach": "Partimos de escuchar a quienes toman el colectivo todos los días y rediseñamos el flujo completo alrededor de dos preguntas concretas: cuánto falta para el próximo coche y qué tan confiable es ese dato. Construimos una PWA instalable sin fricción de tiendas ni descargas pesadas.",
+      "approach": "Partimos de escuchar a quienes toman el colectivo todos los días y rediseñamos el flujo completo alrededor de dos preguntas concretas: cuánto falta para el próximo coche y qué tan confiable es ese dato. Lanzamos el 29 de abril de 2026 una PWA gratuita y sin registro (también disponible en Google Play) cubriendo 50 líneas y más de 500 paradas.",
       "decisions": [
         "Frescura explícita del dato: si una unidad lleva minutos sin reportar GPS, la interfaz muestra un aviso claro en lugar de inventar un arribo falso.",
-        "Feedback inmediato mientras cargan los datos oficiales de transporte y geolocalización, evitando pantallas en blanco en redes móviles lentas.",
-        "Acceso directo a recorridos, paradas cercanas, unidades en mapa y favoritos desde el primer toque en pantalla.",
-        "Arquitectura PWA liviana con Next.js y Tailwind CSS lista para instalarse en iOS y Android desde el navegador."
+        "Feedback inmediato mientras cargan los datos oficiales de transporte y geolocalización, logrando Core Web Vitals en verde (LCP 1,94 s y CLS 0,001).",
+        "Acceso directo a recorridos, +500 paradas, 50 líneas, favoritos y colaboración comunitaria para compartir ubicación del colectivo sin registro obligatorio.",
+        "Arquitectura PWA liviana con Next.js, Tailwind CSS y código abierto en GitHub, lista para instalarse en iOS y Android o descargarse desde Google Play."
       ],
-      "outcome": "Más de 21.000 usuarios únicos orgánicos sin pauta publicitaria, con más de 87.000 sesiones y cerca de 300.000 vistas en el primer mes, además de cobertura en diarios, radio y televisión local de Mar del Plata.",
+      "outcome": "Crecimiento 100% orgánico sin inversión externa ni pauta paga, auditado con GA4 y Clarity: 19.267 usuarios únicos en su primer mes (29 abr – 27 may 2026) y 22.893 usuarios activos en 90 días durante el primer trimestre (26 may – 23 ago 2026), con cobertura en Diario La Capital, Mi8 y Noticias de Bariloche y ganador en los ATiCMA Awards 2026.",
+      "metricsPeriods": [
+        {
+          "title": "Primer trimestre (26 may – 23 ago 2026)",
+          "source": "GA4 / Clarity · 90 días",
+          "items": [
+            { "value": "22.893", "label": "usuarios activos en 90 días" },
+            { "value": "133.694", "label": "sesiones" },
+            { "value": "763k", "label": "vistas de página" },
+            { "value": "4,2:1", "label": "retorno (últimos 30 días)" },
+            { "value": "36%", "label": "tráfico orgánico de Google" },
+            { "value": "585", "label": "sesiones referidas desde ChatGPT" }
+          ]
+        },
+        {
+          "title": "Primer mes (29 abr – 27 may 2026)",
+          "source": "GA4 / Clarity · Lanzamiento",
+          "items": [
+            { "value": "19.267", "label": "usuarios únicos" },
+            { "value": "87.784", "label": "sesiones" },
+            { "value": "~300k", "label": "vistas" },
+            { "value": "425", "label": "usuarios compartieron ubicación del colectivo" }
+          ]
+        },
+        {
+          "title": "Operación y Core Web Vitals",
+          "source": "Últimos 30 días del trimestre · Producción",
+          "items": [
+            { "value": "284.576", "label": "consultas de horarios (30 días)" },
+            { "value": "50 / +500", "label": "líneas y paradas cubiertas" },
+            { "value": "1,94 s", "label": "LCP (Core Web Vitals en verde)" },
+            { "value": "0,001", "label": "CLS (estabilidad visual)" }
+          ]
+        }
+      ],
+      "press": [
+        {
+          "outlet": "Diario La Capital",
+          "date": "30 abr 2026",
+          "title": "Lanzaron BondiMDP, la alternativa a la aplicación Cuando Llega para usuarios de colectivos",
+          "url": "https://www.lacapitalmdp.com/lanzaron-bondi-mdp-la-alternativa-a-la-aplicacion-cuando-llega-para-usuarios-de-colectivos/"
+        },
+        {
+          "outlet": "Mi8 y Noticias de Bariloche",
+          "date": "2026",
+          "title": "Cobertura en medios locales y regionales sobre la adopción orgánica de BondiMDP."
+        }
+      ],
       "schemaType": "SoftwareApplication",
       "applicationCategory": "TravelApplication",
-      "operatingSystem": "Web, iOS, Android"
+      "operatingSystem": "Web, Android (Google Play), iOS"
     }
   },
   {

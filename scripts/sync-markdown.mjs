@@ -70,10 +70,33 @@ function buildProjectDetailMarkdown(project) {
     '',
   ];
 
-  if (Array.isArray(project.stats) && project.stats.length > 0) {
+  const cs = project.caseStudy;
+  if (cs?.team) lines.push(`- Equipo: ${cs.team}`);
+  if (cs?.award) lines.push(`- Premio: ${cs.award}`);
+  if (cs?.timeline) lines.push(`- Período: ${cs.timeline}`);
+  if (cs?.team || cs?.award || cs?.timeline) lines.push('');
+
+  if (Array.isArray(cs?.metricsPeriods) && cs.metricsPeriods.length > 0) {
+    lines.push('## Resultados verificados', '');
+    for (const period of cs.metricsPeriods) {
+      lines.push(`### ${period.title} (${period.source})`);
+      for (const item of period.items) {
+        lines.push(`- ${item.value} ${item.label}`);
+      }
+      lines.push('');
+    }
+  } else if (Array.isArray(project.stats) && project.stats.length > 0) {
     lines.push('## Impacto', '');
     for (const stat of project.stats) {
       lines.push(`- ${stat.value} ${stat.label}`);
+    }
+    lines.push('');
+  }
+
+  if (Array.isArray(cs?.press) && cs.press.length > 0) {
+    lines.push('## Prensa', '');
+    for (const item of cs.press) {
+      lines.push(item.url ? `- ${item.outlet} (${item.date}): ${item.title} (${item.url})` : `- ${item.outlet} (${item.date}): ${item.title}`);
     }
     lines.push('');
   }

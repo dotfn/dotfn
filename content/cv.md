@@ -2,17 +2,17 @@
 
 Mar del Plata, Argentina · dotfn.contact@gmail.com · https://dotfn.dev
 
-Full Stack Engineer con mentalidad Forward Deployed: me acerco al problema real, construyo la solución de punta a punta con IA en el proceso y la llevo a producción. Hoy soy Full Stack Engineer en Grupo Becon. Co-creé BondiMDP, una PWA de transporte público en tiempo real para Mar del Plata con más de 21.000 usuarios orgánicos y cobertura en medios locales. Mi formación en diseño multimedial me permite llevar un producto desde la investigación y Figma hasta React/Next.js en producción, sin handoff. Uso agentes de IA (Claude, Cursor) para ir rápido, pero cada línea que sale la reviso y la decido yo.
+Full Stack Engineer con mentalidad Forward Deployed: me acerco al problema real, construyo la solución de punta a punta con IA en el proceso y la llevo a producción. Hoy soy Full Stack Engineer en Grupo Becon. Cofundé BondiMDP, una PWA de transporte público en tiempo real para Mar del Plata con 22.893 usuarios activos en 90 días (100% orgánica) y ganadora de los ATiCMA Awards 2026. Mi formación en diseño multimedial me permite llevar un producto desde la investigación y Figma hasta React/Next.js en producción, sin handoff. Uso agentes de IA (Claude, Cursor) para ir rápido, pero cada línea que sale la reviso y la decido yo.
 
 ## Experiencia / Productos
 
 ### Grupo Becon · Full Stack Engineer
 Sep 2026 – Actualidad · Full-time · Mar del Plata, Argentina
 
-### BondiMDP · Co-creador & Frontend Developer
-Ene 2026 – Actualidad · Producto digital colaborativo · Mar del Plata, Argentina
-Co-creación de una plataforma digital para mejorar la experiencia del transporte público mediante información de arribos en tiempo real. Participación en investigación, diseño de experiencia y desarrollo frontend. Superó los 21.000 usuarios únicos de forma orgánica (87.000 sesiones y ~300.000 vistas en su primer mes), con cobertura en diarios, radio y TV locales.
-Stack: React, Next.js, JavaScript, PWA, APIs REST, Geolocalización, Git. Sitio: https://bondimdp.com.ar
+### BondiMDP · Cofundador & Frontend Developer
+Ene 2026 – Actualidad · PWA de transporte público · Mar del Plata, Argentina
+PWA gratuita sin registro (también en Google Play) para consultar arribos de colectivos en tiempo real en Mar del Plata (50 líneas y +500 paradas, lanzamiento 29 abr 2026). Primer mes (29 abr - 27 may 2026): 19.267 usuarios únicos, 87.784 sesiones, ~300k vistas y 425 usuarios compartiendo ubicación. Primer trimestre (26 may - 23 ago 2026): 22.893 usuarios activos en 90 días, 133.694 sesiones, 763k vistas, retorno 4,2:1 y 284.576 consultas de horarios en los últimos 30 días. Crecimiento 100% orgánico sin pauta (LCP 1,94 s, CLS 0,001), ganador de los ATiCMA Awards 2026 (Proyecto Destacado Mar del Dev) y cobertura en Diario La Capital, Mi8 y Noticias de Bariloche.
+Stack: React, Next.js, JavaScript, PWA, APIs REST, Geolocalización, Git. Sitio: https://bondimdp.com.ar · Repo: https://github.com/cuando-llega-mi-bondi/cuando-llega-mi-bondi
 
 ### lumus-control · Producto Personal
 2025 – Actualidad · Control de lámparas WiZ · Multiplataforma (Mac, Windows, Linux)
@@ -53,7 +53,8 @@ Desarrollo Full Stack, UX/UI, Diseño de Producto Digital, IA Aplicada al Desarr
 
 ## Logros
 
-- Co-creador de BondiMDP, plataforma de transporte público utilizada por más de 21.000 usuarios únicos.
+- Ganador de los ATiCMA Awards 2026 en categoría Proyecto Destacado Mar del Dev por BondiMDP.
+- Cofundador de BondiMDP: 22.893 usuarios activos en 90 días y 763k vistas en su primer trimestre, 100% orgánico y con LCP 1,94 s / CLS 0,001.
 - Diseño, desarrollo y mantengo en solitario productos multiplataforma en producción: lumus-control (Mac, Windows, Linux) y brewmenu (macOS).
 - Videojuego interactivo probado por más de 100 personas en una muestra pública.
 - Más de 10 años utilizando Linux y automatizando tareas mediante scripts y herramientas de línea de comandos.

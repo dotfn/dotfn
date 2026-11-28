@@ -166,7 +166,7 @@ export default async function HomeOpenGraphImage() {
                   color: '#5ae0a0',
                 }}
               >
-                21k+
+                22,9k
               </span>
               <span
                 style={{
@@ -175,7 +175,7 @@ export default async function HomeOpenGraphImage() {
                   color: '#e5e0d7',
                 }}
               >
-                usuarios en BondiMDP
+                usuarios en BondiMDP (90 días)
               </span>
             </div>
 

@@ -70,7 +70,7 @@ const PROFESSIONAL_ITEMS: JourneyMilestone[] = [
     title: 'BondiMDP',
     barLabel: 'BondiMDP',
     labelPlacement: 'left',
-    role: 'Co-creador & Frontend',
+    role: 'Cofundador & Frontend',
     summary: 'PWA de colectivos en tiempo real para Mar del Plata.',
     yearRange: 'Ene 2026 – Actualidad',
     startYear: 2026.0,

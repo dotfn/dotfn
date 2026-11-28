@@ -2,19 +2,20 @@
 
 Full Stack Engineer con mentalidad Forward Deployed desde Mar del Plata, Argentina. Diseño, programo y llevo a producción productos digitales con IA, sin handoff.
 
-- 21k+ personas usan BondiMDP
+- 22,9k usuarios activos en BondiMDP (90 días)
 - Disponible · Respuesta <24 h
 - Contacto principal: LinkedIn (https://www.linkedin.com/in/dotfn) · X (https://x.com/dotfn_)
 
 ## 01 / Trabajo
 
-Franja de impacto: 21k+ usuarios · +87k sesiones · 79 releases · <6h hackathon
+Franja de impacto: 22,9k usuarios en 90 días · 763k vistas en el 1er trimestre · 79 releases · <6h hackathon
 
 ### BondiMDP
-Arribos en tiempo real para Mar del Plata con avisos honestos de frescura. Rediseñamos la experiencia desde el problema real: feedback mientras cargan los datos y aviso cuando la información puede estar desactualizada. Superó los 21.000 usuarios únicos de forma orgánica, con más de 87.000 sesiones, cerca de 300.000 vistas y cobertura en diarios, radio y TV locales.
+Arribos en tiempo real para Mar del Plata con avisos honestos de frescura. Cofundado y lanzado el 29 abr 2026 (PWA gratuita sin registro, también en Google Play). Crecimiento 100% orgánico: 19.267 usuarios únicos y 87.784 sesiones en su primer mes (29 abr - 27 may 2026), y 22.893 usuarios activos, 133.694 sesiones y 763k vistas en su primer trimestre (26 may - 23 ago 2026), con LCP 1,94 s y CLS 0,001. Ganador en los ATiCMA Awards 2026 (Proyecto Destacado Mar del Dev) y cobertura en Diario La Capital, Mi8 y Noticias de Bariloche.
 - Stack: Next.js, PWA, GPS
 - Caso completo: https://dotfn.dev/proyectos/bondimdp
 - Sitio: https://bondimdp.com.ar
+- Repositorio: https://github.com/cuando-llega-mi-bondi/cuando-llega-mi-bondi
 
 ### dotfn-macroblank
 Archivo interactivo de Barbercut/Macroblank con pila 3D, View Transitions y Web Audio. 79 releases en un archivo editorial 3D.
@@ -66,7 +67,7 @@ Producto, diseño y código desde 2018 hasta hoy.
 
 ### Profesional
 - Sep 2026 - Actualidad: Full Stack Engineer en Grupo Becon (Full-time · Mar del Plata, Argentina).
-- Ene 2026 - Actualidad: Co-creador y desarrollador en BondiMDP (PWA de transporte en tiempo real con más de 21.000 usuarios orgánicos).
+- Ene 2026 - Actualidad: Cofundador y desarrollador en BondiMDP (PWA de transporte en tiempo real, 22.893 usuarios activos en 90 días).
 - 2025 - Actualidad: Productos propios (dotphin, dotfn-macroblank, lumus-control y brewmenu: diseñados, programados y mantenidos en producción).
 - 2023 - Actualidad: Freelance de sitios web para pequeños negocios, incluyendo Graciela Soria, Joyería y Orfebrería en Mar del Plata (https://gracielasoria.com) y otros sitios para comercios locales.
 - Dic 2024: menu-r (prototipo en repo privado, no en producción). De la cocina al código: carta digital en mesa con pedidos automáticos a caja y sistema de control para el restaurante.
@@ -83,7 +84,7 @@ Producto, diseño y código desde 2018 hasta hoy.
 
 Un flujo directo con agentes de IA para ganar velocidad y criterio humano en cada línea que sale a producción.
 
-1. **01 · Día 1-2 · Problema:** Hablo con quien lo sufre y valido el problema real antes de escribir código. (BondiMDP · 21k+)
+1. **01 · Día 1-2 · Problema:** Hablo con quien lo sufre y valido el problema real antes de escribir código. (BondiMDP · 22,9k)
 2. **02 · Día 3-6 · Diseño:** Prototipo interactivo en Figma listo para construir, sin handoff.
 3. **03 · Día 7-14 · Build + IA:** React, Next.js, Swift o Tauri con agentes IA; reviso y decido cada línea. (Hackathon <6 h)
 4. **04 · Día 15-21 · Producción:** Deploy, medición con usuarios reales e iteración continua.
@@ -93,7 +94,7 @@ Un flujo directo con agentes de IA para ganar velocidad y criterio humano en cad
 - **Hackathons:** Hackathon Cursor MdP (<6 h, equipo de 4, problema real de agroindustria).
 - **Música y archivo editorial:** Archivo interactivo 3D de Barbercut/Macroblank con 79 releases y Web Audio.
 - **Diseño multimedial y arte:** Formación en Facultad de Artes (UNLP) y proyectos de hardware + software interactivo.
-- **Comunidad Mardelplata.dev (participante):** Participé de la primera Cursor Hackathon de Mar del Plata organizada por MardelDev, y BondiMDP subió al escenario de los premios ATiCMA como proyecto de la comunidad (https://mardelplata.dev.ar).
+- **Comunidad Mardelplata.dev (participante):** Participé de la primera Cursor Hackathon de Mar del Plata organizada por MardelDev, y BondiMDP ganó en los ATiCMA Awards 2026 como Proyecto Destacado Mar del Dev (https://mardelplata.dev.ar).
 - **Constancia en GitHub:** Actividad pública de commits del último año en https://github.com/dotfn.
 
 ## 06 / Contacto

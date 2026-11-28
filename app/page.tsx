@@ -22,7 +22,7 @@ import { SiteHeader } from '@/components/site-header';
 export const metadata: Metadata = pageMetadata({
   title: 'Nicolás Jiménez (dotfn) · Full Stack en Mar del Plata',
   description:
-    'Diseño, código e IA de punta a punta. Co-creador de BondiMDP (21k+ usuarios) y autor de dotphin, macroblank, lumus-control y brewmenu.',
+    'Diseño, código e IA de punta a punta. Cofundador de BondiMDP (22,9k usuarios en 90 días) y autor de dotphin, macroblank, lumus-control y brewmenu.',
   path: '/',
 });
 

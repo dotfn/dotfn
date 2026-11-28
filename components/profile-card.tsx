@@ -214,7 +214,7 @@ export function ProfileCard({ headingLevel = 'h2' }: { headingLevel?: 'h1' | 'h2
                         BondiMDP
                       </span>
                       <span className="truncate text-xs text-[var(--ink-muted)]">
-                        21k+ usuarios · Transporte en vivo en Mar del Plata
+                        22,9k usuarios (90 días) · Transporte en vivo en Mar del Plata
                       </span>
                     </span>
                   </span>

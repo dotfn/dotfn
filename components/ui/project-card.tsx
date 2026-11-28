@@ -23,16 +23,33 @@ export interface ProjectStat {
   label: string;
 }
 
+export interface ProjectMetricsPeriod {
+  title: string;
+  source: string;
+  items: ProjectStat[];
+}
+
+export interface ProjectPressItem {
+  outlet: string;
+  date: string;
+  title: string;
+  url?: string;
+}
+
 export interface ProjectCaseStudy {
   seoTitle: string;
   seoDescription: string;
   h1: string;
   role: string;
+  team?: string;
   timeline: string;
+  award?: string;
   problem: string;
   approach: string;
   decisions: string[];
   outcome: string;
+  metricsPeriods?: ProjectMetricsPeriod[];
+  press?: ProjectPressItem[];
   schemaType: 'SoftwareApplication' | 'CreativeWork';
   isEvent?: boolean;
   applicationCategory?: string;
@@ -349,6 +366,20 @@ export function ProjectCard({
                 <StatItem key={stat.label} value={stat.value} label={stat.label} variant="compact" />
               ))}
             </dl>
+          ) : null}
+
+          {isBondi && project.caseStudy?.press?.[0]?.url ? (
+            <p className="mt-2 font-[family-name:var(--font-sans)] text-xs font-medium text-[var(--ink-muted)]">
+              <span>Proyecto Destacado Mar del Dev · Prensa: </span>
+              <a
+                href={project.caseStudy.press[0].url}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="text-[var(--accent-ink)] underline decoration-[var(--accent-border)] underline-offset-4 transition-colors duration-[var(--dur-micro)] hover:decoration-[var(--accent-ink)]"
+              >
+                {project.caseStudy.press[0].outlet}
+              </a>
+            </p>
           ) : null}
 
           {/* Stack tags + action links */}

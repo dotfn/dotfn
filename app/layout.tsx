@@ -33,7 +33,7 @@ export const metadata: Metadata = {
     template: '%s · dotfn',
   },
   description:
-    'Diseño, código e IA de punta a punta desde Mar del Plata, Argentina. Co-creador de BondiMDP (21k+ usuarios) y autor de dotphin, macroblank, lumus-control y brewmenu.',
+    'Diseño, código e IA de punta a punta desde Mar del Plata, Argentina. Cofundador de BondiMDP (22,9k usuarios en 90 días) y autor de dotphin, macroblank, lumus-control y brewmenu.',
   icons: {
     icon: [
       { url: '/favicon.svg', type: 'image/svg+xml' },

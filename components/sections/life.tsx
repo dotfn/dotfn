@@ -1,6 +1,7 @@
 'use client';
 
 import { useRef } from 'react';
+import Image from 'next/image';
 import gsap from 'gsap';
 import { ScrollTrigger } from 'gsap/ScrollTrigger';
 import { useGSAP } from '@gsap/react';
@@ -568,39 +569,32 @@ function MultimedialTile({ item }: { item: LifeItem }) {
 function CommunityTile({ item }: { item: LifeItem }) {
   return (
     <article className="flex h-full flex-col justify-between rounded-[var(--radius-lg)] border border-[var(--border-subtle)] bg-[var(--surface-raised)] card-material p-2 lg:col-span-5">
-      <div className="surface-grid-subtle flex flex-col justify-between gap-3 overflow-hidden rounded-[12px] border border-[var(--border-subtle)] bg-[var(--surface-canvas)] p-4">
-        <div className="flex items-center justify-between gap-3">
-          <Chip variant="accent" shape="pill">
-            {item.kicker}
-          </Chip>
-          <span className="font-[family-name:var(--font-sans)] text-xs font-medium text-[var(--ink-muted)]">
-            {item.date}
-          </span>
+      <figure className="overflow-hidden rounded-[12px] border border-[var(--border-subtle)] bg-[var(--surface-canvas)]">
+        <div className="relative aspect-[16/9] w-full overflow-hidden bg-[var(--surface-subtle)]">
+          <Image
+            src="/assets/aticma-awards-2026.webp"
+            alt="BondiMDP en la recepción del premio Proyecto Destacado Mar del Dev en los ATiCMA Awards 2026"
+            fill
+            sizes="(max-width: 1024px) 100vw, 440px"
+            className="object-cover object-center"
+          />
         </div>
+        <figcaption className="border-t border-[var(--hairline)] px-3 py-2 font-[family-name:var(--font-sans)] text-xs font-medium text-[var(--ink-secondary)]">
+          ATiCMA Awards 2026 · Proyecto Destacado Mar del Dev
+        </figcaption>
+      </figure>
 
-        <ul className="divide-y divide-[var(--hairline)] border-y border-[var(--hairline)]">
-          <li className="flex items-baseline justify-between gap-3 py-2">
-            <span className="font-[family-name:var(--font-sans)] text-sm font-semibold text-[var(--ink-primary)]">
-              Cursor Hackathon MdP
-            </span>
-            <span className="shrink-0 font-[family-name:var(--font-sans)] text-xs font-medium text-[var(--ink-muted)]">
-              1.ª ed. · MardelDev
-            </span>
-          </li>
-          <li className="flex items-baseline justify-between gap-3 py-2">
-            <span className="font-[family-name:var(--font-sans)] text-sm font-semibold text-[var(--ink-primary)]">
-              Premios ATiCMA
-            </span>
-            <span className="shrink-0 font-[family-name:var(--font-sans)] text-xs font-medium text-[var(--ink-muted)]">
-              BondiMDP en escenario
-            </span>
-          </li>
-        </ul>
-      </div>
-
-      <div className="flex flex-1 flex-col justify-between gap-3 px-3 pb-3 pt-3 sm:gap-4 sm:px-4 sm:pb-4 sm:pt-5">
+      <div className="flex flex-1 flex-col justify-between gap-3 px-3 pb-3 pt-3 sm:px-4 sm:pb-4 sm:pt-3">
         <div>
-          <h3 className="font-[family-name:var(--font-display)] text-[1.375rem] font-bold leading-[1.2] tracking-[-0.015em] text-[var(--ink-primary)]">
+          <div className="flex items-center gap-2">
+            <Chip variant="accent" shape="pill" size="sm">
+              {item.kicker}
+            </Chip>
+            <span className="font-[family-name:var(--font-sans)] text-xs font-medium text-[var(--ink-muted)]">
+              Mar del Plata
+            </span>
+          </div>
+          <h3 className="mt-2 font-[family-name:var(--font-display)] text-[1.375rem] font-bold leading-[1.2] tracking-[-0.015em] text-[var(--ink-primary)]">
             {item.title} · participante
           </h3>
           <p className="mt-2 text-sm leading-relaxed text-[var(--ink-secondary)]">

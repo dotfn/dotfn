@@ -14,7 +14,7 @@ import { SiteHeader } from '@/components/site-header';
 export const metadata: Metadata = pageMetadata({
   title: 'Sobre Nicolás Jiménez · Full Stack y diseño multimedial',
   description:
-    'Nicolás Jiménez (dotfn), Full Stack Engineer en Mar del Plata. Co-creador de BondiMDP y autor de dotphin, macroblank, lumus-control y brewmenu.',
+    'Nicolás Jiménez (dotfn), Full Stack Engineer en Mar del Plata. Cofundador de BondiMDP y autor de dotphin, macroblank, lumus-control y brewmenu.',
   path: '/about',
   ogType: 'profile',
 });
@@ -109,18 +109,27 @@ export default function AboutPage() {
               Productos publicados
             </h2>
             <p className="mt-3 max-w-[62ch] text-base leading-relaxed text-[var(--ink-secondary)]">
-              En enero de 2026 co-creé{' '}
+              En enero de 2026 cofundé{' '}
               <Link
                 href="/proyectos/bondimdp"
                 className="text-[var(--accent-ink)] underline decoration-[var(--accent-border)] underline-offset-4 hover:decoration-[var(--accent-ink)]"
               >
                 BondiMDP
-              </Link>
-              , una Progressive Web App de transporte público en tiempo real para Mar del Plata que
-              superó los 21.000 usuarios únicos de forma orgánica, sumó más de 87.000 sesiones y
-              cerca de 300.000 vistas en su primer mes, y tuvo cobertura en diarios, radio y TV
-              locales. El foco estuvo en dar feedback claro mientras cargan los datos y avisar con
-              honestidad cuando la información puede estar desactualizada.
+              </Link>{' '}
+              (lanzada el 29 de abril de 2026), una Progressive Web App gratuita y sin registro
+              (también en Google Play) de colectivos en tiempo real para Mar del Plata. Creció 100%
+              de forma orgánica: 19.267 usuarios únicos en su primer mes y 22.893 usuarios activos en
+              90 días (133.694 sesiones y 763k vistas en el primer trimestre), con cobertura en{' '}
+              <a
+                href="https://www.lacapitalmdp.com/lanzaron-bondi-mdp-la-alternativa-a-la-aplicacion-cuando-llega-para-usuarios-de-colectivos/"
+                target="_blank"
+                rel="noopener noreferrer"
+                className="text-[var(--accent-ink)] underline decoration-[var(--accent-border)] underline-offset-4 hover:decoration-[var(--accent-ink)]"
+              >
+                Diario La Capital
+              </a>
+              , Mi8 y Noticias de Bariloche, y fue ganadora en los ATiCMA Awards 2026 (categoría
+              Proyecto Destacado Mar del Dev).
             </p>
             <p className="mt-4 max-w-[62ch] text-base leading-relaxed text-[var(--ink-secondary)]">
               Además diseño, programo y mantengo productos propios en web, escritorio y macOS:
@@ -232,8 +241,8 @@ export default function AboutPage() {
               >
                 Mardelplata.dev
               </a>
-              , donde fui parte de la primera Cursor Hackathon de Mar del Plata y BondiMDP subió al
-              escenario de los premios ATiCMA como proyecto de la comunidad.
+              , donde fui parte de la primera Cursor Hackathon de Mar del Plata y BondiMDP ganó en
+              los ATiCMA Awards 2026 como Proyecto Destacado Mar del Dev.
             </p>
             <p className="mt-4 max-w-[62ch] text-base leading-relaxed text-[var(--ink-secondary)]">
               Antes de esa etapa también fui el único programador en un equipo universitario
