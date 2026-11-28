@@ -5,7 +5,7 @@ import { SpotlightCard } from '@/components/motion/spotlight-card';
 export interface StatItemProps {
   value: string;
   label: string;
-  variant?: 'inline' | 'compact' | 'card';
+  variant?: 'inline' | 'compact' | 'card' | 'hero';
   className?: string;
   valueAttrs?: Record<string, string | number>;
   wrapperAttrs?: Record<string, string>;
@@ -21,6 +21,23 @@ export function StatItem({
   wrapperAttrs,
   icon,
 }: StatItemProps) {
+  if (variant === 'hero') {
+    return (
+      <span className={cn('inline-flex items-baseline gap-2 leading-snug', className)}>
+        {icon}
+        <strong
+          {...valueAttrs}
+          className="tabular-nums font-[family-name:var(--font-display)] text-2xl font-extrabold leading-none tracking-[-0.03em] text-[var(--ink-primary)]"
+        >
+          {value}
+        </strong>
+        <span className="font-[family-name:var(--font-sans)] text-sm font-normal text-[var(--ink-secondary)]">
+          {label}
+        </span>
+      </span>
+    );
+  }
+
   if (variant === 'card') {
     return (
       <div {...wrapperAttrs} className={cn('h-full', className)}>
@@ -34,7 +51,7 @@ export function StatItem({
           >
             {value}
           </p>
-          <p className="text-xs font-medium leading-relaxed text-[var(--ink-secondary)] sm:text-sm">
+          <p className="font-[family-name:var(--font-sans)] text-xs font-medium leading-relaxed text-[var(--ink-secondary)] sm:text-sm">
             {label}
           </p>
         </SpotlightCard>
@@ -44,15 +61,22 @@ export function StatItem({
 
   if (variant === 'compact') {
     return (
-      <div className={cn('inline-flex items-baseline gap-1 font-[family-name:var(--font-mono)] text-xs', className)}>
-        <dt className="order-2 text-[var(--ink-muted)]">{label}</dt>
-        <dd className="order-1 tabular-nums font-bold text-[var(--accent-ink)]">{value}</dd>
+      <div className={cn('inline-flex items-baseline gap-1 text-xs', className)}>
+        <dt className="order-2 font-[family-name:var(--font-sans)] text-[var(--ink-muted)]">{label}</dt>
+        <dd className="order-1 tabular-nums font-[family-name:var(--font-mono)] font-semibold text-[var(--accent-ink)]">
+          {value}
+        </dd>
       </div>
     );
   }
 
   return (
-    <span className={cn('inline-flex items-center gap-1 text-xs leading-snug text-[var(--ink-secondary)]', className)}>
+    <span
+      className={cn(
+        'inline-flex items-center gap-1 font-[family-name:var(--font-sans)] text-xs leading-snug text-[var(--ink-secondary)]',
+        className,
+      )}
+    >
       {icon}
       <strong className="tabular-nums font-[family-name:var(--font-mono)] font-semibold text-[var(--ink-primary)]">
         {value}

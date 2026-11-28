@@ -30,8 +30,7 @@ import { playClick, playTick } from '@/lib/sound';
 export interface DeckProduct {
   id: string;
   name: string;
-  subtitle: string;
-  metric: string;
+  category: string;
   image: string;
   haloImage: string;
   alt: string;
@@ -42,26 +41,23 @@ export const DECK_PRODUCTS: DeckProduct[] = [
   {
     id: 'bondimdp',
     name: 'BondiMDP',
-    subtitle: 'PWA · Transporte en vivo',
-    metric: 'PWA · Mar del Plata',
+    category: 'PWA',
     image: '/assets/bondi-mdp-home.png',
     haloImage: '/assets/halo/bondimdp.webp',
     alt: 'Interfaz real de BondiMDP con mapa y tiempos de arribo en vivo',
   },
   {
     id: 'dotfn-macroblank',
-    name: 'dotfn-macroblank',
-    subtitle: 'Archivo Editorial 3D',
-    metric: '79 releases',
+    name: 'Macroblank',
+    category: 'Archivo 3D',
     image: '/assets/macroblank-home.png',
     haloImage: '/assets/halo/dotfn-macroblank.webp',
-    alt: 'Archivo editorial 3D de dotfn-macroblank con pila de portadas',
+    alt: 'Archivo editorial 3D de Macroblank con pila de portadas',
   },
   {
     id: 'dotphin',
     name: 'dotphin',
-    subtitle: 'macOS Nativa · SwiftUI',
-    metric: 'Liquid Glass',
+    category: 'macOS',
     image: '/assets/dotphin-app.png',
     haloImage: '/assets/halo/dotphin.webp',
     alt: 'Gestor de archivos nativo dotphin para macOS con paneles divididos',
@@ -69,8 +65,7 @@ export const DECK_PRODUCTS: DeckProduct[] = [
   {
     id: 'lumus-control',
     name: 'lumus-control',
-    subtitle: 'Desktop App · Three.js',
-    metric: 'Control local LAN',
+    category: 'Desktop 3D',
     image: '/assets/lumus-control-demo.png',
     haloImage: '/assets/halo/lumus-control.webp',
     alt: 'Interfaz de escritorio de lumus-control para lámparas WiZ',
@@ -78,8 +73,7 @@ export const DECK_PRODUCTS: DeckProduct[] = [
   {
     id: 'brewmenu',
     name: 'brewmenu',
-    subtitle: 'Menu Bar · Swift',
-    metric: 'macOS nativo',
+    category: 'Menu Bar',
     image: '/assets/brewmenu.png',
     haloImage: '/assets/halo/brewmenu.webp',
     alt: 'Aplicación brewmenu de monitoreo Homebrew en la barra de menú de macOS',
@@ -309,9 +303,9 @@ export function HeroProductDeck({
 
   // Diagonal Z-receding fan calibrated to stay strictly inside the 1160px container at 1440px (<= 1252px)
   const xBase = compact ? -12 : -82;
-  const yBase = compact ? 22 : 42;
+  const yBase = compact ? 18 : 42;
   const xStep = compact ? 12 : 24;
-  const yStep = compact ? -13 : -24;
+  const yStep = compact ? -11 : -24;
   const zStep = compact ? -46 : -88;
 
   return (
@@ -329,7 +323,7 @@ export function HeroProductDeck({
         onPointerUp={handlePointerUp}
         onPointerCancel={handlePointerCancel}
         onDragStart={(event) => event.preventDefault()}
-        className="relative h-[264px] w-full cursor-grab touch-pan-y overflow-visible active:cursor-grabbing sm:h-[328px] lg:h-[404px] lg:pr-4"
+        className="relative h-[224px] w-full cursor-grab touch-pan-y overflow-visible active:cursor-grabbing sm:h-[328px] lg:h-[404px] lg:pr-4"
         style={{ perspective: '1850px' }}
       >
         {/* Subtle workshop architectural grid backdrop faded softly at stage edges */}
@@ -446,9 +440,10 @@ export function HeroProductDeck({
                 {/* Inner face performs Hero3DStack-style hover lift while outer box keeps hit area steady */}
                 <m.button
                   type="button"
+                  tabIndex={-1}
                   aria-label={
                     isFront
-                      ? `${product.name} (${product.metric}) · ver en Trabajo`
+                      ? `${product.name} (${product.category}) · ver en Trabajo`
                       : `Traer ${product.name} al frente`
                   }
                   onClick={() => {
@@ -526,6 +521,7 @@ export interface HeroProductDeckCaptionProps {
   focusWithin: boolean;
   onSelectIndex: (index: number) => void;
   onTogglePause: () => void;
+  onFocusWithinChange?: Dispatch<SetStateAction<boolean>>;
 }
 
 export function HeroProductDeckCaption({
@@ -535,18 +531,36 @@ export function HeroProductDeckCaption({
   focusWithin,
   onSelectIndex,
   onTogglePause,
+  onFocusWithinChange,
 }: HeroProductDeckCaptionProps) {
   const reducedMotion = useSyncExternalStore(subscribeReducedMotion, getReducedMotion, () => true);
   const displayIndex = hoveredIndex ?? activeIndex;
   const displayProduct = DECK_PRODUCTS[displayIndex];
   const isStaticProgress = reducedMotion || isPaused || hoveredIndex !== null || focusWithin;
 
+  const handleFocusCapture = useCallback(() => {
+    onFocusWithinChange?.(true);
+  }, [onFocusWithinChange]);
+
+  const handleBlurCapture = useCallback(
+    (event: FocusEvent<HTMLDivElement>) => {
+      if (!event.currentTarget.contains(event.relatedTarget as Node | null)) {
+        onFocusWithinChange?.(false);
+      }
+    },
+    [onFocusWithinChange],
+  );
+
   return (
-    <div className="flex min-h-11 flex-col items-stretch gap-2 sm:flex-row sm:flex-nowrap sm:items-center sm:justify-between sm:gap-4">
+    <div
+      onFocusCapture={handleFocusCapture}
+      onBlurCapture={handleBlurCapture}
+      className="flex min-h-11 flex-col items-stretch gap-2 sm:flex-row sm:flex-nowrap sm:items-center sm:justify-between sm:gap-3"
+    >
       <button
         type="button"
         onClick={() => navigateToProject(displayProduct)}
-        className="group inline-flex min-h-11 min-w-0 flex-1 cursor-pointer items-center gap-2 text-left lg:min-h-10"
+        className="group inline-flex min-h-11 min-w-0 cursor-pointer items-center gap-2 text-left transition-colors duration-[var(--dur-micro)] ease-[var(--ease-out)] lg:min-h-8"
       >
         <span
           className="inline-block h-2 w-2 shrink-0 rounded-full bg-[var(--accent-fill)]"
@@ -559,13 +573,13 @@ export function HeroProductDeckCaption({
             animate={{ opacity: 1, y: 0 }}
             exit={reducedMotion ? undefined : { opacity: 0, y: -4 }}
             transition={{ duration: reducedMotion ? 0 : MOTION_DUR.micro, ease: MOTION_EASE.out }}
-            className="flex min-w-0 items-baseline gap-2 truncate"
+            className="flex items-baseline gap-1 whitespace-nowrap"
           >
-            <span className="shrink-0 font-[family-name:var(--font-display)] text-sm font-bold text-[var(--ink-primary)] transition-colors duration-[var(--dur-micro)] group-hover:text-[var(--accent-ink)]">
+            <span className="font-[family-name:var(--font-sans)] text-sm font-semibold text-[var(--ink-primary)] transition-colors duration-[var(--dur-micro)] group-hover:text-[var(--accent-ink)]">
               {displayProduct.name}
             </span>
-            <span className="truncate font-[family-name:var(--font-mono)] text-xs text-[var(--ink-muted)]">
-              · {displayProduct.metric}
+            <span className="font-[family-name:var(--font-sans)] text-[13px] font-medium text-[var(--ink-muted)]">
+              · {displayProduct.category}
             </span>
           </m.span>
         </AnimatePresence>
@@ -578,11 +592,11 @@ export function HeroProductDeckCaption({
       </button>
 
       {/* Interactive 5-segment progress rail + WCAG 2.2.2 Pause/Play control */}
-      <div className="flex shrink-0 items-center gap-2">
+      <div className="flex shrink-0 items-center gap-2 lg:gap-1">
         <div
           role="group"
           aria-label="Seleccionar proyecto destacado"
-          className="flex items-center gap-1"
+          className="flex items-center gap-0"
         >
           {DECK_PRODUCTS.map((product, i) => {
             const isActive = i === displayIndex;
@@ -596,16 +610,11 @@ export function HeroProductDeckCaption({
                   playClick();
                   onSelectIndex(i);
                 }}
-                className={cn(
-                  'inline-flex min-h-11 min-w-11 cursor-pointer items-center justify-center rounded-[var(--radius-xs)] border bg-[var(--surface-raised)] px-1 transition-[border-color,background-color] duration-[var(--dur-micro)] ease-[var(--ease-out)] hover:border-[var(--accent-ink)] lg:min-h-6 lg:min-w-8',
-                  isActive
-                    ? 'border-[var(--accent-fill)]'
-                    : 'border-[var(--border-control)]',
-                )}
+                className="group inline-flex min-h-11 min-w-11 cursor-pointer items-center justify-center rounded-[var(--radius-xs)] border-0 bg-transparent p-0 transition-colors duration-[var(--dur-micro)] ease-[var(--ease-out)] hover:bg-[var(--surface-subtle)] lg:min-h-8 lg:min-w-7"
               >
                 <span
                   aria-hidden="true"
-                  className="relative block h-[3px] w-6 overflow-hidden rounded-full bg-[var(--border-strong)]"
+                  className="relative block h-[3px] w-6 overflow-hidden rounded-full bg-[var(--border-control)] transition-colors duration-[var(--dur-micro)] ease-[var(--ease-out)] group-hover:bg-[var(--ink-muted)]"
                 >
                   {isActive && !isStaticProgress ? (
                     <m.span
@@ -641,12 +650,12 @@ export function HeroProductDeckCaption({
             playClick();
             onTogglePause();
           }}
-          className="inline-flex min-h-11 min-w-11 cursor-pointer items-center justify-center rounded-[var(--radius-sm)] border border-[var(--border-control)] bg-[var(--surface-raised)] text-[var(--ink-secondary)] transition-[background-color,color,border-color,transform] duration-[var(--dur-micro)] ease-[var(--ease-out)] hover:border-[var(--accent-ink)] hover:text-[var(--accent-ink)] active:scale-[0.98] lg:min-h-8 lg:min-w-8"
+          className="inline-flex min-h-11 min-w-11 cursor-pointer items-center justify-center rounded-[var(--radius-sm)] border-0 bg-transparent p-0 text-[var(--ink-secondary)] transition-[background-color,color,transform] duration-[var(--dur-micro)] ease-[var(--ease-out)] hover:bg-[var(--surface-subtle)] hover:text-[var(--ink-primary)] active:scale-[0.98] lg:min-h-8 lg:min-w-8"
         >
           {isPaused ? (
-            <Play size={14} strokeWidth={1.75} aria-hidden="true" />
+            <Play size={16} strokeWidth={1.75} aria-hidden="true" />
           ) : (
-            <Pause size={14} strokeWidth={1.75} aria-hidden="true" />
+            <Pause size={16} strokeWidth={1.75} aria-hidden="true" />
           )}
         </button>
       </div>
