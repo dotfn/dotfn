@@ -34,10 +34,13 @@ export interface StackLayer {
   tools: StackToolEntry[];
 }
 
+export type StackProductKind = 'product' | 'hackathon';
+
 export interface StackProduct {
   id: string;
   name: string;
   category: string;
+  kind: StackProductKind;
   image?: string;
   highlight?: string;
   href: string;
@@ -154,6 +157,7 @@ export const STACK_PRODUCTS: StackProduct[] = PUBLISHED_PROJECTS.map((project) =
   id: project.id,
   name: project.name,
   category: project.category,
+  kind: project.id === 'hackathon-cursor-mdp' ? 'hackathon' : 'product',
   image: project.image,
   highlight: project.highlight,
   href: `/proyectos/${project.id}`,
