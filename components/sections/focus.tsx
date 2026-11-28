@@ -17,49 +17,84 @@ gsap.registerPlugin(ScrollTrigger, useGSAP);
 
 interface Phase {
   num: string;
+  startDay: number;
+  endDay: number;
   days: string;
   title: string;
   takeaway: string;
   leftPct: number;
   widthPct: number;
+  compactBar?: boolean;
+  openEnded?: boolean;
 }
 
-const DAY_MARKERS = ['Día 1', 'Día 3', 'Día 7', 'Día 10', 'Día 14', 'Día 21'];
+interface DayTick {
+  day: number;
+  label: string;
+  alignRight?: boolean;
+}
+
+const TOTAL_DAYS = 21;
+
+const dayLeftPct = (day: number) => ((day - 1) / TOTAL_DAYS) * 100;
+const spanWidthPct = (startDay: number, endDay: number) =>
+  ((endDay - startDay + 1) / TOTAL_DAYS) * 100;
+
+const DAY_TICKS: DayTick[] = [
+  { day: 1, label: 'Día 1' },
+  { day: 3, label: 'Día 3' },
+  { day: 7, label: 'Día 7' },
+  { day: 10, label: 'Día 10' },
+  { day: 15, label: 'Día 15' },
+  { day: 21, label: 'Día 21', alignRight: true },
+];
 
 const PHASES: Phase[] = [
   {
     num: '01',
+    startDay: 1,
+    endDay: 2,
     days: 'Día 1–2',
     title: 'Problema',
     takeaway: 'Valido el problema real antes de escribir código.',
-    leftPct: 0,
-    widthPct: 24,
+    leftPct: dayLeftPct(1),
+    widthPct: spanWidthPct(1, 2),
+    compactBar: true,
   },
   {
     num: '02',
+    startDay: 3,
+    endDay: 6,
     days: 'Día 3–6',
     title: 'Diseño',
     takeaway: 'Prototipo interactivo en Figma listo para construir.',
-    leftPct: 20,
-    widthPct: 28,
+    leftPct: dayLeftPct(3),
+    widthPct: spanWidthPct(3, 6),
   },
   {
     num: '03',
+    startDay: 7,
+    endDay: 14,
     days: 'Día 7–14',
     title: 'Build + IA',
     takeaway: 'React, Next.js y agentes IA; reviso cada línea.',
-    leftPct: 44,
-    widthPct: 36,
+    leftPct: dayLeftPct(7),
+    widthPct: spanWidthPct(7, 14),
   },
   {
     num: '04',
+    startDay: 15,
+    endDay: 21,
     days: 'Día 15+',
     title: 'Producción',
     takeaway: 'Deploy, métricas reales e iteración continua.',
-    leftPct: 76,
-    widthPct: 24,
+    leftPct: dayLeftPct(15),
+    widthPct: spanWidthPct(15, 21),
+    openEnded: true,
   },
 ];
+
+const INITIAL_PLAYHEAD_PCT = PHASES[0].leftPct + PHASES[0].widthPct / 2;
 
 const TOOL_LOGO_MAP = new Map(TOOL_LOGOS.map((logo) => [logo.name, logo]));
 
@@ -83,9 +118,8 @@ function InlineTool({ name }: { name: string }) {
 
 export function Focus() {
   const scopeRef = useRef<HTMLElement>(null);
-  const pinRef = useRef<HTMLDivElement>(null);
+  const stageRef = useRef<HTMLDivElement>(null);
   const playheadRef = useRef<HTMLSpanElement>(null);
-  const triggerRef = useRef<ScrollTrigger | null>(null);
   const activeRef = useRef(0);
   const tabRefs = useRef<(HTMLButtonElement | null)[]>([]);
 
@@ -107,24 +141,25 @@ export function Focus() {
         });
       });
 
-      // Desktop gentle scrub across the 4 timeline phases (never pins on < 1024px)
+      // Desktop scrubbed playhead across the linear 21-day timeline (no pin)
       mm.add('(min-width: 1024px) and (prefers-reduced-motion: no-preference)', () => {
-        if (!pinRef.current) return;
+        if (!stageRef.current) return;
 
         const st = ScrollTrigger.create({
-          trigger: pinRef.current,
-          start: 'top 96px',
-          end: '+=120%',
-          pin: true,
+          trigger: stageRef.current,
+          start: 'top 72%',
+          end: 'bottom 38%',
           scrub: 0.4,
-          anticipatePin: 1,
           invalidateOnRefresh: true,
           onUpdate: (self) => {
-            const p = self.progress;
+            const pct = Math.min(99.5, Math.max(0.5, self.progress * 100));
             if (playheadRef.current) {
-              playheadRef.current.style.left = `${2 + p * 96}%`;
+              playheadRef.current.style.left = `${pct}%`;
             }
-            const nextIndex = Math.min(PHASES.length - 1, Math.floor(p * PHASES.length));
+            const matchedIndex = PHASES.findIndex(
+              (phase) => pct >= phase.leftPct && pct < phase.leftPct + phase.widthPct,
+            );
+            const nextIndex = matchedIndex === -1 ? PHASES.length - 1 : matchedIndex;
             if (nextIndex !== activeRef.current) {
               activeRef.current = nextIndex;
               setActiveIndex(nextIndex);
@@ -132,10 +167,7 @@ export function Focus() {
           },
         });
 
-        triggerRef.current = st;
-
         return () => {
-          triggerRef.current = null;
           st.kill();
         };
       });
@@ -149,15 +181,6 @@ export function Focus() {
     setActiveIndex(index);
 
     const phase = PHASES[index];
-    const st = triggerRef.current;
-
-    if (st && window.innerWidth >= 1024) {
-      const targetProgress = (index + 0.18) / PHASES.length;
-      const targetY = st.start + (st.end - st.start) * targetProgress;
-      window.scrollTo({ top: targetY, behavior: 'smooth' });
-      return;
-    }
-
     if (playheadRef.current && phase) {
       playheadRef.current.style.left = `${phase.leftPct + phase.widthPct / 2}%`;
     }
@@ -188,33 +211,35 @@ export function Focus() {
     <section
       ref={scopeRef}
       id="proceso"
-      className="mx-auto max-w-[1160px] scroll-mt-20 px-4 py-[var(--section-y)] sm:px-6 lg:px-12"
+      className="mx-auto max-w-[1160px] scroll-mt-20 px-4 pt-[var(--section-y)] pb-0 sm:px-6 lg:px-12"
     >
-      <div ref={pinRef}>
-        <SectionHeader
-          index="04 / Proceso"
-          title="De la idea a producción en días, no meses"
-          description="Agentes IA para velocidad; revisión y criterio humano en cada línea que sale a producción."
-          titleClassName="max-w-[24ch]"
-          dataAttr={{ 'data-focus-heading': '' }}
-        />
+      <SectionHeader
+        index="04 / Proceso"
+        title="De la idea a producción en días, no meses"
+        description="Agentes IA para velocidad; revisión y criterio humano en cada línea que sale a producción."
+        titleClassName="max-w-[24ch]"
+        dataAttr={{ 'data-focus-heading': '' }}
+      />
 
-        <div className="relative overflow-hidden rounded-[var(--radius-lg)] border border-[var(--border-subtle)] bg-[var(--surface-raised)] card-material surface-grid-subtle registration-marks p-6 sm:p-8">
-          {/* Desktop Day Ruler + Gantt Tracks */}
+      <div
+        ref={stageRef}
+        className="relative overflow-hidden rounded-[var(--radius-lg)] bg-[var(--surface-raised)] card-material registration-marks"
+      >
+        <div className="surface-grid-subtle p-6 sm:p-8">
+          {/* Desktop linear 21-day ruler + Gantt tracks */}
           <div className="relative">
-            {/* Day ruler (desktop) */}
+            {/* Day ruler (desktop): ticks positioned with ((day - 1) / 21) * 100% */}
             <div
               aria-hidden="true"
-              className="mb-4 hidden grid-cols-6 border-b border-[var(--hairline)] pb-3 font-[family-name:var(--font-mono)] text-xs font-medium text-[var(--ink-muted)] tabular-nums lg:grid"
+              className="relative mb-4 hidden h-6 border-b border-[var(--hairline)] font-[family-name:var(--font-mono)] text-xs font-medium text-[var(--ink-muted)] tabular-nums lg:block"
             >
-              {DAY_MARKERS.map((day, idx) => (
+              {DAY_TICKS.map((tick) => (
                 <span
-                  key={day}
-                  className={cn(
-                    idx === DAY_MARKERS.length - 1 ? 'text-right' : 'text-left',
-                  )}
+                  key={tick.day}
+                  style={tick.alignRight ? { right: 0 } : { left: `${dayLeftPct(tick.day)}%` }}
+                  className="absolute top-0 whitespace-nowrap leading-none"
                 >
-                  {day}
+                  {tick.label}
                 </span>
               ))}
             </div>
@@ -223,15 +248,13 @@ export function Focus() {
             <div className="relative">
               <div
                 aria-hidden="true"
-                className="pointer-events-none absolute inset-0 hidden grid-cols-6 lg:grid"
+                className="pointer-events-none absolute inset-0 hidden lg:block"
               >
-                {DAY_MARKERS.map((day, idx) => (
+                {DAY_TICKS.filter((tick) => tick.day > 1 && !tick.alignRight).map((tick) => (
                   <span
-                    key={day}
-                    className={cn(
-                      'h-full border-l border-[var(--hairline)]',
-                      idx === 0 && 'border-l-0',
-                    )}
+                    key={tick.day}
+                    style={{ left: `${dayLeftPct(tick.day)}%` }}
+                    className="absolute inset-y-0 w-px bg-[var(--hairline)]"
                   />
                 ))}
               </div>
@@ -241,7 +264,7 @@ export function Focus() {
                 ref={playheadRef}
                 aria-hidden="true"
                 className="pointer-events-none absolute -top-2 bottom-0 z-10 hidden w-[2px] -translate-x-1/2 bg-[var(--accent-fill)] lg:block"
-                style={{ left: '12%' }}
+                style={{ left: `${INITIAL_PLAYHEAD_PCT}%` }}
               >
                 <span className="absolute -top-1 left-1/2 h-2 w-2 -translate-x-1/2 rounded-full bg-[var(--accent-fill)]" />
               </span>
@@ -262,7 +285,7 @@ export function Focus() {
                   return (
                     <div
                       key={phase.num}
-                      className="relative flex items-center lg:h-14"
+                      className="relative flex items-center lg:h-12"
                     >
                       {/* Faint horizontal track guide on desktop */}
                       <span
@@ -284,17 +307,24 @@ export function Focus() {
                         onKeyDown={(e) => handleTabKeyDown(e, index)}
                         style={barStyle}
                         className={cn(
-                          'relative z-20 flex min-h-14 w-full flex-col justify-center gap-2 rounded-[var(--radius-md)] border px-4 py-3 text-left cursor-pointer transition-[background-color,border-color,color] duration-[var(--dur-micro)] ease-[var(--ease-out)] lg:absolute lg:left-[var(--bar-left)] lg:h-12 lg:min-h-12 lg:w-[var(--bar-width)] lg:flex-row lg:items-center lg:justify-between lg:py-0',
+                          'relative z-20 flex min-h-14 w-full flex-col justify-center gap-2 rounded-[var(--radius-md)] border px-3 py-3 text-left cursor-pointer transition-[background-color,border-color,color] duration-[var(--dur-micro)] ease-[var(--ease-out)] lg:absolute lg:left-[var(--bar-left)] lg:h-12 lg:min-h-12 lg:w-[var(--bar-width)] lg:flex-row lg:items-center lg:py-0',
+                          phase.compactBar ? 'lg:justify-center' : 'lg:justify-between',
+                          phase.openEnded && 'lg:rounded-r-none lg:border-r-0 lg:pr-12',
                           isActive
                             ? 'border-[var(--accent-fill)] bg-[var(--accent-soft)] text-[var(--ink-primary)]'
                             : 'border-[var(--border-control)] bg-[var(--surface-canvas)] text-[var(--ink-secondary)] hover:border-[var(--accent-border)] hover:text-[var(--ink-primary)]',
                         )}
                       >
-                        <span className="flex w-full items-center justify-between gap-2">
+                        <span
+                          className={cn(
+                            'flex w-full items-center justify-between gap-2',
+                            phase.compactBar && 'lg:w-auto lg:justify-center',
+                          )}
+                        >
                           <span className="flex min-w-0 items-center gap-2">
                             <span
                               className={cn(
-                                'tabular-nums font-[family-name:var(--font-mono)] text-xs font-semibold',
+                                'tabular-nums shrink-0 font-[family-name:var(--font-mono)] text-xs font-semibold',
                                 isActive ? 'text-[var(--accent-ink)]' : 'text-[var(--ink-muted)]',
                               )}
                             >
@@ -302,7 +332,8 @@ export function Focus() {
                             </span>
                             <span
                               className={cn(
-                                'truncate font-[family-name:var(--font-sans)] text-[15px] font-semibold tracking-[-0.01em]',
+                                'truncate font-[family-name:var(--font-sans)] text-sm font-semibold tracking-[-0.01em]',
+                                phase.compactBar && 'lg:sr-only',
                                 isActive ? 'text-[var(--ink-primary)]' : 'text-[var(--ink-secondary)]',
                               )}
                             >
@@ -311,7 +342,8 @@ export function Focus() {
                           </span>
                           <span
                             className={cn(
-                              'tabular-nums shrink-0 text-right font-[family-name:var(--font-mono)] text-xs font-medium',
+                              'tabular-nums shrink-0 text-right font-[family-name:var(--font-sans)] text-xs font-medium',
+                              phase.compactBar && 'lg:sr-only',
                               isActive ? 'text-[var(--accent-ink)]' : 'text-[var(--ink-muted)]',
                             )}
                           >
@@ -319,20 +351,56 @@ export function Focus() {
                           </span>
                         </span>
 
-                        {/* Mobile proportional timeline bar */}
+                        {/* Open-ended right fade for ongoing "Día 15+" phase (desktop) */}
+                        {phase.openEnded ? (
+                          <span
+                            aria-hidden="true"
+                            className="pointer-events-none absolute -inset-y-px right-0 hidden w-12 bg-gradient-to-l from-[var(--surface-raised)] to-transparent lg:block"
+                          />
+                        ) : null}
+
+                        {/* Mobile proportional linear 21-day timeline bar */}
                         <span
                           aria-hidden="true"
                           className="relative block h-1 w-full overflow-hidden rounded-full bg-[var(--surface-subtle)] lg:hidden"
                         >
                           <span
                             className={cn(
-                              'absolute inset-y-0 rounded-full',
+                              'absolute inset-y-0',
+                              phase.openEnded ? 'rounded-l-full rounded-r-none' : 'rounded-full',
                               isActive ? 'bg-[var(--accent-fill)]' : 'bg-[var(--border-strong)]',
                             )}
                             style={{ left: `${phase.leftPct}%`, width: `${phase.widthPct}%` }}
                           />
                         </span>
                       </button>
+
+                      {/* External precision Gantt label for compact Phase 01 bar on desktop */}
+                      {phase.compactBar ? (
+                        <span
+                          aria-hidden="true"
+                          onClick={() => selectPhase(index)}
+                          style={{ left: `calc(${phase.leftPct + phase.widthPct}% + 12px)` }}
+                          className={cn(
+                            'absolute top-1/2 z-20 hidden -translate-y-1/2 cursor-pointer items-center gap-2 whitespace-nowrap rounded-[var(--radius-xs)] bg-[var(--surface-raised)] px-2 py-1 transition-colors duration-[var(--dur-micro)] ease-[var(--ease-out)] lg:inline-flex',
+                            isActive
+                              ? 'text-[var(--ink-primary)]'
+                              : 'text-[var(--ink-secondary)] hover:text-[var(--ink-primary)]',
+                          )}
+                        >
+                          <span className="font-[family-name:var(--font-sans)] text-sm font-semibold tracking-[-0.01em]">
+                            {phase.title}
+                          </span>
+                          <span
+                            className={cn(
+                              'tabular-nums font-[family-name:var(--font-sans)] text-xs font-medium',
+                              isActive ? 'text-[var(--accent-ink)]' : 'text-[var(--ink-muted)]',
+                            )}
+                          >
+                            {phase.days}
+                          </span>
+                        </span>
+                      ) : null}
                     </div>
                   );
                 })}
@@ -341,7 +409,7 @@ export function Focus() {
           </div>
 
           {/* Editorial inline tool stack line */}
-          <p className="mt-6 border-t border-[var(--hairline)] pt-5 text-sm leading-relaxed text-[var(--ink-secondary)]">
+          <p className="mt-6 border-t border-[var(--hairline)] pt-5 font-[family-name:var(--font-sans)] text-sm leading-relaxed text-[var(--ink-secondary)]">
             Diseño en <InlineTool name="Figma" />, construyo con <InlineTool name="Next.js" /> y{' '}
             <InlineTool name="Swift" />, y despliego en <InlineTool name="Vercel" /> con{' '}
             <InlineTool name="Claude" /> como copiloto.
@@ -370,10 +438,21 @@ export function Focus() {
                     transition: { duration: MOTION_DUR.micro, ease: MOTION_EASE.out },
                   }}
                 >
-                  <span className="tabular-nums block font-[family-name:var(--font-mono)] text-xs font-semibold uppercase tracking-[0.08em] text-[var(--accent-ink)]">
-                    {activePhase.num} · {activePhase.days} · {activePhase.title}
-                  </span>
-                  <p className="mt-1 font-[family-name:var(--font-display)] text-lg font-bold leading-snug tracking-[-0.015em] text-[var(--ink-primary)]">
+                  <p className="flex flex-wrap items-center gap-2 text-xs leading-none">
+                    <span className="tabular-nums font-[family-name:var(--font-mono)] font-semibold text-[var(--accent-ink)]">
+                      {activePhase.num}
+                    </span>
+                    <span className="font-[family-name:var(--font-sans)] font-semibold text-[var(--ink-primary)]">
+                      {activePhase.title}
+                    </span>
+                    <span aria-hidden="true" className="text-[var(--ink-muted)]">
+                      ·
+                    </span>
+                    <span className="tabular-nums font-[family-name:var(--font-sans)] font-medium text-[var(--ink-muted)]">
+                      {activePhase.days}
+                    </span>
+                  </p>
+                  <p className="mt-2 font-[family-name:var(--font-sans)] text-base font-semibold leading-snug text-[var(--ink-primary)]">
                     {activePhase.takeaway}
                   </p>
                 </m.div>
@@ -381,7 +460,12 @@ export function Focus() {
             </div>
 
             <div className="shrink-0">
-              <Button href="/proyectos/bondimdp" variant="link" size="md">
+              <Button
+                href="/proyectos/bondimdp"
+                variant="link"
+                size="md"
+                className="font-[family-name:var(--font-sans)]"
+              >
                 <span>Ver un caso en 21 días</span>
                 <ArrowRight
                   size={16}
