@@ -1,14 +1,16 @@
 'use client';
 
-import { useEffect, useRef, useState } from 'react';
+import { useEffect, useMemo, useRef, useState, useSyncExternalStore } from 'react';
 import { Activity, Database, LoaderCircle } from 'lucide-react';
 import { GithubIcon } from '@/components/icons';
 import { Button } from '@/components/ui/button';
 import { Chip } from '@/components/ui/chip';
 import { SectionHeader } from '@/components/ui/section-header';
+import { cn } from '@/lib/cn';
 
 const WEEK_DAYS = 7;
 const WEEKS_COUNT = 53;
+const COMPACT_WEEKS_COUNT = 26;
 const TOTAL_DAYS = WEEKS_COUNT * WEEK_DAYS;
 const SCAN_DURATION_MS = 900;
 const SCAN_TICK_MS = 40;
@@ -80,22 +82,29 @@ function generateDateList(today: Date): DateCell[] {
 
 function groupIntoWeeks(dates: DateCell[]): Week[] {
   const weeks: Week[] = [];
-  for (let i = 0; i < dates.length; i += WEEK_DAYS)
+  for (let i = 0; i < dates.length; i += WEEK_DAYS) {
     weeks.push({ days: dates.slice(i, i + WEEK_DAYS) });
+  }
+  return weeks;
+}
 
+function annotateMonthLabels(weeks: Week[]): Week[] {
   let lastMonth = -1;
   let lastLabeledWeek = -4;
-  weeks.forEach((week, index) => {
+  const maxLabelIndex = weeks.length - 4;
+
+  return weeks.map((week, index) => {
     const month = week.days[0].dateObj.getMonth();
+    let monthLabel: string | undefined;
     if (month !== lastMonth) {
-      if (index - lastLabeledWeek >= 3) {
-        week.monthLabel = MONTH_NAMES[month];
+      if (index - lastLabeledWeek >= 4 && index <= maxLabelIndex) {
+        monthLabel = MONTH_NAMES[month];
         lastLabeledWeek = index;
       }
       lastMonth = month;
     }
+    return { days: week.days, monthLabel };
   });
-  return weeks;
 }
 
 function randomLevel(wIdx: number, dIdx: number, tick: number): number {
@@ -108,18 +117,52 @@ function randomLevel(wIdx: number, dIdx: number, tick: number): number {
   return 4;
 }
 
+function subscribeNarrowViewport(callback: () => void) {
+  if (typeof window === 'undefined') return () => {};
+  const mq = window.matchMedia('(max-width: 639px)');
+  mq.addEventListener('change', callback);
+  return () => mq.removeEventListener('change', callback);
+}
+
+function getNarrowViewportSnapshot() {
+  if (typeof window === 'undefined') return false;
+  return window.matchMedia('(max-width: 639px)').matches;
+}
+
+function getNarrowViewportServerSnapshot() {
+  return false;
+}
+
 interface GitHubResponse {
   simulated?: boolean;
   totalContributions?: number;
   contributions?: { date: string; count: number }[];
 }
 
-export function GitHubActivity() {
+export interface GitHubActivityProps {
+  variant?: 'default' | 'tile';
+}
+
+export function GitHubActivity({ variant = 'default' }: GitHubActivityProps = {}) {
   const cardRef = useRef<HTMLDivElement>(null);
   const [status, setStatus] = useState<'loading' | 'live' | 'cached'>('loading');
   const [weeks, setWeeks] = useState<Week[]>([]);
   const [total, setTotal] = useState(0);
   const [scan, setScan] = useState<{ tick: number; progress: number } | null>(null);
+
+  const isMobile = useSyncExternalStore(
+    subscribeNarrowViewport,
+    getNarrowViewportSnapshot,
+    getNarrowViewportServerSnapshot,
+  );
+
+  const isCompact = variant === 'tile' || isMobile;
+
+  const displayedWeeks = useMemo(() => {
+    if (!weeks.length) return [];
+    const slice = isCompact ? weeks.slice(-COMPACT_WEEKS_COUNT) : weeks;
+    return annotateMonthLabels(slice);
+  }, [weeks, isCompact]);
 
   useEffect(() => {
     const controller = new AbortController();
@@ -209,15 +252,18 @@ export function GitHubActivity() {
         ? 'En vivo'
         : 'Cacheado';
 
-  return (
-    <div className="flex flex-col">
-      <SectionHeader index="03 / Constancia" title="Ritmo de ejecución diario" size="compact" />
+  const rangeLabel = isCompact ? 'últimas 26 semanas' : 'en el último año';
 
-      <div
-        ref={cardRef}
-        className="flex flex-1 flex-col justify-between rounded-[var(--radius-lg)] border border-[var(--border-subtle)] bg-[var(--surface-raised)] p-5"
-      >
-        <div className="mb-5 flex items-center justify-between gap-3">
+  const card = (
+    <div
+      ref={cardRef}
+      className={cn(
+        'flex flex-col justify-between rounded-[var(--radius-lg)] border border-[var(--border-subtle)] bg-[var(--surface-raised)] card-material p-5',
+        variant === 'tile' ? 'h-full' : 'flex-1',
+      )}
+    >
+      <div>
+        <div className="mb-4 flex items-center justify-between gap-3">
           <Button
             href="https://github.com/dotfn"
             variant="link"
@@ -226,106 +272,142 @@ export function GitHubActivity() {
             rel="noopener noreferrer"
             className="font-[family-name:var(--font-mono)] text-sm text-[var(--ink-primary)] hover:text-[var(--accent-ink)] hover:no-underline"
           >
-            <GithubIcon size={18} aria-hidden="true" />
+            <GithubIcon size={16} aria-hidden="true" />
             <span>@dotfn</span>
           </Button>
 
           <Chip variant={status === 'live' && !animating ? 'accent' : 'neutral'} shape="pill">
             {status === 'loading' || animating ? (
-              <LoaderCircle size={13} aria-hidden="true" />
+              <LoaderCircle size={14} strokeWidth={1.75} aria-hidden="true" />
             ) : status === 'live' ? (
-              <Activity size={13} aria-hidden="true" />
+              <Activity size={14} strokeWidth={1.75} aria-hidden="true" />
             ) : (
-              <Database size={13} aria-hidden="true" />
+              <Database size={14} strokeWidth={1.75} aria-hidden="true" />
             )}
             <span>{statusText}</span>
           </Chip>
         </div>
 
         {status === 'loading' ? (
-          <div className="space-y-3" aria-label="Cargando historial de contribuciones">
-            <div className="skeleton-shimmer h-[112px] w-full rounded-[var(--radius-sm)]" />
-            <div className="flex items-center justify-between">
-              <div className="skeleton-shimmer h-4 w-40 rounded-[var(--radius-xs)]" />
-              <div className="skeleton-shimmer h-4 w-24 rounded-[var(--radius-xs)]" />
-            </div>
+          <div className="mb-4 space-y-2" aria-hidden="true">
+            <div className="skeleton-shimmer h-8 w-52 rounded-[var(--radius-xs)]" />
+            <div className="skeleton-shimmer h-4 w-32 rounded-[var(--radius-xs)]" />
           </div>
         ) : (
-          <div className="flex flex-1 flex-col justify-between">
-            <div className="my-auto overflow-x-auto pb-2">
-              <div className="flex min-w-[540px] gap-2 pt-5">
-                <div
-                  className="flex w-7 shrink-0 flex-col justify-between font-[family-name:var(--font-mono)] text-xs leading-none text-[var(--ink-muted)]"
-                  aria-hidden="true"
-                >
-                  <span>Dom</span>
-                  <span>Mar</span>
-                  <span>Jue</span>
-                  <span>Sáb</span>
-                </div>
-
-                <div className="flex flex-1 gap-1">
-                  {weeks.map((week, wIdx) => (
-                    <div key={wIdx} className="relative flex min-w-0 flex-1 flex-col gap-1">
-                      {week.monthLabel ? (
-                        <span className="pointer-events-none absolute -top-5 left-0 whitespace-nowrap font-[family-name:var(--font-mono)] text-xs leading-none text-[var(--ink-muted)]">
-                          {week.monthLabel}
-                        </span>
-                      ) : null}
-                      {week.days.map((day, dIdx) => {
-                        const level =
-                          scan && scan.progress < wIdx / weeks.length
-                            ? randomLevel(wIdx, dIdx, scan.tick)
-                            : day.level;
-                        return (
-                          <span
-                            key={dIdx}
-                            className="contrib-cell block aspect-square w-full rounded-[2px]"
-                            data-level={level}
-                            title={
-                              animating
-                                ? 'Analizando actividad…'
-                                : `${day.count} contribuciones el ${day.dateObj.toLocaleDateString(
-                                    'es-AR',
-                                    {
-                                      weekday: 'long',
-                                      year: 'numeric',
-                                      month: 'long',
-                                      day: 'numeric',
-                                    },
-                                  )}`
-                            }
-                          />
-                        );
-                      })}
-                    </div>
-                  ))}
-                </div>
-              </div>
-            </div>
-
-            <div className="mt-4 flex flex-wrap items-center justify-between gap-2 border-t border-[var(--hairline)] pt-4 font-[family-name:var(--font-mono)] text-xs text-[var(--ink-muted)]">
-              <span className="tabular-nums">
-                {animating
-                  ? 'Obteniendo historial de commits…'
-                  : `${total} contribuciones en el último año`}
+          <div className="mb-4">
+            <p className="font-[family-name:var(--font-display)] text-[2rem] font-extrabold leading-none tracking-[-0.03em] text-[var(--ink-primary)] tabular-nums">
+              {total}{' '}
+              <span className="text-xl font-bold text-[var(--ink-secondary)]">
+                contribuciones
               </span>
-              <span className="inline-flex items-center gap-1">
-                <span>Menos</span>
-                {[0, 1, 2, 3, 4].map((lvl) => (
-                  <span
-                    key={lvl}
-                    className="contrib-cell inline-block h-3 w-3 rounded-[2px]"
-                    data-level={lvl}
-                    aria-hidden="true"
-                  />
-                ))}
-                <span>Más</span>
-              </span>
-            </div>
+            </p>
+            <p className="mt-1 font-[family-name:var(--font-mono)] text-xs text-[var(--ink-muted)]">
+              {rangeLabel}
+            </p>
           </div>
         )}
       </div>
+
+      {status === 'loading' ? (
+        <div className="space-y-3" aria-label="Cargando historial de contribuciones">
+          <div className="skeleton-shimmer h-[96px] w-full rounded-[var(--radius-sm)]" />
+          <div className="flex items-center justify-between">
+            <div className="skeleton-shimmer h-4 w-44 rounded-[var(--radius-xs)]" />
+            <div className="skeleton-shimmer h-4 w-24 rounded-[var(--radius-xs)]" />
+          </div>
+        </div>
+      ) : (
+        <div>
+          <div className="flex items-stretch gap-2 pt-5">
+            <div
+              className="flex w-7 shrink-0 flex-col justify-between font-[family-name:var(--font-mono)] text-xs leading-none text-[var(--ink-muted)]"
+              aria-hidden="true"
+            >
+              <span>Dom</span>
+              <span>Mar</span>
+              <span>Jue</span>
+              <span>Sáb</span>
+            </div>
+
+            <div
+              className="grid min-w-0 flex-1 gap-[3px]"
+              style={{
+                gridTemplateColumns: `repeat(${displayedWeeks.length}, minmax(0, 1fr))`,
+              }}
+            >
+              {displayedWeeks.map((week, wIdx) => (
+                <div
+                  key={week.days[0]?.dateStr ?? wIdx}
+                  className="relative flex min-w-0 flex-col gap-[3px]"
+                >
+                  {week.monthLabel ? (
+                    <span className="pointer-events-none absolute -top-5 left-0 whitespace-nowrap font-[family-name:var(--font-mono)] text-xs leading-none text-[var(--ink-muted)]">
+                      {week.monthLabel}
+                    </span>
+                  ) : null}
+                  {week.days.map((day, dIdx) => {
+                    const level =
+                      scan && scan.progress < wIdx / displayedWeeks.length
+                        ? randomLevel(wIdx, dIdx, scan.tick)
+                        : day.level;
+                    return (
+                      <span
+                        key={day.dateStr}
+                        className="contrib-cell block aspect-square w-full rounded-[2px]"
+                        data-level={level}
+                        title={
+                          animating
+                            ? 'Analizando actividad…'
+                            : `${day.count} contribuciones el ${day.dateObj.toLocaleDateString(
+                                'es-AR',
+                                {
+                                  weekday: 'long',
+                                  year: 'numeric',
+                                  month: 'long',
+                                  day: 'numeric',
+                                },
+                              )}`
+                        }
+                      />
+                    );
+                  })}
+                </div>
+              ))}
+            </div>
+          </div>
+
+          <div className="mt-4 flex flex-wrap items-center justify-between gap-2 border-t border-[var(--hairline)] pt-4 font-[family-name:var(--font-mono)] text-xs text-[var(--ink-muted)]">
+            <span>
+              {animating
+                ? 'Obteniendo historial de commits…'
+                : 'Night owl · commits después de medianoche'}
+            </span>
+            <span className="inline-flex items-center gap-1">
+              <span>Menos</span>
+              {[0, 1, 2, 3, 4].map((lvl) => (
+                <span
+                  key={lvl}
+                  className="contrib-cell inline-block h-3 w-3 rounded-[2px]"
+                  data-level={lvl}
+                  aria-hidden="true"
+                />
+              ))}
+              <span>Más</span>
+            </span>
+          </div>
+        </div>
+      )}
+    </div>
+  );
+
+  if (variant === 'tile') {
+    return card;
+  }
+
+  return (
+    <div className="flex flex-col">
+      <SectionHeader index="03 / Constancia" title="Ritmo de ejecución diario" size="compact" />
+      {card}
     </div>
   );
 }

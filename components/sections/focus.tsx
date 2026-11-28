@@ -7,9 +7,10 @@ import { useGSAP } from '@gsap/react';
 import { AnimatePresence, m } from 'motion/react';
 import { ArrowRight } from 'lucide-react';
 import { Button } from '@/components/ui/button';
-import { Chip } from '@/components/ui/chip';
 import { SectionHeader } from '@/components/ui/section-header';
+import { TOOL_LOGOS } from '@/data/tool-logos';
 import { cn } from '@/lib/cn';
+import { GSAP_ENTER, MOTION_DUR, MOTION_EASE } from '@/lib/motion';
 import { playTick } from '@/lib/sound';
 
 gsap.registerPlugin(ScrollTrigger, useGSAP);
@@ -19,7 +20,6 @@ interface Phase {
   days: string;
   title: string;
   takeaway: string;
-  proof: string;
   leftPct: number;
   widthPct: number;
 }
@@ -32,7 +32,6 @@ const PHASES: Phase[] = [
     days: 'Día 1–2',
     title: 'Problema',
     takeaway: 'Valido el problema real antes de escribir código.',
-    proof: 'BondiMDP · 21k+',
     leftPct: 0,
     widthPct: 24,
   },
@@ -41,7 +40,6 @@ const PHASES: Phase[] = [
     days: 'Día 3–6',
     title: 'Diseño',
     takeaway: 'Prototipo interactivo en Figma listo para construir.',
-    proof: 'Sin handoff',
     leftPct: 20,
     widthPct: 28,
   },
@@ -50,7 +48,6 @@ const PHASES: Phase[] = [
     days: 'Día 7–14',
     title: 'Build + IA',
     takeaway: 'React, Next.js y agentes IA; reviso cada línea.',
-    proof: 'Hackathon <6 h',
     leftPct: 44,
     widthPct: 36,
   },
@@ -59,16 +56,34 @@ const PHASES: Phase[] = [
     days: 'Día 15+',
     title: 'Producción',
     takeaway: 'Deploy, métricas reales e iteración continua.',
-    proof: 'lumus · brewmenu · dotphin',
     leftPct: 76,
     widthPct: 24,
   },
 ];
 
+const TOOL_LOGO_MAP = new Map(TOOL_LOGOS.map((logo) => [logo.name, logo]));
+
+function InlineTool({ name }: { name: string }) {
+  const logo = TOOL_LOGO_MAP.get(name);
+  return (
+    <span className="inline-flex items-baseline gap-1 whitespace-nowrap font-medium text-[var(--ink-primary)]">
+      {logo ? (
+        <svg
+          viewBox="0 0 24 24"
+          aria-hidden="true"
+          className="h-[0.95em] w-[0.95em] shrink-0 translate-y-[0.12em] fill-current text-[var(--ink-secondary)]"
+        >
+          <path d={logo.path} />
+        </svg>
+      ) : null}
+      <span>{name}</span>
+    </span>
+  );
+}
+
 export function Focus() {
   const scopeRef = useRef<HTMLElement>(null);
   const pinRef = useRef<HTMLDivElement>(null);
-  const progressBarRef = useRef<HTMLSpanElement>(null);
   const playheadRef = useRef<HTMLSpanElement>(null);
   const triggerRef = useRef<ScrollTrigger | null>(null);
   const activeRef = useRef(0);
@@ -82,10 +97,7 @@ export function Focus() {
 
       mm.add('(prefers-reduced-motion: no-preference)', () => {
         gsap.from('[data-focus-heading]', {
-          y: 20,
-          opacity: 0,
-          duration: 0.65,
-          ease: 'power3.out',
+          ...GSAP_ENTER,
           clearProps: 'transform,opacity',
           scrollTrigger: {
             trigger: '[data-focus-heading]',
@@ -95,23 +107,20 @@ export function Focus() {
         });
       });
 
-      // Desktop gentle scrub across the 4 timeline phases
+      // Desktop gentle scrub across the 4 timeline phases (never pins on < 1024px)
       mm.add('(min-width: 1024px) and (prefers-reduced-motion: no-preference)', () => {
         if (!pinRef.current) return;
 
         const st = ScrollTrigger.create({
           trigger: pinRef.current,
           start: 'top 96px',
-          end: '+=680',
+          end: '+=120%',
           pin: true,
-          scrub: 0.35,
+          scrub: 0.4,
           anticipatePin: 1,
           invalidateOnRefresh: true,
           onUpdate: (self) => {
             const p = self.progress;
-            if (progressBarRef.current) {
-              progressBarRef.current.style.transform = `scaleX(${Math.max(0.06, p)})`;
-            }
             if (playheadRef.current) {
               playheadRef.current.style.left = `${2 + p * 96}%`;
             }
@@ -149,10 +158,6 @@ export function Focus() {
       return;
     }
 
-    // Update visual playhead & progress bar immediately when not scroll-pinned
-    if (progressBarRef.current) {
-      progressBarRef.current.style.transform = `scaleX(${(index + 1) / PHASES.length})`;
-    }
     if (playheadRef.current && phase) {
       playheadRef.current.style.left = `${phase.leftPct + phase.widthPct / 2}%`;
     }
@@ -182,36 +187,19 @@ export function Focus() {
   return (
     <section
       ref={scopeRef}
-      id="como-trabajo"
-      className="mx-auto max-w-[1160px] scroll-mt-20 px-4 py-16 sm:px-6 sm:py-24 lg:px-12"
+      id="proceso"
+      className="mx-auto max-w-[1160px] scroll-mt-20 px-4 py-[var(--section-y)] sm:px-6 lg:px-12"
     >
       <div ref={pinRef}>
         <SectionHeader
-          index="02 / Proceso"
+          index="04 / Proceso"
           title="De la idea a producción en días, no meses"
-          description="Un flujo directo con IA donde suma velocidad y criterio humano en cada decisión."
-          action={
-            <span className="hidden font-[family-name:var(--font-mono)] text-xs text-[var(--ink-muted)] lg:inline">
-              Scroll o clic para recorrer los días
-            </span>
-          }
+          description="Agentes IA para velocidad; revisión y criterio humano en cada línea que sale a producción."
           titleClassName="max-w-[24ch]"
           dataAttr={{ 'data-focus-heading': '' }}
         />
 
-        <div className="relative overflow-hidden rounded-[var(--radius-lg)] border border-[var(--border-subtle)] bg-[var(--surface-raised)] p-6 sm:p-8">
-          {/* Scrubbed top hairline progress bar */}
-          <div
-            aria-hidden="true"
-            className="absolute inset-x-0 top-0 h-[2px] bg-[var(--hairline)]"
-          >
-            <span
-              ref={progressBarRef}
-              className="block h-full w-full origin-left bg-[var(--accent-fill)] will-change-transform"
-              style={{ transform: 'scaleX(0.25)' }}
-            />
-          </div>
-
+        <div className="relative overflow-hidden rounded-[var(--radius-lg)] border border-[var(--border-subtle)] bg-[var(--surface-raised)] card-material surface-grid-subtle registration-marks p-6 sm:p-8">
           {/* Desktop Day Ruler + Gantt Tracks */}
           <div className="relative">
             {/* Day ruler (desktop) */}
@@ -231,7 +219,7 @@ export function Focus() {
               ))}
             </div>
 
-            {/* Vertical gridlines + scrubbed playhead (desktop) */}
+            {/* Vertical hairlines + scrubbed playhead (desktop) */}
             <div className="relative">
               <div
                 aria-hidden="true"
@@ -241,7 +229,7 @@ export function Focus() {
                   <span
                     key={day}
                     className={cn(
-                      'h-full border-l border-dashed border-[var(--hairline)]',
+                      'h-full border-l border-[var(--hairline)]',
                       idx === 0 && 'border-l-0',
                     )}
                   />
@@ -296,7 +284,7 @@ export function Focus() {
                         onKeyDown={(e) => handleTabKeyDown(e, index)}
                         style={barStyle}
                         className={cn(
-                          'relative z-20 flex min-h-14 w-full flex-col justify-center gap-2 rounded-[var(--radius-md)] border px-4 py-3 text-left cursor-pointer transition-[background-color,border-color,color] duration-[var(--dur-fast)] ease-[var(--ease-out)] lg:absolute lg:left-[var(--bar-left)] lg:min-h-11 lg:w-[var(--bar-width)] lg:flex-row lg:items-center lg:justify-between lg:py-2',
+                          'relative z-20 flex min-h-14 w-full flex-col justify-center gap-2 rounded-[var(--radius-md)] border px-4 py-3 text-left cursor-pointer transition-[background-color,border-color,color] duration-[var(--dur-micro)] ease-[var(--ease-out)] lg:absolute lg:left-[var(--bar-left)] lg:h-12 lg:min-h-12 lg:w-[var(--bar-width)] lg:flex-row lg:items-center lg:justify-between lg:py-0',
                           isActive
                             ? 'border-[var(--accent-fill)] bg-[var(--accent-soft)] text-[var(--ink-primary)]'
                             : 'border-[var(--border-control)] bg-[var(--surface-canvas)] text-[var(--ink-secondary)] hover:border-[var(--accent-border)] hover:text-[var(--ink-primary)]',
@@ -314,7 +302,7 @@ export function Focus() {
                             </span>
                             <span
                               className={cn(
-                                'truncate font-[family-name:var(--font-display)] text-sm font-bold tracking-[-0.01em]',
+                                'truncate font-[family-name:var(--font-sans)] text-[15px] font-semibold tracking-[-0.01em]',
                                 isActive ? 'text-[var(--ink-primary)]' : 'text-[var(--ink-secondary)]',
                               )}
                             >
@@ -323,7 +311,7 @@ export function Focus() {
                           </span>
                           <span
                             className={cn(
-                              'tabular-nums shrink-0 font-[family-name:var(--font-mono)] text-xs font-medium',
+                              'tabular-nums shrink-0 text-right font-[family-name:var(--font-mono)] text-xs font-medium',
                               isActive ? 'text-[var(--accent-ink)]' : 'text-[var(--ink-muted)]',
                             )}
                           >
@@ -352,21 +340,35 @@ export function Focus() {
             </div>
           </div>
 
+          {/* Editorial inline tool stack line */}
+          <p className="mt-6 border-t border-[var(--hairline)] pt-5 text-sm leading-relaxed text-[var(--ink-secondary)]">
+            Diseño en <InlineTool name="Figma" />, construyo con <InlineTool name="Next.js" /> y{' '}
+            <InlineTool name="Swift" />, y despliego en <InlineTool name="Vercel" /> con{' '}
+            <InlineTool name="Claude" /> como copiloto.
+          </p>
+
           {/* Compact active-phase takeaway bar */}
           <div
             id={`process-panel-${activePhase.num}`}
             role="tabpanel"
             aria-labelledby={`process-tab-${activePhase.num}`}
-            className="mt-6 flex flex-col gap-4 border-t border-[var(--hairline)] pt-6 lg:flex-row lg:items-center lg:justify-between"
+            className="mt-5 flex flex-col gap-4 border-t border-[var(--hairline)] pt-5 lg:flex-row lg:items-center lg:justify-between"
           >
             <div className="min-w-0 flex-1">
               <AnimatePresence mode="wait" initial={false}>
                 <m.div
                   key={activePhase.num}
                   initial={{ opacity: 0, y: 6 }}
-                  animate={{ opacity: 1, y: 0 }}
-                  exit={{ opacity: 0, y: -6 }}
-                  transition={{ duration: 0.2, ease: [0.2, 0.9, 0.3, 1] }}
+                  animate={{
+                    opacity: 1,
+                    y: 0,
+                    transition: { duration: MOTION_DUR.base, ease: MOTION_EASE.editorial },
+                  }}
+                  exit={{
+                    opacity: 0,
+                    y: -6,
+                    transition: { duration: MOTION_DUR.micro, ease: MOTION_EASE.out },
+                  }}
                 >
                   <span className="tabular-nums block font-[family-name:var(--font-mono)] text-xs font-semibold uppercase tracking-[0.08em] text-[var(--accent-ink)]">
                     {activePhase.num} · {activePhase.days} · {activePhase.title}
@@ -378,18 +380,17 @@ export function Focus() {
               </AnimatePresence>
             </div>
 
-            <div className="flex flex-wrap items-center gap-3">
-              <Button href="#contacto" variant="primary" size="md">
-                <span>Empezar proyecto</span>
+            <div className="shrink-0">
+              <Button href="/proyectos/bondimdp" variant="link" size="md">
+                <span>Ver un caso en 21 días</span>
                 <ArrowRight
-                  size={15}
+                  size={16}
+                  strokeWidth={1.75}
                   aria-hidden="true"
-                  className="transition-transform duration-[var(--dur-fast)] ease-[var(--ease-out)] group-hover:translate-x-1"
+                  className="transition-transform duration-[var(--dur-micro)] ease-[var(--ease-out)] group-hover:translate-x-1"
                 />
+                <span className="font-bold">BondiMDP</span>
               </Button>
-              <Chip variant="accent" shape="pill" className="font-semibold">
-                {activePhase.proof}
-              </Chip>
             </div>
           </div>
         </div>
