@@ -1,6 +1,7 @@
 import type { Metadata } from 'next';
 import Link from 'next/link';
-import { Button } from '@/components/button';
+import { ArrowUpRight } from 'lucide-react';
+import { Button } from '@/components/ui/button';
 import { SiteFooter } from '@/components/site-footer';
 import { SiteHeader } from '@/components/site-header';
 
@@ -11,9 +12,24 @@ export const metadata: Metadata = {
   robots: { index: false, follow: true },
 };
 
+const ROUTES = [
+  { href: '/', label: 'Inicio', description: 'perfil, proyectos y cómo trabajo' },
+  { href: '/cv', label: 'CV', description: 'experiencia, educación y stack técnico' },
+  { href: '/links', label: 'Links', description: 'tarjeta digital con todos los enlaces' },
+  { href: '/about', label: 'About', description: 'quién es Nicolás Jiménez (dotfn)' },
+  { href: '/contact', label: 'Contact', description: 'cómo escribirme' },
+  { href: '/privacy', label: 'Privacy', description: 'qué datos se recolectan en este sitio' },
+];
+
+const CRAWLER_LINKS = [
+  { href: '/sitemap-index.xml', label: '/sitemap-index.xml', description: 'mapa completo del sitio' },
+  { href: '/llms.txt', label: '/llms.txt', description: 'resumen estructurado para modelos de IA' },
+  { href: '/robots.txt', label: '/robots.txt', description: 'reglas de acceso para crawlers' },
+];
+
 export default function NotFound() {
-  const linkClass =
-    'font-[family-name:var(--font-mono)] text-[var(--accent-ink)] underline decoration-[var(--accent-border)] underline-offset-4 hover:decoration-[var(--accent-ink)]';
+  const rowLinkClass =
+    'flex min-h-12 items-center justify-between gap-4 px-4 py-3 no-underline transition-colors duration-[var(--dur-fast)] hover:bg-[var(--surface-subtle)]';
 
   return (
     <>
@@ -34,71 +50,51 @@ export default function NotFound() {
         <h2 className="mt-10 font-[family-name:var(--font-mono)] text-xs font-semibold uppercase tracking-[0.12em] text-[var(--ink-primary)]">
           Dónde mirar
         </h2>
-        <ul className="mt-3 space-y-2 text-sm text-[var(--ink-secondary)]">
-          <li>
-            <Link href="/" className={linkClass}>
-              Inicio
-            </Link>
-            : perfil, proyectos y cómo trabajo
-          </li>
-          <li>
-            <Link href="/cv" className={linkClass}>
-              CV
-            </Link>
-            : experiencia, educación y stack técnico
-          </li>
-          <li>
-            <Link href="/links" className={linkClass}>
-              Links
-            </Link>
-            : tarjeta digital con todos los enlaces
-          </li>
-          <li>
-            <Link href="/about" className={linkClass}>
-              About
-            </Link>
-            : quién es Nicolás Jiménez (dotfn)
-          </li>
-          <li>
-            <Link href="/contact" className={linkClass}>
-              Contact
-            </Link>
-            : cómo escribirme
-          </li>
-          <li>
-            <Link href="/privacy" className={linkClass}>
-              Privacy
-            </Link>
-            : qué datos se recolectan en este sitio
-          </li>
+        <ul className="grouped-list mt-3">
+          {ROUTES.map((route) => (
+            <li key={route.href} className="grouped-row">
+              <Link href={route.href} className={rowLinkClass}>
+                <span className="flex min-w-0 flex-col gap-1 sm:flex-row sm:items-baseline sm:gap-3">
+                  <span className="font-[family-name:var(--font-mono)] text-sm font-semibold text-[var(--accent-ink)]">
+                    {route.label}
+                  </span>
+                  <span className="text-sm text-[var(--ink-secondary)]">{route.description}</span>
+                </span>
+                <ArrowUpRight
+                  size={16}
+                  className="shrink-0 text-[var(--ink-muted)]"
+                  aria-hidden="true"
+                />
+              </Link>
+            </li>
+          ))}
         </ul>
 
         <h2 className="mt-10 font-[family-name:var(--font-mono)] text-xs font-semibold uppercase tracking-[0.12em] text-[var(--ink-primary)]">
           Para agentes y crawlers
         </h2>
-        <ul className="mt-3 space-y-2 text-sm text-[var(--ink-secondary)]">
-          <li>
-            <a href="/sitemap-index.xml" className={linkClass}>
-              /sitemap-index.xml
-            </a>
-            : mapa completo del sitio
-          </li>
-          <li>
-            <a href="/llms.txt" className={linkClass}>
-              /llms.txt
-            </a>
-            : resumen estructurado para modelos de IA
-          </li>
-          <li>
-            <a href="/robots.txt" className={linkClass}>
-              /robots.txt
-            </a>
-            : reglas de acceso para crawlers
-          </li>
+        <ul className="grouped-list mt-3">
+          {CRAWLER_LINKS.map((item) => (
+            <li key={item.href} className="grouped-row">
+              <a href={item.href} className={rowLinkClass}>
+                <span className="flex min-w-0 flex-col gap-1 sm:flex-row sm:items-baseline sm:gap-3">
+                  <span className="font-[family-name:var(--font-mono)] text-sm font-semibold text-[var(--accent-ink)]">
+                    {item.label}
+                  </span>
+                  <span className="text-sm text-[var(--ink-secondary)]">{item.description}</span>
+                </span>
+                <ArrowUpRight
+                  size={16}
+                  className="shrink-0 text-[var(--ink-muted)]"
+                  aria-hidden="true"
+                />
+              </a>
+            </li>
+          ))}
         </ul>
 
         <div className="mt-10">
-          <Button href="/" variant="primary">
+          <Button href="/" variant="primary" size="md">
             Volver al inicio
           </Button>
         </div>

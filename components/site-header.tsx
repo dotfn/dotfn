@@ -7,7 +7,8 @@ import * as Dialog from '@radix-ui/react-dialog';
 import { m } from 'motion/react';
 import { ArrowRight, ArrowUpRight, Menu, X } from 'lucide-react';
 import { cn } from '@/lib/cn';
-import { playClick, playTick } from '@/lib/sound';
+import { playTick } from '@/lib/sound';
+import { Button } from '@/components/ui/button';
 import { SoundToggle } from './sound-toggle';
 import { ThemeToggle } from './theme-toggle';
 
@@ -33,12 +34,6 @@ export function SiteHeader() {
   const currentIndex = NAV_ITEMS.findIndex((item) => item.match === pathname);
   const isHome = pathname === '/';
   const contactHref = isHome ? '#contacto' : '/#contacto';
-
-  const desktopCtaClass =
-    'group hidden sm:inline-flex min-h-11 lg:min-h-9 items-center justify-center gap-2 rounded-[var(--radius-pill)] bg-[var(--accent-fill)] px-4 font-[family-name:var(--font-display)] text-sm font-semibold leading-none tracking-[-0.01em] text-[var(--accent-on-fill)] no-underline transition-[background-color,transform] duration-[var(--dur-fast)] ease-[var(--ease-out)] hover:bg-[var(--accent-fill-hov)] active:scale-[0.98]';
-
-  const mobileCtaClass =
-    'group mt-4 flex min-h-12 w-full items-center justify-center gap-2 rounded-[var(--radius-md)] bg-[var(--accent-fill)] px-4 py-3 font-[family-name:var(--font-display)] text-sm font-semibold leading-none tracking-[-0.01em] text-[var(--accent-on-fill)] no-underline transition-[background-color,transform] duration-[var(--dur-fast)] ease-[var(--ease-out)] hover:bg-[var(--accent-fill-hov)] active:scale-[0.98]';
 
   return (
     <header className="no-print sticky top-0 z-50 border-b border-[var(--hairline)] bg-[var(--surface-glass)] backdrop-blur-md">
@@ -95,35 +90,32 @@ export function SiteHeader() {
           <SoundToggle id="soundToggleNav" />
           <ThemeToggle id="themeToggleNav" />
 
-          {isHome ? (
-            <a href={contactHref} onClick={() => playClick()} className={desktopCtaClass}>
-              <span>Hablemos</span>
-              <ArrowRight
-                size={15}
-                aria-hidden="true"
-                className="transition-transform duration-[var(--dur-fast)] ease-[var(--ease-out)] group-hover:translate-x-1"
-              />
-            </a>
-          ) : (
-            <Link href={contactHref} onClick={() => playClick()} className={desktopCtaClass}>
-              <span>Hablemos</span>
-              <ArrowRight
-                size={15}
-                aria-hidden="true"
-                className="transition-transform duration-[var(--dur-fast)] ease-[var(--ease-out)] group-hover:translate-x-1"
-              />
-            </Link>
-          )}
+          <Button
+            href={contactHref}
+            variant="primary"
+            size="sm"
+            shape="pill"
+            className="hidden sm:inline-flex"
+          >
+            <span>Hablemos</span>
+            <ArrowRight
+              size={15}
+              aria-hidden="true"
+              className="transition-transform duration-[var(--dur-fast)] ease-[var(--ease-out)] group-hover:translate-x-1"
+            />
+          </Button>
 
           <Dialog.Root open={open} onOpenChange={setOpen}>
             <Dialog.Trigger asChild>
-              <button
-                type="button"
+              <Button
+                variant="secondary"
+                size="sm"
+                iconOnly
                 aria-label="Abrir menú de navegación"
-                className="inline-flex min-h-11 min-w-11 lg:min-h-9 lg:min-w-9 items-center justify-center rounded-[var(--radius-sm)] border border-[var(--border-control)] bg-[var(--surface-raised)] text-[var(--ink-primary)] cursor-pointer transition-[border-color,color,transform] duration-[var(--dur-fast)] hover:border-[var(--accent-ink)] hover:text-[var(--accent-ink)] active:scale-[0.96] md:hidden"
+                className="md:hidden"
               >
                 <Menu size={18} aria-hidden="true" />
-              </button>
+              </Button>
             </Dialog.Trigger>
 
             <Dialog.Portal>
@@ -141,13 +133,9 @@ export function SiteHeader() {
                     dotfn.dev
                   </Dialog.Title>
                   <Dialog.Close asChild>
-                    <button
-                      type="button"
-                      aria-label="Cerrar menú"
-                      className="inline-flex min-h-11 min-w-11 lg:min-h-9 lg:min-w-9 items-center justify-center rounded-[var(--radius-sm)] border border-[var(--border-control)] bg-[var(--surface-raised)] text-[var(--ink-primary)] cursor-pointer hover:border-[var(--accent-ink)] hover:text-[var(--accent-ink)]"
-                    >
+                    <Button variant="secondary" size="sm" iconOnly aria-label="Cerrar menú">
                       <X size={18} aria-hidden="true" />
-                    </button>
+                    </Button>
                   </Dialog.Close>
                 </div>
 
@@ -184,39 +172,20 @@ export function SiteHeader() {
                   })}
                 </nav>
 
-                {isHome ? (
-                  <a
-                    href={contactHref}
-                    onClick={() => {
-                      playClick();
-                      setOpen(false);
-                    }}
-                    className={mobileCtaClass}
-                  >
-                    <span className="tabular-nums">Agendar llamada · &lt;24h</span>
-                    <ArrowRight
-                      size={16}
-                      aria-hidden="true"
-                      className="transition-transform duration-[var(--dur-fast)] ease-[var(--ease-out)] group-hover:translate-x-1"
-                    />
-                  </a>
-                ) : (
-                  <Link
-                    href={contactHref}
-                    onClick={() => {
-                      playClick();
-                      setOpen(false);
-                    }}
-                    className={mobileCtaClass}
-                  >
-                    <span className="tabular-nums">Agendar llamada · &lt;24h</span>
-                    <ArrowRight
-                      size={16}
-                      aria-hidden="true"
-                      className="transition-transform duration-[var(--dur-fast)] ease-[var(--ease-out)] group-hover:translate-x-1"
-                    />
-                  </Link>
-                )}
+                <Button
+                  href={contactHref}
+                  variant="primary"
+                  size="lg"
+                  className="mt-4 w-full"
+                  onClick={() => setOpen(false)}
+                >
+                  <span className="tabular-nums">Agendar llamada · &lt;24h</span>
+                  <ArrowRight
+                    size={16}
+                    aria-hidden="true"
+                    className="transition-transform duration-[var(--dur-fast)] ease-[var(--ease-out)] group-hover:translate-x-1"
+                  />
+                </Button>
               </Dialog.Content>
             </Dialog.Portal>
           </Dialog.Root>

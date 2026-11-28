@@ -3,6 +3,9 @@
 import { useEffect, useRef, useState } from 'react';
 import { Activity, Database, LoaderCircle } from 'lucide-react';
 import { GithubIcon } from '@/components/icons';
+import { Button } from '@/components/ui/button';
+import { Chip } from '@/components/ui/chip';
+import { SectionHeader } from '@/components/ui/section-header';
 
 const WEEK_DAYS = 7;
 const WEEKS_COUNT = 53;
@@ -208,37 +211,26 @@ export function GitHubActivity() {
 
   return (
     <div className="flex flex-col">
-      <div className="mb-4">
-        <span className="block font-[family-name:var(--font-mono)] text-xs font-semibold uppercase tracking-[0.08em] text-[var(--accent-ink)]">
-          03 / Constancia
-        </span>
-        <h2 className="mt-2 text-[clamp(1.5rem,2.4vw,2rem)] font-bold leading-[1.12] tracking-[-0.02em] text-[var(--ink-primary)]">
-          Ritmo de ejecución diario
-        </h2>
-      </div>
+      <SectionHeader index="03 / Constancia" title="Ritmo de ejecución diario" size="compact" />
 
       <div
         ref={cardRef}
         className="flex flex-1 flex-col justify-between rounded-[var(--radius-lg)] border border-[var(--border-subtle)] bg-[var(--surface-raised)] p-5"
       >
         <div className="mb-5 flex items-center justify-between gap-3">
-          <a
+          <Button
             href="https://github.com/dotfn"
+            variant="link"
+            size="sm"
             target="_blank"
             rel="noopener noreferrer"
-            className="inline-flex min-h-11 items-center gap-2 font-[family-name:var(--font-mono)] text-sm font-semibold text-[var(--ink-primary)] no-underline transition-colors duration-[var(--dur-fast)] hover:text-[var(--accent-ink)] lg:min-h-8"
+            className="font-[family-name:var(--font-mono)] text-sm text-[var(--ink-primary)] hover:text-[var(--accent-ink)] hover:no-underline"
           >
             <GithubIcon size={18} aria-hidden="true" />
             <span>@dotfn</span>
-          </a>
+          </Button>
 
-          <span
-            className={
-              status === 'live' && !animating
-                ? 'inline-flex items-center gap-2 rounded-[var(--radius-pill)] border border-[var(--accent-border)] bg-[var(--accent-soft)] px-3 py-1 font-[family-name:var(--font-mono)] text-xs font-medium text-[var(--accent-ink)]'
-                : 'inline-flex items-center gap-2 rounded-[var(--radius-pill)] border border-[var(--border-subtle)] bg-[var(--surface-subtle)] px-3 py-1 font-[family-name:var(--font-mono)] text-xs font-medium text-[var(--ink-secondary)]'
-            }
-          >
+          <Chip variant={status === 'live' && !animating ? 'accent' : 'neutral'} shape="pill">
             {status === 'loading' || animating ? (
               <LoaderCircle size={13} aria-hidden="true" />
             ) : status === 'live' ? (
@@ -247,7 +239,7 @@ export function GitHubActivity() {
               <Database size={13} aria-hidden="true" />
             )}
             <span>{statusText}</span>
-          </span>
+          </Chip>
         </div>
 
         {status === 'loading' ? (

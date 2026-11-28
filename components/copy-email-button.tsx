@@ -2,6 +2,7 @@
 
 import { useState } from 'react';
 import { Check, Copy } from 'lucide-react';
+import { Button } from '@/components/ui/button';
 import { cn } from '@/lib/cn';
 import { playSuccess } from '@/lib/sound';
 
@@ -46,14 +47,12 @@ export function CopyEmailButton({
   };
 
   return (
-    <button
-      type="button"
-      onClick={handleCopy}
+    <Button
+      variant="secondary"
+      size="md"
       aria-live="polite"
-      className={cn(
-        'inline-flex min-h-11 items-center justify-center gap-2 rounded-[var(--radius-md)] border border-[var(--border-control)] bg-[var(--surface-raised)] px-4 py-2 font-[family-name:var(--font-mono)] text-xs font-medium text-[var(--ink-primary)] cursor-pointer transition-[border-color,color,transform] duration-[var(--dur-fast)] ease-[var(--ease-out)] hover:border-[var(--accent-ink)] hover:text-[var(--accent-ink)] active:scale-[0.98]',
-        className,
-      )}
+      onClick={handleCopy}
+      className={cn('font-[family-name:var(--font-mono)] text-xs', className)}
     >
       {copied ? (
         <>
@@ -66,6 +65,6 @@ export function CopyEmailButton({
           <span>{email}</span>
         </>
       )}
-    </button>
+    </Button>
   );
 }

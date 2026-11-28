@@ -7,7 +7,8 @@ import { useGSAP } from '@gsap/react';
 import { AnimatePresence, m } from 'motion/react';
 import { cn } from '@/lib/cn';
 import { JourneyLogoBadge, type JourneyLogoKey } from '@/components/logos/journey-logos';
-import { playTick } from '@/lib/sound';
+import { Button } from '@/components/ui/button';
+import { SectionHeader } from '@/components/ui/section-header';
 
 gsap.registerPlugin(ScrollTrigger, useGSAP);
 
@@ -139,7 +140,6 @@ export function Journey() {
   );
 
   const selectMilestone = (index: number) => {
-    playTick();
     setActiveIndex(index);
     const el = itemRefs.current[index];
     if (el) {
@@ -155,14 +155,14 @@ export function Journey() {
       id="journey"
       className="mx-auto max-w-[1160px] scroll-mt-20 px-4 py-16 sm:px-6 sm:py-24 lg:px-12"
     >
-      <div className="grid grid-cols-1 gap-8 lg:grid-cols-[300px_minmax(0,1fr)] lg:gap-12">
+      <div className="grid grid-cols-1 gap-8 lg:grid-cols-[300px_minmax(0,1fr)] lg:items-start lg:gap-12">
         <div className="lg:sticky lg:top-24 lg:self-start">
-          <span className="block font-[family-name:var(--font-mono)] text-xs font-semibold uppercase tracking-[0.08em] text-[var(--accent-ink)]">
-            05 / Trayectoria
-          </span>
-          <h2 className="mt-2 text-[clamp(1.75rem,3vw,2.5rem)] font-bold leading-[1.08] tracking-[-0.025em] text-[var(--ink-primary)]">
-            Un criterio de producto construido desde distintas disciplinas
-          </h2>
+          <SectionHeader
+            index="05 / Trayectoria"
+            title="Un criterio de producto construido desde distintas disciplinas"
+            size="compact"
+            className="mb-0"
+          />
           <p className="mt-4 max-w-[38ch] text-sm leading-relaxed text-[var(--ink-secondary)]">
             Informática, arte, diseño e ingeniería: la mezcla que me permite pensar negocio,
             experiencia y código de punta a punta.
@@ -209,22 +209,20 @@ export function Journey() {
               {ITEMS.map((item, idx) => {
                 const isSelected = idx === activeIndex;
                 return (
-                  <button
+                  <Button
                     key={item.logoKey}
-                    type="button"
+                    variant="secondary"
+                    size="sm"
+                    iconOnly
+                    active={isSelected}
                     onClick={() => selectMilestone(idx)}
                     aria-label={`${item.shortLabel} (${item.year})`}
                     aria-pressed={isSelected}
                     title={item.title}
-                    className={cn(
-                      'inline-flex h-10 w-10 items-center justify-center rounded-[var(--radius-sm)] border p-1 cursor-pointer transition-[border-color,background-color,transform] duration-[var(--dur-fast)] ease-[var(--ease-out)] active:scale-[0.95]',
-                      isSelected
-                        ? 'border-[var(--accent-fill)] bg-[var(--accent-soft)]'
-                        : 'border-[var(--border-control)] bg-[var(--surface-canvas)] hover:border-[var(--accent-border)]',
-                    )}
+                    className="h-10 w-10 p-1"
                   >
                     <JourneyLogoBadge logoKey={item.logoKey} size="thumb" />
-                  </button>
+                  </Button>
                 );
               })}
             </div>

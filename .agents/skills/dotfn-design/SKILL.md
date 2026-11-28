@@ -11,7 +11,7 @@ Source of truth for every screen, component, and token in `dotfn.dev`. Derived f
 
 | Route | Purpose | Audience | States |
 |---|---|---|---|
-| `/` | Conversion-first visual portfolio home: italic-accent Hero + Three.js 3D kinetic stack + Nico's face, immediate 2×2 visual project mockups (with looping video previews for `dotphin` & `dotfn-macroblank` + expandable full catalog), Simple Icons tool logo marquee, visual day-timeline process (`Día 1–21`), big-number impact proof, live GitHub activity + Human-in-the-Loop, concise Trayectoria (only Home placement of Grupo Becon), strong quick-form Contact closer + floating/sticky mobile CTA | Founders, clients, CTOs, collaborators | Static SSR + lazy WebGL 3D + viewport-gated video loops + client `/api/github` + interactive BondiMDP freshness toggle & day-timeline |
+| `/` | Conversion-first visual portfolio home: italic-accent Hero + real-product 3D CSS perspective gallery (`HeroProductDeck`) + Nico's face, immediate 2×2 visual project mockups (with looping video previews for `dotphin` & `dotfn-macroblank` + expandable full catalog), Simple Icons tool logo marquee, visual day-timeline process (`Día 1–21`), big-number impact proof, live GitHub activity + Human-in-the-Loop, concise Trayectoria (only Home placement of Grupo Becon), strong quick-form Contact closer + floating/sticky mobile CTA | Founders, clients, CTOs, collaborators | Static SSR + GPU CSS 3D real-product stack (`perspective: 1850px`, zero WebGL dependency) + viewport-gated video loops + client `/api/github` + interactive BondiMDP freshness toggle & day-timeline |
 | `/about` | Technical essay (`680px`) + grouped NAP table | People evaluating background & product craft | Static |
 | `/cv` | Interactive searchable CV + printable A4 PDF | Hiring teams, recruiters, PDF export | Client search highlight (`/` shortcut, `Enter`/`Shift+Enter`, `Esc`), share/copy feedback, `@media print` A4 mode |
 | `/links` | Mobile-first profile hub (`520px`) with grouped rows | Visitors from LinkedIn/X/QR bios | Static |
@@ -85,15 +85,15 @@ Creative-developer craft is part of `dotfn.dev`'s identity — every motion laye
 | **Motion for React (`LazyMotion` + `m`)** | Shared-layout spring pills (`nav-active-pill`, `method-active-bar`), `AnimatePresence` stage swaps (`Focus`), `Magnetic` CTA spring pull | Page-wide scroll triggers or WebGL |
 | **GSAP + ScrollTrigger (`@gsap/react`)** | Scroll-choreographed reveals (`Projects`, `CurrentFocus`, `Contact`), BondiMDP image scrub parallax & metric count-up, desktop pinned/scrubbed Step-Rail (`Focus`), scrubbed vertical rail & milestone tracking (`Journey`) | Simple CSS hover transitions or hiding LCP headings before hydration |
 | **Lenis** | Smooth wheel scroll on desktop synced to GSAP ticker + smooth same-page anchor navigation | Touch-only scroll hijacking or `prefers-reduced-motion: reduce` |
-| **Three.js + `@react-three/fiber` + `@react-three/drei`** | Hero kinetic 3D sculpture (`HeroWorkshopStage` / `HeroWorkshopScene`): 4 beveled product slabs + Signal Emerald `●fn` core + orbital rings + instanced telemetry lattice reacting to pointer, scroll, and click impulse | Ambient full-page backgrounds, blocking SSR/LCP, or heavy external HDRI/model downloads |
+| **GPU CSS 3D + Motion springs (`HeroProductDeck`)** | Unboxed diagonal 3D real-product deck (`perspective: 1850px`, `preserve-3d`) showcasing 5 shipped UI screens (`BondiMDP`, `dotfn-macroblank`, `dotphin`, `lumus-control`, `brewmenu`) with `Hero3DStack`-style hover lift, pointer parallax + specular sheen, chromatic bounce-light halo, scroll-linked un-tilt handoff into `#proyectos`, and zero WebGL/`CARGANDO…` dependency | Abstract decorative 3D primitives or blocking WebGL canvases |
 | **React 19 `<ViewTransition>` + CSS** | Directional route transitions (`nav-forward` / `nav-back`, `translateX` + `opacity`, `150ms` out / `280ms` in, zero `blur()`) | Heavy layout reflows |
 | **Web Audio (`lib/sound.ts`)** | Opt-in synthesized tactile cues (**OFF by default**, persisted in `localStorage`, zero audio assets): soft tick, mechanical click, two-note confirmation blip | Autoplay audio or unrequested background loops |
 
 ### Hard performance & accessibility rules
-- **LCP & WebGL resilience:** Hero `<h1>` renders immediately at `opacity: 1` in SSR HTML. `HeroWorkshopStage` proactively probes WebGL (`webgl2` / `webgl`) before importing/mounting Three.js (`next/dynamic(..., { ssr: false })` after `requestIdleCallback`), has a 3.5s safety timeout + error boundary callback, and degrades cleanly to an interactive 2D architectural SVG (`INTERACTIVO · 2D`, never stuck on `CARGANDO…` and zero console/dev-overlay errors on non-WebGL webviews) with identical bounding dimensions (**zero CLS**).
-- **Mobile budget:** DPR capped at `[1, 1.5]` on `< 768px` (`[1, 2]` on desktop), particle count reduced (`18` vs `44`), render loop pauses (`frameloop="demand"`) via `IntersectionObserver` once scrolled out of viewport, and `Focus` Step-Rail never pins on `< 1024px`.
+- **LCP & zero-WebGL resilience:** Hero `<h1>` and the front `BondiMDP` screen (`priority`) render immediately at `opacity: 1` in SSR HTML with zero `CARGANDO…` state and zero WebGL context dependency (identical crisp output in Safari, Chrome, mobile, and embedded webviews with zero CLS).
+- **Mobile budget:** `HeroProductDeck` scales smoothly to `78%` viewport width with compact 3D offsets (`overflow-x-clip`), `Focus` Step-Rail never pins on `< 1024px`, and deck autoplay pauses via `IntersectionObserver` once scrolled out of viewport.
 - **Reduced motion (`prefers-reduced-motion: reduce`):**
-  - Three.js canvas is never mounted — displays the static isometric architectural SVG permanently.
+  - `HeroProductDeck` renders as a static sculptural 3D fan — zero autoplay, zero pointer tilt, zero scroll scrub, instant tab switching.
   - Lenis is never instantiated.
   - All GSAP animations and ScrollTrigger pins live inside `gsap.matchMedia('(prefers-reduced-motion: no-preference)')` so nothing hides, pins, or tweens.
   - `MotionConfig reducedMotion="user"`, CSS `@media (prefers-reduced-motion: reduce)` clamps all transitions/animations/view-transitions, and `GitHubActivity` skips the 900ms radar sweep.
@@ -129,7 +129,21 @@ Creative-developer craft is part of `dotfn.dev`'s identity — every motion laye
 - **Trayectoria institutional & brand logos (`components/logos/journey-logos.tsx`):** `05 / Trayectoria` pairs its scrubbed emerald rail with an animated sticky Logo Stage (desktop) and inline 32px badges (mobile + desktop) featuring real recovered emblems: `Grupo Becon` (`/assets/grupo-becon-logo.jpg`), `BondiMDP` (`/assets/bondimdp-icono.jpg`), `●fn` (`DotfnEmblem` for Productos propios), `UTN` (`UtnLogo` exact SVG), `UNLP · Facultad de Artes` (`FdaLogo` Multimedial `#8e3aad` & Audiovisuales `#c62828`), and `UNLP · Facultad de Informática` (`/assets/logo-facultada-de-informatica.svg`).
 - Copy in `data/*.json` and `content/*.md` is the source of truth.
 
-## 11. Rejected on sight
+## 11. Reusable UI Component System (`components/ui/*`)
+
+Never write ad-hoc button, chip, section-header, stat, CTA-band, project-card, or logo-container classes inside sections or pages. Every interactive or repeated visual primitive imports from `components/ui/*`:
+
+| Component | Path | Variants & Sizes | When to use |
+|---|---|---|---|
+| **`Button`** | `components/ui/button.tsx` (`components/button.tsx` re-export) | `variant`: `'primary' \| 'secondary' \| 'ghost' \| 'link'` · `size`: `'sm' \| 'md' \| 'lg'` · `shape`: `'default' \| 'pill'` · `iconOnly` · `active` · `magnetic` · `href` | `primary`: single main conversion action per view (`Agendar llamada`, `Hablemos`, `Enviar mensaje`, `Curriculum Vitae`). `secondary`: supporting actions, bordered icon toggles (`iconOnly`), `CopyEmailButton`, `CVToolbar` actions, Akila-style `shape="pill"` expanders. `ghost`: low-emphasis inline controls (e.g. search clear). `link`: inline navigation (`Web ↗`, `GitHub ↗`, `@dotfn`, `github.com/dotfn`). Enforces `min-h-11` touch floor on `< lg` and `--border-control` on bordered controls automatically. |
+| **`Chip` / `Tag`** | `components/ui/chip.tsx` | `variant`: `'neutral' \| 'accent' \| 'warm'` · `shape`: `'tag' \| 'pill'` · `size`: `'sm' \| 'md'` | `shape="tag"` (`--radius-xs`) for tech stacks and tool matrices (`ProjectCard`, `CurrentFocus`, `/cv`). `shape="pill"` (`--radius-pill`) for live status & editorial badges (`Disponible`, `En vivo`, `Cacheado`, `21k+ usuarios`, `Hackathon`). Always `.tabular-nums` mono. |
+| **`SectionHeader`** | `components/ui/section-header.tsx` | `size`: `'default' \| 'compact'` · `index`, `title`, `description`, `action` | Every numbered Home section (`01 / Proyectos` through `05 / Trayectoria`). Enforces uniform `12px` mono uppercase accent index, display `<h2>` scale, and split action baseline. |
+| **`StatItem`** | `components/ui/stat-item.tsx` | `variant`: `'inline' \| 'compact' \| 'card'` | `inline`: Hero proof strip (`21k+ usuarios en BondiMDP`). `compact`: `<dl>` telemetry strip inside `ProjectCard`. `card`: `ImpactProof` 4-column metric tiles with GSAP count-up hooks. |
+| **`CtaBlock`** | `components/ui/cta-block.tsx` | `kicker`, `title`, `description`, `actions` | Editorial conversion band between major showcase sections (e.g. under `Trabajo seleccionado`) featuring top emerald accent bar, availability kicker, display headline, and primary + secondary `Button` pair. |
+| **`ProjectCard`** | `components/ui/project-card.tsx` | `project`, `freshnessDemo`, `onFreshnessChange`, `animateAttr` | Equal-height (`h-full`) 2-column showcase cards combining concentric bezel media/video stage, `Chip`, `StatItem`, and `Button variant="link"`. |
+| **`LogoItem`** | `components/ui/logo-item.tsx` | `variant`: `'marquee' \| 'badge' \| 'stage'` | `marquee`: monochrome-to-brand Simple Icons items in `ToolLogos`. `badge`: `32×32` inline emblems in `Trayectoria`. `stage`: `96×96` spotlight emblem frame in desktop `Etapa en foco`. |
+
+## 12. Rejected on sight
 
 - **Blurred ambient blobs and multi-layer hero gradients:** decoration for its own sake; replaced by clean warm paper/obsidian surfaces and typographic hierarchy.
 - **Four 500px 3D flip cards with stock illustrations (`Focus`):** hid real content behind clicks and repeated identical cards; replaced by the editorial Step-Rail.
@@ -138,13 +152,13 @@ Creative-developer craft is part of `dotfn.dev`'s identity — every motion laye
 - **Gruvbox print colors (`#b57614`, `#d5c4a1`):** legacy drift from old `DESIGN.md`; replaced by clean charcoal + printed emerald `#006636`.
 - **Hover-only tooltips on mobile (`/links`):** inaccessible on touch devices; replaced by readable grouped rows.
 
-## 12. Known traps
+## 13. Known traps
 
 - **WCAG 1.4.11 control contrast:** `--border-subtle` is too light for icon-only buttons and inputs. Always use `--border-control` on bordered interactive controls so they clear `>= 3:1` against both canvas and raised surfaces.
 - **Dimming inactive tabs/steps with `opacity`:** breaks WCAG AA contrast checks. Always dim inactive items via `--ink-muted` (which is calibrated to `>= 5.2:1`), never via `opacity`.
 - **Next.js 16 `proxy.ts`:** replaces `middleware.ts`. Markdown twins are bundled via `pnpm sync:markdown` into `lib/markdown-docs.ts` (gitignored, regenerated in `predev`/`prebuild`).
 
-## 13. Confirmed product decisions
+## 14. Confirmed product decisions
 
 All five open decisions from the visual brief were confirmed by Nicolás:
 1. **Default theme on first visit:** follows `prefers-color-scheme` via `next-themes` (`defaultTheme="system"`, light Warm Stone Paper fallback) with manual toggle.
@@ -154,10 +168,10 @@ All five open decisions from the visual brief were confirmed by Nicolás:
 5. **Hero & Contact positioning:** Hero leads with the Forward Deployed Full Stack Engineer positioning (`italic` Signal Emerald accent keyword), concise 1-line subhead, magnetic primary Contact CTA, Nico's portrait + proof strip, and the interactive Three.js 3D workshop stack — with zero Grupo Becon callout (Becon lives strictly in `Trayectoria` and `/cv`). Contact closes with Nico's portrait, quick 1-sentence message form (`mailto:`), copy-email button, and `<24 h` promise.
 6. **Projects showcase:** Visual-first 2×2 grid immediately below Hero featuring `BondiMDP`, `dotfn-macroblank` (video loop), `dotphin` (video loop), and `lumus-control`, with expandable toggle for `brewmenu`, `Hackathon Cursor MdP`, and archive.
 
-## 14. Still open
+## 15. Still open
 
 None — all visual brief decisions are settled and reflected in code.
 
-## 15. Before calling it done
+## 16. Before calling it done
 
 Run `pnpm typecheck && pnpm lint && pnpm build`, then run `dotfn-audit` against the production build (`pnpm start`) using `dotfn-audit.json` across `/`, `/about`, `/cv`, `/links` at `390x844` and `1440x900` (both light and dark themes), and visually inspect every generated screenshot. Also verify `/cv` print preview (`⌘P` → A4) and `Accept: text/markdown` responses.

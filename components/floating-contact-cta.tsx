@@ -2,11 +2,10 @@
 
 import { useEffect, useState } from 'react';
 import Image from 'next/image';
-import Link from 'next/link';
 import { usePathname } from 'next/navigation';
 import { ArrowRight } from 'lucide-react';
+import { Button } from '@/components/ui/button';
 import { cn } from '@/lib/cn';
-import { playClick } from '@/lib/sound';
 
 const SCROLL_THRESHOLD_PX = 320;
 
@@ -52,12 +51,6 @@ export function FloatingContactCTA() {
     ? 'visible pointer-events-auto opacity-100 translate-y-0'
     : 'invisible pointer-events-none opacity-0 motion-safe:translate-y-4';
 
-  const desktopCtaClass =
-    'group inline-flex min-h-11 lg:min-h-10 items-center justify-center gap-2 rounded-[var(--radius-pill)] bg-[var(--accent-fill)] px-4 font-[family-name:var(--font-display)] text-sm font-semibold leading-none tracking-[-0.01em] text-[var(--accent-on-fill)] no-underline transition-[background-color,transform] duration-[var(--dur-fast)] ease-[var(--ease-out)] hover:bg-[var(--accent-fill-hov)] active:scale-[0.98]';
-
-  const mobileCtaClass =
-    'group inline-flex min-h-12 w-full flex-1 items-center justify-center gap-2 rounded-[var(--radius-md)] bg-[var(--accent-fill)] px-4 font-[family-name:var(--font-display)] text-sm font-semibold leading-none tracking-[-0.01em] text-[var(--accent-on-fill)] no-underline transition-[background-color,transform] duration-[var(--dur-fast)] ease-[var(--ease-out)] hover:bg-[var(--accent-fill-hov)] active:scale-[0.98]';
-
   return (
     <>
       {/* Desktop floating pill */}
@@ -76,35 +69,14 @@ export function FloatingContactCTA() {
           aria-hidden="true"
           className="h-8 w-8 shrink-0 rounded-full border border-[var(--border-subtle)] object-cover"
         />
-        {isHome ? (
-          <a
-            href={contactHref}
-            tabIndex={tabIndex}
-            onClick={() => playClick()}
-            className={desktopCtaClass}
-          >
-            <span className="tabular-nums">Hablemos · &lt;24h</span>
-            <ArrowRight
-              size={16}
-              aria-hidden="true"
-              className="transition-transform duration-[var(--dur-fast)] ease-[var(--ease-out)] group-hover:translate-x-1"
-            />
-          </a>
-        ) : (
-          <Link
-            href={contactHref}
-            tabIndex={tabIndex}
-            onClick={() => playClick()}
-            className={desktopCtaClass}
-          >
-            <span className="tabular-nums">Hablemos · &lt;24h</span>
-            <ArrowRight
-              size={16}
-              aria-hidden="true"
-              className="transition-transform duration-[var(--dur-fast)] ease-[var(--ease-out)] group-hover:translate-x-1"
-            />
-          </Link>
-        )}
+        <Button href={contactHref} variant="primary" size="sm" shape="pill" tabIndex={tabIndex}>
+          <span className="tabular-nums">Hablemos · &lt;24h</span>
+          <ArrowRight
+            size={16}
+            aria-hidden="true"
+            className="transition-transform duration-[var(--dur-fast)] ease-[var(--ease-out)] group-hover:translate-x-1"
+          />
+        </Button>
       </div>
 
       {/* Mobile sticky bottom bar */}
@@ -123,35 +95,20 @@ export function FloatingContactCTA() {
           aria-hidden="true"
           className="h-8 w-8 shrink-0 rounded-full border border-[var(--border-subtle)] object-cover"
         />
-        {isHome ? (
-          <a
-            href={contactHref}
-            tabIndex={tabIndex}
-            onClick={() => playClick()}
-            className={mobileCtaClass}
-          >
-            <span>Agendar llamada</span>
-            <ArrowRight
-              size={16}
-              aria-hidden="true"
-              className="transition-transform duration-[var(--dur-fast)] ease-[var(--ease-out)] group-hover:translate-x-1"
-            />
-          </a>
-        ) : (
-          <Link
-            href={contactHref}
-            tabIndex={tabIndex}
-            onClick={() => playClick()}
-            className={mobileCtaClass}
-          >
-            <span>Agendar llamada</span>
-            <ArrowRight
-              size={16}
-              aria-hidden="true"
-              className="transition-transform duration-[var(--dur-fast)] ease-[var(--ease-out)] group-hover:translate-x-1"
-            />
-          </Link>
-        )}
+        <Button
+          href={contactHref}
+          variant="primary"
+          size="lg"
+          tabIndex={tabIndex}
+          className="w-full flex-1"
+        >
+          <span>Agendar llamada</span>
+          <ArrowRight
+            size={16}
+            aria-hidden="true"
+            className="transition-transform duration-[var(--dur-fast)] ease-[var(--ease-out)] group-hover:translate-x-1"
+          />
+        </Button>
       </div>
     </>
   );

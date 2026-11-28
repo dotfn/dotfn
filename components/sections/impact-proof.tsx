@@ -4,7 +4,7 @@ import { useRef } from 'react';
 import gsap from 'gsap';
 import { ScrollTrigger } from 'gsap/ScrollTrigger';
 import { useGSAP } from '@gsap/react';
-import { SpotlightCard } from '@/components/motion/spotlight-card';
+import { StatItem } from '@/components/ui/stat-item';
 
 gsap.registerPlugin(ScrollTrigger, useGSAP);
 
@@ -110,24 +110,19 @@ export function ImpactProof() {
         className="grid grid-cols-2 gap-4 lg:grid-cols-4"
       >
         {IMPACT_STATS.map((stat) => (
-          <li key={stat.label} data-impact-card className="h-full">
-            <SpotlightCard
-              as="div"
-              className="flex h-full flex-col justify-between gap-4 rounded-[var(--radius-md)] border border-[var(--border-subtle)] bg-[var(--surface-raised)] p-5"
-            >
-              <p
-                data-impact-value={stat.value}
-                data-impact-prefix={stat.prefix}
-                data-impact-target={stat.target}
-                data-impact-suffix={stat.suffix}
-                className="tabular-nums font-[family-name:var(--font-mono)] text-[clamp(1.875rem,3.4vw,2.75rem)] font-bold leading-none tracking-[-0.04em] text-[var(--ink-primary)]"
-              >
-                {stat.value}
-              </p>
-              <p className="text-xs font-medium leading-relaxed text-[var(--ink-secondary)] sm:text-sm">
-                {stat.label}
-              </p>
-            </SpotlightCard>
+          <li key={stat.label} className="h-full">
+            <StatItem
+              variant="card"
+              value={stat.value}
+              label={stat.label}
+              wrapperAttrs={{ 'data-impact-card': '' }}
+              valueAttrs={{
+                'data-impact-value': stat.value,
+                'data-impact-prefix': stat.prefix,
+                'data-impact-target': stat.target,
+                'data-impact-suffix': stat.suffix,
+              }}
+            />
           </li>
         ))}
       </ul>

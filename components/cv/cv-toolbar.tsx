@@ -1,9 +1,9 @@
 'use client';
 
 import { useCallback, useEffect, useRef, useState } from 'react';
-import Link from 'next/link';
 import { ArrowLeft, ChevronDown, ChevronUp, Printer, Search, Share2, X } from 'lucide-react';
 import { ThemeToggle } from '@/components/theme-toggle';
+import { Button } from '@/components/ui/button';
 
 async function copyToClipboard(text: string): Promise<boolean> {
   if (navigator.clipboard?.writeText) {
@@ -178,23 +178,23 @@ export function CVToolbar() {
     }
   };
 
-  const btnBase =
-    'inline-flex items-center justify-center gap-2 min-h-11 min-w-11 lg:min-h-9 lg:min-w-9 px-3 rounded-[var(--radius-sm)] border border-[var(--border-control)] bg-[var(--surface-raised)] text-sm font-medium text-[var(--ink-secondary)] no-underline cursor-pointer transition-[border-color,color,transform] duration-[var(--dur-fast)] hover:border-[var(--accent-ink)] hover:text-[var(--accent-ink)] active:scale-[0.97]';
-
   return (
     <div
-      className="no-print sticky top-0 z-50 border-b border-[var(--hairline)] bg-[var(--surface-glass)] backdrop-blur-md"
+      className="no-print sticky top-0 z-50 border-b border-[var(--hairline)] bg-[var(--surface-glass)] px-4 py-3 backdrop-blur-md sm:px-6"
       role="search"
     >
-      <div className="mx-auto flex max-w-[780px] items-center gap-2 px-4 py-3">
-        <Link
+      <div className="mx-auto flex max-w-[780px] items-center gap-2">
+        <Button
           href="/"
-          className={`${btnBase} min-w-11 lg:min-w-9 px-0`}
+          variant="secondary"
+          size="sm"
+          iconOnly
           aria-label="Volver a la página principal"
           title="Volver al Inicio"
+          className="shrink-0"
         >
           <ArrowLeft size={16} aria-hidden="true" />
-        </Link>
+        </Button>
 
         <div className="relative flex flex-1 items-center">
           <Search
@@ -223,59 +223,66 @@ export function CVToolbar() {
             </span>
           ) : null}
           {hasQuery ? (
-            <button
-              type="button"
+            <Button
+              variant="ghost"
+              size="sm"
+              iconOnly
               onClick={reset}
               aria-label="Limpiar búsqueda"
-              className="absolute right-1 inline-flex min-h-9 min-w-9 items-center justify-center rounded-[var(--radius-xs)] text-[var(--ink-muted)] cursor-pointer hover:text-[var(--ink-primary)]"
+              className="absolute right-1 min-h-9 min-w-9 rounded-[var(--radius-xs)] text-[var(--ink-muted)] hover:bg-transparent hover:text-[var(--ink-primary)]"
             >
               <X size={15} aria-hidden="true" />
-            </button>
+            </Button>
           ) : null}
         </div>
 
         <div className="hidden items-center gap-1 sm:flex">
-          <button
-            type="button"
-            className={`${btnBase} min-w-9 px-0`}
+          <Button
+            variant="secondary"
+            size="sm"
+            iconOnly
             onClick={() => activate(-1)}
             aria-label="Resultado anterior"
             title="Anterior"
           >
             <ChevronUp size={16} aria-hidden="true" />
-          </button>
-          <button
-            type="button"
-            className={`${btnBase} min-w-9 px-0`}
+          </Button>
+          <Button
+            variant="secondary"
+            size="sm"
+            iconOnly
             onClick={() => activate(1)}
             aria-label="Resultado siguiente"
             title="Siguiente"
           >
             <ChevronDown size={16} aria-hidden="true" />
-          </button>
+          </Button>
         </div>
 
-        <button
-          type="button"
-          className={btnBase}
+        <Button
+          variant="secondary"
+          size="sm"
           onClick={() => window.print()}
           title="Imprimir o guardar como PDF"
           aria-label="Imprimir o guardar como PDF"
+          className="min-w-11 shrink-0 rounded-[var(--radius-sm)] sm:min-w-0"
         >
           <Printer size={16} aria-hidden="true" />
           <span className="hidden sm:inline">PDF</span>
-        </button>
+        </Button>
 
-        <button
-          type="button"
-          className={btnBase}
+        <Button
+          variant="secondary"
+          size="sm"
           onClick={share}
           title="Compartir CV"
           aria-label="Compartir CV"
+          aria-live="polite"
+          className="min-w-11 shrink-0 rounded-[var(--radius-sm)] sm:min-w-0"
         >
           <Share2 size={16} aria-hidden="true" />
           <span className="hidden sm:inline">{copied ? '¡Copiado!' : 'Compartir'}</span>
-        </button>
+        </Button>
 
         <ThemeToggle id="themeToggleCV" />
       </div>

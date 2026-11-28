@@ -1,12 +1,17 @@
 'use client';
 
-import { useRef } from 'react';
+import { useRef, useState } from 'react';
 import Image from 'next/image';
 import gsap from 'gsap';
 import { useGSAP } from '@gsap/react';
 import { ArrowRight } from 'lucide-react';
-import { Button } from '@/components/button';
-import { HeroWorkshopStage } from '@/components/three/hero-workshop-stage';
+import { Button } from '@/components/ui/button';
+import { Chip } from '@/components/ui/chip';
+import { StatItem } from '@/components/ui/stat-item';
+import {
+  HeroProductDeck,
+  HeroProductDeckCaption,
+} from '@/components/sections/hero-product-deck';
 
 gsap.registerPlugin(useGSAP);
 
@@ -18,6 +23,8 @@ const PROOF_SIGNALS = [
 
 export function Hero() {
   const scopeRef = useRef<HTMLElement>(null);
+  const [activeIndex, setActiveIndex] = useState(0);
+  const [hoveredIndex, setHoveredIndex] = useState<number | null>(null);
 
   useGSAP(
     () => {
@@ -41,9 +48,10 @@ export function Hero() {
   return (
     <section
       ref={scopeRef}
-      className="mx-auto max-w-[1160px] px-4 pt-8 pb-12 sm:px-6 sm:pt-12 sm:pb-16 lg:px-12 lg:pt-12 lg:pb-16"
+      className="mx-auto max-w-[1160px] overflow-x-clip px-4 pt-6 pb-10 sm:px-6 sm:pt-10 sm:pb-14 lg:px-12 lg:pt-10 lg:pb-14"
     >
-      <div className="grid grid-cols-1 gap-8 lg:grid-cols-[minmax(0,1.22fr)_minmax(0,0.78fr)] lg:items-center lg:gap-12">
+      {/* Top 2-column showcase: headline/CTAs on the left, open-canvas 3D Product Deck on the right */}
+      <div className="grid grid-cols-1 gap-8 lg:grid-cols-[minmax(0,1.08fr)_minmax(0,0.92fr)] lg:items-center lg:gap-10">
         <div className="min-w-0">
           <div data-hero-stagger className="flex flex-wrap items-center gap-3">
             <span className="inline-flex items-center gap-2 font-[family-name:var(--font-mono)] text-xs font-semibold uppercase tracking-[0.08em] text-[var(--ink-muted)]">
@@ -53,12 +61,12 @@ export function Hero() {
               />
               Nicolás Jiménez · dotfn
             </span>
-            <span className="tabular-nums inline-flex items-center rounded-[var(--radius-pill)] border border-[var(--accent-border)] bg-[var(--accent-soft)] px-3 py-1 font-[family-name:var(--font-mono)] text-xs font-medium text-[var(--accent-ink)]">
+            <Chip variant="accent" shape="pill">
               Disponible · Respuesta &lt;24 h
-            </span>
+            </Chip>
           </div>
 
-          <h1 className="mt-5 max-w-[19ch] text-[clamp(2.25rem,4.3vw,3.85rem)] font-extrabold leading-[1.04] tracking-[-0.032em] text-[var(--ink-primary)]">
+          <h1 className="mt-5 max-w-[18ch] text-[clamp(2.15rem,3.6vw,3.35rem)] font-extrabold leading-[1.04] tracking-[-0.032em] text-[var(--ink-primary)]">
             Full Stack Engineer con mentalidad{' '}
             <em className="italic text-[var(--accent-ink)]">Forward Deployed.</em>
           </h1>
@@ -68,7 +76,7 @@ export function Hero() {
           </p>
 
           <div data-hero-stagger className="mt-7 flex flex-wrap items-center gap-3">
-            <Button href="#contacto" variant="primary" magnetic>
+            <Button href="#contacto" variant="primary" size="lg" magnetic>
               <span>Agendar llamada</span>
               <ArrowRight
                 size={16}
@@ -76,46 +84,46 @@ export function Hero() {
                 className="transition-transform duration-[var(--dur-fast)] ease-[var(--ease-out)] group-hover:translate-x-1"
               />
             </Button>
-            <Button href="#proyectos" variant="secondary">
+            <Button href="#proyectos" variant="secondary" size="lg">
               <span>Ver proyectos</span>
             </Button>
-          </div>
-
-          <div
-            data-hero-stagger
-            className="mt-8 flex items-center gap-4 border-t border-[var(--hairline)] pt-5"
-          >
-            <Image
-              src="/contact-profile.jpg"
-              alt="Nicolás Jiménez"
-              width={40}
-              height={40}
-              priority
-              className="h-10 w-10 shrink-0 rounded-full border border-[var(--border-strong)] object-cover"
-            />
-            <ul className="flex flex-wrap items-center gap-x-3 gap-y-1 text-xs leading-snug text-[var(--ink-secondary)]">
-              {PROOF_SIGNALS.map((signal, idx) => (
-                <li key={signal.label} className="inline-flex items-center gap-2">
-                  {idx > 0 ? (
-                    <span aria-hidden="true" className="text-[var(--ink-muted)]">
-                      ·
-                    </span>
-                  ) : null}
-                  <span>
-                    <strong className="tabular-nums font-[family-name:var(--font-mono)] font-semibold text-[var(--ink-primary)]">
-                      {signal.metric}
-                    </strong>{' '}
-                    {signal.label}
-                  </span>
-                </li>
-              ))}
-            </ul>
           </div>
         </div>
 
         <div className="min-w-0">
-          <HeroWorkshopStage />
+          <HeroProductDeck
+            activeIndex={activeIndex}
+            hoveredIndex={hoveredIndex}
+            onActiveIndexChange={setActiveIndex}
+            onHoveredIndexChange={setHoveredIndex}
+          />
         </div>
+      </div>
+
+      {/* Unified full-width bottom rail sharing ONE continuous hairline and aligned 2-column grid */}
+      <div
+        data-hero-stagger
+        className="mt-8 grid grid-cols-1 gap-4 border-t border-[var(--hairline)] pt-5 lg:grid-cols-[minmax(0,1.08fr)_minmax(0,0.92fr)] lg:items-center lg:gap-10"
+      >
+        <div className="flex min-h-11 items-center gap-4">
+          <Image
+            src="/contact-profile.jpg"
+            alt="Nicolás Jiménez"
+            width={40}
+            height={40}
+            priority
+            className="h-10 w-10 shrink-0 rounded-full border border-[var(--border-strong)] object-cover"
+          />
+          <ul className="flex flex-wrap items-center gap-x-4 gap-y-1">
+            {PROOF_SIGNALS.map((signal) => (
+              <li key={signal.label}>
+                <StatItem variant="inline" value={signal.metric} label={signal.label} />
+              </li>
+            ))}
+          </ul>
+        </div>
+
+        <HeroProductDeckCaption activeIndex={activeIndex} hoveredIndex={hoveredIndex} />
       </div>
     </section>
   );

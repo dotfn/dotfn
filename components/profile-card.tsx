@@ -2,7 +2,7 @@ import Image from 'next/image';
 import { ArrowUpRight, FileText, Globe, Mail, MapPin } from 'lucide-react';
 import profileData from '@/data/profile.json';
 import achievementsData from '@/data/achievements.json';
-import { Button } from '@/components/button';
+import { Button } from '@/components/ui/button';
 import { GithubIcon, LinkedInIcon, XIcon } from '@/components/icons';
 
 const LINK_ICON = {
@@ -53,7 +53,7 @@ export function ProfileCard({ headingLevel = 'h2' }: { headingLevel?: 'h1' | 'h2
 
         {cvLink ? (
           <div className="mt-6">
-            <Button href={cvLink.url} variant="primary" className="w-full">
+            <Button href={cvLink.url} variant="primary" size="lg" className="w-full">
               <FileText size={16} aria-hidden="true" />
               <span>{cvLink.label}</span>
               <span className="font-[family-name:var(--font-mono)] text-xs">
@@ -120,19 +120,19 @@ export function ProfileCard({ headingLevel = 'h2' }: { headingLevel?: 'h1' | 'h2
                   rel="noopener noreferrer"
                   className="flex min-h-14 items-center justify-between gap-4 px-4 py-3 no-underline transition-colors duration-[var(--dur-fast)] hover:bg-[var(--surface-subtle)]"
                 >
-                  <span className="flex items-center gap-3">
+                  <span className="flex min-w-0 items-center gap-3">
                     <Image
                       src="/assets/bondimdp-icono.jpg"
                       alt=""
                       width={36}
                       height={36}
-                      className="h-9 w-9 rounded-[var(--radius-sm)] border border-[var(--border-subtle)] object-cover"
+                      className="h-9 w-9 shrink-0 rounded-[var(--radius-sm)] border border-[var(--border-subtle)] object-cover"
                     />
-                    <span className="flex flex-col">
+                    <span className="flex min-w-0 flex-col">
                       <span className="text-sm font-semibold text-[var(--ink-primary)]">
                         BondiMDP
                       </span>
-                      <span className="text-xs text-[var(--ink-muted)]">{org.label}</span>
+                      <span className="truncate text-xs text-[var(--ink-muted)]">{org.label}</span>
                     </span>
                   </span>
                   <ArrowUpRight

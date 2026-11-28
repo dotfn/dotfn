@@ -6,7 +6,9 @@ import { ScrollTrigger } from 'gsap/ScrollTrigger';
 import { useGSAP } from '@gsap/react';
 import { AnimatePresence, m } from 'motion/react';
 import { ArrowRight } from 'lucide-react';
-import { Button } from '@/components/button';
+import { Button } from '@/components/ui/button';
+import { Chip } from '@/components/ui/chip';
+import { SectionHeader } from '@/components/ui/section-header';
 import { cn } from '@/lib/cn';
 import { playTick } from '@/lib/sound';
 
@@ -184,23 +186,18 @@ export function Focus() {
       className="mx-auto max-w-[1160px] scroll-mt-20 px-4 py-16 sm:px-6 sm:py-24 lg:px-12"
     >
       <div ref={pinRef}>
-        <div data-focus-heading className="mb-8 flex flex-wrap items-end justify-between gap-4">
-          <div>
-            <span className="block font-[family-name:var(--font-mono)] text-xs font-semibold uppercase tracking-[0.08em] text-[var(--accent-ink)]">
-              02 / Proceso
+        <SectionHeader
+          index="02 / Proceso"
+          title="De la idea a producción en días, no meses"
+          description="Un flujo directo con IA donde suma velocidad y criterio humano en cada decisión."
+          action={
+            <span className="hidden font-[family-name:var(--font-mono)] text-xs text-[var(--ink-muted)] lg:inline">
+              Scroll o clic para recorrer los días
             </span>
-            <h2 className="mt-2 max-w-[24ch] text-[clamp(1.75rem,3.2vw,2.75rem)] font-bold leading-[1.08] tracking-[-0.025em] text-[var(--ink-primary)]">
-              De la idea a producción en días, no meses
-            </h2>
-            <p className="mt-3 max-w-[56ch] text-base leading-relaxed text-[var(--ink-secondary)]">
-              Un flujo directo con IA donde suma velocidad y criterio humano en cada decisión.
-            </p>
-          </div>
-
-          <span className="hidden font-[family-name:var(--font-mono)] text-xs text-[var(--ink-muted)] lg:inline">
-            Scroll o clic para recorrer los días
-          </span>
-        </div>
+          }
+          titleClassName="max-w-[24ch]"
+          dataAttr={{ 'data-focus-heading': '' }}
+        />
 
         <div className="relative overflow-hidden rounded-[var(--radius-lg)] border border-[var(--border-subtle)] bg-[var(--surface-raised)] p-6 sm:p-8">
           {/* Scrubbed top hairline progress bar */}
@@ -382,7 +379,7 @@ export function Focus() {
             </div>
 
             <div className="flex flex-wrap items-center gap-3">
-              <Button href="#contacto" variant="primary" className="min-h-11 lg:min-h-9">
+              <Button href="#contacto" variant="primary" size="md">
                 <span>Empezar proyecto</span>
                 <ArrowRight
                   size={15}
@@ -390,9 +387,9 @@ export function Focus() {
                   className="transition-transform duration-[var(--dur-fast)] ease-[var(--ease-out)] group-hover:translate-x-1"
                 />
               </Button>
-              <span className="tabular-nums rounded-[var(--radius-pill)] border border-[var(--accent-border)] bg-[var(--accent-soft)] px-3 py-1 font-[family-name:var(--font-mono)] text-xs font-semibold text-[var(--accent-ink)]">
+              <Chip variant="accent" shape="pill" className="font-semibold">
                 {activePhase.proof}
-              </span>
+              </Chip>
             </div>
           </div>
         </div>

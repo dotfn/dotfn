@@ -1,16 +1,13 @@
-import type { CSSProperties } from 'react';
 import { TOOL_LOGOS, type ToolLogo } from '@/data/tool-logos';
-import { cn } from '@/lib/cn';
+import { LogoItem } from '@/components/ui/logo-item';
 
 function ToolLogoItem({ tool }: { tool: ToolLogo }) {
-  const brandStyle = tool.monochromeBrand
-    ? undefined
-    : ({ '--brand-color': tool.brandColor } as CSSProperties);
-
   return (
-    <li
-      style={brandStyle}
-      className="group flex shrink-0 select-none items-center gap-2 py-2"
+    <LogoItem
+      variant="marquee"
+      label={tool.name}
+      brandColor={tool.brandColor}
+      monochromeBrand={tool.monochromeBrand}
     >
       <svg
         viewBox="0 0 24 24"
@@ -19,19 +16,11 @@ function ToolLogoItem({ tool }: { tool: ToolLogo }) {
         fill="currentColor"
         aria-hidden="true"
         focusable="false"
-        className={cn(
-          'h-5 w-5 shrink-0 text-[var(--ink-muted)] transition-colors duration-[var(--dur-fast)] ease-[var(--ease-out)]',
-          tool.monochromeBrand
-            ? 'group-hover:text-[var(--ink-primary)]'
-            : 'group-hover:text-[var(--brand-color)]',
-        )}
+        className="h-5 w-5"
       >
         <path d={tool.path} />
       </svg>
-      <span className="whitespace-nowrap font-[family-name:var(--font-mono)] text-xs font-medium tracking-[-0.01em] text-[var(--ink-secondary)] transition-colors duration-[var(--dur-fast)] ease-[var(--ease-out)] group-hover:text-[var(--ink-primary)]">
-        {tool.name}
-      </span>
-    </li>
+    </LogoItem>
   );
 }
 

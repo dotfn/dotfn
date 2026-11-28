@@ -1,7 +1,7 @@
 import type { Metadata } from 'next';
 import { pageMetadata } from '@/lib/site';
 import { aboutSchema } from '@/lib/schemas';
-import { Button } from '@/components/button';
+import { Button } from '@/components/ui/button';
 import { JsonLd } from '@/components/json-ld';
 import { PageViewTransition } from '@/components/motion/page-view-transition';
 import { SiteFooter } from '@/components/site-footer';
@@ -87,39 +87,43 @@ export default function AboutPage() {
                 Buenos Aires, Argentina
               </dd>
             </div>
-            <div className="grouped-row flex flex-col justify-between gap-1 px-4 py-2 sm:flex-row sm:items-center">
+            <div className="grouped-row flex flex-col justify-between gap-1 px-4 py-3 sm:flex-row sm:items-center">
               <dt className="font-[family-name:var(--font-mono)] text-xs text-[var(--ink-muted)]">
                 Email
               </dt>
               <dd className="text-sm font-medium">
-                <a
+                <Button
                   href="mailto:dotfn.contact@gmail.com"
-                  className="inline-flex min-h-11 items-center text-[var(--accent-ink)] underline decoration-[var(--accent-border)] underline-offset-4 hover:decoration-[var(--accent-ink)] lg:min-h-8"
+                  variant="link"
+                  size="sm"
+                  className="font-[family-name:var(--font-sans)] text-sm font-medium underline decoration-[var(--accent-border)] hover:decoration-[var(--accent-ink)]"
                 >
                   dotfn.contact@gmail.com
-                </a>
+                </Button>
               </dd>
             </div>
-            <div className="grouped-row flex flex-col justify-between gap-1 px-4 py-2 sm:flex-row sm:items-center">
+            <div className="grouped-row flex flex-col justify-between gap-1 px-4 py-3 sm:flex-row sm:items-center">
               <dt className="font-[family-name:var(--font-mono)] text-xs text-[var(--ink-muted)]">
                 Sitio web
               </dt>
               <dd className="text-sm font-medium">
-                <a
+                <Button
                   href="https://dotfn.dev"
-                  className="inline-flex min-h-11 items-center text-[var(--accent-ink)] underline decoration-[var(--accent-border)] underline-offset-4 hover:decoration-[var(--accent-ink)] lg:min-h-8"
+                  variant="link"
+                  size="sm"
+                  className="font-[family-name:var(--font-sans)] text-sm font-medium underline decoration-[var(--accent-border)] hover:decoration-[var(--accent-ink)]"
                 >
                   https://dotfn.dev
-                </a>
+                </Button>
               </dd>
             </div>
           </dl>
 
           <div className="mt-10 flex flex-wrap gap-3">
-            <Button href="/contact" variant="primary" magnetic>
+            <Button href="/contact" variant="primary" size="md" magnetic>
               Ir a Contact
             </Button>
-            <Button href="/cv" variant="secondary">
+            <Button href="/cv" variant="secondary" size="md">
               Ver CV completo
             </Button>
           </div>

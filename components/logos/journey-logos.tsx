@@ -1,5 +1,6 @@
 import Image from 'next/image';
 import { cn } from '@/lib/cn';
+import { LogoItem } from '@/components/ui/logo-item';
 
 export type JourneyLogoKey =
   | 'grupo-becon'
@@ -99,35 +100,42 @@ export function FdaLogo({
 export function DotfnEmblem({ size = 'stage' }: { size?: 'stage' | 'thumb' }) {
   if (size === 'thumb') {
     return (
-      <span
-        aria-label="dotfn"
-        className="inline-flex h-8 w-8 shrink-0 items-center justify-center gap-1 rounded-[var(--radius-xs)] border border-[var(--accent-border)] bg-[var(--accent-soft)] font-[family-name:var(--font-display)] text-xs font-extrabold tracking-[-0.04em] text-[var(--ink-primary)]"
+      <LogoItem
+        variant="badge"
+        className="border-[var(--accent-border)] bg-[var(--accent-soft)] p-0 font-[family-name:var(--font-display)] text-xs font-extrabold tracking-[-0.04em] text-[var(--ink-primary)]"
       >
-        <span
-          className="inline-block h-1.5 w-1.5 rounded-full bg-[var(--accent-fill)]"
-          aria-hidden="true"
-        />
-        fn
-      </span>
+        <span aria-label="dotfn" className="inline-flex items-center justify-center gap-1">
+          <span
+            className="inline-block h-1.5 w-1.5 rounded-full bg-[var(--accent-fill)]"
+            aria-hidden="true"
+          />
+          fn
+        </span>
+      </LogoItem>
     );
   }
 
   return (
-    <div
-      aria-label="dotfn · Productos propios"
-      className="flex h-28 w-28 flex-col items-center justify-center rounded-[var(--radius-md)] border border-[var(--accent-border)] bg-[var(--surface-canvas)]"
+    <LogoItem
+      variant="stage"
+      className="flex-col border-[var(--accent-border)] bg-[var(--surface-canvas)] p-0"
     >
-      <span className="inline-flex items-center gap-2 font-[family-name:var(--font-display)] text-3xl font-extrabold tracking-[-0.04em] text-[var(--ink-primary)]">
-        <span
-          className="inline-block h-3.5 w-3.5 rounded-full bg-[var(--accent-fill)]"
-          aria-hidden="true"
-        />
-        <span>fn</span>
+      <span
+        aria-label="dotfn · Productos propios"
+        className="flex flex-col items-center justify-center"
+      >
+        <span className="inline-flex items-center gap-2 font-[family-name:var(--font-display)] text-3xl font-extrabold tracking-[-0.04em] text-[var(--ink-primary)]">
+          <span
+            className="inline-block h-3.5 w-3.5 rounded-full bg-[var(--accent-fill)]"
+            aria-hidden="true"
+          />
+          <span>fn</span>
+        </span>
+        <span className="mt-2 font-[family-name:var(--font-mono)] text-xs uppercase tracking-[0.08em] text-[var(--accent-ink)]">
+          dotfn
+        </span>
       </span>
-      <span className="mt-2 font-[family-name:var(--font-mono)] text-xs uppercase tracking-[0.08em] text-[var(--accent-ink)]">
-        dotfn
-      </span>
-    </div>
+    </LogoItem>
   );
 }
 
@@ -139,46 +147,33 @@ export function JourneyLogoBadge({
   size?: 'stage' | 'thumb';
 }) {
   const isThumb = size === 'thumb';
+  const variant = isThumb ? 'badge' : 'stage';
 
   switch (logoKey) {
     case 'grupo-becon':
       return (
-        <div
-          className={cn(
-            'relative overflow-hidden border border-[var(--border-subtle)] bg-[#7a0909]',
-            isThumb
-              ? 'h-8 w-8 shrink-0 rounded-[var(--radius-xs)]'
-              : 'h-28 w-28 rounded-[var(--radius-md)]',
-          )}
-        >
+        <LogoItem variant={variant} className="relative bg-[#7a0909] p-0">
           <Image
             src="/assets/grupo-becon-logo.jpg"
             alt="Logo Grupo Becon Constructora"
             fill
-            sizes={isThumb ? '32px' : '112px'}
+            sizes={isThumb ? '32px' : '96px'}
             className={cn('object-cover', isThumb ? 'scale-125' : 'scale-115')}
           />
-        </div>
+        </LogoItem>
       );
 
     case 'bondimdp':
       return (
-        <div
-          className={cn(
-            'relative overflow-hidden border border-[var(--border-subtle)] bg-[var(--surface-subtle)]',
-            isThumb
-              ? 'h-8 w-8 shrink-0 rounded-[var(--radius-xs)]'
-              : 'h-28 w-28 rounded-[var(--radius-md)]',
-          )}
-        >
+        <LogoItem variant={variant} className="relative bg-[var(--surface-subtle)] p-0">
           <Image
             src="/assets/bondimdp-icono.jpg"
             alt="Logo BondiMDP"
             fill
-            sizes={isThumb ? '32px' : '112px'}
+            sizes={isThumb ? '32px' : '96px'}
             className="object-cover"
           />
-        </div>
+        </LogoItem>
       );
 
     case 'productos-propios':
@@ -186,74 +181,49 @@ export function JourneyLogoBadge({
 
     case 'utn':
       return (
-        <div
-          className={cn(
-            'flex items-center justify-center border border-[var(--border-subtle)] bg-[var(--surface-canvas)]',
-            isThumb
-              ? 'h-8 w-8 shrink-0 rounded-[var(--radius-xs)] p-1'
-              : 'h-28 w-28 rounded-[var(--radius-md)] p-4',
-          )}
+        <LogoItem
+          variant={variant}
+          className={cn('bg-[var(--surface-canvas)]', !isThumb && 'p-4')}
         >
           <UtnLogo className="h-full w-auto" />
-        </div>
+        </LogoItem>
       );
 
     case 'diseno-multimedial':
       return (
-        <div
-          className={cn(
-            'flex items-center justify-center border border-[var(--border-subtle)] bg-[var(--surface-canvas)]',
-            isThumb
-              ? 'h-8 w-8 shrink-0 rounded-[var(--radius-xs)] p-1'
-              : 'h-28 w-28 rounded-[var(--radius-md)] p-3',
-          )}
-        >
+        <LogoItem variant={variant} className="bg-[var(--surface-canvas)]">
           <FdaLogo
             accent="#8e3aad"
             accentDot="row2-3"
             label="UNLP · Facultad de Artes · Diseño Multimedial"
             className="h-full w-full"
           />
-        </div>
+        </LogoItem>
       );
 
     case 'artes-audiovisuales':
       return (
-        <div
-          className={cn(
-            'flex items-center justify-center border border-[var(--border-subtle)] bg-[var(--surface-canvas)]',
-            isThumb
-              ? 'h-8 w-8 shrink-0 rounded-[var(--radius-xs)] p-1'
-              : 'h-28 w-28 rounded-[var(--radius-md)] p-3',
-          )}
-        >
+        <LogoItem variant={variant} className="bg-[var(--surface-canvas)]">
           <FdaLogo
             accent="#c62828"
             accentDot="row2-1"
             label="UNLP · Facultad de Artes · Artes Audiovisuales"
             className="h-full w-full"
           />
-        </div>
+        </LogoItem>
       );
 
     case 'informatica':
       return (
-        <div
-          className={cn(
-            'relative overflow-hidden border border-[var(--border-subtle)] bg-[#ffffff]',
-            isThumb
-              ? 'h-8 w-8 shrink-0 rounded-full p-1'
-              : 'h-28 w-28 rounded-full p-1',
-          )}
-        >
+        <LogoItem variant={variant} className="relative rounded-full bg-[#ffffff] p-1">
           <Image
             src="/assets/logo-facultada-de-informatica.svg"
             alt="Logo Facultad de Informática (UNLP)"
             fill
-            sizes={isThumb ? '32px' : '112px'}
+            sizes={isThumb ? '32px' : '96px'}
             className="object-contain"
           />
-        </div>
+        </LogoItem>
       );
   }
 }

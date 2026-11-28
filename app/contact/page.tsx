@@ -3,7 +3,7 @@ import Link from 'next/link';
 import { ArrowUpRight, Mail } from 'lucide-react';
 import { pageMetadata } from '@/lib/site';
 import { contactSchema } from '@/lib/schemas';
-import { Button } from '@/components/button';
+import { Button } from '@/components/ui/button';
 import { CopyEmailButton } from '@/components/copy-email-button';
 import { GithubIcon, LinkedInIcon, XIcon } from '@/components/icons';
 import { JsonLd } from '@/components/json-ld';
@@ -46,7 +46,7 @@ export default function ContactPage() {
         </p>
 
         <div className="mt-8 flex flex-wrap items-center gap-3">
-          <Button href="mailto:dotfn.contact@gmail.com" variant="primary" magnetic>
+          <Button href="mailto:dotfn.contact@gmail.com" variant="primary" size="md" magnetic>
             <Mail size={16} aria-hidden="true" />
             <span>Escribime un email</span>
           </Button>
@@ -67,13 +67,15 @@ export default function ContactPage() {
                   rel={ch.external ? 'noopener noreferrer' : undefined}
                   className="flex min-h-14 items-center justify-between gap-4 px-4 py-3 no-underline transition-colors duration-[var(--dur-fast)] hover:bg-[var(--surface-subtle)]"
                 >
-                  <span className="flex items-center gap-3">
+                  <span className="flex min-w-0 items-center gap-3">
                     <Icon size={16} className="shrink-0 text-[var(--ink-muted)]" aria-hidden="true" />
-                    <span className="text-sm font-semibold text-[var(--ink-primary)]">
-                      {ch.label}
-                    </span>
-                    <span className="font-[family-name:var(--font-mono)] text-xs text-[var(--ink-muted)]">
-                      {ch.value}
+                    <span className="flex min-w-0 flex-wrap items-baseline gap-x-3 gap-y-1">
+                      <span className="text-sm font-semibold text-[var(--ink-primary)]">
+                        {ch.label}
+                      </span>
+                      <span className="truncate font-[family-name:var(--font-mono)] text-xs text-[var(--ink-muted)]">
+                        {ch.value}
+                      </span>
                     </span>
                   </span>
                   <ArrowUpRight size={16} className="shrink-0 text-[var(--ink-muted)]" aria-hidden="true" />

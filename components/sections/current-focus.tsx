@@ -4,6 +4,8 @@ import { useRef } from 'react';
 import gsap from 'gsap';
 import { ScrollTrigger } from 'gsap/ScrollTrigger';
 import { useGSAP } from '@gsap/react';
+import { Chip } from '@/components/ui/chip';
+import { SectionHeader } from '@/components/ui/section-header';
 
 gsap.registerPlugin(ScrollTrigger, useGSAP);
 
@@ -49,14 +51,7 @@ export function CurrentFocus() {
 
   return (
     <div ref={scopeRef} id="foco" className="flex flex-col">
-      <div className="mb-4">
-        <span className="block font-[family-name:var(--font-mono)] text-xs font-semibold uppercase tracking-[0.08em] text-[var(--accent-ink)]">
-          04 / Foco Actual
-        </span>
-        <h2 className="mt-2 text-[clamp(1.5rem,2.4vw,2rem)] font-bold leading-[1.12] tracking-[-0.02em] text-[var(--ink-primary)]">
-          Human in the Loop
-        </h2>
-      </div>
+      <SectionHeader index="04 / Foco Actual" title="Human in the Loop" size="compact" />
 
       <div
         data-tool-matrix
@@ -74,13 +69,15 @@ export function CurrentFocus() {
               </dt>
               <dd className="flex flex-wrap gap-2">
                 {group.items.map((item) => (
-                  <span
+                  <Chip
                     key={item}
-                    data-tool-chip
-                    className="rounded-[var(--radius-xs)] border border-[var(--border-subtle)] bg-[var(--surface-subtle)] px-2 py-1 font-[family-name:var(--font-mono)] text-xs text-[var(--ink-primary)] transition-colors duration-[var(--dur-fast)] hover:border-[var(--accent-border)] hover:text-[var(--accent-ink)]"
+                    variant="neutral"
+                    shape="tag"
+                    data-tool-chip=""
+                    className="text-[var(--ink-primary)] transition-colors duration-[var(--dur-fast)] hover:border-[var(--accent-border)] hover:text-[var(--accent-ink)]"
                   >
                     {item}
-                  </span>
+                  </Chip>
                 ))}
               </dd>
             </div>

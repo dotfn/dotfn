@@ -2,16 +2,16 @@
 
 import { useEffect, useRef, useState, type FormEvent } from 'react';
 import Image from 'next/image';
-import Link from 'next/link';
 import gsap from 'gsap';
 import { ScrollTrigger } from 'gsap/ScrollTrigger';
 import { useGSAP } from '@gsap/react';
 import { ArrowRight, Check, FileText } from 'lucide-react';
-import { Button } from '@/components/button';
+import { Button } from '@/components/ui/button';
+import { Chip } from '@/components/ui/chip';
 import { CopyEmailButton } from '@/components/copy-email-button';
 import { GithubIcon, LinkedInIcon, XIcon } from '@/components/icons';
 import { SpotlightCard } from '@/components/motion/spotlight-card';
-import { playClick, playSuccess } from '@/lib/sound';
+import { playSuccess } from '@/lib/sound';
 
 gsap.registerPlugin(ScrollTrigger, useGSAP);
 
@@ -73,14 +73,11 @@ export function ContactSection() {
     window.location.href = mailtoUrl;
   };
 
-  const pillClass =
-    'inline-flex min-h-11 min-w-11 items-center justify-center rounded-[var(--radius-sm)] border border-[var(--border-control)] bg-[var(--surface-raised)] text-[var(--ink-primary)] no-underline transition-[border-color,color,transform] duration-[var(--dur-fast)] hover:border-[var(--accent-ink)] hover:text-[var(--accent-ink)] hover:-translate-y-0.5 active:scale-[0.96]';
-
   return (
     <section
       ref={scopeRef}
       id="contacto"
-      className="mx-auto max-w-[1160px] scroll-mt-20 px-4 pb-16 pt-8 sm:px-6 sm:pb-24 lg:px-12"
+      className="mx-auto max-w-[1160px] scroll-mt-20 px-4 pt-12 pb-16 sm:px-6 sm:pt-16 sm:pb-24 lg:px-12"
     >
       <div data-contact-band>
         <SpotlightCard
@@ -96,9 +93,9 @@ export function ContactSection() {
               className="h-[88px] w-[88px] shrink-0 rounded-[var(--radius-md)] border border-[var(--border-subtle)] object-cover"
             />
             <div className="flex flex-col gap-2">
-              <span className="inline-flex w-fit items-center gap-2 rounded-[var(--radius-pill)] border border-[var(--accent-border)] bg-[var(--accent-soft)] px-3 py-1 font-[family-name:var(--font-mono)] text-xs font-semibold text-[var(--accent-ink)]">
+              <Chip variant="accent" shape="pill" className="w-fit font-semibold">
                 Disponible para nuevos proyectos
-              </span>
+              </Chip>
               <span className="tabular-nums font-[family-name:var(--font-mono)] text-xs font-medium text-[var(--ink-secondary)]">
                 Hablá directo conmigo · Respondo en menos de 24 h
               </span>
@@ -130,9 +127,10 @@ export function ContactSection() {
             <Button
               type="submit"
               variant="primary"
+              size="lg"
               magnetic
               id="contactEmailLink"
-              className="min-h-12 shrink-0 px-6"
+              className="shrink-0"
             >
               <span>Enviar mensaje</span>
               <ArrowRight
@@ -162,44 +160,48 @@ export function ContactSection() {
             <div className="flex flex-wrap items-center gap-3">
               <CopyEmailButton email={CONTACT_EMAIL} />
               <div className="flex items-center gap-2">
-                <a
+                <Button
                   href="https://www.linkedin.com/in/dotfn"
                   target="_blank"
                   rel="noopener noreferrer"
-                  onClick={() => playClick()}
-                  className={pillClass}
+                  variant="secondary"
+                  size="md"
+                  iconOnly
                   aria-label="LinkedIn"
                 >
                   <LinkedInIcon size={18} aria-hidden="true" />
-                </a>
-                <a
+                </Button>
+                <Button
                   href="https://github.com/dotfn"
                   target="_blank"
                   rel="noopener noreferrer"
-                  onClick={() => playClick()}
-                  className={pillClass}
+                  variant="secondary"
+                  size="md"
+                  iconOnly
                   aria-label="GitHub"
                 >
                   <GithubIcon size={18} aria-hidden="true" />
-                </a>
-                <a
+                </Button>
+                <Button
                   href="https://x.com/dotfn_"
                   target="_blank"
                   rel="noopener noreferrer"
-                  onClick={() => playClick()}
-                  className={pillClass}
+                  variant="secondary"
+                  size="md"
+                  iconOnly
                   aria-label="X (Twitter)"
                 >
                   <XIcon size={18} aria-hidden="true" />
-                </a>
-                <Link
+                </Button>
+                <Button
                   href="/cv"
-                  onClick={() => playClick()}
-                  className={pillClass}
+                  variant="secondary"
+                  size="md"
+                  iconOnly
                   aria-label="Curriculum Vitae"
                 >
                   <FileText size={18} aria-hidden="true" />
-                </Link>
+                </Button>
               </div>
             </div>
 

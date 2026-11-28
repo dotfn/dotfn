@@ -6,6 +6,7 @@ import { CVHeader } from '@/components/cv/cv-header';
 import { CVToolbar } from '@/components/cv/cv-toolbar';
 import { JsonLd } from '@/components/json-ld';
 import { PageViewTransition } from '@/components/motion/page-view-transition';
+import { Chip } from '@/components/ui/chip';
 
 export const metadata: Metadata = pageMetadata({
   title: `${cvData.name} (dotfn) · ${cvData.title}`,
@@ -35,7 +36,7 @@ export default function CVPage() {
 
       <PageViewTransition>
         <div className="px-4 py-8 sm:px-6 sm:py-12">
-        <main className="cv-sheet mx-auto max-w-[780px] rounded-[var(--radius-lg)] border border-[var(--border-subtle)] bg-[var(--surface-raised)] p-6 sm:p-12">
+          <main className="cv-sheet mx-auto max-w-[780px] rounded-[var(--radius-lg)] border border-[var(--border-subtle)] bg-[var(--surface-raised)] p-5 sm:p-12">
           <CVHeader />
 
           <SectionTitle>Perfil profesional</SectionTitle>
@@ -124,11 +125,10 @@ export default function CVPage() {
           <SectionTitle>Tecnologías</SectionTitle>
           <ul className="flex flex-wrap gap-2">
             {cvData.technologies.map((tech) => (
-              <li
-                key={tech}
-                className="cv-tag cv-tag-accent rounded-[var(--radius-xs)] border border-[var(--accent-border)] bg-[var(--accent-soft)] px-3 py-1 font-[family-name:var(--font-mono)] text-xs font-medium text-[var(--accent-ink)]"
-              >
-                {tech}
+              <li key={tech}>
+                <Chip variant="accent" shape="tag" size="md" className="cv-tag cv-tag-accent">
+                  {tech}
+                </Chip>
               </li>
             ))}
           </ul>
@@ -136,11 +136,10 @@ export default function CVPage() {
           <SectionTitle>Habilidades</SectionTitle>
           <ul className="flex flex-wrap gap-2">
             {cvData.skills.map((skill) => (
-              <li
-                key={skill}
-                className="cv-tag rounded-[var(--radius-xs)] border border-[var(--border-subtle)] bg-[var(--surface-subtle)] px-3 py-1 font-[family-name:var(--font-mono)] text-xs text-[var(--ink-secondary)]"
-              >
-                {skill}
+              <li key={skill}>
+                <Chip variant="neutral" shape="tag" size="md" className="cv-tag">
+                  {skill}
+                </Chip>
               </li>
             ))}
           </ul>
