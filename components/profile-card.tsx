@@ -52,7 +52,7 @@ export function ProfileCard({ headingLevel = 'h2' }: { headingLevel?: 'h1' | 'h2
           </div>
 
           <div className="min-w-0 flex-1">
-            <Heading className="text-2xl font-extrabold tracking-[-0.02em] text-[var(--ink-primary)]">
+            <Heading className="text-2xl font-bold tracking-[-0.02em] text-[var(--ink-primary)]">
               {profileData.name}
             </Heading>
             <p className="mt-1 font-[family-name:var(--font-mono)] text-xs font-medium text-[var(--accent-ink)]">
@@ -98,9 +98,12 @@ export function ProfileCard({ headingLevel = 'h2' }: { headingLevel?: 'h1' | 'h2
             const content = (
               <>
                 <span className="flex min-w-0 items-center gap-3">
-                  <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-[var(--radius-sm)] border border-[var(--border-subtle)] bg-[var(--surface-subtle)] text-[var(--ink-primary)]">
-                    <Icon size={16} strokeWidth={1.75} aria-hidden="true" />
-                  </span>
+                  <Icon
+                    size={16}
+                    strokeWidth={1.75}
+                    className="shrink-0 text-[var(--ink-secondary)]"
+                    aria-hidden="true"
+                  />
                   <span className="flex min-w-0 flex-col">
                     <span className="text-sm font-semibold text-[var(--ink-primary)]">
                       {link.label}
@@ -164,9 +167,12 @@ export function ProfileCard({ headingLevel = 'h2' }: { headingLevel?: 'h1' | 'h2
                   className="flex min-h-14 items-center justify-between gap-4 px-4 py-3 no-underline transition-colors duration-[var(--dur-micro)] hover:bg-[var(--surface-subtle)]"
                 >
                   <span className="flex min-w-0 items-center gap-3">
-                    <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-[var(--radius-sm)] border border-[var(--border-subtle)] bg-[var(--surface-subtle)] text-[var(--ink-primary)]">
-                      <Icon size={16} strokeWidth={1.75} aria-hidden="true" />
-                    </span>
+                    <Icon
+                      size={16}
+                      strokeWidth={1.75}
+                      className="shrink-0 text-[var(--ink-secondary)]"
+                      aria-hidden="true"
+                    />
                     <span className="flex min-w-0 flex-col">
                       <span className="text-sm font-semibold text-[var(--ink-primary)]">
                         {item.label}

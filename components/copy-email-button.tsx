@@ -70,7 +70,7 @@ export function CopyEmailButton({
       active={copied}
       onClick={handleCopy}
       aria-live="polite"
-      className={cn('font-[family-name:var(--font-mono)] text-xs font-medium', className)}
+      className={cn(className)}
     >
       <AnimatePresence mode="wait" initial={false}>
         {copied ? (
@@ -82,7 +82,7 @@ export function CopyEmailButton({
             transition={{ duration: MOTION_DUR.micro, ease: MOTION_EASE.out }}
             className="inline-flex items-center gap-2"
           >
-            <Check size={14} strokeWidth={1.75} className="text-[var(--accent-ink)]" aria-hidden="true" />
+            <Check size={16} strokeWidth={1.75} className="text-[var(--accent-ink)]" aria-hidden="true" />
             <span>¡Copiado!</span>
           </m.span>
         ) : (
@@ -94,7 +94,7 @@ export function CopyEmailButton({
             transition={{ duration: MOTION_DUR.micro, ease: MOTION_EASE.out }}
             className="inline-flex items-center gap-2"
           >
-            <Copy size={14} strokeWidth={1.75} aria-hidden="true" />
+            <Copy size={16} strokeWidth={1.75} aria-hidden="true" />
             <span>{email}</span>
           </m.span>
         )}

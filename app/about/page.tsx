@@ -60,7 +60,7 @@ export default function AboutPage() {
               <span className="block font-[family-name:var(--font-mono)] text-xs font-semibold uppercase tracking-[0.08em] text-[var(--ink-muted)]">
                 Sobre mí
               </span>
-              <h1 className="mt-2 text-[clamp(2rem,4.5vw,2.75rem)] font-extrabold leading-[1.08] tracking-[-0.025em] text-[var(--ink-primary)]">
+              <h1 className="mt-2 text-[clamp(2rem,4.5vw,2.75rem)] font-bold leading-[1.08] tracking-[-0.025em] text-[var(--ink-primary)]">
                 Sobre Nicolás Jiménez (dotfn)
               </h1>
               {/* TODO(nicolas): confirmar ciudad pública */}

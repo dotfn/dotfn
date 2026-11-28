@@ -77,7 +77,7 @@ export default function ContactPage() {
           <span className="block font-[family-name:var(--font-mono)] text-xs font-semibold uppercase tracking-[0.08em] text-[var(--ink-muted)]">
             Contacto
           </span>
-          <h1 className="mt-3 text-[clamp(2rem,4vw,3rem)] font-extrabold leading-[1.04] tracking-[-0.03em] text-[var(--ink-primary)]">
+          <h1 className="mt-3 text-[clamp(2rem,4vw,3rem)] font-bold leading-[1.04] tracking-[-0.03em] text-[var(--ink-primary)]">
             Hablemos
           </h1>
 
@@ -95,7 +95,7 @@ export default function ContactPage() {
               size="md"
               magnetic
             >
-              <LinkedInIcon size={16} strokeWidth={1.75} aria-hidden="true" />
+              <LinkedInIcon size={16} aria-hidden="true" />
               <span>Hablemos por LinkedIn</span>
               <ArrowUpRight size={16} strokeWidth={1.75} aria-hidden="true" />
             </Button>

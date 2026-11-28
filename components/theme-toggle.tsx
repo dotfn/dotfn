@@ -62,12 +62,12 @@ export function ThemeToggle({ id, className }: { id?: string; className?: string
         >
           {mounted ? (
             isDark ? (
-              <Sun size={16} aria-hidden="true" />
+              <Sun size={16} strokeWidth={1.75} aria-hidden="true" />
             ) : (
-              <Moon size={16} aria-hidden="true" />
+              <Moon size={16} strokeWidth={1.75} aria-hidden="true" />
             )
           ) : (
-            <Sun size={16} aria-hidden="true" />
+            <Sun size={16} strokeWidth={1.75} aria-hidden="true" />
           )}
         </m.span>
       </AnimatePresence>

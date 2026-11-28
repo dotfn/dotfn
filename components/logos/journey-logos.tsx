@@ -122,7 +122,7 @@ export function FdaLogo({
   );
 }
 
-/** Signature dotfn brand emblem rendered on the warm-white logo tile with fixed dark charcoal + emerald. */
+/** Signature dotfn brand emblem matching dotphin.vercel.app (small monochrome dot + Urbanist 600 fn). */
 export function DotfnEmblem({
   size = 'thumb',
   framed = true,
@@ -141,19 +141,19 @@ export function DotfnEmblem({
           className="flex flex-col items-center justify-center"
         >
           <span
-            className="inline-flex items-center gap-2 font-[family-name:var(--font-display)] text-3xl font-extrabold tracking-[-0.04em]"
+            className="inline-flex items-center gap-2 font-[family-name:var(--font-sans)] text-3xl font-semibold tracking-[-0.01em]"
             style={{ color: TILE_INK }}
           >
             <span
-              className="inline-block h-3 w-3 rounded-full"
-              style={{ backgroundColor: TILE_EMERALD }}
+              className="inline-block h-3.5 w-3.5 rounded-full"
+              style={{ backgroundColor: TILE_INK }}
               aria-hidden="true"
             />
             <span>fn</span>
           </span>
           <span
             className="mt-2 font-[family-name:var(--font-mono)] text-xs uppercase tracking-[0.08em]"
-            style={{ color: TILE_EMERALD }}
+            style={{ color: TILE_INK }}
           >
             dotfn
           </span>
@@ -178,14 +178,14 @@ export function DotfnEmblem({
           aria-label={decorative ? undefined : 'dotfn'}
           className="h-6 w-6"
         >
-          <circle cx="5.5" cy="13" r="2.5" fill={TILE_EMERALD} />
+          <circle cx="5.5" cy="12.5" r="2.2" fill={TILE_INK} />
           <text
             x="9.5"
-            y="16.5"
-            fontFamily="var(--font-sans), Arial, sans-serif"
-            fontSize="11.5"
-            fontWeight="800"
-            letterSpacing="-0.5"
+            y="16"
+            fontFamily="var(--font-sans), ui-sans-serif, system-ui, sans-serif"
+            fontSize="11"
+            fontWeight="600"
+            letterSpacing="-0.2"
             fill={TILE_INK}
           >
             fn
@@ -198,7 +198,7 @@ export function DotfnEmblem({
   return (
     <LogoItem
       variant="badge"
-      className="font-[family-name:var(--font-sans)] text-xs font-bold tracking-[-0.03em]"
+      className="font-[family-name:var(--font-sans)] text-xs font-semibold tracking-[-0.01em]"
     >
       <span
         aria-hidden={decorative ? 'true' : undefined}
@@ -207,8 +207,8 @@ export function DotfnEmblem({
         style={{ color: TILE_INK }}
       >
         <span
-          className="inline-block h-2 w-2 rounded-full"
-          style={{ backgroundColor: TILE_EMERALD }}
+          className="inline-block h-1.5 w-1.5 rounded-full"
+          style={{ backgroundColor: TILE_INK }}
           aria-hidden="true"
         />
         <span>fn</span>

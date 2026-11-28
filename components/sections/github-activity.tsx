@@ -312,20 +312,18 @@ export function GitHubActivity({ variant = 'default' }: GitHubActivityProps = {}
         </div>
       ) : isEmpty ? (
         <div className="flex flex-1 flex-col justify-between gap-4">
-          <div className="rounded-[12px] border border-[var(--border-subtle)] bg-[var(--surface-canvas)] p-4">
-            <p className="font-[family-name:var(--font-sans)] text-sm leading-relaxed text-[var(--ink-secondary)]">
-              Actividad temporalmente no disponible. Podés verla directo en{' '}
-              <a
-                href="https://github.com/dotfn"
-                target="_blank"
-                rel="noopener noreferrer"
-                className="font-medium text-[var(--accent-ink)] underline underline-offset-4 transition-colors duration-[var(--dur-micro)] ease-[var(--ease-out)] hover:text-[var(--ink-primary)]"
-              >
-                github.com/dotfn
-              </a>
-              .
-            </p>
-          </div>
+          <p className="border-l-2 border-[var(--border-strong)] pl-4 font-[family-name:var(--font-sans)] text-sm leading-relaxed text-[var(--ink-secondary)]">
+            Actividad temporalmente no disponible. Podés verla directo en{' '}
+            <a
+              href="https://github.com/dotfn"
+              target="_blank"
+              rel="noopener noreferrer"
+              className="font-medium text-[var(--accent-ink)] underline underline-offset-4 transition-colors duration-[var(--dur-micro)] ease-[var(--ease-out)] hover:text-[var(--ink-primary)]"
+            >
+              github.com/dotfn
+            </a>
+            .
+          </p>
 
           <div className="mt-auto border-t border-[var(--hairline)] pt-4 font-[family-name:var(--font-sans)] text-xs text-[var(--ink-muted)]">
             <span>Sin registros locales disponibles</span>
@@ -335,14 +333,14 @@ export function GitHubActivity({ variant = 'default' }: GitHubActivityProps = {}
         <>
           <div className="mb-4">
             <p className="flex items-baseline gap-2">
-              <span className="font-[family-name:var(--font-display)] text-2xl font-extrabold leading-none tracking-[-0.03em] text-[var(--ink-primary)] tabular-nums">
+              <span className="font-[family-name:var(--font-sans)] text-2xl font-bold leading-none tracking-[-0.03em] text-[var(--ink-primary)] tabular-nums">
                 {displayedTotal.toLocaleString('es-AR')}
               </span>
               <span className="font-[family-name:var(--font-sans)] text-sm font-semibold text-[var(--ink-secondary)]">
                 contribuciones
               </span>
             </p>
-            <p className="mt-1 font-[family-name:var(--font-sans)] text-[13px] font-medium text-[var(--ink-muted)]">
+            <p className="mt-1 font-[family-name:var(--font-sans)] text-xs font-medium text-[var(--ink-muted)]">
               {rangeLabel}
             </p>
           </div>
@@ -419,9 +417,7 @@ export function GitHubActivity({ variant = 'default' }: GitHubActivityProps = {}
           <div className="mt-auto pt-4">
             <div className="flex flex-wrap items-center justify-between gap-2 border-t border-[var(--hairline)] pt-4 font-[family-name:var(--font-sans)] text-xs font-medium text-[var(--ink-muted)]">
               <span>
-                {animating
-                  ? 'Obteniendo historial de commits…'
-                  : 'Night owl · commits después de medianoche'}
+                {animating ? 'Obteniendo historial…' : 'Commits nocturnos'}
               </span>
               <span className="inline-flex items-center gap-1">
                 <span>Menos</span>

@@ -8,7 +8,6 @@ import { AnimatePresence, m } from 'motion/react';
 import { ArrowRight } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { SectionHeader } from '@/components/ui/section-header';
-import { TOOL_LOGOS } from '@/data/tool-logos';
 import { cn } from '@/lib/cn';
 import { GSAP_ENTER, MOTION_DUR, MOTION_EASE } from '@/lib/motion';
 import { playTick } from '@/lib/sound';
@@ -95,26 +94,6 @@ const PHASES: Phase[] = [
 ];
 
 const INITIAL_PLAYHEAD_PCT = PHASES[0].leftPct + PHASES[0].widthPct / 2;
-
-const TOOL_LOGO_MAP = new Map(TOOL_LOGOS.map((logo) => [logo.name, logo]));
-
-function InlineTool({ name }: { name: string }) {
-  const logo = TOOL_LOGO_MAP.get(name);
-  return (
-    <span className="inline-flex items-baseline gap-1 whitespace-nowrap font-medium text-[var(--ink-primary)]">
-      {logo ? (
-        <svg
-          viewBox="0 0 24 24"
-          aria-hidden="true"
-          className="h-[0.95em] w-[0.95em] shrink-0 translate-y-[0.12em] fill-current text-[var(--ink-secondary)]"
-        >
-          <path d={logo.path} />
-        </svg>
-      ) : null}
-      <span>{name}</span>
-    </span>
-  );
-}
 
 export function Focus() {
   const scopeRef = useRef<HTMLElement>(null);
@@ -215,17 +194,18 @@ export function Focus() {
     >
       <SectionHeader
         index="04 / Proceso"
-        title="De la idea a producción en días, no meses"
-        description="Agentes IA para velocidad; revisión y criterio humano en cada línea que sale a producción."
+        title="De idea a producción en días"
+        description="IA para velocidad; criterio humano en cada línea."
         titleClassName="max-w-[24ch]"
         dataAttr={{ 'data-focus-heading': '' }}
       />
 
+      {/* Open-canvas 21-day Gantt bounded by hairlines (zero nested card around phase bars) */}
       <div
         ref={stageRef}
-        className="relative overflow-hidden rounded-[var(--radius-lg)] bg-[var(--surface-raised)] card-material registration-marks"
+        className="relative border-y border-[var(--hairline)] py-6 sm:py-8"
       >
-        <div className="surface-grid-subtle p-6 sm:p-8">
+        <div>
           {/* Desktop linear 21-day ruler + Gantt tracks */}
           <div className="relative">
             {/* Day ruler (desktop): ticks positioned with ((day - 1) / 21) * 100% */}
@@ -312,7 +292,7 @@ export function Focus() {
                           phase.openEnded && 'lg:rounded-r-none lg:border-r-0 lg:pr-12',
                           isActive
                             ? 'border-[var(--accent-fill)] bg-[var(--accent-soft)] text-[var(--ink-primary)]'
-                            : 'border-[var(--border-control)] bg-[var(--surface-canvas)] text-[var(--ink-secondary)] hover:border-[var(--accent-border)] hover:text-[var(--ink-primary)]',
+                            : 'border-[var(--border-control)] bg-[var(--surface-raised)] text-[var(--ink-secondary)] hover:border-[var(--accent-border)] hover:text-[var(--ink-primary)]',
                         )}
                       >
                         <span
@@ -355,7 +335,7 @@ export function Focus() {
                         {phase.openEnded ? (
                           <span
                             aria-hidden="true"
-                            className="pointer-events-none absolute -inset-y-px right-0 hidden w-12 bg-gradient-to-l from-[var(--surface-raised)] to-transparent lg:block"
+                            className="pointer-events-none absolute -inset-y-px right-0 hidden w-12 bg-gradient-to-l from-[var(--surface-canvas)] to-transparent lg:block"
                           />
                         ) : null}
 
@@ -382,7 +362,7 @@ export function Focus() {
                           onClick={() => selectPhase(index)}
                           style={{ left: `calc(${phase.leftPct + phase.widthPct}% + 12px)` }}
                           className={cn(
-                            'absolute top-1/2 z-20 hidden -translate-y-1/2 cursor-pointer items-center gap-2 whitespace-nowrap rounded-[var(--radius-xs)] bg-[var(--surface-raised)] px-2 py-1 transition-colors duration-[var(--dur-micro)] ease-[var(--ease-out)] lg:inline-flex',
+                            'absolute top-1/2 z-20 hidden -translate-y-1/2 cursor-pointer items-center gap-2 whitespace-nowrap rounded-[var(--radius-xs)] bg-[var(--surface-canvas)] px-2 py-1 transition-colors duration-[var(--dur-micro)] ease-[var(--ease-out)] lg:inline-flex',
                             isActive
                               ? 'text-[var(--ink-primary)]'
                               : 'text-[var(--ink-secondary)] hover:text-[var(--ink-primary)]',
@@ -408,19 +388,12 @@ export function Focus() {
             </div>
           </div>
 
-          {/* Editorial inline tool stack line */}
-          <p className="mt-6 border-t border-[var(--hairline)] pt-5 font-[family-name:var(--font-sans)] text-sm leading-relaxed text-[var(--ink-secondary)]">
-            Diseño en <InlineTool name="Figma" />, construyo con <InlineTool name="Next.js" /> y{' '}
-            <InlineTool name="Swift" />, y despliego en <InlineTool name="Vercel" /> con{' '}
-            <InlineTool name="Claude" /> como copiloto.
-          </p>
-
           {/* Compact active-phase takeaway bar */}
           <div
             id={`process-panel-${activePhase.num}`}
             role="tabpanel"
             aria-labelledby={`process-tab-${activePhase.num}`}
-            className="mt-5 flex flex-col gap-4 border-t border-[var(--hairline)] pt-5 lg:flex-row lg:items-center lg:justify-between"
+            className="mt-6 flex flex-col gap-4 border-t border-[var(--hairline)] pt-5 lg:flex-row lg:items-center lg:justify-between"
           >
             <div className="min-w-0 flex-1">
               <AnimatePresence mode="wait" initial={false}>
@@ -442,7 +415,7 @@ export function Focus() {
                     <span className="tabular-nums font-[family-name:var(--font-mono)] font-medium text-[var(--accent-ink)]">
                       {activePhase.num}
                     </span>
-                    <span className="font-[family-name:var(--font-sans)] font-medium text-[var(--ink-primary)]">
+                    <span className="font-[family-name:var(--font-sans)] font-semibold text-[var(--ink-primary)]">
                       {activePhase.title}
                     </span>
                     <span aria-hidden="true" className="text-[var(--ink-muted)]">
@@ -452,7 +425,7 @@ export function Focus() {
                       {activePhase.days}
                     </span>
                   </p>
-                  <p className="mt-2 font-[family-name:var(--font-sans)] text-sm font-semibold leading-snug text-[var(--ink-primary)]">
+                  <p className="mt-2 font-[family-name:var(--font-sans)] text-[15px] font-medium leading-snug text-[var(--ink-primary)]">
                     {activePhase.takeaway}
                   </p>
                 </m.div>
@@ -460,20 +433,14 @@ export function Focus() {
             </div>
 
             <div className="shrink-0">
-              <Button
-                href="/proyectos/bondimdp"
-                variant="link"
-                size="md"
-                className="font-[family-name:var(--font-sans)]"
-              >
-                <span>Ver un caso en 21 días</span>
+              <Button href="/proyectos/bondimdp" variant="link" size="md">
+                <span>Ver caso BondiMDP</span>
                 <ArrowRight
                   size={16}
                   strokeWidth={1.75}
                   aria-hidden="true"
                   className="transition-transform duration-[var(--dur-micro)] ease-[var(--ease-out)] group-hover:translate-x-1"
                 />
-                <span className="font-semibold">BondiMDP</span>
               </Button>
             </div>
           </div>

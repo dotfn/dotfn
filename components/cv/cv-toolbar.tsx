@@ -266,7 +266,7 @@ export function CVToolbar() {
           onClick={() => window.print()}
           title="Imprimir o guardar como PDF"
           aria-label="Imprimir o guardar como PDF"
-          className="min-w-11 shrink-0 rounded-[var(--radius-sm)] sm:min-w-0"
+          className="min-w-11 shrink-0 sm:min-w-0"
         >
           <Printer size={16} strokeWidth={1.75} aria-hidden="true" />
           <span className="hidden sm:inline">PDF</span>
@@ -279,7 +279,7 @@ export function CVToolbar() {
           title="Compartir CV"
           aria-label="Compartir CV"
           aria-live="polite"
-          className="min-w-11 shrink-0 rounded-[var(--radius-sm)] sm:min-w-0"
+          className="min-w-11 shrink-0 sm:min-w-0"
         >
           <Share2 size={16} strokeWidth={1.75} aria-hidden="true" />
           <span className="hidden sm:inline">{copied ? '¡Copiado!' : 'Compartir'}</span>

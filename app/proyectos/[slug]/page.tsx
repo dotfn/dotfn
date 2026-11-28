@@ -280,7 +280,7 @@ export default async function ProjectCaseStudyPage({ params }: ProjectCaseStudyP
               </Chip>
             </div>
 
-            <h1 className="mt-4 text-[clamp(2.125rem,4.5vw,3.5rem)] font-extrabold leading-[1.04] tracking-[-0.035em] text-[var(--ink-primary)]">
+            <h1 className="mt-4 text-[clamp(2.125rem,4.5vw,3.5rem)] font-bold leading-[1.04] tracking-[-0.03em] text-[var(--ink-primary)]">
               {caseStudy.h1}
             </h1>
 
@@ -293,9 +293,9 @@ export default async function ProjectCaseStudyPage({ params }: ProjectCaseStudyP
           <div className="mt-8 grid grid-cols-1 gap-8 lg:grid-cols-12 lg:items-start lg:gap-10">
             {/* Primary 8-column flow */}
             <div className="min-w-0 lg:col-span-8">
-              {/* Hero Visual (Single concentric frame: 20 -> 12) */}
-              <figure className="card-material rounded-[var(--radius-lg)] border border-[var(--border-subtle)] bg-[var(--surface-raised)] p-2">
-                <div className="relative aspect-[16/10] w-full overflow-hidden rounded-[12px] bg-[var(--surface-canvas)]">
+              {/* Hero Visual (full-bleed, zero nested bezel) */}
+              <figure className="card-material overflow-hidden rounded-[var(--radius-lg)] border border-[var(--border-subtle)] bg-[var(--surface-raised)]">
+                <div className="relative aspect-[16/10] w-full overflow-hidden bg-[var(--surface-canvas)]">
                   {project.image ? (
                     <Image
                       src={project.image}
@@ -386,9 +386,9 @@ export default async function ProjectCaseStudyPage({ params }: ProjectCaseStudyP
                       {galleryShots.map((shot) => (
                         <figure
                           key={shot.src}
-                          className="card-material rounded-[var(--radius-lg)] border border-[var(--border-subtle)] bg-[var(--surface-raised)] p-2"
+                          className="card-material overflow-hidden rounded-[var(--radius-lg)] border border-[var(--border-subtle)] bg-[var(--surface-raised)]"
                         >
-                          <div className="overflow-hidden rounded-[12px] bg-[var(--surface-canvas)]">
+                          <div className="overflow-hidden border-b border-[var(--hairline)] bg-[var(--surface-canvas)]">
                             <Image
                               src={shot.src}
                               alt={shot.alt}
@@ -398,7 +398,7 @@ export default async function ProjectCaseStudyPage({ params }: ProjectCaseStudyP
                               className="h-auto w-full object-cover"
                             />
                           </div>
-                          <figcaption className="px-3 pt-3 pb-2 text-sm text-[var(--ink-secondary)]">
+                          <figcaption className="px-4 py-3 text-sm text-[var(--ink-secondary)]">
                             {shot.caption}
                           </figcaption>
                         </figure>
@@ -448,7 +448,7 @@ export default async function ProjectCaseStudyPage({ params }: ProjectCaseStudyP
                                 <dt className="order-2 mt-1 text-xs leading-snug text-[var(--ink-secondary)]">
                                   {metric.label}
                                 </dt>
-                                <dd className="order-1 tabular-nums font-[family-name:var(--font-display)] text-xl font-extrabold leading-none tracking-[-0.03em] text-[var(--ink-primary)]">
+                                <dd className="order-1 tabular-nums font-[family-name:var(--font-sans)] text-xl font-bold leading-none tracking-[-0.03em] text-[var(--ink-primary)]">
                                   {metric.value}
                                 </dd>
                               </div>
@@ -548,7 +548,7 @@ export default async function ProjectCaseStudyPage({ params }: ProjectCaseStudyP
                           <dt className="order-2 mt-1 text-xs text-[var(--ink-secondary)]">
                             {stat.label}
                           </dt>
-                          <dd className="order-1 tabular-nums font-[family-name:var(--font-display)] text-2xl font-extrabold leading-none tracking-[-0.03em] text-[var(--ink-primary)]">
+                          <dd className="order-1 tabular-nums font-[family-name:var(--font-sans)] text-2xl font-bold leading-none tracking-[-0.03em] text-[var(--ink-primary)]">
                             {stat.value}
                           </dd>
                         </div>

@@ -55,7 +55,7 @@ const PROFESSIONAL_ITEMS: JourneyMilestone[] = [
     barLabel: 'Grupo Becon',
     labelPlacement: 'left',
     role: 'Full Stack Engineer',
-    summary: 'Desarrollo full stack full-time para sistemas internos y producto digital.',
+    summary: 'Sistemas internos y producto digital full-time.',
     yearRange: 'Sep 2026 – Actualidad',
     startYear: 2026 + 8 / 12,
     endYear: 2027,
@@ -71,7 +71,7 @@ const PROFESSIONAL_ITEMS: JourneyMilestone[] = [
     barLabel: 'BondiMDP',
     labelPlacement: 'left',
     role: 'Cofundador & Frontend',
-    summary: 'PWA de colectivos en tiempo real para Mar del Plata.',
+    summary: 'PWA de colectivos en vivo.',
     yearRange: 'Ene 2026 – Actualidad',
     startYear: 2026.0,
     endYear: 2027,
@@ -87,7 +87,7 @@ const PROFESSIONAL_ITEMS: JourneyMilestone[] = [
     barLabel: 'Productos propios',
     labelPlacement: 'inside',
     role: 'dotfn',
-    summary: 'Diseño, desarrollo y deploy de dotphin, macroblank, lumus y brewmenu.',
+    summary: 'dotphin, macroblank, lumus-control y brewmenu.',
     yearRange: '2025 – Actualidad',
     startYear: 2025.0,
     endYear: 2027,
@@ -120,8 +120,7 @@ const PROFESSIONAL_ITEMS: JourneyMilestone[] = [
     barLabel: 'menu-r (prototipo)',
     labelPlacement: 'left',
     role: 'Prototipo · repo privado',
-    summary:
-      'De la cocina al código: carta digital en mesa con pedidos a caja y control del local (prototipo).',
+    summary: 'Carta digital en mesa con pedidos a caja (prototipo).',
     yearRange: 'Dic 2024',
     startYear: 2024 + 11 / 12,
     endYear: 2025.0,
@@ -137,7 +136,7 @@ const PROFESSIONAL_ITEMS: JourneyMilestone[] = [
     barLabel: 'Gastronomía',
     labelPlacement: 'inside',
     role: 'Camarero, caja y cocina',
-    summary: 'Trabajo en el terreno con clientes y ritmo bajo presión.',
+    summary: 'Atención al cliente, caja y cocina bajo presión.',
     yearRange: '2023 – 2024',
     startYear: 2023.0,
     endYear: 2024 + 10 / 12,
@@ -152,8 +151,7 @@ const PROFESSIONAL_ITEMS: JourneyMilestone[] = [
     barLabel: 'Autoformación · aprendizaje continuo',
     labelPlacement: 'inside',
     role: 'Continua',
-    summary:
-      'Aprendizaje constante: Frontend Mentor, Astro, sistemas de diseño, IA y agentes.',
+    summary: 'Frontend, sistemas de diseño, IA y agentes.',
     yearRange: '2018 – Actualidad',
     startYear: 2018.0,
     endYear: 2027,
@@ -327,17 +325,11 @@ export function Journey() {
       <SectionHeader
         index="03 / Trayectoria"
         title="Producto, diseño y código"
-        description="Informática, arte, terreno con clientes e ingeniería de punta a punta."
+        description="Del diseño multimedial a ingeniería full stack."
         className="mb-2"
         dataAttr={{ 'data-journey-heading': '' }}
         action={
-          <Button
-            href="/cv"
-            variant="link"
-            size="md"
-            className="font-[family-name:var(--font-sans)]"
-            style={{ fontFamily: 'var(--font-sans)' }}
-          >
+          <Button href="/cv" variant="link" size="md">
             <span>Ver CV completo</span>
             <ArrowRight
               size={16}

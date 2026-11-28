@@ -27,7 +27,7 @@ export function StatItem({
         {icon}
         <strong
           {...valueAttrs}
-          className="tabular-nums font-[family-name:var(--font-display)] text-2xl font-extrabold leading-none tracking-[-0.03em] text-[var(--ink-primary)]"
+          className="tabular-nums font-[family-name:var(--font-sans)] text-2xl font-bold leading-none tracking-[-0.03em] text-[var(--ink-primary)]"
         >
           {value}
         </strong>

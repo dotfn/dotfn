@@ -13,7 +13,7 @@ const CHANNELS = [
 ] as const;
 
 const FOOTER_LINK_CLASS =
-  'inline-flex min-h-11 min-w-11 items-center gap-1 rounded-[var(--radius-xs)] text-sm text-[var(--ink-secondary)] no-underline transition-colors duration-[var(--dur-micro)] ease-[var(--ease-out)] hover:text-[var(--accent-ink)] focus-visible:outline-2 focus-visible:outline-offset-3 focus-visible:outline-[var(--focus-ring)] lg:min-h-8 lg:min-w-0';
+  'inline-flex min-h-11 min-w-11 items-center gap-1 rounded-[var(--radius-xs)] text-sm text-[var(--ink-secondary)] no-underline transition-colors duration-[var(--dur-micro)] ease-[var(--ease-out)] hover:text-[var(--accent-ink)] focus-visible:outline-2 focus-visible:outline-offset-3 focus-visible:outline-[var(--focus-ring)] lg:min-h-8 lg:min-w-6';
 
 export function SiteFooter() {
   return (

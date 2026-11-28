@@ -1,4 +1,5 @@
 import type { Metadata } from 'next';
+import { ChevronRight } from 'lucide-react';
 import cvData from '@/data/cv.json';
 import { pageMetadata } from '@/lib/site';
 import { cvSchema } from '@/lib/schemas';
@@ -18,7 +19,7 @@ export const metadata: Metadata = pageMetadata({
 
 function SectionTitle({ children }: { children: string }) {
   return (
-    <h2 className="mt-10 mb-4 flex items-center gap-3 font-[family-name:var(--font-display)] text-xs font-bold uppercase tracking-[0.14em] text-[var(--ink-primary)]">
+    <h2 className="mt-10 mb-4 flex items-center gap-3 font-[family-name:var(--font-sans)] text-xs font-bold uppercase tracking-[0.14em] text-[var(--ink-primary)]">
       <span
         className="cv-accent-dot inline-block h-2 w-2 shrink-0 rounded-full bg-[var(--accent-fill)]"
         aria-hidden="true"
@@ -150,15 +151,15 @@ export default function CVPage() {
             {cvData.achievements.map((ach) => (
               <li
                 key={ach}
-                className="relative max-w-[62ch] pl-5 text-sm leading-relaxed text-[var(--ink-secondary)]"
+                className="flex max-w-[62ch] items-start gap-2 text-sm leading-relaxed text-[var(--ink-secondary)]"
               >
-                <span
+                <ChevronRight
+                  size={14}
+                  strokeWidth={1.75}
                   aria-hidden="true"
-                  className="cv-accent-text absolute left-0 top-0 font-bold text-[var(--accent-ink)]"
-                >
-                  ▸
-                </span>
-                {ach}
+                  className="cv-accent-text mt-1 shrink-0 text-[var(--accent-ink)]"
+                />
+                <span>{ach}</span>
               </li>
             ))}
           </ul>

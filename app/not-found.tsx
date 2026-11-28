@@ -46,7 +46,7 @@ export default function NotFound() {
         <span className="tabular-nums block font-[family-name:var(--font-mono)] text-xs font-semibold uppercase tracking-[0.12em] text-[var(--ink-muted)]">
           Error 404
         </span>
-        <h1 className="mt-3 text-[clamp(2rem,4.5vw,2.75rem)] font-extrabold leading-[1.08] tracking-[-0.025em] text-[var(--ink-primary)]">
+        <h1 className="mt-3 text-[clamp(2rem,4.5vw,2.75rem)] font-bold leading-[1.08] tracking-[-0.025em] text-[var(--ink-primary)]">
           Página no encontrada
         </h1>
         <p className="mt-4 max-w-[58ch] text-base leading-relaxed text-[var(--ink-secondary)]">
@@ -73,10 +73,10 @@ export default function NotFound() {
               <Link
                 key={project.id}
                 href={`/proyectos/${project.id}`}
-                className="group flex flex-col overflow-hidden rounded-[var(--radius-lg)] border border-[var(--border-subtle)] bg-[var(--surface-raised)] p-2 no-underline transition-colors duration-[var(--dur-micro)] hover:border-[var(--border-strong)]"
+                className="group flex flex-col overflow-hidden rounded-[var(--radius-lg)] border border-[var(--border-subtle)] bg-[var(--surface-raised)] no-underline transition-colors duration-[var(--dur-micro)] hover:border-[var(--border-strong)]"
               >
                 {'image' in project && project.image ? (
-                  <div className="aspect-[16/10] w-full overflow-hidden rounded-[12px] bg-[var(--surface-subtle)]">
+                  <div className="aspect-[16/10] w-full overflow-hidden border-b border-[var(--hairline)] bg-[var(--surface-subtle)]">
                     <Image
                       src={project.image}
                       alt={`Vista previa de ${project.name}`}
@@ -87,7 +87,7 @@ export default function NotFound() {
                     />
                   </div>
                 ) : null}
-                <div className="flex flex-1 flex-col gap-1 px-3 pt-3 pb-2">
+                <div className="flex flex-1 flex-col gap-1 p-4">
                   <div className="flex items-center justify-between gap-2">
                     <span className="font-[family-name:var(--font-sans)] text-base font-bold text-[var(--ink-primary)]">
                       {project.name}

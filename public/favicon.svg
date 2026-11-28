@@ -1,9 +1,21 @@
-<svg height="100" width="100" xmlns="http://www.w3.org/2000/svg">
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" width="64" height="64">
   <style>
-    circle { fill: #3ee68f; }
-    @media (prefers-color-scheme: light) {
-      circle { fill: #1a9d5c; }
+    rect { fill: #f3f0e9; }
+    .mark { fill: #191510; }
+    @media (prefers-color-scheme: dark) {
+      rect { fill: #0c0a07; }
+      .mark { fill: #f3f1ec; }
     }
   </style>
-  <circle r="45" cx="50" cy="50" />
+  <rect width="64" height="64" rx="14" />
+  <circle class="mark" cx="15" cy="34" r="6" />
+  <text
+    class="mark"
+    x="26"
+    y="44"
+    font-family="Urbanist, -apple-system, BlinkMacSystemFont, sans-serif"
+    font-size="30"
+    font-weight="600"
+    letter-spacing="-0.5"
+  >fn</text>
 </svg>

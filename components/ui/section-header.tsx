@@ -41,15 +41,15 @@ export function SectionHeader({
           className={cn(
             'mt-2 font-bold text-[var(--ink-primary)]',
             size === 'compact'
-              ? 'text-[clamp(1.5rem,2.2vw,2rem)] leading-[1.12] tracking-[-0.025em]'
-              : 'text-[clamp(2rem,3.4vw,3rem)] leading-[1.04] tracking-[-0.03em]',
+              ? 'text-[clamp(1.5rem,2.4vw,2rem)] leading-[1.12] tracking-[-0.025em]'
+              : 'text-[clamp(2rem,3.6vw,3rem)] leading-[1.06] tracking-[-0.03em]',
             titleClassName,
           )}
         >
           {title}
         </h2>
         {description ? (
-          <p className="mt-3 max-w-[56ch] text-base leading-relaxed text-[var(--ink-secondary)]">
+          <p className="mt-2 max-w-[54ch] text-base leading-[1.5] text-[var(--ink-secondary)]">
             {description}
           </p>
         ) : null}

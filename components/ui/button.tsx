@@ -8,12 +8,10 @@ import { playClick } from '@/lib/sound';
 
 export type ButtonVariant = 'primary' | 'secondary' | 'ghost' | 'link';
 export type ButtonSize = 'sm' | 'md' | 'lg';
-export type ButtonShape = 'default' | 'pill';
 
 interface CommonProps {
   variant?: ButtonVariant;
   size?: ButtonSize;
-  shape?: ButtonShape;
   iconOnly?: boolean;
   active?: boolean;
   magnetic?: boolean;
@@ -43,38 +41,40 @@ const VARIANT_CLASSES: Record<ButtonVariant, string> = {
 const ACTIVE_SECONDARY_CLASSES =
   'border-[var(--accent-fill)] bg-[var(--accent-soft)] text-[var(--accent-ink)] hover:border-[var(--accent-ink)]';
 
+/**
+ * Unified height & padding ladder across the entire site.
+ * Touch (< 1024px) always meets >= 44px hit-target floor.
+ */
 const SIZE_CLASSES: Record<ButtonSize, string> = {
-  sm: 'min-h-11 lg:min-h-9 px-3 py-2 text-sm',
-  md: 'min-h-11 px-4 py-2 text-sm',
-  lg: 'min-h-12 px-6 py-3 text-sm',
+  sm: 'h-11 lg:h-9 px-3 text-sm',
+  md: 'h-11 px-4 text-sm',
+  lg: 'h-12 px-5 text-[15px]',
 };
 
 const ICON_ONLY_SIZE_CLASSES: Record<ButtonSize, string> = {
-  sm: 'min-h-11 min-w-11 lg:min-h-9 lg:min-w-9 p-0',
-  md: 'min-h-11 min-w-11 p-0',
-  lg: 'min-h-12 min-w-12 p-0',
+  sm: 'h-11 w-11 lg:h-9 lg:w-9 p-0',
+  md: 'h-11 w-11 p-0',
+  lg: 'h-12 w-12 p-0',
 };
 
 const LINK_SIZE_CLASSES: Record<ButtonSize, string> = {
-  sm: 'min-h-11 lg:min-h-8 px-0 py-1 text-xs',
+  sm: 'min-h-11 lg:min-h-8 px-0 py-1 text-sm',
   md: 'min-h-11 lg:min-h-9 px-0 py-1 text-sm',
   lg: 'min-h-11 px-0 py-1 text-base',
 };
 
-function getRadiusClass(variant: ButtonVariant, shape: ButtonShape, iconOnly: boolean): string {
+/** Single radius language for every button in dotfn.dev (no pill buttons). */
+function getRadiusClass(variant: ButtonVariant): string {
   if (variant === 'link') return 'rounded-[var(--radius-xs)]';
-  if (shape === 'pill') return 'rounded-[var(--radius-pill)]';
-  if (iconOnly) return 'rounded-[var(--radius-sm)]';
-  return 'rounded-[var(--radius-md)]';
+  return 'rounded-[var(--radius-sm)]';
 }
 
 const BASE_CLASSES =
-  'group inline-flex items-center justify-center gap-2 font-[family-name:var(--font-sans)] font-semibold leading-none tracking-[-0.01em] no-underline cursor-pointer select-none transition-[background-color,color,border-color,box-shadow,transform,opacity] duration-[var(--dur-micro)] ease-[var(--ease-out)] active:scale-[0.98] active:duration-[var(--dur-instant)] disabled:pointer-events-none disabled:opacity-50';
+  'group inline-flex items-center justify-center gap-2 font-[family-name:var(--font-sans)] font-semibold leading-none tracking-[-0.01em] whitespace-nowrap no-underline cursor-pointer select-none transition-[background-color,color,border-color,box-shadow,transform,opacity] duration-[var(--dur-micro)] ease-[var(--ease-out)] active:scale-[0.98] active:duration-[var(--dur-instant)] disabled:pointer-events-none disabled:opacity-50';
 
 export function Button({
   variant = 'primary',
   size = 'md',
-  shape = 'default',
   iconOnly = false,
   active = false,
   magnetic = false,
@@ -89,7 +89,7 @@ export function Button({
         ? ICON_ONLY_SIZE_CLASSES[size]
         : SIZE_CLASSES[size];
 
-  const radiusClass = getRadiusClass(variant, shape, iconOnly);
+  const radiusClass = getRadiusClass(variant);
   const activeClass = active && variant === 'secondary' ? ACTIVE_SECONDARY_CLASSES : undefined;
   const classes = cn(BASE_CLASSES, VARIANT_CLASSES[variant], activeClass, sizeClass, radiusClass, className);
 

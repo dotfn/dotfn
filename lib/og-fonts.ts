@@ -5,14 +5,14 @@ export interface OgFontOption {
   name: string;
   data: Buffer;
   style: 'normal';
-  weight: 400 | 600 | 700 | 800;
+  weight: 400 | 600 | 700;
 }
 
 let cachedFonts: OgFontOption[] | null = null;
 
 /**
- * Loads bundled static TTF files for Bricolage Grotesque (700/800) and Inter (400/600)
- * so next/og (Satori) renders offline with crisp kerning during static builds.
+ * Loads bundled static TTF files for Urbanist (400/600/700)
+ * so next/og (Satori) renders offline with exact brand typography.
  */
 export function getOgFonts(): OgFontOption[] {
   if (cachedFonts) return cachedFonts;
@@ -20,28 +20,22 @@ export function getOgFonts(): OgFontOption[] {
   const fontsDir = join(process.cwd(), 'lib', 'fonts');
   cachedFonts = [
     {
-      name: 'Bricolage Grotesque',
-      data: readFileSync(join(fontsDir, 'BricolageGrotesque-Bold.ttf')),
-      style: 'normal',
-      weight: 700,
-    },
-    {
-      name: 'Bricolage Grotesque',
-      data: readFileSync(join(fontsDir, 'BricolageGrotesque-ExtraBold.ttf')),
-      style: 'normal',
-      weight: 800,
-    },
-    {
-      name: 'Inter',
-      data: readFileSync(join(fontsDir, 'Inter-Regular.ttf')),
+      name: 'Urbanist',
+      data: readFileSync(join(fontsDir, 'Urbanist-Regular.ttf')),
       style: 'normal',
       weight: 400,
     },
     {
-      name: 'Inter',
-      data: readFileSync(join(fontsDir, 'Inter-SemiBold.ttf')),
+      name: 'Urbanist',
+      data: readFileSync(join(fontsDir, 'Urbanist-SemiBold.ttf')),
       style: 'normal',
       weight: 600,
+    },
+    {
+      name: 'Urbanist',
+      data: readFileSync(join(fontsDir, 'Urbanist-Bold.ttf')),
+      style: 'normal',
+      weight: 700,
     },
   ];
 

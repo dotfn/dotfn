@@ -49,10 +49,10 @@ const SENSOR_PADS = [
   { row: 2, col: 2, active: true },
 ];
 
-/** Minimal inline SVG coastline map of Mar del Plata (0 KB network, OKLCH tokens). */
+/** Minimal inline SVG coastline map of Mar del Plata (full-bleed top stage, zero nested box). */
 function MarDelPlataCoastMap() {
   return (
-    <div className="surface-grid-subtle relative overflow-hidden rounded-[12px] border border-[var(--border-subtle)] bg-[var(--surface-canvas)] p-4">
+    <div className="relative overflow-hidden border-b border-[var(--hairline)] bg-[var(--surface-canvas)] p-4">
       <svg
         viewBox="0 0 320 168"
         role="img"
@@ -195,10 +195,10 @@ function MarDelPlataCoastMap() {
   );
 }
 
-/** Architectural editorial vinyl + waveform catalog graphic (replaces duplicate Macroblank screenshot). */
+/** Architectural editorial vinyl + waveform catalog graphic (full-bleed top stage, zero nested box). */
 function VinylWaveformGraphic() {
   return (
-    <div className="surface-grid-subtle relative overflow-hidden rounded-[12px] border border-[var(--border-subtle)] bg-[var(--surface-canvas)] p-4">
+    <div className="relative overflow-hidden border-b border-[var(--hairline)] bg-[var(--surface-canvas)] p-4">
       <svg
         viewBox="0 0 360 144"
         role="img"
@@ -299,10 +299,10 @@ function VinylWaveformGraphic() {
   );
 }
 
-/** 3x3 tactile pressure sensor-mat architectural schematic referencing the UNLP physical game. */
+/** 3x3 tactile pressure sensor-mat architectural schematic (full-bleed top stage, zero nested box). */
 function SensorMatDiagram() {
   return (
-    <div className="surface-grid-subtle relative overflow-hidden rounded-[12px] border border-[var(--border-subtle)] bg-[var(--surface-canvas)] p-4">
+    <div className="relative overflow-hidden border-b border-[var(--hairline)] bg-[var(--surface-canvas)] p-4">
       <svg
         viewBox="0 0 320 132"
         role="img"
@@ -394,28 +394,32 @@ function SensorMatDiagram() {
 
 function HackathonTile({ item }: { item: LifeItem }) {
   return (
-    <article className="flex h-full flex-col justify-between rounded-[var(--radius-lg)] border border-[var(--border-subtle)] bg-[var(--surface-raised)] card-material p-2 lg:col-span-7">
+    <article className="flex h-full flex-col justify-between overflow-hidden rounded-[var(--radius-lg)] border border-[var(--border-subtle)] bg-[var(--surface-raised)] card-material lg:col-span-7">
       {/* TODO(nicolas): sumar foto real del equipo en la Hackathon Cursor MdP */}
-      <div className="surface-grid-subtle flex flex-col justify-between gap-3 overflow-hidden rounded-[12px] border border-[var(--border-subtle)] bg-[var(--surface-canvas)] p-4 sm:gap-4 sm:p-5">
+      <div className="flex flex-col justify-between gap-4 border-b border-[var(--hairline)] bg-[var(--surface-canvas)] p-5">
         <div className="flex items-center justify-between gap-3">
           <Chip variant="warm" shape="pill">
             Hackathon
           </Chip>
-          <span className="tabular-nums font-[family-name:var(--font-sans)] text-xs font-medium text-[var(--ink-muted)]">
+          <span className="tabular-nums font-[family-name:var(--font-mono)] text-xs font-medium text-[var(--ink-muted)]">
             {item.date}
           </span>
         </div>
 
         <div className="flex flex-wrap items-end gap-4">
-          <span className="font-[family-name:var(--font-display)] text-2xl font-extrabold leading-none tracking-[-0.03em] text-[var(--warm-ink)]">
+          <span className="font-[family-name:var(--font-sans)] text-2xl font-bold leading-none tracking-[-0.03em] text-[var(--warm-ink)]">
             Equipo de 4
           </span>
           <div className="border-l border-[var(--hairline)] pl-4">
             <p className="font-[family-name:var(--font-sans)] text-sm font-semibold text-[var(--ink-primary)]">
               Cursor MdP · Agroindustria
             </p>
-            <p className="mt-1 font-[family-name:var(--font-sans)] text-xs font-medium text-[var(--ink-muted)]">
-              Problema real → Prototipo → Demo funcional
+            <p className="mt-1 inline-flex items-center gap-1 font-[family-name:var(--font-sans)] text-xs font-medium text-[var(--ink-muted)]">
+              <span>Problema</span>
+              <ArrowRight size={14} strokeWidth={1.75} aria-hidden="true" />
+              <span>Prototipo</span>
+              <ArrowRight size={14} strokeWidth={1.75} aria-hidden="true" />
+              <span>Demo</span>
             </p>
           </div>
         </div>
@@ -425,7 +429,7 @@ function HackathonTile({ item }: { item: LifeItem }) {
             <span>Problema</span>
             <span>Prototipo</span>
             <span>Build</span>
-            <span className="text-right font-medium text-[var(--warm-ink)]">Demo</span>
+            <span className="text-right font-semibold text-[var(--warm-ink)]">Demo</span>
           </div>
           <div className="grid grid-cols-4 gap-2">
             <span className="h-2 rounded-full bg-[var(--warm-border)]" />
@@ -436,27 +440,19 @@ function HackathonTile({ item }: { item: LifeItem }) {
         </div>
       </div>
 
-      <div className="flex flex-1 flex-col justify-between gap-3 px-3 pb-3 pt-3 sm:gap-4 sm:px-4 sm:pb-4 sm:pt-5">
+      <div className="flex flex-1 flex-col justify-between gap-4 p-5">
         <div>
-          <h3 className="font-[family-name:var(--font-display)] text-[1.375rem] font-bold leading-[1.2] tracking-[-0.015em] text-[var(--ink-primary)]">
+          <h3 className="text-[1.375rem] font-bold leading-[1.15] tracking-[-0.02em] text-[var(--ink-primary)]">
             {item.title}
           </h3>
-          <p className="mt-2 max-w-[56ch] text-sm leading-relaxed text-[var(--ink-secondary)]">
+          <p className="mt-2 text-[15px] leading-[1.45] text-[var(--ink-secondary)]">
             {item.description}
           </p>
         </div>
 
-        <div className="flex items-center justify-between gap-4 border-t border-[var(--hairline)] pt-3 sm:pt-4">
-          <span className="font-[family-name:var(--font-sans)] text-xs font-medium text-[var(--ink-muted)]">
-            {item.kicker}
-          </span>
-          {item.href ? (
-            <Button
-              href={item.href}
-              variant="link"
-              size="sm"
-              className="font-[family-name:var(--font-sans)]"
-            >
+        {item.href ? (
+          <div className="flex items-center justify-end border-t border-[var(--hairline)] pt-3">
+            <Button href={item.href} variant="link" size="sm">
               <span>Ver caso</span>
               <ArrowRight
                 size={14}
@@ -465,8 +461,8 @@ function HackathonTile({ item }: { item: LifeItem }) {
                 className="transition-transform duration-[var(--dur-micro)] ease-[var(--ease-out)] group-hover:translate-x-1"
               />
             </Button>
-          ) : null}
-        </div>
+          </div>
+        ) : null}
       </div>
     </article>
   );
@@ -474,11 +470,11 @@ function HackathonTile({ item }: { item: LifeItem }) {
 
 function CoastMapTile({ item }: { item: LifeItem }) {
   return (
-    <article className="flex h-full flex-col justify-between rounded-[var(--radius-lg)] border border-[var(--border-subtle)] bg-[var(--surface-raised)] card-material p-2 lg:col-span-5">
+    <article className="flex h-full flex-col justify-between overflow-hidden rounded-[var(--radius-lg)] border border-[var(--border-subtle)] bg-[var(--surface-raised)] card-material lg:col-span-5">
       {/* TODO(nicolas): confirmar ciudad pública */}
       <MarDelPlataCoastMap />
 
-      <div className="flex flex-1 flex-col justify-between gap-3 px-3 pb-3 pt-3 sm:gap-4 sm:px-4 sm:pb-4 sm:pt-5">
+      <div className="flex flex-1 flex-col justify-between p-5">
         <div>
           <div className="flex items-center gap-2 font-[family-name:var(--font-mono)] text-xs font-medium text-[var(--ink-muted)] tabular-nums">
             <MapPin
@@ -489,10 +485,10 @@ function CoastMapTile({ item }: { item: LifeItem }) {
             />
             <span>{item.date}</span>
           </div>
-          <h3 className="mt-2 font-[family-name:var(--font-display)] text-[1.375rem] font-bold leading-[1.2] tracking-[-0.015em] text-[var(--ink-primary)]">
+          <h3 className="mt-2 text-[1.375rem] font-bold leading-[1.15] tracking-[-0.02em] text-[var(--ink-primary)]">
             {item.title}
           </h3>
-          <p className="mt-2 text-sm leading-relaxed text-[var(--ink-secondary)]">
+          <p className="mt-2 text-[15px] leading-[1.45] text-[var(--ink-secondary)]">
             {item.description}
           </p>
         </div>
@@ -503,31 +499,23 @@ function CoastMapTile({ item }: { item: LifeItem }) {
 
 function MusicArchiveTile({ item }: { item: LifeItem }) {
   return (
-    <article className="flex h-full flex-col justify-between rounded-[var(--radius-lg)] border border-[var(--border-subtle)] bg-[var(--surface-raised)] card-material p-2 lg:col-span-5">
+    <article className="flex h-full flex-col justify-between overflow-hidden rounded-[var(--radius-lg)] border border-[var(--border-subtle)] bg-[var(--surface-raised)] card-material lg:col-span-5">
       {/* TODO(nicolas): confirmar hobbies o música más allá de Macroblank */}
       <VinylWaveformGraphic />
 
-      <div className="flex flex-1 flex-col justify-between gap-3 px-3 pb-3 pt-3 sm:gap-4 sm:px-4 sm:pb-4 sm:pt-5">
+      <div className="flex flex-1 flex-col justify-between gap-4 p-5">
         <div>
-          <h3 className="font-[family-name:var(--font-display)] text-[1.375rem] font-bold leading-[1.2] tracking-[-0.015em] text-[var(--ink-primary)]">
+          <h3 className="text-[1.375rem] font-bold leading-[1.15] tracking-[-0.02em] text-[var(--ink-primary)]">
             {item.title}
           </h3>
-          <p className="mt-2 text-sm leading-relaxed text-[var(--ink-secondary)]">
+          <p className="mt-2 text-[15px] leading-[1.45] text-[var(--ink-secondary)]">
             {item.description}
           </p>
         </div>
 
-        <div className="flex items-center justify-between gap-4 border-t border-[var(--hairline)] pt-3 sm:pt-4">
-          <span className="font-[family-name:var(--font-sans)] text-xs font-medium text-[var(--ink-muted)]">
-            {item.kicker}
-          </span>
-          {item.href ? (
-            <Button
-              href={item.href}
-              variant="link"
-              size="sm"
-              className="font-[family-name:var(--font-sans)]"
-            >
+        {item.href ? (
+          <div className="flex items-center justify-end border-t border-[var(--hairline)] pt-3">
+            <Button href={item.href} variant="link" size="sm">
               <span>Ver archivo</span>
               <ArrowRight
                 size={14}
@@ -536,8 +524,8 @@ function MusicArchiveTile({ item }: { item: LifeItem }) {
                 className="transition-transform duration-[var(--dur-micro)] ease-[var(--ease-out)] group-hover:translate-x-1"
               />
             </Button>
-          ) : null}
-        </div>
+          </div>
+        ) : null}
       </div>
     </article>
   );
@@ -545,19 +533,19 @@ function MusicArchiveTile({ item }: { item: LifeItem }) {
 
 function MultimedialTile({ item }: { item: LifeItem }) {
   return (
-    <article className="flex h-full flex-col justify-between rounded-[var(--radius-lg)] border border-[var(--border-subtle)] bg-[var(--surface-raised)] card-material p-2 lg:col-span-7">
+    <article className="flex h-full flex-col justify-between overflow-hidden rounded-[var(--radius-lg)] border border-[var(--border-subtle)] bg-[var(--surface-raised)] card-material lg:col-span-7">
       {/* TODO(nicolas): sumar foto o frame del videojuego con alfombra de sensores (UNLP) */}
       <SensorMatDiagram />
 
-      <div className="flex flex-1 flex-col justify-between gap-3 px-3 pb-3 pt-3 sm:gap-4 sm:px-4 sm:pb-4 sm:pt-5">
+      <div className="flex flex-1 flex-col justify-between p-5">
         <div>
-          <span className="font-[family-name:var(--font-sans)] text-[13px] font-medium text-[var(--ink-muted)]">
-            {item.kicker} · {item.date}
+          <span className="font-[family-name:var(--font-mono)] text-xs font-medium text-[var(--ink-muted)]">
+            {item.date}
           </span>
-          <h3 className="mt-2 font-[family-name:var(--font-display)] text-[1.375rem] font-bold leading-[1.2] tracking-[-0.015em] text-[var(--ink-primary)]">
+          <h3 className="mt-2 text-[1.375rem] font-bold leading-[1.15] tracking-[-0.02em] text-[var(--ink-primary)]">
             {item.title}
           </h3>
-          <p className="mt-2 max-w-[58ch] text-sm leading-relaxed text-[var(--ink-secondary)]">
+          <p className="mt-2 text-[15px] leading-[1.45] text-[var(--ink-secondary)]">
             {item.description}
           </p>
         </div>
@@ -568,58 +556,44 @@ function MultimedialTile({ item }: { item: LifeItem }) {
 
 function CommunityTile({ item }: { item: LifeItem }) {
   return (
-    <article className="flex h-full flex-col justify-between rounded-[var(--radius-lg)] border border-[var(--border-subtle)] bg-[var(--surface-raised)] card-material p-2 lg:col-span-5">
-      <figure className="overflow-hidden rounded-[12px] border border-[var(--border-subtle)] bg-[var(--surface-canvas)]">
-        <div className="relative aspect-[16/9] w-full overflow-hidden bg-[var(--surface-subtle)]">
-          <Image
-            src="/assets/aticma-awards-2026-equipo.webp"
-            alt="Nicolás Jiménez y el equipo de Bondi MDP reciben el premio Proyecto Destacado Mar del Dev en los ATiCMA Awards 2026"
-            fill
-            sizes="(max-width: 1024px) 100vw, 440px"
-            className="object-cover object-center"
-          />
-        </div>
-        <figcaption className="border-t border-[var(--hairline)] px-3 py-2 font-[family-name:var(--font-sans)] text-xs font-medium text-[var(--ink-secondary)]">
-          ATiCMA Awards 2026 · Proyecto Destacado Mar del Dev
-        </figcaption>
-      </figure>
+    <article className="flex h-full flex-col justify-between overflow-hidden rounded-[var(--radius-lg)] border border-[var(--border-subtle)] bg-[var(--surface-raised)] card-material lg:col-span-5">
+      <div className="relative aspect-[16/9] w-full overflow-hidden border-b border-[var(--hairline)] bg-[var(--surface-subtle)]">
+        <Image
+          src="/assets/aticma-awards-2026-equipo.webp"
+          alt="Nicolás Jiménez y el equipo de Bondi MDP reciben el premio Proyecto Destacado Mar del Dev en los ATiCMA Awards 2026"
+          fill
+          sizes="(max-width: 1024px) 100vw, 440px"
+          className="object-cover object-center"
+        />
+      </div>
 
-      <div className="flex flex-1 flex-col justify-between gap-3 px-3 pb-3 pt-3 sm:px-4 sm:pb-4 sm:pt-3">
+      <div className="flex flex-1 flex-col justify-between gap-4 p-5">
         <div>
-          <div className="flex items-center gap-2">
-            <Chip variant="accent" shape="pill" size="sm">
-              {item.kicker}
-            </Chip>
-            <span className="font-[family-name:var(--font-sans)] text-xs font-medium text-[var(--ink-muted)]">
-              Mar del Plata
-            </span>
-          </div>
-          <h3 className="mt-2 font-[family-name:var(--font-display)] text-[1.375rem] font-bold leading-[1.2] tracking-[-0.015em] text-[var(--ink-primary)]">
-            {item.title} · participante
+          <span className="font-[family-name:var(--font-mono)] text-xs font-medium text-[var(--ink-muted)]">
+            {item.date}
+          </span>
+          <h3 className="mt-2 text-[1.375rem] font-bold leading-[1.15] tracking-[-0.02em] text-[var(--ink-primary)]">
+            {item.title}
           </h3>
-          <p className="mt-2 text-sm leading-relaxed text-[var(--ink-secondary)]">
+          <p className="mt-2 text-[15px] leading-[1.45] text-[var(--ink-secondary)]">
             {item.description}
           </p>
         </div>
 
-        <div className="flex items-center justify-between gap-4 border-t border-[var(--hairline)] pt-3 sm:pt-4">
-          <span className="font-[family-name:var(--font-sans)] text-xs font-medium text-[var(--ink-muted)]">
-            Comunidad local
-          </span>
-          {item.href ? (
+        {item.href ? (
+          <div className="flex items-center justify-end border-t border-[var(--hairline)] pt-3">
             <Button
               href={item.href}
               target="_blank"
               rel="noopener noreferrer"
               variant="link"
               size="sm"
-              className="font-[family-name:var(--font-sans)]"
             >
               <span>mardelplata.dev.ar</span>
               <ArrowUpRight size={14} strokeWidth={1.75} aria-hidden="true" />
             </Button>
-          ) : null}
-        </div>
+          </div>
+        ) : null}
       </div>
     </article>
   );

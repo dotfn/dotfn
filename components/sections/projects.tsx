@@ -5,11 +5,10 @@ import gsap from 'gsap';
 import { ScrollTrigger } from 'gsap/ScrollTrigger';
 import { useGSAP } from '@gsap/react';
 import { AnimatePresence, m } from 'motion/react';
-import { ArrowRight, ArrowUpRight, ChevronDown } from 'lucide-react';
+import { ArrowRight, ChevronDown } from 'lucide-react';
 import projectsData from '@/data/projects.json';
 import { cn } from '@/lib/cn';
 import { GSAP_ENTER, MOTION_DUR, MOTION_EASE } from '@/lib/motion';
-import { GithubIcon } from '@/components/icons';
 import { ImpactStrip } from '@/components/sections/impact-strip';
 import { Button } from '@/components/ui/button';
 import { Chip } from '@/components/ui/chip';
@@ -104,37 +103,15 @@ export function Projects() {
         action={
           <>
             <span className="tabular-nums font-[family-name:var(--font-mono)] text-xs font-medium text-[var(--ink-muted)]">
-              {showAll ? `0${mainCount}` : `0${featured.length}`} / 0{mainCount} productos
+              {showAll ? `0${mainCount}` : `0${featured.length}`} / 0{mainCount}
             </span>
-            <Button
-              href="/proyectos"
-              variant="link"
-              size="sm"
-              className="font-[family-name:var(--font-sans)] text-sm"
-            >
+            <Button href="/proyectos" variant="link" size="sm">
               <span>Ver índice completo</span>
               <ArrowRight
                 size={14}
                 strokeWidth={1.75}
                 aria-hidden="true"
                 className="transition-transform duration-[var(--dur-micro)] ease-[var(--ease-out)] group-hover:translate-x-0.5"
-              />
-            </Button>
-            <Button
-              href="https://github.com/dotfn"
-              variant="link"
-              size="sm"
-              target="_blank"
-              rel="noopener noreferrer"
-              className="font-[family-name:var(--font-sans)] text-sm text-[var(--ink-secondary)] hover:text-[var(--ink-primary)]"
-            >
-              <GithubIcon size={14} aria-hidden="true" />
-              <span>github.com/dotfn</span>
-              <ArrowUpRight
-                size={14}
-                strokeWidth={1.75}
-                aria-hidden="true"
-                className="transition-transform duration-[var(--dur-micro)] ease-[var(--ease-out)] group-hover:translate-x-0.5 group-hover:-translate-y-0.5"
               />
             </Button>
           </>
@@ -214,11 +191,10 @@ export function Projects() {
         <Button
           variant="secondary"
           size="md"
-          shape="pill"
           aria-expanded={showAll}
           aria-controls="more-projects"
           onClick={handleToggle}
-          className="relative z-10 px-5 font-[family-name:var(--font-sans)]"
+          className="relative z-10"
         >
           <span className="relative inline-flex items-center justify-center">
             <AnimatePresence mode="wait" initial={false}>

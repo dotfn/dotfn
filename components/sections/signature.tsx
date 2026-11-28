@@ -1,7 +1,6 @@
 'use client';
 
 import { useEffect, useRef, useState, useSyncExternalStore } from 'react';
-import { cn } from '@/lib/cn';
 
 function subscribeReducedMotion(cb: () => void) {
   const mq = window.matchMedia('(prefers-reduced-motion: reduce)');
@@ -13,6 +12,10 @@ function getReducedMotion() {
   return window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 }
 
+/**
+ * Giant open-canvas dotfn wordmark directly on the footer surface (zero outer box/grid).
+ * Matches dotphin.vercel.app proportions: small centered monochrome dot + "fn" in Urbanist 600.
+ */
 export function FooterSignature() {
   const containerRef = useRef<HTMLDivElement>(null);
   const reducedMotion = useSyncExternalStore(subscribeReducedMotion, getReducedMotion, () => true);
@@ -42,97 +45,36 @@ export function FooterSignature() {
   return (
     <div
       ref={containerRef}
-      className="surface-grid-subtle relative overflow-hidden rounded-[var(--radius-lg)] border border-[var(--border-subtle)] bg-[var(--surface-raised)] card-material px-4 py-4 sm:px-8 sm:py-8"
+      className="border-b border-[var(--hairline)] pb-6 sm:pb-8"
     >
-      {/* Top architectural drafting callout line */}
       <div
-        aria-hidden="true"
-        className="flex flex-wrap items-center justify-between gap-2 border-b border-[var(--hairline)] pb-3 font-[family-name:var(--font-sans)] text-xs font-medium tabular-nums text-[var(--ink-muted)]"
+        style={{
+          clipPath: isVisible ? 'inset(0 0% 0 0)' : 'inset(0 100% 0 0)',
+          transition: reducedMotion ? 'none' : 'clip-path 800ms var(--ease-editorial)',
+        }}
+        className="w-full"
       >
-        <span>dotfn · marca</span>
-        <span>tracking -3,4 % · Bricolage 800</span>
-      </div>
-
-      {/* Giant wordmark (>= 60% container width, >= 640px at 1440) with real drafting dimension lines & end-ticks */}
-      <div className="relative py-2 sm:py-6">
-        <div
-          style={{
-            clipPath: isVisible ? 'inset(0 0% 0 0)' : 'inset(0 100% 0 0)',
-            transition: reducedMotion ? 'none' : 'clip-path 900ms var(--ease-editorial)',
-          }}
-          className="w-full"
+        <svg
+          role="img"
+          aria-label="dotfn"
+          viewBox="0 0 360 180"
+          className="block h-auto w-full max-w-[260px] select-none sm:max-w-[360px]"
         >
-          <svg
-            role="img"
-            aria-label="dotfn"
-            viewBox="0 0 600 248"
-            className="block h-auto w-full max-w-[820px] select-none"
+          {/* Monochrome small dot optically centered on fn, exact dotphin proportions */}
+          <circle cx="32" cy="108" r="24" fill="var(--ink-primary)" />
+
+          <text
+            x="78"
+            y="148"
+            fill="var(--ink-primary)"
+            fontSize="156"
+            fontWeight="600"
+            letterSpacing="-1.2"
+            style={{ fontFamily: 'var(--font-sans), ui-sans-serif, system-ui, sans-serif' }}
           >
-            {/* Cap-height & baseline drafting hairlines */}
-            <line x1="0" y1="32" x2="540" y2="32" stroke="var(--hairline)" strokeWidth="1" />
-            <line x1="0" y1="200" x2="540" y2="200" stroke="var(--hairline)" strokeWidth="1" />
-
-            {/* Signal Emerald dot (diameter 84, anchored to baseline y=200) */}
-            <circle cx="62" cy="158" r="42" fill="var(--accent-fill)" />
-
-            {/* Giant fn glyphs in Bricolage Grotesque 800 */}
-            <text
-              x="128"
-              y="200"
-              fill="var(--ink-primary)"
-              fontSize="232"
-              fontWeight="800"
-              letterSpacing="-7.8"
-              style={{ fontFamily: 'var(--font-display), system-ui, sans-serif' }}
-            >
-              fn
-            </text>
-
-            {/* Horizontal dimension callout: dot diameter with end-ticks */}
-            <g aria-hidden="true">
-              <line x1="20" y1="222" x2="104" y2="222" stroke="var(--border-strong)" strokeWidth="1" />
-              <line x1="20" y1="216" x2="20" y2="228" stroke="var(--border-strong)" strokeWidth="1" />
-              <line x1="104" y1="216" x2="104" y2="228" stroke="var(--border-strong)" strokeWidth="1" />
-              <text
-                x="62"
-                y="242"
-                textAnchor="middle"
-                fill="var(--ink-muted)"
-                fontSize="12"
-                style={{ fontFamily: 'var(--font-mono), monospace' }}
-              >
-                Ø 0,42 em
-              </text>
-            </g>
-
-            {/* Vertical dimension callout: f cap height with end-ticks */}
-            <g aria-hidden="true">
-              <line x1="486" y1="32" x2="486" y2="200" stroke="var(--border-strong)" strokeWidth="1" />
-              <line x1="480" y1="32" x2="492" y2="32" stroke="var(--border-strong)" strokeWidth="1" />
-              <line x1="480" y1="200" x2="492" y2="200" stroke="var(--border-strong)" strokeWidth="1" />
-              <text
-                x="500"
-                y="120"
-                fill="var(--ink-muted)"
-                fontSize="12"
-                style={{ fontFamily: 'var(--font-mono), monospace' }}
-              >
-                h 1,00 em
-              </text>
-            </g>
-          </svg>
-        </div>
-      </div>
-
-      {/* Bottom drafting color & scale specification */}
-      <div
-        aria-hidden="true"
-        className={cn(
-          'flex flex-wrap items-center justify-between gap-2 border-t border-[var(--hairline)] pt-3 font-[family-name:var(--font-mono)] text-xs font-medium tabular-nums text-[var(--ink-muted)]',
-        )}
-      >
-        <span>oklch(0.51 0.135 158)</span>
-        <span>Mar del Plata · 38°S 57°O</span>
+            fn
+          </text>
+        </svg>
       </div>
     </div>
   );

@@ -23,6 +23,7 @@ import {
   useVelocity,
 } from 'motion/react';
 import { ArrowDown, Pause, Play } from 'lucide-react';
+import { Button } from '@/components/ui/button';
 import { cn } from '@/lib/cn';
 import { MOTION_DUR, MOTION_EASE, MOTION_SPRING } from '@/lib/motion';
 import { playClick, playTick } from '@/lib/sound';
@@ -301,11 +302,11 @@ export function HeroProductDeck({
   const displayIndex = hoveredIndex ?? activeIndex;
   const displayProduct = DECK_PRODUCTS[displayIndex];
 
-  // Diagonal Z-receding fan calibrated to stay strictly inside the 1160px container at 1440px (<= 1252px)
-  const xBase = compact ? -12 : -82;
-  const yBase = compact ? 18 : 42;
-  const xStep = compact ? 12 : 24;
-  const yStep = compact ? -11 : -24;
+  // Diagonal Z-receding fan calibrated to clear the 7-col H1 and stay inside the 1160px container
+  const xBase = compact ? -12 : -36;
+  const yBase = compact ? 18 : 38;
+  const xStep = compact ? 12 : 20;
+  const yStep = compact ? -11 : -22;
   const zStep = compact ? -46 : -88;
 
   return (
@@ -435,7 +436,7 @@ export function HeroProductDeck({
                 onMouseLeave={() => {
                   onHoveredIndexChange((curr) => (curr === i ? null : curr));
                 }}
-                className="pointer-events-auto absolute w-[76%] max-w-[320px] sm:max-w-[380px] lg:w-[320px] lg:max-w-none xl:w-[348px]"
+                className="pointer-events-auto absolute w-[76%] max-w-[320px] sm:max-w-[380px] lg:w-[308px] lg:max-w-none xl:w-[332px]"
               >
                 {/* Inner face performs Hero3DStack-style hover lift while outer box keeps hit area steady */}
                 <m.button
@@ -560,12 +561,8 @@ export function HeroProductDeckCaption({
       <button
         type="button"
         onClick={() => navigateToProject(displayProduct)}
-        className="group inline-flex min-h-11 min-w-0 cursor-pointer items-center gap-2 text-left transition-colors duration-[var(--dur-micro)] ease-[var(--ease-out)] lg:min-h-8"
+        className="group inline-flex min-h-11 min-w-0 cursor-pointer items-center gap-2 rounded-[var(--radius-xs)] text-left transition-colors duration-[var(--dur-micro)] ease-[var(--ease-out)] lg:min-h-9"
       >
-        <span
-          className="inline-block h-2 w-2 shrink-0 rounded-full bg-[var(--accent-fill)]"
-          aria-hidden="true"
-        />
         <AnimatePresence mode="wait" initial={false}>
           <m.span
             key={displayProduct.id}
@@ -578,13 +575,13 @@ export function HeroProductDeckCaption({
             <span className="font-[family-name:var(--font-sans)] text-sm font-semibold text-[var(--ink-primary)] transition-colors duration-[var(--dur-micro)] group-hover:text-[var(--accent-ink)]">
               {displayProduct.name}
             </span>
-            <span className="font-[family-name:var(--font-sans)] text-[13px] font-medium text-[var(--ink-muted)]">
+            <span className="font-[family-name:var(--font-sans)] text-xs font-medium text-[var(--ink-muted)]">
               · {displayProduct.category}
             </span>
           </m.span>
         </AnimatePresence>
         <ArrowDown
-          size={14}
+          size={16}
           strokeWidth={1.75}
           aria-hidden="true"
           className="shrink-0 text-[var(--accent-ink)] transition-transform duration-[var(--dur-micro)] ease-[var(--ease-out)] group-hover:translate-y-0.5"
@@ -659,23 +656,21 @@ export function HeroProductDeckCaption({
           })}
         </div>
 
-        <button
-          type="button"
+        <Button
+          variant="ghost"
+          size="sm"
           aria-pressed={isPaused}
           aria-label={isPaused ? 'Reanudar rotación automática' : 'Pausar rotación automática'}
-          onClick={() => {
-            playClick();
-            onTogglePause();
-          }}
-          className="inline-flex min-h-11 shrink-0 cursor-pointer items-center gap-1 rounded-[var(--radius-sm)] border-0 bg-transparent px-2 font-[family-name:var(--font-sans)] text-xs font-medium text-[var(--ink-secondary)] transition-[background-color,color,transform] duration-[var(--dur-micro)] ease-[var(--ease-out)] hover:bg-[var(--surface-subtle)] hover:text-[var(--ink-primary)] active:scale-[0.98] lg:min-h-8"
+          onClick={onTogglePause}
+          className="shrink-0"
         >
           {isPaused ? (
-            <Play size={14} strokeWidth={1.75} aria-hidden="true" />
+            <Play size={16} strokeWidth={1.75} aria-hidden="true" />
           ) : (
-            <Pause size={14} strokeWidth={1.75} aria-hidden="true" />
+            <Pause size={16} strokeWidth={1.75} aria-hidden="true" />
           )}
           <span>{isPaused ? 'Play' : 'Pausa'}</span>
-        </button>
+        </Button>
       </div>
     </div>
   );

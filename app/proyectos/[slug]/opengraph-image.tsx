@@ -48,7 +48,7 @@ export default async function ProjectOpenGraphImage({
           backgroundColor: '#14120f',
           color: '#f3f1ec',
           padding: '44px 56px',
-          fontFamily: 'Inter',
+          fontFamily: 'Urbanist',
           position: 'relative',
         }}
       >
@@ -65,23 +65,23 @@ export default async function ProjectOpenGraphImage({
             style={{
               display: 'flex',
               alignItems: 'center',
-              gap: '12px',
+              gap: '9px',
             }}
           >
             <div
               style={{
-                width: '20px',
-                height: '20px',
+                width: '15px',
+                height: '15px',
                 borderRadius: '999px',
-                backgroundColor: '#36c984',
+                backgroundColor: '#f3f1ec',
               }}
             />
             <span
               style={{
-                fontFamily: 'Bricolage Grotesque',
-                fontSize: '32px',
-                fontWeight: 800,
-                letterSpacing: '-0.04em',
+                fontFamily: 'Urbanist',
+                fontSize: '30px',
+                fontWeight: 600,
+                letterSpacing: '-0.01em',
                 color: '#f3f1ec',
               }}
             >
@@ -149,11 +149,11 @@ export default async function ProjectOpenGraphImage({
 
             <div
               style={{
-                fontFamily: 'Bricolage Grotesque',
+                fontFamily: 'Urbanist',
                 fontSize: titleFontSize,
-                fontWeight: 800,
+                fontWeight: 700,
                 lineHeight: 1.04,
-                letterSpacing: '-0.04em',
+                letterSpacing: '-0.03em',
                 color: '#f3f1ec',
               }}
             >
@@ -190,9 +190,9 @@ export default async function ProjectOpenGraphImage({
                   >
                     <span
                       style={{
-                        fontFamily: 'Bricolage Grotesque',
+                        fontFamily: 'Urbanist',
                         fontSize: '28px',
-                        fontWeight: 800,
+                        fontWeight: 700,
                         color: '#5ae0a0',
                       }}
                     >
@@ -239,14 +239,14 @@ export default async function ProjectOpenGraphImage({
             )}
           </div>
 
-          {/* Right visual frame (508 x 332 concentric 20/12 card) */}
+          {/* Right visual frame (full-bleed rounded screenshot, zero nested bezel) */}
           <div
             style={{
               display: 'flex',
               width: '508px',
               height: '332px',
-              borderRadius: '20px',
-              padding: '10px',
+              borderRadius: '16px',
+              overflow: 'hidden',
               backgroundColor: '#1e1b17',
               border: '1px solid #35312c',
             }}
@@ -255,13 +255,12 @@ export default async function ProjectOpenGraphImage({
               <img
                 src={screenshotUri}
                 alt={project.name}
-                width={488}
-                height={312}
+                width={508}
+                height={332}
                 style={{
                   width: '100%',
                   height: '100%',
                   objectFit: 'cover',
-                  borderRadius: '12px',
                 }}
               />
             ) : (
@@ -272,9 +271,7 @@ export default async function ProjectOpenGraphImage({
                   justifyContent: 'space-between',
                   width: '100%',
                   height: '100%',
-                  borderRadius: '12px',
                   backgroundColor: '#261e13',
-                  border: '1px solid #634823',
                   padding: '28px 32px',
                 }}
               >
@@ -296,11 +293,11 @@ export default async function ProjectOpenGraphImage({
                 >
                   <span
                     style={{
-                      fontFamily: 'Bricolage Grotesque',
+                      fontFamily: 'Urbanist',
                       fontSize: '88px',
-                      fontWeight: 800,
+                      fontWeight: 700,
                       lineHeight: 0.96,
-                      letterSpacing: '-0.04em',
+                      letterSpacing: '-0.035em',
                       color: '#f0be6a',
                     }}
                   >

@@ -5,7 +5,7 @@ description: Project design system for dotfn.dev. Load before touching any scree
 
 # dotfn.dev Design System — Product Engineer's Workshop
 
-Source of truth for every screen, component, and token in `dotfn.dev`. Derived from `app/globals.css`, `lib/motion.ts`, `lib/routes.ts`, Round 1 & Round 2 audit decisions, and enforced in `dotfn-audit.json`.
+Source of truth for every screen, component, and token in `dotfn.dev`. Derived from `app/globals.css`, `app/layout.tsx`, `components/ui/*`, `lib/motion.ts`, `lib/routes.ts`, dotphin brand capture (`https://dotphin.vercel.app`), and enforced in `dotfn-audit.json`.
 
 ## 1. Surfaces
 
@@ -13,24 +13,23 @@ The landing (`/`) is the primary user journey containing all essential content w
 
 | Route | Purpose | Audience | States |
 |---|---|---|---|
-| `/` | Focused visual portfolio home (`<= 8,500px` at 1440, `<= 11,500px` at 390): Hero (`#inicio`) with identity line + 76/40px display H1 + 24px `22,9k` (90 días) proof stat + LinkedIn CTA + 3D CSS perspective `HeroProductDeck` (100% inside first viewport at 390×844, pre-blur WebP halo, untruncated caption, borderless 3×24px bar rail + pause control); Work (`#trabajo`) 2×2 single-frame clickable cards (no bottom veil, no raw video poster, Inter BondiMDP 2-segment control, ATiCMA 2026 chip + La Capital press link) + accessible `ExpandableGrid` + single typographic `ImpactStrip`; Stack (`#stack`) hairline-separated 4-layer index (no outer card, zero orphan items, roving tabindex toolbars, `"5 productos y 1 hackathon"`, SVG product marks); Trajectory (`#trayectoria`) shared-axis `2018→2026` two-lane Gantt chart (7 professional milestones across 5 tracks including muted field bar, dashed prototype node, continuous `2023→Actualidad` Freelance bar, and thin continuous `2018→Actualidad` Autoformación rail + 4 academic milestones across 3 tracks) + compact 7-row hairline professional list with Graciela Soria WebP mini-preview + 4-column academic hairline strip (`<= ~825px` at 1440, 0 nested cards); Process (`#proceso`) linear 21-day non-overlapping Gantt with unpinned scroll-scrubbed playhead + borderless `.registration-marks`; Life (`#vida`) 6-tile confirmed editorial bento in `7/5 · 5/7 · 7/5` rhythm (Hackathon, Mar del Plata SVG map, Music waveform SVG, honest 26-week `GitHubActivity` tile, UNLP Multimedial sensor-mat diagram, and Comunidad Mardelplata.dev participante tile with optimized ATiCMA Awards 2026 stage WebP photo and link to `mardelplata.dev.ar`); Single Contact closer (`#contacto`) in balanced 7/5 grid with uncropped portrait, borderless `.registration-marks`, 1-tap intent chips, and LinkedIn/X CTAs; Signature Footer (`●fn` drafting SVG >= 640px wide with real dimension lines & end-ticks) | Founders, clients, CTOs, collaborators | Static SSR + GPU CSS 3D deck + viewport-gated video loops + live/snapshot `/api/github` + interactive BondiMDP freshness control & process playhead |
+| `/` | Focused visual portfolio home: Hero (`#inicio`) with identity line + Urbanist 700 display H1 + 1-line subtitle + unified `lg` button row (`Hablemos por LinkedIn`, `Ver proyectos`, `@dotfn_`) + `22,9k` proof stat + 3D CSS perspective `HeroProductDeck` + borderless progress rail & Lucide pause control; Work (`#trabajo`) 2×2 full-bleed clickable cards (1-line descriptions, Inter-free Urbanist scale, BondiMDP 2-segment control, ATiCMA 2026 chip) + accessible `ExpandableGrid` + typographic `ImpactStrip`; Stack (`#stack`) hairline-separated 4-layer index with Lucide product marks; Trajectory (`#trayectoria`) shared-axis `2018→2026` two-lane Gantt chart + compact 1-line 7-row professional list + 4-column academic hairline strip; Process (`#proceso`) open-canvas linear 21-day non-overlapping Gantt bounded by hairlines (zero outer card) with unpinned scroll-scrubbed playhead; Life (`#vida`) 6-tile full-bleed editorial bento in `7/5 · 5/7 · 7/5` rhythm (Hackathon, Mar del Plata SVG map, Music waveform SVG, honest 26-week `GitHubActivity`, UNLP Multimedial sensor-mat diagram, Mardelplata.dev ATiCMA photo); Single Contact closer (`#contacto`) in one single card with left-accented message quote & hairline-separated right portrait column (zero nested boxes); Open-canvas Signature Footer (giant dotphin-exact monochrome `● fn` wordmark directly on footer paper, zero outer card/grid) | Founders, clients, CTOs, collaborators | Static SSR + GPU CSS 3D deck + viewport-gated video loops + live/snapshot `/api/github` + interactive BondiMDP freshness control & process playhead |
 | `/proyectos` | SEO index of all 6 published products + archive (`CollectionPage` + `ItemList`) | Search engines, deep browsers | Static |
-| `/proyectos/[slug]` | 6 statically generated case studies in 8/4 desktop grid with sticky metadata sidebar, `"En uso"` gallery where assets exist, `Article` + `about` + `BreadcrumbList` JSON-LD using `@id` graph, and 2-column Bricolage/Inter `next/og` `opengraph-image.tsx` with product screenshot | Search engines, evaluators | Static SSG + `next/og` |
+| `/proyectos/[slug]` | 6 statically generated case studies in 8/4 desktop grid with full-bleed hero/gallery figures, sticky metadata sidebar, `Article` + `about` + `BreadcrumbList` JSON-LD, and Urbanist `next/og` `opengraph-image.tsx` | Search engines, evaluators | Static SSG + `next/og` |
 | `/about` | SEO entity profile (`ProfilePage` + `Person` `@id`) with portrait, breadcrumbs, internal links to all 6 `/proyectos/[slug]`, and unified Mar del Plata NAP | Search engines, background evaluators | Static |
 | `/cv` | Interactive searchable CV + printable A4 PDF (`ProfilePage`) | Hiring teams, recruiters, PDF export | Client search highlight (`/` shortcut, `Enter`/`Shift+Enter`, `Esc`), share/copy feedback, `@media print` A4 mode |
 | `/links` | Mobile-first profile hub (`520px`), `noindex, follow`, excluded from sitemap | Visitors from LinkedIn/X/QR bios | Static |
 | `/contact` | Direct channels (LinkedIn & X primary, email tertiary), copy-email button, unified NAP (`ContactPage`) | Prospective collaborators | Interactive copy confirmation |
 | `/privacy` | Transparent privacy & analytics disclosure | Visitors, compliance | Static |
-| `/cursos/peba` | Unindexed (`noindex`) reception card for PEBa course | Mar del Plata course students | Client-computed live/next Tuesday status |
-| `*` (`/not-found`) | Friendly 404 with single automatic Next.js `noindex` meta tag, primary "Volver al inicio" CTA first, 4 project preview cards, and Spanish route/crawler links | Mistyped links, agents | Static |
+| `/cursos/peba` | Unindexed (`noindex`) reception card for PEBa course with `<BrandMark />`, hairline `<dl>`, and unified `<Button>` CTAs | Mar del Plata course students | Client-computed live/next Tuesday status |
+| `*` (`/not-found`) | Friendly 404 with single automatic Next.js `noindex` meta tag, primary "Volver al inicio" CTA first, 4 full-bleed project preview cards, and Spanish route/crawler links | Mistyped links, agents | Static |
 
 All core routes (`/`, `/proyectos`, `/proyectos/[slug]`, `/about`, `/cv`, `/links`, `/contact`, `/privacy`) also serve markdown twins via `proxy.ts` when `Accept: text/markdown` is requested (`scripts/sync-markdown.mjs` → `lib/markdown-docs.ts`). Sitemap routes use real git commit timestamps per route (`scripts/generate-lastmod.mjs` → `lib/lastmod.ts`).
 
 ## 2. Brand gesture
 
-- **Wordmark `●fn`:** a solid Signal Emerald dot (`--accent-fill`) paired with bold `fn` in `Bricolage Grotesque 800`. Lives in `SiteHeader`, `FooterSignature` (giant drafting SVG `>= 60%` container width / `>= 640px` at 1440 with real `1px` dimension lines and perpendicular end-ticks measuring dot diameter `Ø 0,42 em` and `f` cap height `h 1,00 em`, revealed via `clip-path`), `DotfnEmblem`, and `/cursos/peba`.
-- **Editorial numbering (`01 /` .. `05 /`)** in `JetBrains Mono` uppercase (`12px`, `--ink-muted`) anchoring each Home section.
-- **Architectural registration marks (`.registration-marks`) replace borders:** 10px corner L-brackets (`1px` `--border-strong`) frame `Focus` (`#proceso`), `Contact` (`#contacto`), and `CtaBlock` (subpages) **instead of** an outer border — never combine `.registration-marks` with `border` on the same container (single separation method per boundary).
+- **Wordmark `● fn` (`components/ui/brand-mark.tsx`):** exact match to `dotphin.vercel.app` — a small monochrome circle (`bg-current` / `--ink-primary`, diameter `~0.48–0.50em`, vertically centered via `items-center`) paired with lowercase `fn` in **Urbanist 600** (`font-semibold`, `tracking-[-0.01em]`, `gap-1` / `~0.25em`). Never use a large green dot or Bricolage 800. Lives in `SiteHeader`, mobile nav `Dialog.Title`, `FooterSignature` (giant open-canvas SVG on footer paper, revealed via `clip-path`, zero outer box or grid), `DotfnEmblem`, `/cursos/peba`, `public/favicon.svg`, and `opengraph-image.tsx`.
+- **Editorial numbering (`01 /` .. `05 /`)** in `Geist Mono` uppercase (`12px`, `--ink-muted`) anchoring each Home section.
 - **Honest live telemetry (zero invented data):** status pills always pair an icon with an honest state (`En vivo`, `Snapshot`, `Sin datos`, `En vivo · 4 min`, `Aviso · 18 min`). When `GITHUB_TOKEN` is absent, `/api/github` serves the real build-time `data/github-snapshot.json` (generated by `scripts/github-snapshot.mjs` in `prebuild`); if neither live API nor a real snapshot exists, render `"Sin datos"` with **no numeric total** — synthetic/deterministic fallback generators are forbidden.
 
 ## 3. Color
@@ -45,36 +44,39 @@ Every color resolves to an OKLCH CSS custom property in `app/globals.css`. Raw h
   - Secondary semantic highlight (**Warm Amber**, hue 68°–78°): `--warm-ink`, `--warm-soft`, `--warm-border` — reserved strictly for editorial badges and search highlights; never competes with primary CTAs.
 - **Dark (`[data-theme="dark"]` — Warm Obsidian, hue 75°):**
   - Same semantic roles calibrated in OKLCH; primary/secondary/muted inks and accents exceed AA/AAA across every surface.
-- **Accent discipline:** Reserve `--accent-fill` for actions and active states. Section indices use `--ink-muted`. Stack logos stay monochrome `--ink-secondary` shifting to `--ink-primary` + `--accent-fill` indicator when active.
+- **Accent discipline:** Reserve `--accent-fill` for actions and active states. The `● fn` wordmark stays monochrome `--ink-primary`. Section indices use `--ink-muted`. Stack logos stay monochrome `--ink-secondary` shifting to `--ink-primary` + `--accent-fill` indicator when active.
 - **Never used:** secondary lavender/purple accents, multi-color gradient backgrounds, pure-black shadows on warm paper, gradient veils overlapping interactive links/chips.
 
 ## 4. Type and numbers
 
-Loaded via `next/font/google` in `app/layout.tsx` (and bundled as static TTFs in `lib/fonts/` for offline-deterministic `next/og` rendering):
-- **Display (`--font-display`):** `Bricolage Grotesque` (`600, 700, 800`) — **strictly `>= 18px` only** (headings, `24px+` hero/impact numerals, brand wordmark). Never use Bricolage for buttons, product list names, captions, chips, or UI controls `< 18px`.
-  - Hero H1: `clamp(2.5rem, 5.4vw, 4.75rem)` (`76px` at 1440, `40px` at 390), `leading-[0.98]`, `tracking-[-0.045em]`, `font-extrabold`.
-  - Section H2 cap: `clamp(2rem, 3.4vw, 3rem)` (strict max `48px` across the entire site), `leading-[1.04]`, `tracking-[-0.03em]`, `font-bold`.
-  - Card H3: `1.375rem` (`22px`), `leading-[1.2]`, `tracking-[-0.015em]`, `font-bold`.
-- **Body & UI (`--font-sans`):** `Inter` variable with OpenType `'cv01' 1, 'cv05' 1, 'cv11' 1` — running text `16px–17px` (`15px` dense CV), `max-w-[62ch]`, `text-wrap: pretty`. All buttons (`components/ui/button.tsx`), technology chips, card metadata lines, Stack product rows, and BondiMDP segmented controls use Inter (`13px–14px`, weight `500/600`).
-- **Mono (`--font-mono`):** `JetBrains Mono` (`400, 500, 600, 700`) — strictly budgeted (`<= 70` Mono nodes on `/`, `<= 16` distinct font-family/size/weight combinations) to section indices (`01 /`..`05 /`), Gantt/GitHub axis ticks, date ranges, `×n` counters, drafting callouts, coordinates, and `@handles`.
+Matches `dotphin.vercel.app` verbatim — loaded via `next/font/google` in `app/layout.tsx` (and bundled as static TTFs in `lib/fonts/Urbanist-*.ttf` for offline-deterministic `next/og` rendering):
+
+- **Primary Face (`--font-sans` & `--font-display`):** **Urbanist** variable (`400, 500, 600, 700`). One unified geometric typeface across headings, body, UI, buttons, and the `● fn` wordmark (Bricolage Grotesque is retired).
+  - **Hero H1:** `clamp(2.75rem, 5.6vw, 4.75rem)` (`76px` at 1440, `44px` at 390), `font-bold` (`700`), `leading-[1.02]`, `tracking-[-0.035em]`.
+  - **Section H2:** `clamp(2rem, 3.6vw, 3rem)` (`32px–48px`), `font-bold` (`700`), `leading-[1.06]`, `tracking-[-0.03em]`.
+  - **Card H3:** `1.375rem` (`22px`), `font-bold` (`700`), `leading-[1.15]`, `tracking-[-0.02em]`.
+  - **Lead / Hero subtitle:** `18px` (`text-lg`), `font-normal` (`400`), `leading-[1.5]`, `--ink-secondary`.
+  - **Body & Card descriptions:** `15px–16px`, `font-normal` (`400`), `leading-[1.45–1.55]`, `--ink-secondary`, `max-w-[62ch]`, `text-wrap: pretty`. Card descriptions stay to **1 crisp line** (`<= 68` chars).
+  - **Buttons & Brand Mark:** `font-semibold` (`600`), `tracking-[-0.01em]`.
+  - **Meta / Kicker / Date:** `12px` (`text-xs`), `font-medium` (`500`), `--ink-muted` — clear contrast step below title (`22px/700`) and description (`15px/400`).
+- **Mono (`--font-mono`):** **Geist Mono** variable — budgeted strictly to section indices (`01 /`..`05 /`), Gantt/GitHub axis ticks, date ranges, `×n` counters, coordinates, and technical codes.
 - **Hard floor:** no readable text below `12px` (`0.75rem`), enforced in `dotfn-audit.json` (`minText: 12`).
 - **Numbers:** every metric, count, and date uses `.tabular-nums`.
 
-## 5. Space, shape, depth & 4-layer signature textures
+## 5. Space, shape, depth & zero nested boxes
 
+- **Hard Rule — Zero Nested Boxes (Nada de cuadrados dentro de cuadrados):** never place a bordered card, rounded frame, or padded bezel inside another bordered card or container.
+  - **Full-bleed media on cards:** images, videos, and editorial SVG diagrams inside `ProjectCard`, `#vida` bento tiles, case-study figures, and 404 preview cards sit edge-to-edge (`overflow-hidden` on the outer card, zero `p-2` wrapper, zero inner `rounded-[12px]` frame), separated from the text body by a single `border-b border-[var(--hairline)]`.
+  - **Open canvas vs single card:** use either one outer container with hairline internal dividers (`border-l`, `border-t`, `divide-y` using `var(--hairline)` — e.g. `#contacto` right column, PEBa metadata `<dl>`, mobile dialog sheet) OR place elements directly on canvas paper (`#stack`, `#trayectoria`, `#proceso` 21-day Gantt, `FooterSignature` giant `● fn` wordmark). Never stack boxes inside boxes.
+  - **Single boundary method per seam:** never combine `.registration-marks` with `border` on the same element.
 - **Spacing scale:** strict `4px` grid (`0, 4, 8, 12, 16, 20, 24, 28, 32, 40, 48, 56, 64, 72, 80, 96, 112, 144`), enforced in `dotfn-audit.json`. Avoid `6px`/`10px`/`14px` padding/margin/gap values.
-- **Single-padding section rhythm (`app/globals.css`):** every section applies `padding-top: var(--section-y)` and `padding-bottom: 0` (except the final `#contacto` section before `<footer>`, which adds `padding-bottom: var(--section-y)`), guaranteeing uniform `144 ± 8px` gaps at 1440 and `80 ± 8px` gaps at 390 instead of doubled 224–288px gaps.
+- **Single-padding section rhythm (`app/globals.css`):** every section applies `padding-top: var(--section-y)` and `padding-bottom: 0` (except `#contacto`, which adds `padding-bottom: var(--section-y)`).
   - `--section-y`: `80px` (mobile) / `112px` (`sm`) / `144px` (`lg`).
-  - `--section-y-tight`: `48px` (mobile) / `64px` (`sm`) / `80px` (`lg`) for Hero top and Footer internal padding.
-- **Grid alignment:** 12-column grid inside `1160px` container (`24px` gutter). Hero `7/5` (`xl`); Contact `7/5` (`lg`); Case studies `8/4` (`lg`) with sticky meta sidebar.
-- **Linear mathematical Gantt axes:** Both `Journey` (`2018→2026`, `totalYears = 9`, `left = (start - 2018) / 9`) and `Focus` (`1..21` days, `left = (startDay - 1) / 21`, `width = (endDay - startDay + 1) / 21`) position axis ticks, vertical hairlines, and bars from the exact same coordinate equation (`|bar.left - tick.left| <= 2px`, zero overlapping consecutive bars).
-- **Concentric radii (`inner = outer - padding`):** `--radius-lg: 20px` card → `p-2` (`8px`) media frame → `rounded-[12px]` media (`20 - 8 = 12`) → `--radius-xs: 6px` inner chips. No nested cards or nested bezels.
+  - `--section-y-tight`: `48px` (mobile) / `64px` (`sm`) / `80px` (`lg`).
+- **Grid alignment:** 12-column grid inside `1160px` container (`24px` gutter). Hero `7/5` (`lg`); Contact `7/5` (`lg`); Case studies `8/4` (`lg`) with sticky meta sidebar.
+- **Linear mathematical Gantt axes:** Both `Journey` (`2018→2026`, `totalYears = 9`) and `Focus` (`1..21` days) position axis ticks, vertical hairlines, and bars from the exact same coordinate equation (`|bar.left - tick.left| <= 2px`, zero overlapping consecutive bars).
+- **Radii:** `--radius-xs: 6px` (tags/focus links), `--radius-sm: 10px` (all buttons, inputs, icon toggles), `--radius-md: 14px` (standalone media/deck slabs), `--radius-lg: 20px` (cards/dialogs), `--radius-pill: 999px` (status chips and active nav pill ONLY — never buttons).
 - **Tactile material without drop shadows:** Static cards use `.card-material` + `1px solid var(--border-subtle)`. `--shadow-float` and `--surface-glass` are reserved strictly for floating chrome (`SiteHeader`, `CVToolbar`, BondiMDP segmented control, mobile `Dialog`).
-- **4-Layer Signature Workshop Textures (pure CSS + inline SVG, 0 KB network, stripped in `@media print`):**
-  1. **Monochrome live grain (`body::before`)** — animates only under `(prefers-reduced-motion: no-preference) and (pointer: fine)`.
-  2. **Per-theme studio light (`body::after`)** — warm top-left key light in light mode + emerald rim light in dark mode.
-  3. **Localized workshop grid & borderless registration marks** — `.surface-grid-subtle` on workbench stages only; `.registration-marks` replaces outer borders on `#proceso`, `#contacto`, and `CtaBlock`.
-  4. **Signature Footer (`FooterSignature`)** — giant `●fn` drafting SVG (`>= 640px` at 1440) with real `1px` dimension lines & end-ticks, `clip-path` reveal (static under reduced motion).
 
 ## 6. Motion & Micro-audio
 
@@ -89,21 +91,26 @@ GSAP defaults (`lib/motion.ts`):
 
 CSS durations & easings (`app/globals.css` + `lib/motion.ts`):
 - `--dur-instant: 100ms`, `--dur-micro: 160ms`, `--dur-base: 260ms`, `--dur-layout: 360ms`, `--dur-editorial: 440ms`.
-- Every interactive control carries explicit CSS transitions (or Motion spring physics).
-- **3 signature motion moments:** (1) Hero 3D product deck (pre-blur 48×30 WebP halo, borderless 3×24px bar rail, WCAG 2.2.2 pause/play + `focus-within` pause), (2) Process unpinned scroll-scrubbed linear 21-day Gantt playhead (`start: 'top 72%'`, `end: 'bottom 38%'`, `scrub: 0.4`, desktop `>= 1024px` only, zero `pin-spacer` inflation), (3) Footer `●fn` `clip-path` reveal.
+- **3 signature motion moments:** (1) Hero 3D product deck (pre-blur 48×30 WebP halo, borderless 3×24px bar rail, WCAG 2.2.2 pause/play + `focus-within` pause), (2) Process unpinned scroll-scrubbed linear 21-day Gantt playhead (`desktop >= 1024px` only, zero `pin-spacer` inflation), (3) Footer `● fn` `clip-path` reveal.
 - **Lenis smooth scroll:** `lerp: 0.12` on desktop, skipped under `prefers-reduced-motion: reduce`.
 - **Web Audio (`lib/sound.ts`):** Opt-in tactile cues (**OFF by default**, toggle in `SiteFooter`).
 
-## 7. Navigation, Iconography & Conversion Hierarchy
+## 7. Navigation, Unified Buttons & Iconography
 
-- **Skip link:** `<a href="#main">Saltar al contenido</a>` is the first focusable element inside `<body>` (`app/layout.tsx`, Inter `14px/600`).
+- **Skip link:** `<a href="#main">Saltar al contenido</a>` is the first focusable element inside `<body>` (`app/layout.tsx`).
 - **Sticky `SiteHeader`:**
-  - On `/`: scroll-spy anchor nav (`Trabajo · Stack · Trayectoria · Proceso · Vida · Contacto`) with `aria-current="location"`.
-  - On subpages: route links (`Inicio · Proyectos · Sobre mí · CV · Links · Contacto`) with `aria-current="page"`.
-  - Right controls: `ThemeToggle` + `"LinkedIn ↗"` pill CTA on desktop; `ThemeToggle` + `Menu` on mobile.
-- **Single closer & no floating CTA on `/`:** `#contacto` is the sole conversion closer on `/` (no duplicate intermediate `CtaBlock` band, no `FloatingContactCTA` duplicating the sticky header's `"LinkedIn ↗"` pill).
-- **Contact hierarchy:** Primary CTA everywhere is `"Hablemos por LinkedIn"` (never `"Agendar llamada"`). `#contacto` pairs 1-tap intent chips + live message preview + 50/50 LinkedIn & X buttons (7 cols) with uncropped portrait + Email/CV/GitHub panel (5 cols).
-- **Iconography (Lucide):** standardized strictly to `{14, 16, 20}` (`14` in chips/compact links, `16` inline, `20` primary controls/channels) with `strokeWidth={1.75}`. Zero `size={13}` or `size={15}` anywhere in the repo. Arrow convention: `→` in-page action, `↗` external link, `↓` anchor jump.
+  - Left: `<BrandMark size="md" />` (`● fn`).
+  - Center: scroll-spy anchor nav on `/`; route links on SEO subpages.
+  - Right: `ThemeToggle` + `"LinkedIn ↗"` `<Button variant="primary" size="sm">` on desktop (same unified button radius, NOT pill); `ThemeToggle` + `Menu` on mobile.
+- **Unified Button Language (`components/ui/button.tsx`):**
+  - **One single radius everywhere:** `rounded-[var(--radius-sm)]` (`10px`) for `primary`, `secondary`, `ghost`, and `iconOnly` buttons (`--radius-xs` for `link`). Pill buttons (`shape="pill"`) are forbidden.
+  - **One typeface & weight:** Urbanist `font-semibold` (`600`), `tracking-[-0.01em]`.
+  - **Strict height ladder:** `sm` = `44px` mobile / `36px` desktop (`h-11 lg:h-9 px-3 text-sm`), `md` = `44px` (`h-11 px-4 text-sm`), `lg` = `48px` (`h-12 px-5 text-[15px]`). Never override heights, radii, or fonts ad-hoc on `<Button>` consumers; never author raw `<button>`/`<a>` CTAs outside `components/ui/button.tsx`.
+  - **Bounded variants:** `primary` (Signal Emerald fill), `secondary` (raised surface + `--border-control`), `ghost` (transparent → `--surface-subtle` hover), `link` (inline text action).
+- **Iconography (100% Lucide + Simple Icons only for absent brand marks):**
+  - Every UI icon comes from `lucide-react` with uniform `strokeWidth={1.75}` and strict context sizes `{14, 16, 20}` (`14` inline links/chips/metadata, `16` buttons/rows/nav/controls, `20` mobile menu trigger/close). Zero custom hand-rolled UI SVGs, zero Unicode arrows/triangles (`→`, `↓`, `▸`) used as UI icons.
+  - Brand marks removed from `lucide-react` v1.x (`GithubIcon`, `LinkedInIcon`, `XIcon` in `components/icons.tsx` and stack marks in `data/tool-logos.ts`) use verbatim **Simple Icons** monochrome `24×24` filled paths at matching optical sizes (`14`/`16`/`20`).
+  - Arrow convention: `ArrowRight` in-page navigation, `ArrowUpRight` external link, `ArrowDown` same-page anchor jump.
 
 ## 8. States, Focus, Keyboard & Touch
 
@@ -111,51 +118,48 @@ CSS durations & easings (`app/globals.css` + `lib/motion.ts`):
 - **Tab stop budget (`<= 70` stops on `/` at 1440):**
   - Hero 3D deck cards carry `tabIndex={-1}` (rail + caption + pause provide full keyboard control).
   - Project cards carry `<= 3` Tab stops each (`tabIndex={-1}` on media link, semantic `<h3><Link>` keyboard target, plus Web/GitHub).
-  - Stack layers use WAI-ARIA `role="toolbar"` roving `tabIndex` (1 Tab stop per layer, arrow keys navigate within layer → `<= 10` stops total in `#stack`).
-  - Journey carries `<= 2` Tab stops (1 link to `/cv`).
-- Touch targets (`< 1024px`): `>= 44×44px` (`min-h-11`, `min-w-11` including short footer links like `CV` and `Stack`). Pointer viewports: `>= 24px`.
+  - Stack layers use WAI-ARIA `role="toolbar"` roving `tabIndex` (1 Tab stop for all 15 tools).
+  - Journey carries `<= 2` Tab stops (1 link to `/cv` + Graciela Soria link).
+- Touch targets (`< 1024px`): `>= 44×44px` (`min-h-11`, `min-w-11` including short footer links). Pointer viewports: `>= 24px`.
 - `ExpandableGrid` remains mounted via `.disclosure-body` (`inert` when closed) and moves focus to the first revealed card's `h3` on expand.
-- `GitHubActivity`: 26 weeks with `0` horizontal overflow on `< 640px` and `gap <= 24px` above the heatmap; OKLCH skeleton shimmer → `En vivo`, `Snapshot`, or `Sin datos` (no number).
+- `GitHubActivity`: 26 weeks with `0` horizontal overflow on `< 640px`; OKLCH skeleton shimmer → `En vivo`, `Snapshot`, or `Sin datos` (no number).
 
 ## 9. Writing, Imagery, Repetition Caps & Brand Assets
 
 - Río de la Plata Spanish (`vos`: *escribime*, *hablemos*, *podés*, *tenés*, *mirá*).
 - **Zero em-dashes (`—`):** never use `—` in visible copy, strings, markdown twins, or `aria-label`s; use `.`, `:`, `,`, `·`, or `–` for date/day spans.
+- **Concise hierarchy:** card descriptions stay to **1 line** (`<= 68` chars); avoid self-narrating subtitles under headings when the title + UI already explain the section; keep secondary facts (press outlets, full award category names, co-author details) in chips and case studies rather than repeating extra meta lines on cards.
 - **Repetition caps on `/` (tell once, never echo):**
   - `"¿Tenés un"` pitch: **1** (`#contacto` only).
   - `"Disponible"` availability chip: **≤ 2** (Hero + Contact).
   - `"Hablemos por LinkedIn"` primary CTA: **≤ 3** (Hero + Contact; header has compact `"LinkedIn ↗"`).
-  - `"22,9k"` BondiMDP proof figure: **≤ 3** (Hero 24px stat + BondiMDP card stat + `ImpactStrip`).
-  - `"ATiCMA"` award mention on `/`: **≤ 2** (BondiMDP card in `#trabajo` + Mardelplata.dev photo caption/copy in `#vida`).
-  - `"<6h"` Hackathon speed figure: **≤ 1** visible on initial load (`ImpactStrip` only; removed from Stack, Vida, and Hackathon poster).
-  - Any product screenshot (`macroblank-home.png`, etc.): **≤ 2** on `/` (Hero deck + Project card; Stack uses SVG marks, Life uses bespoke inline SVGs).
-- **Never publish unconfirmed facts:** items awaiting confirmation from Nicolás stay `visible: false` with `TODO(nicolas)` (0 visible tiles with open `todo`).
+  - `"22,9k"` BondiMDP proof figure: **≤ 3** (Hero 24px stat + `ImpactStrip`).
+  - `"ATiCMA"` award mention on `/`: **≤ 2** (BondiMDP chip + Mardelplata.dev tile).
+  - `"<6h"` Hackathon speed figure: **≤ 1** visible on initial load (`ImpactStrip` only).
+  - Any product screenshot: **≤ 2** on `/` (Hero deck + Project card).
+- **Never publish unconfirmed facts:** items awaiting confirmation from Nicolás stay `visible: false` with `TODO(nicolas)`.
 - **Grupo Becon placement rule:** appears only in `#trayectoria` and `/cv` (plus JSON-LD `worksFor`), never in Hero or meta descriptions.
 - **Zero raw PNGs downloaded on `/`:** Hero halos use 48×30 WebP (`public/assets/halo/*.webp`); `<video>` elements omit `poster` because `<Image>` underneath renders optimized WebP.
 
 ## 10. Reusable UI Component System (`components/ui/*`)
 
-Always import from `components/ui/*` (`Button`, `Chip`, `InteractiveChip`, `ExpandableGrid`, `ExpandableItem`, `SectionHeader`, `StatItem`, `CtaBlock`, `ProjectCard`, `LogoItem`) and motion tokens from `lib/motion.ts`. Never author ad-hoc buttons, chips, section headers, or spring stiffness values inside sections.
+Always import from `components/ui/*` (`BrandMark`, `Button`, `Chip`, `InteractiveChip`, `ExpandableGrid`, `ExpandableItem`, `SectionHeader`, `StatItem`, `CtaBlock`, `ProjectCard`, `LogoItem`) and motion tokens from `lib/motion.ts`. Never author ad-hoc buttons, brand logos, chips, section headers, or spring stiffness values inside sections.
 
 ## 11. Rejected on sight
 
-- **Duplicate closers & floating LinkedIn pills on `/`:** a `CtaBlock` right above `#contacto` and a `FloatingContactCTA` alongside the sticky header's LinkedIn CTA repeat the same pitch without adding information; removed.
-- **Gradient veils overlapping card footers:** visually dimmed `"Web"` links below WCAG AA (`4.46:1`) invisible to ancestor-based contrast audits; removed.
-- **Raw `<video poster="/assets/*.png">` & raw PNG halos:** bypassed `next/image` and downloaded ~1 MB raw PNGs on scroll; removed (`<Image>` handles preview frames).
-- **Synthetic/deterministic telemetry fallbacks (`getDeterministicCount`):** fabricated `"255 contribuciones"` with 90 empty recent days when `GITHUB_TOKEN` was missing; replaced by real build-time `data/github-snapshot.json` or honest `"Sin datos"` with no number.
-- **Cards around everything & nested cards:** 7-card Journey list (`1,498px`) and boxed Stack index created heavy boxes inside boxes; replaced by shared-axis Gantt + hairline lists on canvas paper.
-- **Border + registration marks on the same container:** doubled boundary treatment; `.registration-marks` now replaces `border`.
-- **Double section padding (`py` + `py`):** created 224–288px empty voids between sections; replaced by single-padding `pt-[var(--section-y)] pb-0`.
-- **Non-linear Gantt grids & pinned 2,100px process sections:** `grid-cols-6` misaligned bars from day ticks and `pin: true` bloated height; replaced by linear 21-day coordinate math and unpinned scroll scrub.
-- **Bricolage display font below 18px & keyboard-like bordered deck rails:** display face used as UI text and 34×24 bordered rail keys created visual noise; replaced by Inter UI text and borderless 3×24px bar rails.
-- **Generic tinted-square Lucide icon tiles in `#vida` & repeated Macroblank screenshots:** replaced by bespoke OKLCH editorial SVGs (`VinylWaveformGraphic`, `SensorMatDiagram`, Mar del Plata coastline map).
+- **Bricolage Grotesque & oversized green dot `●fn`:** rejected directly by Nicolás in favor of `dotphin.vercel.app`'s exact **Urbanist** typeface and small monochrome centered `● fn` wordmark (`Urbanist 600`).
+- **Nested boxes (cuadrados dentro de cuadrados):** bordered cards containing another bordered frame/bezel/grid (e.g. boxed footer signature, `p-2` + `rounded-[12px]` card media bezels, boxed `#contacto` preview & `<aside>` card, boxed `#proceso` wrapper around phase bars, boxed icon tiles inside `.grouped-list`). Always full-bleed inside cards or open-canvas with hairlines.
+- **Inconsistent button shapes & overrides:** mixing pill buttons in nav/projects with rectangular buttons in hero/contact, or overriding heights (`min-h-14`), radii, and fonts (`font-mono`) per callsite. Every button comes from `components/ui/button.tsx` with one radius (`--radius-sm`), Urbanist `600`, and `sm`/`md`/`lg` heights.
+- **Mixed or hand-rolled UI icons:** custom SVGs with mismatched `strokeWidth="2"`, missing `strokeWidth={1.75}` on Lucide icons, or Unicode glyphs (`→`, `▸`) used as UI icons. Use `lucide-react` (`strokeWidth={1.75}`, sizes `{14, 16, 20}`) and Simple Icons monochrome paths strictly for brands absent from Lucide.
+- **Verbose cards & redundant metadata lines:** multi-line card paragraphs and extra press/award/role meta lines duplicating what chips and case studies already show. Keep card descriptions to 1 crisp line with high visual contrast (`22px/700` title > `15px/400` desc > `12px/500` meta).
+- **Duplicate closers, floating LinkedIn pills, gradient veils over card links, raw PNG halos/posters, and synthetic GitHub fallbacks:** all permanently removed.
 
 ## 12. Known traps
 
 - **WCAG 1.4.11 control contrast:** always use `--border-control` on bordered controls and inputs (and on borderless 3×24px rail indicator bars so they pass ≥ 3:1 against canvas without outer boxes).
 - **SVG contrast on `--logo-tile-bg`:** never use `var(--ink-primary)` inside `--logo-tile-bg` tiles; use fixed charcoal `oklch(0.200 0.012 75)`.
 - **Next.js 16 `not-found.tsx` duplicate robots meta:** Next.js emits `<meta name="robots" content="noindex">` automatically for `not-found.tsx`; never also set `metadata.robots` there.
-- **Next.js 16 `next/og` fonts:** Satori supports `.ttf`/`.otf`/`.woff` (not `.woff2`); load bundled static `.ttf` files from `lib/fonts/` via `lib/og-fonts.ts` so `pnpm build` works offline and produces crisp spacing.
+- **Next.js 16 `next/og` fonts:** Satori supports `.ttf`/`.otf`/`.woff` (not `.woff2`); load bundled static `.ttf` files (`lib/fonts/Urbanist-*.ttf`) via `lib/og-fonts.ts` so `pnpm build` works offline with exact brand typography.
 - **Next.js 16 async `params` & `proxy.ts`:** dynamic pages and `opengraph-image.tsx` receive `params: Promise<{ slug: string }>`.
 - **Spacing audit scale:** avoid `p-1.5` (`6px`), `p-2.5` (`10px`), `gap-1.5` (`6px`), `gap-3.5` (`14px`) — stay strictly on multiples of `4px`.
 
@@ -172,4 +176,4 @@ Items explicitly flagged in code with `TODO(nicolas)` awaiting confirmation from
 
 ## 14. Before calling it done
 
-Run `pnpm typecheck && pnpm lint && pnpm build`, start a production server on a separate port (never killing `localhost:3456`), run `dotfn-audit` across all routes at `390x844`, `1024x768`, and `1440x900` (light & dark, normal & `prefers-reduced-motion: reduce`) verifying 0 hard faults, run the Round 2 verification probes (section heights & gaps, typography Mono/Bricolage budget, Tab stops <= 70, above-fold 390px deck & 1024/1440 caption, 0 raw PNGs, painted pixel contrast on cards 3–4, valid `sitemap-0.xml` with distinct git `lastmod`s, `robots.txt`, and dynamic `opengraph-image` rendering), and visually inspect full-page desktop & mobile screenshots in both themes.
+Run `pnpm typecheck && pnpm lint && pnpm build`, start a production server on a separate port (never killing `localhost:3456`), run `dotfn-audit` across all routes at `390x844`, `1024x768`, and `1440x900` (light & dark, normal & `prefers-reduced-motion: reduce`) verifying 0 hard faults, and visually inspect screenshots in both themes (including hero, project card, footer wordmark, and buttons at `1440x900` dark).

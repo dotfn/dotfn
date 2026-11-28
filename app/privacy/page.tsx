@@ -44,7 +44,7 @@ export default function PrivacyPage() {
           <span className="block font-[family-name:var(--font-mono)] text-xs font-semibold uppercase tracking-[0.08em] text-[var(--ink-muted)]">
             Privacidad
           </span>
-          <h1 className="mt-3 text-[clamp(2rem,4.5vw,2.75rem)] font-extrabold leading-[1.08] tracking-[-0.025em] text-[var(--ink-primary)]">
+          <h1 className="mt-3 text-[clamp(2rem,4.5vw,2.75rem)] font-bold leading-[1.08] tracking-[-0.025em] text-[var(--ink-primary)]">
             Política de privacidad
           </h1>
           <p className="mt-2 font-[family-name:var(--font-mono)] text-xs text-[var(--ink-muted)]">

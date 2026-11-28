@@ -2,7 +2,7 @@
 
 import { useCallback, useRef, useState } from 'react';
 import Link from 'next/link';
-import { ArrowRight } from 'lucide-react';
+import { ArrowRight, Box, Columns2, Cpu, Disc3, Route, Terminal } from 'lucide-react';
 import gsap from 'gsap';
 import { ScrollTrigger } from 'gsap/ScrollTrigger';
 import { useGSAP } from '@gsap/react';
@@ -56,71 +56,21 @@ function getLayerGridClass(count: number): string {
 }
 
 function ProductMark({ id, className }: { id: string; className?: string }) {
-  const sharedProps = {
-    'viewBox': '0 0 20 20',
-    'width': 20,
-    'height': 20,
-    'fill': 'none',
-    'stroke': 'currentColor',
-    'strokeWidth': 1.75,
-    'strokeLinecap': 'round' as const,
-    'strokeLinejoin': 'round' as const,
-    'aria-hidden': true,
-    'focusable': false,
-    'className': cn('h-5 w-5 shrink-0', className),
-  };
+  const iconClass = cn('shrink-0', className);
 
   switch (id) {
     case 'bondimdp':
-      return (
-        <svg {...sharedProps}>
-          <circle cx="5" cy="14" r="2.25" />
-          <circle cx="15" cy="6" r="2.25" />
-          <path d="M7.25 14H10a2.5 2.5 0 0 0 2.5-2.5V8.5A2.5 2.5 0 0 1 15 6" />
-        </svg>
-      );
+      return <Route size={16} strokeWidth={1.75} aria-hidden="true" className={iconClass} />;
     case 'dotfn-macroblank':
-      return (
-        <svg {...sharedProps}>
-          <circle cx="10" cy="10" r="6.75" />
-          <circle cx="10" cy="10" r="2.25" />
-        </svg>
-      );
+      return <Disc3 size={16} strokeWidth={1.75} aria-hidden="true" className={iconClass} />;
     case 'dotphin':
-      return (
-        <svg {...sharedProps}>
-          <rect x="3" y="4" width="14" height="12" rx="2" />
-          <path d="M9.5 4v12" />
-          <path d="M12 9l1.75 1.5L12 12" />
-        </svg>
-      );
+      return <Columns2 size={16} strokeWidth={1.75} aria-hidden="true" className={iconClass} />;
     case 'lumus-control':
-      return (
-        <svg {...sharedProps}>
-          <path d="M10 3.25 16 6.75v6.5l-6 3.5-6-3.5v-6.5l6-3.5Z" />
-          <path d="M10 10.25V16.75" />
-          <path d="M10 10.25 16 6.75" />
-          <path d="M10 10.25 4 6.75" />
-        </svg>
-      );
+      return <Box size={16} strokeWidth={1.75} aria-hidden="true" className={iconClass} />;
     case 'brewmenu':
-      return (
-        <svg {...sharedProps}>
-          <rect x="3" y="4" width="14" height="4" rx="1.25" />
-          <path d="M6 12h8" />
-          <path d="M6 15.5h5" />
-        </svg>
-      );
+      return <Terminal size={16} strokeWidth={1.75} aria-hidden="true" className={iconClass} />;
     default:
-      return (
-        <svg {...sharedProps}>
-          <path d="M4 4h4v4H4z" />
-          <path d="M12 4h4v4h-4z" />
-          <path d="M4 12h4v4H4z" />
-          <path d="M12.5 12.5 16 16" />
-          <path d="M12.5 16V12.5H16" />
-        </svg>
-      );
+      return <Cpu size={16} strokeWidth={1.75} aria-hidden="true" className={iconClass} />;
   }
 }
 
@@ -231,7 +181,6 @@ export function StackIndex() {
       <SectionHeader
         index="02 / Stack"
         title="Stack en producción"
-        description="Cada herramienta conectada a los productos donde corre hoy."
         dataAttr={{ 'data-stack-heading': '' }}
       />
 

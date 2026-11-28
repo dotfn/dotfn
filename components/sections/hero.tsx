@@ -4,7 +4,8 @@ import { useCallback, useRef, useState } from 'react';
 import Image from 'next/image';
 import gsap from 'gsap';
 import { useGSAP } from '@gsap/react';
-import { ArrowUpRight } from 'lucide-react';
+import { ArrowDown, ArrowUpRight } from 'lucide-react';
+import { XIcon } from '@/components/icons';
 import { Button } from '@/components/ui/button';
 import { Chip } from '@/components/ui/chip';
 import { StatItem } from '@/components/ui/stat-item';
@@ -76,16 +77,16 @@ export function Hero() {
             </Chip>
           </div>
 
-          <h1 className="mt-4 text-[clamp(2.5rem,5.4vw,4.75rem)] font-extrabold leading-[0.98] tracking-[-0.045em] text-[var(--ink-primary)] sm:mt-5 lg:max-w-[16ch]">
+          <h1 className="mt-4 text-[clamp(2.5rem,4.5vw,4.125rem)] font-bold leading-[1.02] tracking-[-0.035em] text-[var(--ink-primary)] sm:mt-5 lg:max-w-[15ch]">
             Full Stack Engineer con mentalidad{' '}
             <em className="italic text-[var(--accent-ink)]">Forward Deployed.</em>
           </h1>
 
-          <p className="mt-3 max-w-[46ch] text-base leading-[1.5] tracking-[-0.01em] text-[var(--ink-secondary)] sm:mt-5">
-            Diseño, programo y llevo a producción productos digitales con IA, sin handoff.
+          <p className="mt-3 max-w-[44ch] text-base leading-[1.5] text-[var(--ink-secondary)] sm:mt-5 sm:text-lg">
+            Diseño, código e IA de punta a punta, sin handoff.
           </p>
 
-          <div data-hero-stagger className="mt-4 flex flex-wrap items-center gap-x-2 gap-y-1 sm:mt-7 sm:gap-3">
+          <div data-hero-stagger className="mt-4 flex flex-wrap items-center gap-2 sm:mt-7 sm:gap-3">
             <Button
               href="https://www.linkedin.com/in/dotfn/"
               target="_blank"
@@ -93,7 +94,6 @@ export function Hero() {
               variant="primary"
               size="lg"
               magnetic
-              className="min-h-11 px-3 py-2 font-[family-name:var(--font-sans)] text-sm sm:min-h-12 sm:px-6 sm:py-3"
             >
               <span>Hablemos por LinkedIn</span>
               <ArrowUpRight
@@ -103,23 +103,31 @@ export function Hero() {
                 className="transition-transform duration-[var(--dur-micro)] ease-[var(--ease-out)] group-hover:translate-x-0.5 group-hover:-translate-y-0.5"
               />
             </Button>
-            <Button
-              href="#trabajo"
-              variant="secondary"
-              size="lg"
-              className="min-h-11 px-3 py-2 font-[family-name:var(--font-sans)] text-sm sm:min-h-12 sm:px-6 sm:py-3"
-            >
+            <Button href="#trabajo" variant="secondary" size="lg">
               <span>Ver proyectos</span>
+              <ArrowDown
+                size={16}
+                strokeWidth={1.75}
+                aria-hidden="true"
+                className="transition-transform duration-[var(--dur-micro)] ease-[var(--ease-out)] group-hover:translate-y-0.5"
+              />
             </Button>
             <Button
               href="https://x.com/dotfn_"
               target="_blank"
               rel="noopener noreferrer"
-              variant="link"
-              size="md"
-              className="font-[family-name:var(--font-sans)] text-[var(--ink-secondary)] hover:text-[var(--ink-primary)]"
+              variant="ghost"
+              size="lg"
+              aria-label="Escribir en X a @dotfn_"
             >
-              o por X @dotfn_
+              <XIcon size={14} aria-hidden="true" />
+              <span>@dotfn_</span>
+              <ArrowUpRight
+                size={16}
+                strokeWidth={1.75}
+                aria-hidden="true"
+                className="transition-transform duration-[var(--dur-micro)] ease-[var(--ease-out)] group-hover:translate-x-0.5 group-hover:-translate-y-0.5"
+              />
             </Button>
           </div>
         </div>

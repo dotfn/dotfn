@@ -101,7 +101,7 @@ export default function ProjectsIndexPage() {
               <span className="block font-[family-name:var(--font-mono)] text-xs font-semibold uppercase tracking-[0.08em] text-[var(--ink-muted)]">
                 01 / Índice de casos
               </span>
-              <h1 className="mt-2 text-[clamp(2.25rem,4.6vw,3.5rem)] font-extrabold leading-[1.04] tracking-[-0.035em] text-[var(--ink-primary)]">
+              <h1 className="mt-2 text-[clamp(2.25rem,4.6vw,3.5rem)] font-bold leading-[1.04] tracking-[-0.03em] text-[var(--ink-primary)]">
                 Proyectos publicados
               </h1>
               <p className="mt-4 max-w-[60ch] text-base leading-relaxed text-[var(--ink-secondary)]">
@@ -176,10 +176,10 @@ export default function ProjectsIndexPage() {
             </section>
           ) : null}
 
-          {/* Internal Navigation & Contact Band */}
+          {/* Internal Navigation & Contact Band (single boundary, no double border+marks) */}
           <aside
             aria-label="Navegación relacionada"
-            className="registration-marks card-material mt-14 rounded-[var(--radius-lg)] border border-[var(--border-subtle)] bg-[var(--surface-raised)] p-6 sm:p-8"
+            className="card-material mt-14 rounded-[var(--radius-lg)] border border-[var(--border-subtle)] bg-[var(--surface-raised)] p-6 sm:p-8"
           >
             <div className="flex flex-col gap-6 lg:flex-row lg:items-center lg:justify-between">
               <div className="min-w-0">

@@ -142,13 +142,13 @@ export function ContactSection() {
       className="mx-auto max-w-[1160px] scroll-mt-20 px-4 pt-[var(--section-y)] pb-[var(--section-y)] sm:px-6 lg:px-12"
     >
       <div data-contact-band>
-        {/* Architectural registration marks replace the outer border (single boundary method) */}
+        {/* Single outer card with hairline column divider (zero nested boxes inside) */}
         <SpotlightCard
           as="div"
-          className="registration-marks relative overflow-hidden rounded-[var(--radius-lg)] bg-[var(--surface-subtle)] p-4 sm:p-10 lg:p-12"
+          className="relative overflow-hidden rounded-[var(--radius-lg)] border border-[var(--border-subtle)] bg-[var(--surface-raised)] p-6 sm:p-10"
         >
-          <div className="grid grid-cols-1 gap-6 sm:gap-8 lg:grid-cols-12 lg:items-stretch lg:gap-10">
-            {/* Left 7 columns: pitch, 1-tap intent chips, message preview, primary channels */}
+          <div className="grid grid-cols-1 gap-8 lg:grid-cols-12 lg:items-stretch lg:gap-10">
+            {/* Left 7 columns: pitch, 1-tap intent chips, message quote, primary channels */}
             <div className="flex flex-col justify-between lg:col-span-7">
               <div>
                 <Chip variant="accent" shape="pill" className="w-fit">
@@ -159,13 +159,13 @@ export function ContactSection() {
                   <span>Disponible · Respuesta &lt;24 h</span>
                 </Chip>
 
-                <h2 className="mt-5 max-w-[16ch] text-[clamp(2rem,3.4vw,3rem)] font-bold leading-[1.04] tracking-[-0.03em] text-[var(--ink-primary)]">
+                <h2 className="mt-5 max-w-[16ch] text-[clamp(2rem,3.6vw,3rem)] font-bold leading-[1.06] tracking-[-0.03em] text-[var(--ink-primary)]">
                   ¿Tenés un proyecto en mente?{' '}
                   <span className="italic text-[var(--accent-ink)]">Hablemos.</span>
                 </h2>
 
-                <p className="mt-3 text-sm leading-relaxed text-[var(--ink-secondary)]">
-                  Elegí el motivo y escribime en 1 toque. Diseño, código e IA de punta a punta, sin handoff.
+                <p className="mt-3 text-base leading-[1.5] text-[var(--ink-secondary)]">
+                  Elegí un motivo y escribime en un toque.
                 </p>
 
                 {/* 1-tap intent chips (WAI-ARIA radiogroup roving tabindex) */}
@@ -222,8 +222,8 @@ export function ContactSection() {
                   })}
                 </div>
 
-                {/* Live message preview */}
-                <div className="mt-4 rounded-[var(--radius-md)] border border-[var(--border-subtle)] bg-[var(--surface-raised)] px-4 py-3">
+                {/* Live message preview (clean left-accented quote, zero nested box) */}
+                <div className="mt-5 border-l-2 border-[var(--accent-fill)] py-1 pl-4">
                   <AnimatePresence mode="wait" initial={false}>
                     <m.p
                       key={selectedIntent.id}
@@ -231,7 +231,7 @@ export function ContactSection() {
                       animate={{ opacity: 1, y: 0 }}
                       exit={{ opacity: 0, y: -4 }}
                       transition={{ duration: MOTION_DUR.micro, ease: MOTION_EASE.out }}
-                      className="text-sm leading-relaxed text-[var(--ink-secondary)]"
+                      className="text-[15px] leading-[1.5] text-[var(--ink-secondary)]"
                     >
                       “{selectedIntent.message}”
                     </m.p>
@@ -240,7 +240,7 @@ export function ContactSection() {
               </div>
 
               <div className="mt-6">
-                {/* Primary channels: LinkedIn & X side by side */}
+                {/* Primary channels: unified size="lg" buttons */}
                 <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
                   <Button
                     href={LINKEDIN_URL}
@@ -249,10 +249,10 @@ export function ContactSection() {
                     variant="primary"
                     size="lg"
                     onClick={handleLinkedInClick}
-                    className="min-h-14 w-full justify-between px-5"
+                    className="w-full justify-between"
                   >
-                    <span className="inline-flex items-center gap-3">
-                      <LinkedInIcon size={20} strokeWidth={1.75} aria-hidden="true" />
+                    <span className="inline-flex items-center gap-2">
+                      <LinkedInIcon size={16} aria-hidden="true" />
                       <span>Hablemos por LinkedIn</span>
                     </span>
                     <ArrowUpRight
@@ -270,10 +270,10 @@ export function ContactSection() {
                     variant="secondary"
                     size="lg"
                     onClick={handleXClick}
-                    className="min-h-14 w-full justify-between px-5"
+                    className="w-full justify-between"
                   >
-                    <span className="inline-flex items-center gap-3">
-                      <XIcon size={20} aria-hidden="true" />
+                    <span className="inline-flex items-center gap-2">
+                      <XIcon size={16} aria-hidden="true" />
                       <span>Mandame un DM en X</span>
                     </span>
                     <ArrowUpRight
@@ -308,30 +308,28 @@ export function ContactSection() {
               </div>
             </div>
 
-            {/* Right 5 columns: uncropped portrait + direct channels */}
+            {/* Right 5 columns: hairline-separated column (no nested card) */}
             <aside
               id="contactFooter"
               aria-label="Datos directos de contacto"
-              className="flex flex-col justify-between gap-5 rounded-[var(--radius-md)] border border-[var(--border-subtle)] bg-[var(--surface-raised)] p-5 lg:col-span-5"
+              className="flex flex-col justify-between gap-5 border-t border-[var(--hairline)] pt-6 lg:col-span-5 lg:border-t-0 lg:border-l lg:pt-0 lg:pl-10"
             >
               <div>
-                <div className="overflow-hidden rounded-[var(--radius-sm)] bg-[var(--surface-subtle)]">
-                  <Image
-                    src="/contact-profile.jpg"
-                    alt="Retrato de Nicolás Jiménez"
-                    width={480}
-                    height={360}
-                    sizes="(max-width: 1024px) 100vw, 380px"
-                    className="aspect-[16/10] w-full object-cover object-top sm:aspect-[4/3]"
-                  />
-                </div>
+                <Image
+                  src="/contact-profile.jpg"
+                  alt="Retrato de Nicolás Jiménez"
+                  width={480}
+                  height={360}
+                  sizes="(max-width: 1024px) 100vw, 380px"
+                  className="aspect-[16/10] w-full rounded-[var(--radius-md)] object-cover object-top sm:aspect-[4/3]"
+                />
 
                 <div className="mt-4">
-                  <p className="text-sm font-semibold text-[var(--ink-primary)]">
+                  <p className="text-base font-bold text-[var(--ink-primary)]">
                     Nicolás Jiménez
                   </p>
                   <p className="mt-1 text-sm text-[var(--ink-secondary)]">
-                    Full Stack Engineer · Mentalidad Forward Deployed
+                    Full Stack Engineer · Forward Deployed
                   </p>
                   {/* TODO(nicolas): confirmar ciudad pública */}
                   <p className="mt-2 inline-flex items-center gap-2 text-xs font-medium text-[var(--ink-muted)]">
@@ -367,7 +365,7 @@ export function ContactSection() {
                     size="sm"
                     className="text-[var(--ink-secondary)] hover:text-[var(--ink-primary)]"
                   >
-                    <GithubIcon size={14} strokeWidth={1.75} aria-hidden="true" />
+                    <GithubIcon size={14} aria-hidden="true" />
                     <span>GitHub</span>
                   </Button>
                 </div>

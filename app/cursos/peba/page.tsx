@@ -1,8 +1,10 @@
 import type { Metadata } from 'next';
 import Link from 'next/link';
-import { ArrowRight, Video } from 'lucide-react';
+import { ArrowRight, ArrowUpRight, Video } from 'lucide-react';
 import { pageMetadata } from '@/lib/site';
 import { PebaStatus } from '@/components/peba-status';
+import { BrandMark } from '@/components/ui/brand-mark';
+import { Button } from '@/components/ui/button';
 
 export const metadata: Metadata = pageMetadata({
   title: 'IA para Emprendedores · PEBa · dotfn',
@@ -19,27 +21,20 @@ export default function PebaCoursePage() {
       <Link
         href="/"
         aria-label="dotfn.dev"
-        className="mb-6 inline-flex min-h-11 items-center gap-2 font-[family-name:var(--font-display)] text-lg font-extrabold tracking-[-0.02em] text-[var(--ink-primary)] no-underline transition-opacity duration-[var(--dur-micro)] hover:opacity-80"
+        className="mb-6 inline-flex min-h-11 items-center rounded-[var(--radius-sm)] px-2 text-[var(--ink-primary)] no-underline transition-opacity duration-[var(--dur-micro)] hover:opacity-80"
       >
-        <span className="inline-block h-3 w-3 rounded-full bg-[var(--accent-fill)]" aria-hidden="true" />
-        <span>fn</span>
+        <BrandMark size="md" />
       </Link>
 
       <main className="relative w-full max-w-[460px] overflow-hidden rounded-[var(--radius-lg)] border border-[var(--border-subtle)] bg-[var(--surface-raised)] p-6 sm:p-8">
-        <div
-          aria-hidden="true"
-          className="absolute inset-x-0 top-0 grid h-1 grid-cols-3"
-        >
+        <div aria-hidden="true" className="absolute inset-x-0 top-0 grid h-1 grid-cols-3">
           <span className="bg-[oklch(0.67_0.13_180)]" />
           <span className="bg-[oklch(0.84_0.16_88)]" />
           <span className="bg-[oklch(0.64_0.21_352)]" />
         </div>
 
         <div className="mb-5 flex items-center gap-3 border-b border-[var(--hairline)] pb-5 pt-2">
-          <div
-            aria-hidden="true"
-            className="flex h-11 w-11 shrink-0 flex-col items-center justify-center gap-1 rounded-[var(--radius-sm)] border border-[var(--border-subtle)] bg-[var(--surface-subtle)]"
-          >
+          <div aria-hidden="true" className="flex h-10 w-10 shrink-0 flex-col items-center justify-center gap-1">
             <span className="h-1 w-6 rounded-full bg-[oklch(0.67_0.13_180)]" />
             <span className="h-1 w-6 rounded-full bg-[oklch(0.84_0.16_88)]" />
             <span className="h-1 w-6 rounded-full bg-[oklch(0.64_0.21_352)]" />
@@ -59,16 +54,16 @@ export default function PebaCoursePage() {
           <span>Curso virtual · PEBa</span>
         </div>
 
-        <h1 className="mt-3 text-3xl font-extrabold leading-[1.08] tracking-[-0.025em] text-[var(--ink-primary)]">
+        <h1 className="mt-3 text-3xl font-bold leading-[1.08] tracking-[-0.025em] text-[var(--ink-primary)]">
           IA para Emprendedores
         </h1>
-        <p className="mt-3 text-sm leading-relaxed text-[var(--ink-secondary)]">
-          Ocho clases para perder el miedo a la IA y ponerla a laburar en tu emprendimiento.
-          Herramientas gratuitas, casos reales y práctica todas las semanas.
+        <p className="mt-3 text-[15px] leading-[1.5] text-[var(--ink-secondary)]">
+          Ocho clases prácticas con herramientas gratuitas y casos reales para tu emprendimiento.
         </p>
 
-        <dl className="mt-5 grid grid-cols-1 gap-3 sm:grid-cols-2">
-          <div className="rounded-[var(--radius-sm)] border border-[var(--border-subtle)] bg-[var(--surface-subtle)] px-4 py-3">
+        {/* Hairline-divided metadata grid (zero nested boxes inside the card) */}
+        <dl className="mt-5 grid grid-cols-1 gap-x-4 gap-y-4 border-y border-[var(--hairline)] py-4 sm:grid-cols-2">
+          <div>
             <dt className="font-[family-name:var(--font-mono)] text-xs uppercase tracking-[0.06em] text-[var(--ink-muted)]">
               Día y horario
             </dt>
@@ -76,13 +71,13 @@ export default function PebaCoursePage() {
               Martes 18:30–20:30 hs
             </dd>
           </div>
-          <div className="rounded-[var(--radius-sm)] border border-[var(--border-subtle)] bg-[var(--surface-subtle)] px-4 py-3">
+          <div>
             <dt className="font-[family-name:var(--font-mono)] text-xs uppercase tracking-[0.06em] text-[var(--ink-muted)]">
               Duración
             </dt>
             <dd className="mt-1 text-sm font-semibold text-[var(--ink-primary)]">8 clases</dd>
           </div>
-          <div className="rounded-[var(--radius-sm)] border border-[var(--border-subtle)] bg-[var(--surface-subtle)] px-4 py-3">
+          <div>
             <dt className="font-[family-name:var(--font-mono)] text-xs uppercase tracking-[0.06em] text-[var(--ink-muted)]">
               Inicio
             </dt>
@@ -90,7 +85,7 @@ export default function PebaCoursePage() {
               01/09/2026
             </dd>
           </div>
-          <div className="rounded-[var(--radius-sm)] border border-[var(--border-subtle)] bg-[var(--surface-subtle)] px-4 py-3">
+          <div>
             <dt className="font-[family-name:var(--font-mono)] text-xs uppercase tracking-[0.06em] text-[var(--ink-muted)]">
               Finalización
             </dt>
@@ -105,35 +100,41 @@ export default function PebaCoursePage() {
         </div>
 
         <div className="mt-5 grid grid-cols-2 gap-3">
-          <a
+          <Button
             href="https://meet.google.com/tpq-wpih-ptr"
             target="_blank"
             rel="noopener noreferrer"
-            className="inline-flex min-h-12 items-center justify-center gap-2 rounded-[var(--radius-md)] bg-[var(--accent-fill)] px-4 py-3 font-[family-name:var(--font-sans)] text-sm font-semibold text-[var(--accent-on-fill)] no-underline transition-[background-color,transform] duration-[var(--dur-micro)] hover:bg-[var(--accent-fill-hov)] active:scale-[0.98]"
+            variant="primary"
+            size="lg"
+            className="w-full"
           >
             <span>1ra hora</span>
-            <ArrowRight size={16} strokeWidth={1.75} aria-hidden="true" />
-          </a>
-          <a
+            <ArrowUpRight size={16} strokeWidth={1.75} aria-hidden="true" />
+          </Button>
+          <Button
             href="https://meet.google.com/gmh-enom-fes"
             target="_blank"
             rel="noopener noreferrer"
-            className="inline-flex min-h-12 items-center justify-center gap-2 rounded-[var(--radius-md)] bg-[var(--accent-fill)] px-4 py-3 font-[family-name:var(--font-sans)] text-sm font-semibold text-[var(--accent-on-fill)] no-underline transition-[background-color,transform] duration-[var(--dur-micro)] hover:bg-[var(--accent-fill-hov)] active:scale-[0.98]"
+            variant="primary"
+            size="lg"
+            className="w-full"
           >
             <span>2da hora</span>
-            <ArrowRight size={16} strokeWidth={1.75} aria-hidden="true" />
-          </a>
+            <ArrowUpRight size={16} strokeWidth={1.75} aria-hidden="true" />
+          </Button>
         </div>
 
-        <a
+        <Button
           href="https://chat.whatsapp.com/KvNbNNaMWJj6xX0AypuhQY?s=cl&p=i&mlu=4"
           target="_blank"
           rel="noopener noreferrer"
-          className="mt-3 inline-flex min-h-12 w-full items-center justify-center gap-2 rounded-[var(--radius-md)] border border-[var(--border-control)] bg-[var(--surface-subtle)] px-4 py-3 font-[family-name:var(--font-sans)] text-sm font-semibold text-[var(--ink-primary)] no-underline transition-[border-color,color,transform] duration-[var(--dur-micro)] hover:border-[var(--accent-ink)] hover:text-[var(--accent-ink)] active:scale-[0.98]"
+          variant="secondary"
+          size="lg"
+          className="mt-3 w-full"
         >
           <span>Grupo de WhatsApp</span>
           <ArrowRight size={16} strokeWidth={1.75} aria-hidden="true" />
-        </a>
+        </Button>
 
         <p className="mt-4 text-center text-xs text-[var(--ink-muted)]">
           Los links de Meet se activan 10 minutos antes de cada clase.
@@ -143,7 +144,7 @@ export default function PebaCoursePage() {
           <span>Docente: Nicolás Jiménez</span>
           <Link
             href="/"
-            className="text-[var(--accent-ink)] no-underline hover:underline underline-offset-4"
+            className="inline-flex min-h-11 items-center text-[var(--accent-ink)] no-underline hover:underline underline-offset-4 lg:min-h-7"
           >
             dotfn.dev
           </Link>

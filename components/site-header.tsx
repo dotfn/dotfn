@@ -11,6 +11,7 @@ import { MOTION_SPRING } from '@/lib/motion';
 import { FOOTER_PAGE_LINKS, HOME_ANCHORS } from '@/lib/routes';
 import { playTick } from '@/lib/sound';
 import { Button } from '@/components/ui/button';
+import { BrandMark } from '@/components/ui/brand-mark';
 import { ThemeToggle } from './theme-toggle';
 
 const LINKEDIN_URL = 'https://www.linkedin.com/in/dotfn/';
@@ -105,15 +106,11 @@ export function SiteHeader() {
           onClick={() => playTick()}
           aria-label="dotfn.dev · inicio"
           className={cn(
-            'inline-flex min-h-11 items-center gap-2 rounded-[var(--radius-sm)] px-2 font-[family-name:var(--font-display)] text-lg font-extrabold tracking-[-0.03em] text-[var(--ink-primary)] no-underline transition-colors duration-[var(--dur-micro)] ease-[var(--ease-out)] hover:text-[var(--accent-ink)] lg:min-h-9',
+            'inline-flex min-h-11 min-w-11 items-center justify-center rounded-[var(--radius-sm)] px-2 text-[var(--ink-primary)] no-underline transition-colors duration-[var(--dur-micro)] ease-[var(--ease-out)] hover:text-[var(--accent-ink)] lg:min-h-9 lg:min-w-0',
             FOCUS_LINK_CLASS,
           )}
         >
-          <span
-            className="inline-block h-2.5 w-2.5 rounded-full bg-[var(--accent-fill)]"
-            aria-hidden="true"
-          />
-          <span>fn</span>
+          <BrandMark size="md" />
         </Link>
 
         {/* Desktop navigation: scroll-spy anchors on /, route links on SEO subpages */}
@@ -188,7 +185,6 @@ export function SiteHeader() {
             rel="noopener noreferrer"
             variant="primary"
             size="sm"
-            shape="pill"
             className="hidden sm:inline-flex"
           >
             <span>LinkedIn</span>
@@ -219,13 +215,10 @@ export function SiteHeader() {
                 aria-describedby={undefined}
                 className="dialog-sheet fixed inset-x-4 top-4 z-50 max-h-[calc(100dvh-32px)] overflow-y-auto rounded-[var(--radius-lg)] border border-[var(--border-subtle)] bg-[var(--surface-canvas)] p-4 shadow-[var(--shadow-float)]"
               >
-                <div className="mb-4 flex items-center justify-between">
-                  <Dialog.Title className="flex items-center gap-2 font-[family-name:var(--font-display)] text-lg font-extrabold tracking-[-0.02em] text-[var(--ink-primary)]">
-                    <span
-                      className="inline-block h-2.5 w-2.5 rounded-full bg-[var(--accent-fill)]"
-                      aria-hidden="true"
-                    />
-                    dotfn.dev
+                <div className="mb-4 flex items-center justify-between border-b border-[var(--hairline)] pb-4">
+                  <Dialog.Title className="flex items-center text-[var(--ink-primary)]">
+                    <BrandMark size="md" />
+                    <span className="sr-only">dotfn.dev</span>
                   </Dialog.Title>
                   <Dialog.Close asChild>
                     <Button variant="secondary" size="sm" iconOnly aria-label="Cerrar menú">
@@ -235,11 +228,11 @@ export function SiteHeader() {
                 </div>
 
                 {isHome ? (
-                  <div className="mb-4">
-                    <span className="mb-2 block px-1 font-[family-name:var(--font-mono)] text-xs font-semibold uppercase tracking-[0.08em] text-[var(--ink-muted)]">
+                  <div className="mb-4 border-b border-[var(--hairline)] pb-4">
+                    <span className="mb-2 block font-[family-name:var(--font-mono)] text-xs font-medium uppercase tracking-[0.08em] text-[var(--ink-muted)]">
                       En esta página
                     </span>
-                    <nav aria-label="Secciones de la página" className="grid grid-cols-2 gap-2">
+                    <nav aria-label="Secciones de la página" className="grid grid-cols-2 gap-1">
                       {HOME_ANCHORS.map((anchor) => {
                         const active = activeSection === anchor.id;
                         return (
@@ -253,11 +246,11 @@ export function SiteHeader() {
                             }}
                             aria-current={active ? 'location' : undefined}
                             className={cn(
-                              'flex min-h-11 items-center justify-between rounded-[var(--radius-sm)] border px-3 py-2 text-sm font-semibold no-underline transition-colors duration-[var(--dur-micro)] ease-[var(--ease-out)]',
+                              'flex min-h-11 items-center rounded-[var(--radius-sm)] px-3 py-2 text-sm font-semibold no-underline transition-colors duration-[var(--dur-micro)] ease-[var(--ease-out)]',
                               FOCUS_LINK_CLASS,
                               active
-                                ? 'border-[var(--accent-fill)] bg-[var(--accent-soft)] text-[var(--accent-ink)]'
-                                : 'border-[var(--border-subtle)] bg-[var(--surface-raised)] text-[var(--ink-primary)] hover:border-[var(--border-strong)]',
+                                ? 'bg-[var(--accent-soft)] text-[var(--accent-ink)]'
+                                : 'text-[var(--ink-primary)] hover:bg-[var(--surface-subtle)]',
                             )}
                           >
                             <span>{anchor.label}</span>
@@ -268,39 +261,38 @@ export function SiteHeader() {
                   </div>
                 ) : null}
 
-                <span className="mb-2 block px-1 font-[family-name:var(--font-mono)] text-xs font-semibold uppercase tracking-[0.08em] text-[var(--ink-muted)]">
+                <span className="mb-2 block font-[family-name:var(--font-mono)] text-xs font-medium uppercase tracking-[0.08em] text-[var(--ink-muted)]">
                   Páginas
                 </span>
-                <nav aria-label="Navegación móvil" className="grouped-list">
+                <nav aria-label="Navegación móvil" className="divide-y divide-[var(--hairline)]">
                   {FOOTER_PAGE_LINKS.map((item) => {
                     const active = isSubpageActive(item.href);
                     return (
-                      <div key={item.href} className="grouped-row">
-                        <Link
-                          href={item.href}
-                          onClick={() => setOpen(false)}
-                          aria-current={active ? 'page' : undefined}
+                      <Link
+                        key={item.href}
+                        href={item.href}
+                        onClick={() => setOpen(false)}
+                        aria-current={active ? 'page' : undefined}
+                        className={cn(
+                          'flex min-h-12 items-center justify-between gap-4 py-3 no-underline transition-colors duration-[var(--dur-micro)] ease-[var(--ease-out)] hover:text-[var(--accent-ink)]',
+                          FOCUS_LINK_CLASS,
+                        )}
+                      >
+                        <span
                           className={cn(
-                            'flex min-h-12 items-center justify-between gap-4 px-4 py-3 no-underline transition-colors duration-[var(--dur-micro)] ease-[var(--ease-out)] hover:bg-[var(--surface-subtle)]',
-                            FOCUS_LINK_CLASS,
+                            'font-[family-name:var(--font-sans)] text-base font-semibold',
+                            active ? 'text-[var(--accent-ink)]' : 'text-[var(--ink-primary)]',
                           )}
                         >
-                          <span
-                            className={cn(
-                              'font-[family-name:var(--font-sans)] text-base font-semibold',
-                              active ? 'text-[var(--accent-ink)]' : 'text-[var(--ink-primary)]',
-                            )}
-                          >
-                            {item.label}
-                          </span>
-                          <ArrowUpRight
-                            size={16}
-                            strokeWidth={1.75}
-                            className="shrink-0 text-[var(--ink-muted)]"
-                            aria-hidden="true"
-                          />
-                        </Link>
-                      </div>
+                          {item.label}
+                        </span>
+                        <ArrowUpRight
+                          size={16}
+                          strokeWidth={1.75}
+                          className="shrink-0 text-[var(--ink-muted)]"
+                          aria-hidden="true"
+                        />
+                      </Link>
                     );
                   })}
                 </nav>

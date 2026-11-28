@@ -24,7 +24,7 @@ export default async function HomeOpenGraphImage() {
           backgroundColor: '#14120f',
           color: '#f3f1ec',
           padding: '52px 64px',
-          fontFamily: 'Inter',
+          fontFamily: 'Urbanist',
           position: 'relative',
         }}
       >
@@ -55,23 +55,23 @@ export default async function HomeOpenGraphImage() {
             style={{
               display: 'flex',
               alignItems: 'center',
-              gap: '12px',
+              gap: '10px',
             }}
           >
             <div
               style={{
-                width: '22px',
-                height: '22px',
+                width: '16px',
+                height: '16px',
                 borderRadius: '999px',
-                backgroundColor: '#36c984',
+                backgroundColor: '#f3f1ec',
               }}
             />
             <span
               style={{
-                fontFamily: 'Bricolage Grotesque',
-                fontSize: '36px',
-                fontWeight: 800,
-                letterSpacing: '-0.04em',
+                fontFamily: 'Urbanist',
+                fontSize: '32px',
+                fontWeight: 600,
+                letterSpacing: '-0.01em',
                 color: '#f3f1ec',
               }}
             >
@@ -128,11 +128,11 @@ export default async function HomeOpenGraphImage() {
 
           <div
             style={{
-              fontFamily: 'Bricolage Grotesque',
+              fontFamily: 'Urbanist',
               fontSize: '74px',
-              fontWeight: 800,
+              fontWeight: 700,
               lineHeight: 1.02,
-              letterSpacing: '-0.04em',
+              letterSpacing: '-0.035em',
               color: '#f3f1ec',
             }}
           >
@@ -153,16 +153,16 @@ export default async function HomeOpenGraphImage() {
                 alignItems: 'baseline',
                 gap: '10px',
                 padding: '10px 20px',
-                borderRadius: '12px',
+                borderRadius: '10px',
                 backgroundColor: '#1e1b17',
                 border: '1px solid #35312c',
               }}
             >
               <span
                 style={{
-                  fontFamily: 'Bricolage Grotesque',
+                  fontFamily: 'Urbanist',
                   fontSize: '30px',
-                  fontWeight: 800,
+                  fontWeight: 700,
                   color: '#5ae0a0',
                 }}
               >

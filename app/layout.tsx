@@ -1,28 +1,20 @@
 import type { Metadata, Viewport } from 'next';
 import { Analytics } from '@vercel/analytics/next';
 import { SpeedInsights } from '@vercel/speed-insights/next';
-import { Bricolage_Grotesque, Inter, JetBrains_Mono } from 'next/font/google';
+import { Geist_Mono, Urbanist } from 'next/font/google';
 import { Providers } from '@/components/providers';
 import { SITE_URL } from '@/lib/site';
 import './globals.css';
 
-const display = Bricolage_Grotesque({
+const urbanist = Urbanist({
   subsets: ['latin'],
-  weight: ['600', '700', '800'],
-  variable: '--font-display',
+  variable: '--font-urbanist',
   display: 'swap',
 });
 
-const sans = Inter({
+const geistMono = Geist_Mono({
   subsets: ['latin'],
-  variable: '--font-sans',
-  display: 'swap',
-});
-
-const mono = JetBrains_Mono({
-  subsets: ['latin'],
-  weight: ['400', '500', '600', '700'],
-  variable: '--font-mono',
+  variable: '--font-geist-mono',
   display: 'swap',
 });
 
@@ -59,12 +51,12 @@ export default function RootLayout({ children }: Readonly<{ children: React.Reac
     <html
       lang="es"
       suppressHydrationWarning
-      className={`${display.variable} ${sans.variable} ${mono.variable}`}
+      className={`${urbanist.variable} ${geistMono.variable}`}
     >
       <body className="min-h-dvh antialiased">
         <a
           href="#main"
-          className="sr-only focus:not-sr-only focus:fixed focus:top-4 focus:left-4 focus:z-[100] focus:inline-flex focus:min-h-11 focus:items-center focus:rounded-[var(--radius-md)] focus:bg-[var(--accent-fill)] focus:px-4 focus:py-2 focus:font-[family-name:var(--font-sans)] focus:text-sm focus:font-semibold focus:text-[var(--accent-on-fill)] focus:shadow-[var(--shadow-float)] focus:outline-2 focus:outline-offset-3 focus:outline-[var(--focus-ring)]"
+          className="sr-only focus:not-sr-only focus:fixed focus:top-4 focus:left-4 focus:z-[100] focus:inline-flex focus:min-h-11 focus:items-center focus:rounded-[var(--radius-sm)] focus:bg-[var(--accent-fill)] focus:px-4 focus:py-2 focus:font-[family-name:var(--font-sans)] focus:text-sm focus:font-semibold focus:text-[var(--accent-on-fill)] focus:shadow-[var(--shadow-float)] focus:outline-2 focus:outline-offset-3 focus:outline-[var(--focus-ring)]"
         >
           Saltar al contenido
         </a>

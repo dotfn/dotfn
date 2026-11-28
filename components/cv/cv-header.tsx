@@ -5,7 +5,7 @@ import { GithubIcon, LinkedInIcon, XIcon } from '@/components/icons';
 export function CVHeader() {
   return (
     <header className="border-b border-[var(--hairline)] pb-6">
-      <h1 className="text-[clamp(1.85rem,3.5vw,2.5rem)] font-extrabold leading-[1.08] tracking-[-0.025em] text-[var(--ink-primary)]">
+      <h1 className="text-[clamp(1.85rem,3.5vw,2.5rem)] font-bold leading-[1.08] tracking-[-0.025em] text-[var(--ink-primary)]">
         {cvData.name}
       </h1>
       <p className="mt-2 text-base font-medium text-[var(--ink-secondary)]">{cvData.title}</p>
