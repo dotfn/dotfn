@@ -353,13 +353,15 @@ button:focus-visible,
   }
 }
 
-/* ── Section Rhythm & Workshop Material Utilities ── */
+/* ── Section Rhythm & Workshop Material Utilities (single-padding rhythm: pt only, pb: 0) ── */
 .section-space {
-  padding-block: var(--section-y);
+  padding-top: var(--section-y);
+  padding-bottom: 0;
 }
 
 .section-space-tight {
-  padding-block: var(--section-y-tight);
+  padding-top: var(--section-y-tight);
+  padding-bottom: 0;
 }
 
 .card-material {

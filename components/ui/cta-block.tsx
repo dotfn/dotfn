@@ -27,7 +27,7 @@ export function CtaBlock({
     <div {...dataAttr} className={className}>
       <SpotlightCard
         as="div"
-        className="registration-marks relative overflow-hidden rounded-[var(--radius-lg)] border border-[var(--border-subtle)] bg-[var(--surface-raised)] p-6 sm:p-8 lg:p-10"
+        className="registration-marks relative overflow-hidden rounded-[var(--radius-lg)] bg-[var(--surface-raised)] p-6 sm:p-8 lg:p-10"
       >
         <div
           aria-hidden="true"

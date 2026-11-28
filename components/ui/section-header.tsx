@@ -33,7 +33,7 @@ export function SectionHeader({
     >
       <div className="min-w-0">
         {index ? (
-          <span className="block font-[family-name:var(--font-mono)] text-xs font-semibold uppercase tracking-[0.08em] text-[var(--ink-muted)]">
+          <span className="block font-[family-name:var(--font-mono)] text-xs font-medium uppercase tracking-[0.08em] text-[var(--ink-muted)]">
             {index}
           </span>
         ) : null}

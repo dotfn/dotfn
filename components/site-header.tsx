@@ -220,7 +220,7 @@ export function SiteHeader() {
                 className="dialog-sheet fixed inset-x-4 top-4 z-50 max-h-[calc(100dvh-32px)] overflow-y-auto rounded-[var(--radius-lg)] border border-[var(--border-subtle)] bg-[var(--surface-canvas)] p-4 shadow-[var(--shadow-float)]"
               >
                 <div className="mb-4 flex items-center justify-between">
-                  <Dialog.Title className="flex items-center gap-2 font-[family-name:var(--font-display)] text-base font-extrabold tracking-[-0.02em] text-[var(--ink-primary)]">
+                  <Dialog.Title className="flex items-center gap-2 font-[family-name:var(--font-display)] text-lg font-extrabold tracking-[-0.02em] text-[var(--ink-primary)]">
                     <span
                       className="inline-block h-2.5 w-2.5 rounded-full bg-[var(--accent-fill)]"
                       aria-hidden="true"
@@ -287,7 +287,7 @@ export function SiteHeader() {
                         >
                           <span
                             className={cn(
-                              'font-[family-name:var(--font-display)] text-base font-bold',
+                              'font-[family-name:var(--font-sans)] text-base font-semibold',
                               active ? 'text-[var(--accent-ink)]' : 'text-[var(--ink-primary)]',
                             )}
                           >

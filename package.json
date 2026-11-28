@@ -11,8 +11,10 @@
     "lint": "eslint .",
     "typecheck": "tsc --noEmit",
     "sync:markdown": "node scripts/sync-markdown.mjs",
+    "sync:github": "node scripts/github-snapshot.mjs",
+    "sync:lastmod": "node scripts/generate-lastmod.mjs",
     "predev": "pnpm sync:markdown",
-    "prebuild": "pnpm sync:markdown"
+    "prebuild": "pnpm sync:markdown && pnpm sync:github && pnpm sync:lastmod"
   },
   "dependencies": {
     "@gsap/react": "^2.1.2",

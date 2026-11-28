@@ -13,7 +13,7 @@ const CHANNELS = [
 ] as const;
 
 const FOOTER_LINK_CLASS =
-  'inline-flex min-h-11 items-center gap-1 rounded-[var(--radius-xs)] text-sm text-[var(--ink-secondary)] no-underline transition-colors duration-[var(--dur-micro)] ease-[var(--ease-out)] hover:text-[var(--accent-ink)] focus-visible:outline-2 focus-visible:outline-offset-3 focus-visible:outline-[var(--focus-ring)] lg:min-h-8';
+  'inline-flex min-h-11 min-w-11 items-center gap-1 rounded-[var(--radius-xs)] text-sm text-[var(--ink-secondary)] no-underline transition-colors duration-[var(--dur-micro)] ease-[var(--ease-out)] hover:text-[var(--accent-ink)] focus-visible:outline-2 focus-visible:outline-offset-3 focus-visible:outline-[var(--focus-ring)] lg:min-h-8 lg:min-w-0';
 
 export function SiteFooter() {
   return (
@@ -24,13 +24,13 @@ export function SiteFooter() {
       <div className="mx-auto max-w-[1160px] px-4 py-[var(--section-y-tight)] sm:px-6 lg:px-12">
         <FooterSignature />
 
-        {/* 3-column index: Secciones, Páginas SEO, Canales */}
-        <div className="mt-10 grid grid-cols-1 gap-8 sm:grid-cols-3">
+        {/* 3-column index: Secciones, Páginas SEO, Canales (2-col on mobile to save height) */}
+        <div className="mt-6 grid grid-cols-2 gap-6 sm:mt-10 sm:grid-cols-3 sm:gap-8">
           <div>
-            <h2 className="font-[family-name:var(--font-mono)] text-xs font-semibold uppercase tracking-[0.08em] text-[var(--ink-muted)]">
+            <h2 className="font-[family-name:var(--font-sans)] text-xs font-medium uppercase tracking-[0.08em] text-[var(--ink-muted)]">
               Secciones
             </h2>
-            <nav aria-label="Secciones de inicio" className="mt-3 flex flex-col items-start gap-1">
+            <nav aria-label="Secciones de inicio" className="mt-2 flex flex-col items-start gap-1 sm:mt-3">
               {HOME_ANCHORS.map((anchor) => (
                 <Link key={anchor.id} href={anchor.href} className={FOOTER_LINK_CLASS}>
                   {anchor.label}
@@ -40,10 +40,10 @@ export function SiteFooter() {
           </div>
 
           <div>
-            <h2 className="font-[family-name:var(--font-mono)] text-xs font-semibold uppercase tracking-[0.08em] text-[var(--ink-muted)]">
+            <h2 className="font-[family-name:var(--font-sans)] text-xs font-medium uppercase tracking-[0.08em] text-[var(--ink-muted)]">
               Páginas
             </h2>
-            <nav aria-label="Páginas del sitio" className="mt-3 flex flex-col items-start gap-1">
+            <nav aria-label="Páginas del sitio" className="mt-2 flex flex-col items-start gap-1 sm:mt-3">
               {FOOTER_PAGE_LINKS.map((link) => (
                 <Link key={link.href} href={link.href} className={FOOTER_LINK_CLASS}>
                   {link.label}
@@ -52,11 +52,11 @@ export function SiteFooter() {
             </nav>
           </div>
 
-          <div>
-            <h2 className="font-[family-name:var(--font-mono)] text-xs font-semibold uppercase tracking-[0.08em] text-[var(--ink-muted)]">
+          <div className="col-span-2 sm:col-span-1">
+            <h2 className="font-[family-name:var(--font-sans)] text-xs font-medium uppercase tracking-[0.08em] text-[var(--ink-muted)]">
               Canales
             </h2>
-            <nav aria-label="Canales de contacto" className="mt-3 flex flex-col items-start gap-1">
+            <nav aria-label="Canales de contacto" className="mt-2 flex flex-col items-start gap-1 sm:mt-3">
               {CHANNELS.map((channel) => (
                 <a
                   key={channel.label}
@@ -76,7 +76,7 @@ export function SiteFooter() {
         </div>
 
         {/* Bottom signature bar: location + local time, sound preference, copyright + llms.txt */}
-        <div className="mt-10 flex flex-col items-start justify-between gap-4 border-t border-[var(--hairline)] pt-6 font-[family-name:var(--font-mono)] text-xs text-[var(--ink-muted)] sm:flex-row sm:items-center">
+        <div className="mt-6 flex flex-col items-start justify-between gap-4 border-t border-[var(--hairline)] pt-5 text-xs font-medium text-[var(--ink-muted)] sm:mt-10 sm:flex-row sm:items-center sm:pt-6">
           {/* TODO(nicolas): confirmar ciudad pública (Mar del Plata vs Buenos Aires) */}
           <span className="inline-flex flex-wrap items-center gap-2">
             <span
@@ -97,7 +97,7 @@ export function SiteFooter() {
               Nicolás Jiménez © {new Date().getFullYear()} ·{'\u00A0'}
               <a
                 href="/llms.txt"
-                className="inline-flex min-h-11 items-center rounded-[var(--radius-xs)] text-[var(--ink-secondary)] no-underline transition-colors duration-[var(--dur-micro)] ease-[var(--ease-out)] hover:text-[var(--accent-ink)] focus-visible:outline-2 focus-visible:outline-offset-3 focus-visible:outline-[var(--focus-ring)] lg:min-h-8"
+                className="inline-flex min-h-11 min-w-11 items-center rounded-[var(--radius-xs)] font-[family-name:var(--font-sans)] text-[var(--ink-secondary)] no-underline transition-colors duration-[var(--dur-micro)] ease-[var(--ease-out)] hover:text-[var(--accent-ink)] focus-visible:outline-2 focus-visible:outline-offset-3 focus-visible:outline-[var(--focus-ring)] lg:min-h-8 lg:min-w-0"
               >
                 llms.txt
               </a>
