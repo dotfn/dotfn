@@ -109,15 +109,19 @@ Loaded via `next/font/google` in `app/layout.tsx`:
 - **Dimming inactive tabs/steps with `opacity`:** breaks WCAG AA contrast checks. Always dim inactive items via `--ink-muted` (which is calibrated to `>= 5.2:1`), never via `opacity`.
 - **Next.js 16 `proxy.ts`:** replaces `middleware.ts`. Markdown twins are bundled via `pnpm sync:markdown` into `lib/markdown-docs.ts` (gitignored, regenerated in `predev`/`prebuild`).
 
-## 13. Still open
+## 13. Confirmed product decisions
 
-Decisions flagged in the visual brief for Nicolás to confirm (current defaults implemented):
-1. **Default theme on first visit:** currently follows `prefers-color-scheme` via `next-themes` (`defaultTheme="system"`).
-2. **Primary accent:** Signal Emerald with Warm Amber strictly for editorial badges.
-3. **Body typeface:** `Inter` Variable (`cv01, cv05, cv11`).
+All five open decisions from the visual brief were confirmed by Nicolás:
+1. **Default theme on first visit:** follows `prefers-color-scheme` via `next-themes` (`defaultTheme="system"`, light Warm Stone Paper fallback) with manual toggle.
+2. **Primary accent:** Signal Emerald with Warm Amber strictly for editorial badges (`Caso de Éxito`, `Hackathon`).
+3. **Body typeface:** `Inter` Variable (`cv01, cv05, cv11`) + `tabular-nums`, paired with `Bricolage Grotesque` display and `JetBrains Mono`.
 4. **Opt-in micro-audio:** omitted in v1.
-5. **Commercial vs. product-engineer Hero CTA copy:** currently preserves `copy-v1` verbatim (`Agendar llamada estratégica`, `Disponible para nuevos proyectos`, `<24h`); ready to switch to the Grupo Becon / Forward Deployed variant (`Escribime`, `<6h · Hackathon Cursor MdP`) if Nicolás confirms.
+5. **Hero & Contact positioning:** Hero leads with the Forward Deployed Engineer @ Grupo Becon profile while keeping the freelance availability CTA (`Respuesta en menos de 24hs`, `Disponible para nuevos proyectos`), and Contact retains the hiring/project CTA.
 
-## 14. Before calling it done
+## 14. Still open
+
+None — all visual brief decisions are settled and reflected in code.
+
+## 15. Before calling it done
 
 Run `pnpm typecheck && pnpm lint && pnpm build`, then run `dotfn-audit` against the production build (`pnpm start`) using `dotfn-audit.json` across `/`, `/about`, `/cv`, `/links` at `390x844` and `1440x900` (both light and dark themes), and visually inspect every generated screenshot. Also verify `/cv` print preview (`⌘P` → A4) and `Accept: text/markdown` responses.
