@@ -95,7 +95,7 @@ export function Projects() {
     <section
       ref={scopeRef}
       id="trabajo"
-      className="mx-auto max-w-[1160px] scroll-mt-20 px-4 pt-[var(--section-y-tight)] pb-[var(--section-y)] sm:px-6 lg:px-12"
+      className="mx-auto max-w-[1160px] scroll-mt-20 px-4 pt-[var(--section-y)] pb-0 sm:px-6 lg:px-12"
     >
       <SectionHeader
         index="01 / Trabajo"
@@ -106,7 +106,12 @@ export function Projects() {
             <span className="tabular-nums font-[family-name:var(--font-mono)] text-xs text-[var(--ink-muted)]">
               {showAll ? `0${mainCount}` : `0${featured.length}`} / 0{mainCount} productos
             </span>
-            <Button href="/proyectos" variant="link" size="sm">
+            <Button
+              href="/proyectos"
+              variant="link"
+              size="sm"
+              className="font-[family-name:var(--font-sans)] text-sm"
+            >
               <span>Ver índice completo</span>
               <ArrowRight
                 size={14}
@@ -121,7 +126,7 @@ export function Projects() {
               size="sm"
               target="_blank"
               rel="noopener noreferrer"
-              className="font-[family-name:var(--font-mono)] text-[var(--ink-secondary)] hover:text-[var(--ink-primary)]"
+              className="font-[family-name:var(--font-sans)] text-sm text-[var(--ink-secondary)] hover:text-[var(--ink-primary)]"
             >
               <GithubIcon size={14} aria-hidden="true" />
               <span>github.com/dotfn</span>
@@ -136,28 +141,17 @@ export function Projects() {
         }
       />
 
-      {/* Primary 2x2 Featured Showcase Grid + dissolving bottom veil when collapsed */}
-      <div className="relative">
-        <div data-projects-grid className="grid grid-cols-1 gap-6 md:grid-cols-2">
-          {featured.map((project) => (
-            <ProjectCard
-              key={project.id}
-              project={project}
-              showStats={false}
-              freshnessDemo={project.id === 'bondimdp' ? freshnessDemo : undefined}
-              onFreshnessChange={project.id === 'bondimdp' ? setFreshnessDemo : undefined}
-            />
-          ))}
-        </div>
-
-        {/* Soft gradient veil that smoothly dissolves as the extra projects expand */}
-        <div
-          aria-hidden="true"
-          className={cn(
-            'pointer-events-none absolute inset-x-0 -bottom-2 h-16 bg-gradient-to-t from-[var(--surface-canvas)] via-[color-mix(in_oklch,var(--surface-canvas)_65%,transparent)] to-transparent transition-opacity duration-[var(--dur-layout)] ease-[var(--ease-out)]',
-            showAll ? 'opacity-0' : 'opacity-100',
-          )}
-        />
+      {/* Primary 2x2 Featured Showcase Grid */}
+      <div data-projects-grid className="grid grid-cols-1 gap-6 md:grid-cols-2">
+        {featured.map((project) => (
+          <ProjectCard
+            key={project.id}
+            project={project}
+            showStats={false}
+            freshnessDemo={project.id === 'bondimdp' ? freshnessDemo : undefined}
+            onFreshnessChange={project.id === 'bondimdp' ? setFreshnessDemo : undefined}
+          />
+        ))}
       </div>
 
       {/* Smooth height-animated Expandable Secondary Projects + Archive */}
@@ -184,10 +178,10 @@ export function Projects() {
                   >
                     <div className="min-w-0 flex-1">
                       <div className="flex flex-wrap items-center gap-2">
-                        <h3 className="text-base font-bold text-[var(--ink-primary)]">
+                        <h3 className="font-[family-name:var(--font-sans)] text-base font-semibold text-[var(--ink-primary)]">
                           {project.name}
                         </h3>
-                        <span className="tabular-nums font-[family-name:var(--font-mono)] text-xs text-[var(--ink-muted)]">
+                        <span className="tabular-nums font-[family-name:var(--font-sans)] text-[13px] font-medium text-[var(--ink-muted)]">
                           · {project.category} · {project.year}
                         </span>
                       </div>
@@ -224,7 +218,7 @@ export function Projects() {
           aria-expanded={showAll}
           aria-controls="more-projects"
           onClick={handleToggle}
-          className="relative z-10 px-5"
+          className="relative z-10 px-5 font-[family-name:var(--font-sans)]"
         >
           <span className="relative inline-flex items-center justify-center">
             <AnimatePresence mode="wait" initial={false}>

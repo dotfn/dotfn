@@ -179,7 +179,7 @@
     "name": "Hackathon Cursor MdP",
     "category": "Agroindustria · IA",
     "year": "2026",
-    "highlight": "<6h · Equipo de 4",
+    "highlight": "Equipo de 4 · Demo en vivo",
     "description": "De problema real de agroindustria a solución funcional en menos de 6 horas.",
     "tech": ["Cursor", "Agentes IA"],
     "stack": ["Next.js", "React", "Node.js", "Supabase", "Python", "Claude", "Cursor", "Gemini"],

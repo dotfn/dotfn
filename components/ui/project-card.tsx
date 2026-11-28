@@ -1,6 +1,13 @@
 'use client';
 
-import { useEffect, useRef, useState, useSyncExternalStore, type Ref } from 'react';
+import {
+  useEffect,
+  useRef,
+  useState,
+  useSyncExternalStore,
+  type KeyboardEvent,
+  type Ref,
+} from 'react';
 import Image from 'next/image';
 import Link from 'next/link';
 import { AlertTriangle, ArrowRight, ArrowUpRight, Radio } from 'lucide-react';
@@ -122,7 +129,6 @@ function ProjectVideoPreview({
         <video
           ref={videoRef}
           src={videoSrc}
-          poster={poster}
           muted
           loop
           playsInline
@@ -161,10 +167,27 @@ export function ProjectCard({
   headingRef,
   showStats = true,
 }: ProjectCardProps) {
+  const liveBtnRef = useRef<HTMLButtonElement>(null);
+  const staleBtnRef = useRef<HTMLButtonElement>(null);
   const isBondi = project.id === 'bondimdp';
   const isHackathon = project.id === 'hackathon-cursor-mdp';
   const usesWarmBadge = isBondi || isHackathon;
   const caseHref = `/proyectos/${project.id}`;
+
+  const handleFreshnessKeyDown = (event: KeyboardEvent<HTMLButtonElement>) => {
+    if (!onFreshnessChange || !freshnessDemo) return;
+    if (
+      event.key === 'ArrowRight' ||
+      event.key === 'ArrowLeft' ||
+      event.key === 'ArrowDown' ||
+      event.key === 'ArrowUp'
+    ) {
+      event.preventDefault();
+      const next = freshnessDemo === 'live' ? 'stale' : 'live';
+      onFreshnessChange(next);
+      (next === 'live' ? liveBtnRef : staleBtnRef).current?.focus();
+    }
+  };
 
   return (
     <div
@@ -178,8 +201,9 @@ export function ProjectCard({
           <div className="relative overflow-hidden rounded-[12px] bg-[var(--surface-canvas)]">
             <Link
               href={caseHref}
+              tabIndex={-1}
               aria-label={`Ver caso de estudio de ${project.name}`}
-              className="group/media relative block aspect-[16/10] w-full overflow-hidden rounded-[12px] bg-[var(--surface-canvas)] focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-[var(--focus-ring)]"
+              className="group/media relative block aspect-[16/10] w-full overflow-hidden rounded-[12px] bg-[var(--surface-canvas)]"
             >
               {project.video && project.image ? (
                 <ProjectVideoPreview
@@ -196,16 +220,16 @@ export function ProjectCard({
                   className="object-cover transition-transform duration-[var(--dur-editorial)] ease-[var(--ease-editorial)] group-hover/media:scale-[1.02]"
                 />
               ) : (
-                <div className="flex h-full w-full flex-col justify-between bg-[var(--warm-soft)] p-5">
-                  <span className="font-[family-name:var(--font-mono)] text-xs font-semibold uppercase tracking-[0.08em] text-[var(--warm-ink)]">
-                    Agroindustria · Equipo de 4
+                <div className="surface-grid-subtle flex h-full w-full flex-col justify-between bg-[var(--warm-soft)] p-5">
+                  <span className="font-[family-name:var(--font-sans)] text-[13px] font-medium text-[var(--warm-ink)]">
+                    Mar del Plata · Agroindustria · Equipo de 4
                   </span>
                   <div>
-                    <span className="tabular-nums block font-[family-name:var(--font-mono)] text-4xl font-bold leading-none tracking-[-0.03em] text-[var(--warm-ink)] sm:text-5xl">
-                      &lt;6h
+                    <span className="block font-[family-name:var(--font-display)] text-3xl font-bold leading-[1.08] tracking-[-0.03em] text-[var(--warm-ink)] sm:text-4xl">
+                      De problema real a demo funcional
                     </span>
-                    <span className="mt-2 block text-xs font-medium text-[var(--warm-ink)]">
-                      De problema real a solución funcional con agentes IA
+                    <span className="mt-2 block font-[family-name:var(--font-sans)] text-[13px] font-medium text-[var(--warm-ink)]">
+                      Flujo agéntico Human in the Loop con Cursor
                     </span>
                   </div>
                 </div>
@@ -214,7 +238,7 @@ export function ProjectCard({
               {/* Fine-pointer hover pill */}
               <span
                 aria-hidden="true"
-                className="pointer-events-none absolute right-3 top-3 z-10 hidden items-center gap-1 rounded-[var(--radius-pill)] bg-[var(--accent-fill)] px-3 py-1 font-[family-name:var(--font-sans)] text-[13px] font-semibold leading-snug text-[var(--accent-on-fill)] opacity-0 translate-y-1 transition-[opacity,transform] duration-[var(--dur-micro)] ease-[var(--ease-out)] [@media(hover:hover)_and_(pointer:fine)]:inline-flex group-hover/media:translate-y-0 group-hover/media:opacity-100 group-focus-visible/media:translate-y-0 group-focus-visible/media:opacity-100"
+                className="pointer-events-none absolute right-3 top-3 z-10 hidden items-center gap-1 rounded-[var(--radius-pill)] bg-[var(--accent-fill)] px-3 py-1 font-[family-name:var(--font-sans)] text-[13px] font-medium leading-snug text-[var(--accent-on-fill)] opacity-0 translate-y-1 transition-[opacity,transform] duration-[var(--dur-micro)] ease-[var(--ease-out)] [@media(hover:hover)_and_(pointer:fine)]:inline-flex group-hover/media:translate-y-0 group-hover/media:opacity-100"
               >
                 <span>Ver caso</span>
                 <ArrowUpRight size={14} strokeWidth={1.75} aria-hidden="true" />
@@ -223,68 +247,53 @@ export function ProjectCard({
 
             {isBondi && freshnessDemo && onFreshnessChange ? (
               <div
+                role="radiogroup"
+                aria-label="Simular estado de frescura de BondiMDP"
                 onClick={(event) => event.stopPropagation()}
-                className="absolute bottom-3 left-3 z-20 flex max-w-[calc(100%-24px)] flex-wrap items-center gap-2 rounded-[var(--radius-sm)] border border-[var(--border-subtle)] bg-[var(--surface-glass)] p-1 backdrop-blur-sm"
+                className="absolute bottom-3 left-3 z-20 inline-flex max-w-[calc(100%-24px)] flex-wrap items-center gap-1 rounded-[var(--radius-sm)] border border-[var(--border-control)] bg-[var(--surface-raised)] p-1 shadow-[var(--shadow-float)]"
               >
-                <span
+                <button
+                  ref={liveBtnRef}
+                  type="button"
+                  role="radio"
+                  aria-checked={freshnessDemo === 'live'}
+                  tabIndex={freshnessDemo === 'live' ? 0 : -1}
+                  onKeyDown={handleFreshnessKeyDown}
+                  onClick={(event) => {
+                    event.stopPropagation();
+                    onFreshnessChange('live');
+                  }}
                   className={cn(
-                    'tabular-nums inline-flex items-center gap-1 rounded-[var(--radius-xs)] border px-2 py-1 font-[family-name:var(--font-mono)] text-xs font-semibold leading-none',
+                    'tabular-nums inline-flex min-h-11 cursor-pointer items-center justify-center gap-1 rounded-[var(--radius-xs)] border px-2 py-1 font-[family-name:var(--font-sans)] text-[13px] font-medium leading-none transition-[background-color,color,border-color,transform] duration-[var(--dur-micro)] ease-[var(--ease-out)] active:scale-[0.98] sm:px-3 lg:min-h-8',
                     freshnessDemo === 'live'
-                      ? 'border-[var(--accent-border)] bg-[var(--accent-soft)] text-[var(--accent-ink)]'
-                      : 'border-[var(--warm-border)] bg-[var(--warm-soft)] text-[var(--warm-ink)]',
+                      ? 'border-transparent bg-[var(--accent-fill)] text-[var(--accent-on-fill)]'
+                      : 'border-transparent bg-transparent text-[var(--ink-secondary)] hover:bg-[var(--surface-subtle)] hover:text-[var(--ink-primary)]',
                   )}
                 >
-                  {freshnessDemo === 'live' ? (
-                    <>
-                      <Radio size={14} strokeWidth={1.75} aria-hidden="true" />
-                      <span>En vivo · 4 min</span>
-                    </>
-                  ) : (
-                    <>
-                      <AlertTriangle size={14} strokeWidth={1.75} aria-hidden="true" />
-                      <span>Sin actualizar</span>
-                    </>
+                  <Radio size={14} strokeWidth={1.75} aria-hidden="true" />
+                  <span>En vivo · 4 min</span>
+                </button>
+                <button
+                  ref={staleBtnRef}
+                  type="button"
+                  role="radio"
+                  aria-checked={freshnessDemo === 'stale'}
+                  tabIndex={freshnessDemo === 'stale' ? 0 : -1}
+                  onKeyDown={handleFreshnessKeyDown}
+                  onClick={(event) => {
+                    event.stopPropagation();
+                    onFreshnessChange('stale');
+                  }}
+                  className={cn(
+                    'tabular-nums inline-flex min-h-11 cursor-pointer items-center justify-center gap-1 rounded-[var(--radius-xs)] border px-2 py-1 font-[family-name:var(--font-sans)] text-[13px] font-medium leading-none transition-[background-color,color,border-color,transform] duration-[var(--dur-micro)] ease-[var(--ease-out)] active:scale-[0.98] sm:px-3 lg:min-h-8',
+                    freshnessDemo === 'stale'
+                      ? 'border-[var(--warm-border)] bg-[var(--warm-soft)] text-[var(--warm-ink)]'
+                      : 'border-transparent bg-transparent text-[var(--ink-secondary)] hover:bg-[var(--surface-subtle)] hover:text-[var(--ink-primary)]',
                   )}
-                </span>
-
-                <div
-                  className="inline-flex items-center gap-1"
-                  role="group"
-                  aria-label="Simular estado de frescura de BondiMDP"
                 >
-                  <button
-                    type="button"
-                    aria-pressed={freshnessDemo === 'live'}
-                    onClick={(event) => {
-                      event.stopPropagation();
-                      onFreshnessChange('live');
-                    }}
-                    className={cn(
-                      'inline-flex min-h-11 cursor-pointer items-center justify-center rounded-[var(--radius-xs)] border px-3 py-1 font-[family-name:var(--font-mono)] text-xs font-semibold leading-none transition-[background-color,color,border-color,transform] duration-[var(--dur-micro)] ease-[var(--ease-out)] active:scale-[0.98] lg:min-h-8',
-                      freshnessDemo === 'live'
-                        ? 'border-transparent bg-[var(--accent-fill)] text-[var(--accent-on-fill)]'
-                        : 'border-[var(--border-control)] bg-[var(--surface-raised)] text-[var(--ink-primary)] hover:border-[var(--accent-ink)] hover:text-[var(--accent-ink)]',
-                    )}
-                  >
-                    En vivo
-                  </button>
-                  <button
-                    type="button"
-                    aria-pressed={freshnessDemo === 'stale'}
-                    onClick={(event) => {
-                      event.stopPropagation();
-                      onFreshnessChange('stale');
-                    }}
-                    className={cn(
-                      'inline-flex min-h-11 cursor-pointer items-center justify-center rounded-[var(--radius-xs)] border px-3 py-1 font-[family-name:var(--font-mono)] text-xs font-semibold leading-none transition-[background-color,color,border-color,transform] duration-[var(--dur-micro)] ease-[var(--ease-out)] active:scale-[0.98] lg:min-h-8',
-                      freshnessDemo === 'stale'
-                        ? 'border-transparent bg-[var(--accent-fill)] text-[var(--accent-on-fill)]'
-                        : 'border-[var(--border-control)] bg-[var(--surface-raised)] text-[var(--ink-primary)] hover:border-[var(--accent-ink)] hover:text-[var(--accent-ink)]',
-                    )}
-                  >
-                    Aviso
-                  </button>
-                </div>
+                  <AlertTriangle size={14} strokeWidth={1.75} aria-hidden="true" />
+                  <span>Aviso · 18 min</span>
+                </button>
               </div>
             ) : null}
           </div>
@@ -312,18 +321,18 @@ export function ProjectCard({
                 >
                   <Link
                     href={caseHref}
-                    className="transition-colors duration-[var(--dur-micro)] ease-[var(--ease-out)] hover:text-[var(--accent-ink)]"
+                    className="inline-flex min-h-11 items-center transition-colors duration-[var(--dur-micro)] ease-[var(--ease-out)] hover:text-[var(--accent-ink)] lg:min-h-0"
                   >
                     {project.name}
                   </Link>
                 </h3>
               </div>
-              <span className="tabular-nums mt-1 block font-[family-name:var(--font-mono)] text-xs text-[var(--ink-muted)]">
+              <span className="tabular-nums mt-1 block font-[family-name:var(--font-sans)] text-[13px] font-medium text-[var(--ink-muted)]">
                 {project.category} · {project.year}
               </span>
             </div>
 
-            <Chip variant={usesWarmBadge ? 'warm' : 'accent'} shape="pill" className="shrink-0 font-semibold">
+            <Chip variant={usesWarmBadge ? 'warm' : 'accent'} shape="pill" className="shrink-0">
               {project.highlight}
             </Chip>
           </div>
@@ -363,6 +372,7 @@ export function ProjectCard({
                   target="_blank"
                   rel="noopener noreferrer"
                   aria-label={`Abrir web de ${project.name}`}
+                  className="font-[family-name:var(--font-sans)]"
                 >
                   <span>Web</span>
                   <ArrowUpRight
@@ -382,7 +392,7 @@ export function ProjectCard({
                   target="_blank"
                   rel="noopener noreferrer"
                   aria-label={`Ver código de ${project.name} en GitHub`}
-                  className="text-[var(--ink-secondary)] hover:text-[var(--ink-primary)]"
+                  className="font-[family-name:var(--font-sans)] text-[var(--ink-secondary)] hover:text-[var(--ink-primary)]"
                 >
                   <GithubIcon size={14} aria-hidden="true" />
                   <span>GitHub</span>
@@ -401,6 +411,7 @@ export function ProjectCard({
                   variant="link"
                   size="md"
                   aria-label={`Leer caso de estudio de ${project.name}`}
+                  className="font-[family-name:var(--font-sans)]"
                 >
                   <span>Ver caso</span>
                   <ArrowRight
