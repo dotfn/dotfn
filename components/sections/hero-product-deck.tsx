@@ -7,6 +7,7 @@ import {
   useState,
   useSyncExternalStore,
   type Dispatch,
+  type FocusEvent,
   type PointerEvent,
   type SetStateAction,
 } from 'react';
@@ -21,8 +22,9 @@ import {
   useTransform,
   useVelocity,
 } from 'motion/react';
-import { ArrowDownRight } from 'lucide-react';
+import { ArrowDown, Pause, Play } from 'lucide-react';
 import { cn } from '@/lib/cn';
+import { MOTION_DUR, MOTION_EASE, MOTION_SPRING } from '@/lib/motion';
 import { playClick, playTick } from '@/lib/sound';
 
 export interface DeckProduct {
@@ -31,6 +33,7 @@ export interface DeckProduct {
   subtitle: string;
   metric: string;
   image: string;
+  haloImage: string;
   alt: string;
   needsExpand?: boolean;
 }
@@ -40,8 +43,9 @@ export const DECK_PRODUCTS: DeckProduct[] = [
     id: 'bondimdp',
     name: 'BondiMDP',
     subtitle: 'PWA · Transporte en vivo',
-    metric: '21k+ usuarios',
+    metric: 'PWA · Mar del Plata',
     image: '/assets/bondi-mdp-home.png',
+    haloImage: '/assets/halo/bondimdp.webp',
     alt: 'Interfaz real de BondiMDP con mapa y tiempos de arribo en vivo',
   },
   {
@@ -50,6 +54,7 @@ export const DECK_PRODUCTS: DeckProduct[] = [
     subtitle: 'Archivo Editorial 3D',
     metric: '79 releases',
     image: '/assets/macroblank-home.png',
+    haloImage: '/assets/halo/dotfn-macroblank.webp',
     alt: 'Archivo editorial 3D de dotfn-macroblank con pila de portadas',
   },
   {
@@ -58,6 +63,7 @@ export const DECK_PRODUCTS: DeckProduct[] = [
     subtitle: 'macOS Nativa · SwiftUI',
     metric: 'Liquid Glass',
     image: '/assets/dotphin-app.png',
+    haloImage: '/assets/halo/dotphin.webp',
     alt: 'Gestor de archivos nativo dotphin para macOS con paneles divididos',
   },
   {
@@ -66,6 +72,7 @@ export const DECK_PRODUCTS: DeckProduct[] = [
     subtitle: 'Desktop App · Three.js',
     metric: 'Control local LAN',
     image: '/assets/lumus-control-demo.png',
+    haloImage: '/assets/halo/lumus-control.webp',
     alt: 'Interfaz de escritorio de lumus-control para lámparas WiZ',
   },
   {
@@ -74,13 +81,13 @@ export const DECK_PRODUCTS: DeckProduct[] = [
     subtitle: 'Menu Bar · Swift',
     metric: 'macOS nativo',
     image: '/assets/brewmenu.png',
+    haloImage: '/assets/halo/brewmenu.webp',
     alt: 'Aplicación brewmenu de monitoreo Homebrew en la barra de menú de macOS',
     needsExpand: true,
   },
 ];
 
 const AUTOPLAY_INTERVAL_MS = 5200;
-const MANUAL_PAUSE_MS = 10000;
 const SWIPE_THRESHOLD_PX = 36;
 
 function subscribeReducedMotion(cb: () => void) {
@@ -103,20 +110,6 @@ function getCompact() {
   return window.matchMedia('(max-width: 1023px)').matches;
 }
 
-const DECK_SPRING = {
-  type: 'spring' as const,
-  stiffness: 200,
-  damping: 26,
-  mass: 0.95,
-};
-
-const CARD_LIFT_SPRING = {
-  type: 'spring' as const,
-  stiffness: 320,
-  damping: 28,
-  mass: 0.72,
-};
-
 export function navigateToProject(product: DeckProduct) {
   playClick();
   if (product.needsExpand) {
@@ -127,6 +120,7 @@ export function navigateToProject(product: DeckProduct) {
   const scrollTarget = () => {
     const el =
       document.getElementById(`project-${product.id}`) ??
+      document.getElementById('trabajo') ??
       document.getElementById('proyectos');
     if (el) {
       el.scrollIntoView({ behavior: 'smooth', block: 'center' });
@@ -142,22 +136,27 @@ export function navigateToProject(product: DeckProduct) {
 export interface HeroProductDeckProps {
   activeIndex: number;
   hoveredIndex: number | null;
+  isPaused: boolean;
+  focusWithin: boolean;
   onActiveIndexChange: Dispatch<SetStateAction<number>>;
   onHoveredIndexChange: Dispatch<SetStateAction<number | null>>;
+  onFocusWithinChange: Dispatch<SetStateAction<boolean>>;
 }
 
 export function HeroProductDeck({
   activeIndex,
   hoveredIndex,
+  isPaused,
+  focusWithin,
   onActiveIndexChange,
   onHoveredIndexChange,
+  onFocusWithinChange,
 }: HeroProductDeckProps) {
   const stageRef = useRef<HTMLDivElement>(null);
   const reducedMotion = useSyncExternalStore(subscribeReducedMotion, getReducedMotion, () => true);
   const compact = useSyncExternalStore(subscribeCompact, getCompact, () => false);
 
   const [inView, setInView] = useState(true);
-  const lastManualAt = useRef(0);
   const dragStartRef = useRef<{ x: number; y: number; pointerId: number } | null>(null);
   const justSwipedRef = useRef(false);
 
@@ -167,19 +166,19 @@ export function HeroProductDeck({
   const sheenX = useMotionValue(32);
   const sheenY = useMotionValue(22);
 
-  const smoothPointerX = useSpring(pointerX, { stiffness: 130, damping: 24, mass: 0.75 });
-  const smoothPointerY = useSpring(pointerY, { stiffness: 130, damping: 24, mass: 0.75 });
-  const smoothSheenX = useSpring(sheenX, { stiffness: 170, damping: 28 });
-  const smoothSheenY = useSpring(sheenY, { stiffness: 170, damping: 28 });
+  const smoothPointerX = useSpring(pointerX, MOTION_SPRING.drift);
+  const smoothPointerY = useSpring(pointerY, MOTION_SPRING.drift);
+  const smoothSheenX = useSpring(sheenX, MOTION_SPRING.drift);
+  const smoothSheenY = useSpring(sheenY, MOTION_SPRING.drift);
 
-  // Scroll choreography: un-tilts the isometric camera toward flat as it hands off into #proyectos
+  // Scroll choreography: un-tilts the isometric camera toward flat as it hands off into #trabajo
   const { scrollYProgress } = useScroll({
     target: stageRef,
     offset: ['start start', 'end start'],
   });
   const scrollVelocity = useVelocity(scrollYProgress);
-  const smoothScroll = useSpring(scrollYProgress, { stiffness: 150, damping: 28, mass: 0.65 });
-  const smoothVelocity = useSpring(scrollVelocity, { stiffness: 120, damping: 24 });
+  const smoothScroll = useSpring(scrollYProgress, MOTION_SPRING.drift);
+  const smoothVelocity = useSpring(scrollVelocity, MOTION_SPRING.drift);
 
   // Architectural gallery angle inspired by Hero3DStack (macroblank) + dotphin [perspective:1800px]
   const baseRotX = compact ? -5 : -10;
@@ -214,14 +213,29 @@ export function HeroProductDeck({
     return () => observer.disconnect();
   }, []);
 
+  const autoplayStopped =
+    reducedMotion || !inView || hoveredIndex !== null || isPaused || focusWithin;
+
   useEffect(() => {
-    if (reducedMotion || !inView || hoveredIndex !== null) return;
-    const id = window.setInterval(() => {
-      if (performance.now() - lastManualAt.current < MANUAL_PAUSE_MS) return;
+    if (autoplayStopped) return;
+    const id = window.setTimeout(() => {
       onActiveIndexChange((prev) => (prev + 1) % DECK_PRODUCTS.length);
     }, AUTOPLAY_INTERVAL_MS);
-    return () => window.clearInterval(id);
-  }, [reducedMotion, inView, hoveredIndex, onActiveIndexChange]);
+    return () => window.clearTimeout(id);
+  }, [autoplayStopped, activeIndex, onActiveIndexChange]);
+
+  const handleFocusCapture = useCallback(() => {
+    onFocusWithinChange(true);
+  }, [onFocusWithinChange]);
+
+  const handleBlurCapture = useCallback(
+    (event: FocusEvent<HTMLDivElement>) => {
+      if (!event.currentTarget.contains(event.relatedTarget as Node | null)) {
+        onFocusWithinChange(false);
+      }
+    },
+    [onFocusWithinChange],
+  );
 
   const handlePointerMove = useCallback(
     (event: PointerEvent<HTMLDivElement>) => {
@@ -266,7 +280,6 @@ export function HeroProductDeck({
 
       if (Math.abs(dx) >= SWIPE_THRESHOLD_PX && Math.abs(dx) > Math.abs(dy)) {
         justSwipedRef.current = true;
-        lastManualAt.current = performance.now();
         playClick();
         const delta = dx < 0 ? 1 : -1;
         onActiveIndexChange((prev) => (prev + delta + DECK_PRODUCTS.length) % DECK_PRODUCTS.length);
@@ -285,7 +298,6 @@ export function HeroProductDeck({
 
   const selectIndex = useCallback(
     (idx: number) => {
-      lastManualAt.current = performance.now();
       playClick();
       onActiveIndexChange(idx);
     },
@@ -295,16 +307,20 @@ export function HeroProductDeck({
   const displayIndex = hoveredIndex ?? activeIndex;
   const displayProduct = DECK_PRODUCTS[displayIndex];
 
-  // Diagonal Z-receding fan: calibrated so all 5 real product slabs fit 100% unclipped
-  // inside the right column at 1024px, 1280px, 1440px, and 390px mobile with generous margin.
-  const xBase = compact ? -12 : -56;
+  // Diagonal Z-receding fan calibrated to stay strictly inside the 1160px container at 1440px
+  const xBase = compact ? -12 : -72;
   const yBase = compact ? 22 : 42;
-  const xStep = compact ? 12 : 28;
+  const xStep = compact ? 12 : 24;
   const yStep = compact ? -13 : -24;
   const zStep = compact ? -46 : -88;
 
   return (
-    <div ref={stageRef} className="relative flex w-full flex-col select-none">
+    <div
+      ref={stageRef}
+      onFocusCapture={handleFocusCapture}
+      onBlurCapture={handleBlurCapture}
+      className="relative flex w-full flex-col select-none"
+    >
       {/* Unboxed open-canvas 3D perspective stage with horizontal pointer drag/swipe */}
       <div
         onPointerMove={handlePointerMove}
@@ -313,10 +329,21 @@ export function HeroProductDeck({
         onPointerUp={handlePointerUp}
         onPointerCancel={handlePointerCancel}
         onDragStart={(event) => event.preventDefault()}
-        className="relative h-[264px] w-full cursor-grab touch-pan-y overflow-visible active:cursor-grabbing sm:h-[328px] lg:h-[404px]"
+        className="relative h-[264px] w-full cursor-grab touch-pan-y overflow-visible active:cursor-grabbing sm:h-[328px] lg:h-[404px] lg:pr-4"
         style={{ perspective: '1850px' }}
       >
-        {/* Subtle chromatic bounce-light halo sourced from the active product screen (Hero3DStack-inspired) */}
+        {/* Subtle workshop architectural grid backdrop faded softly at stage edges */}
+        <div
+          aria-hidden="true"
+          className="surface-grid-subtle pointer-events-none absolute inset-0 overflow-hidden rounded-[var(--radius-lg)]"
+          style={{
+            maskImage: 'radial-gradient(ellipse 72% 72% at 50% 50%, black 35%, transparent 100%)',
+            WebkitMaskImage:
+              'radial-gradient(ellipse 72% 72% at 50% 50%, black 35%, transparent 100%)',
+          }}
+        />
+
+        {/* Subtle chromatic bounce-light halo using 48x30 pre-blurred WebP assets (zero raw PNG requests, never steals LCP) */}
         <div
           aria-hidden="true"
           className="pointer-events-none absolute inset-[-12%] overflow-hidden"
@@ -331,29 +358,38 @@ export function HeroProductDeck({
               initial={reducedMotion ? false : { opacity: 0 }}
               animate={{ opacity: 0.22 }}
               exit={{ opacity: 0 }}
-              transition={{ duration: reducedMotion ? 0 : 0.55, ease: 'easeOut' }}
-              className="absolute inset-8"
-              style={{
-                backgroundImage: `url(${displayProduct.image})`,
-                backgroundSize: 'cover',
-                backgroundPosition: 'center',
-                filter: 'blur(52px) saturate(1.35)',
+              transition={{
+                duration: reducedMotion ? 0 : MOTION_DUR.editorial,
+                ease: MOTION_EASE.out,
               }}
-            />
+              className="absolute inset-8"
+            >
+              {/* eslint-disable-next-line @next/next/no-img-element */}
+              <img
+                src={displayProduct.haloImage}
+                alt=""
+                width={48}
+                height={30}
+                aria-hidden="true"
+                decoding="async"
+                className="h-full w-full object-cover"
+                style={{ filter: 'blur(52px) saturate(1.35)' }}
+              />
+            </m.div>
           </AnimatePresence>
         </div>
 
         {/* Grounded elliptical studio contact shadow directly under the 3D sculpture */}
         <div
           aria-hidden="true"
-          className="pointer-events-none absolute inset-x-[4%] bottom-2 h-12 rounded-full opacity-70 blur-2xl"
+          className="pointer-events-none absolute inset-x-[4%] bottom-2 h-6 rounded-full opacity-50 blur-xl"
           style={{
             background:
-              'radial-gradient(ellipse at 42% 50%, color-mix(in oklch, var(--ink-primary) 28%, transparent) 0%, transparent 72%)',
+              'radial-gradient(ellipse 38% 50% at 45% 50%, color-mix(in oklch, var(--ink-primary) 26%, transparent) 0%, transparent 72%)',
           }}
         />
 
-        {/* Rotated preserve-3d camera rig — flex-centered so motion x/y never collides with CSS translate */}
+        {/* Rotated preserve-3d camera rig: flex-centered so motion x/y never collides with CSS translate */}
         <m.div
           className="pointer-events-none absolute inset-0 flex items-center justify-center"
           style={{
@@ -376,7 +412,7 @@ export function HeroProductDeck({
             const tx = xBase + slot * xStep - partOffset;
             const ty = yBase + slot * yStep + partOffset * 0.45;
             const tz = 100 + slot * zStep + (isHovered && !isFront ? 28 : 0);
-            const scale = 1 - slot * (compact ? 0.055 : 0.055);
+            const scale = 1 - slot * 0.055;
             const cardRotY = -slot * (compact ? 1.5 : 2.2);
 
             // Progressive depth shade veil on rear planes (clears completely on hover)
@@ -393,7 +429,7 @@ export function HeroProductDeck({
                   scale,
                   rotateY: cardRotY,
                 }}
-                transition={reducedMotion ? { duration: 0 } : DECK_SPRING}
+                transition={reducedMotion ? { duration: 0 } : MOTION_SPRING.lift}
                 style={{
                   zIndex: total - slot + (isHovered ? 12 : 0),
                   transformStyle: 'preserve-3d',
@@ -405,14 +441,14 @@ export function HeroProductDeck({
                 onMouseLeave={() => {
                   onHoveredIndexChange((curr) => (curr === i ? null : curr));
                 }}
-                className="pointer-events-auto absolute w-[76%] max-w-[320px] sm:max-w-[380px] lg:w-[332px] lg:max-w-none xl:w-[356px]"
+                className="pointer-events-auto absolute w-[76%] max-w-[320px] sm:max-w-[380px] lg:w-[320px] lg:max-w-none xl:w-[348px]"
               >
                 {/* Inner face performs Hero3DStack-style hover lift while outer box keeps hit area steady */}
                 <m.button
                   type="button"
                   aria-label={
                     isFront
-                      ? `${product.name} (${product.metric}) — ir a Trabajo seleccionado`
+                      ? `${product.name} (${product.metric}) · ver en Trabajo`
                       : `Traer ${product.name} al frente`
                   }
                   onClick={() => {
@@ -429,13 +465,13 @@ export function HeroProductDeck({
                   animate={{
                     y: reducedMotion ? 0 : isHovered ? (isFront ? -8 : -38) : 0,
                   }}
-                  transition={reducedMotion ? { duration: 0 } : CARD_LIFT_SPRING}
+                  transition={reducedMotion ? { duration: 0 } : MOTION_SPRING.lift}
                   style={{
                     boxShadow: isHovered
-                      ? '0 40px 76px -18px oklch(0 0 0 / 0.44), 0 14px 30px -10px oklch(0 0 0 / 0.24)'
+                      ? '0 40px 76px -18px oklch(0.2 0.012 75 / 0.44), 0 14px 30px -10px oklch(0.2 0.012 75 / 0.24)'
                       : isFront
-                        ? '0 30px 60px -16px oklch(0 0 0 / 0.36), 0 10px 24px -8px oklch(0 0 0 / 0.18)'
-                        : `0 ${18 - slot * 2}px ${36 - slot * 4}px -14px oklch(0 0 0 / ${(0.24 - slot * 0.03).toFixed(2)})`,
+                        ? '0 30px 60px -16px oklch(0.2 0.012 75 / 0.36), 0 10px 24px -8px oklch(0.2 0.012 75 / 0.18)'
+                        : `0 ${18 - slot * 2}px ${36 - slot * 4}px -14px oklch(0.2 0.012 75 / ${(0.24 - slot * 0.03).toFixed(2)})`,
                   }}
                   className={cn(
                     'group relative block aspect-[16/10] w-full cursor-pointer overflow-hidden rounded-[var(--radius-md)] border border-[var(--border-control)] bg-[var(--surface-raised)] p-0 text-left focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-[var(--focus-ring)]',
@@ -455,7 +491,7 @@ export function HeroProductDeck({
                   {/* Anodized top-edge precision rim highlight */}
                   <span
                     aria-hidden="true"
-                    className="pointer-events-none absolute inset-0 rounded-[inherit] ring-1 ring-inset ring-white/25"
+                    className="pointer-events-none absolute inset-0 rounded-[inherit] ring-1 ring-inset ring-white/15"
                   />
 
                   {/* Dynamic pointer-tracked studio specular sheen on front / hovered slab */}
@@ -486,18 +522,27 @@ export function HeroProductDeck({
 export interface HeroProductDeckCaptionProps {
   activeIndex: number;
   hoveredIndex: number | null;
+  isPaused: boolean;
+  focusWithin: boolean;
+  onSelectIndex: (index: number) => void;
+  onTogglePause: () => void;
 }
 
 export function HeroProductDeckCaption({
   activeIndex,
   hoveredIndex,
+  isPaused,
+  focusWithin,
+  onSelectIndex,
+  onTogglePause,
 }: HeroProductDeckCaptionProps) {
   const reducedMotion = useSyncExternalStore(subscribeReducedMotion, getReducedMotion, () => true);
   const displayIndex = hoveredIndex ?? activeIndex;
   const displayProduct = DECK_PRODUCTS[displayIndex];
+  const isStaticProgress = reducedMotion || isPaused || hoveredIndex !== null || focusWithin;
 
   return (
-    <div className="flex min-h-11 items-center justify-between gap-4">
+    <div className="flex min-h-11 flex-wrap items-center justify-between gap-2 sm:flex-nowrap sm:gap-4">
       <button
         type="button"
         onClick={() => navigateToProject(displayProduct)}
@@ -513,10 +558,10 @@ export function HeroProductDeckCaption({
             initial={reducedMotion ? false : { opacity: 0, y: 4 }}
             animate={{ opacity: 1, y: 0 }}
             exit={reducedMotion ? undefined : { opacity: 0, y: -4 }}
-            transition={{ duration: reducedMotion ? 0 : 0.18, ease: [0.22, 1, 0.36, 1] }}
+            transition={{ duration: reducedMotion ? 0 : MOTION_DUR.micro, ease: MOTION_EASE.out }}
             className="flex min-w-0 items-baseline gap-2 truncate"
           >
-            <span className="shrink-0 font-[family-name:var(--font-display)] text-sm font-bold text-[var(--ink-primary)] transition-colors duration-[var(--dur-fast)] group-hover:text-[var(--accent-ink)]">
+            <span className="shrink-0 font-[family-name:var(--font-display)] text-sm font-bold text-[var(--ink-primary)] transition-colors duration-[var(--dur-micro)] group-hover:text-[var(--accent-ink)]">
               {displayProduct.name}
             </span>
             <span className="truncate font-[family-name:var(--font-mono)] text-xs text-[var(--ink-muted)]">
@@ -524,24 +569,81 @@ export function HeroProductDeckCaption({
             </span>
           </m.span>
         </AnimatePresence>
-        <ArrowDownRight
+        <ArrowDown
           size={14}
+          strokeWidth={1.75}
           aria-hidden="true"
-          className="shrink-0 text-[var(--accent-ink)] transition-transform duration-[var(--dur-fast)] ease-[var(--ease-out)] group-hover:translate-x-0.5 group-hover:translate-y-0.5"
+          className="shrink-0 text-[var(--accent-ink)] transition-transform duration-[var(--dur-micro)] ease-[var(--ease-out)] group-hover:translate-y-0.5"
         />
       </button>
 
-      {/* Whisper-thin 5-segment progress rail */}
-      <div aria-hidden="true" className="flex shrink-0 items-center gap-1">
-        {DECK_PRODUCTS.map((product, i) => (
-          <span
-            key={product.id}
-            className={cn(
-              'h-[2px] w-5 rounded-full transition-colors duration-[var(--dur-fast)] ease-[var(--ease-out)]',
-              i === displayIndex ? 'bg-[var(--accent-fill)]' : 'bg-[var(--border-strong)]',
-            )}
-          />
-        ))}
+      {/* Interactive 5-segment progress rail + WCAG 2.2.2 Pause/Play control */}
+      <div className="flex shrink-0 items-center gap-2">
+        <div
+          role="group"
+          aria-label="Seleccionar proyecto destacado"
+          className="flex items-center"
+        >
+          {DECK_PRODUCTS.map((product, i) => {
+            const isActive = i === displayIndex;
+            return (
+              <button
+                key={product.id}
+                type="button"
+                aria-label={`Mostrar ${product.name}`}
+                aria-current={isActive ? 'true' : undefined}
+                onClick={() => {
+                  playClick();
+                  onSelectIndex(i);
+                }}
+                className="inline-flex min-h-11 min-w-11 cursor-pointer items-center justify-center rounded-[var(--radius-xs)] px-0.5 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--focus-ring)] lg:min-h-6 lg:min-w-6"
+              >
+                <span
+                  aria-hidden="true"
+                  className="relative block h-[3px] w-6 overflow-hidden rounded-full bg-[var(--border-strong)]"
+                >
+                  {isActive && !isStaticProgress ? (
+                    <m.span
+                      key={`run-${product.id}-${activeIndex}`}
+                      initial={{ scaleX: 0 }}
+                      animate={{ scaleX: 1 }}
+                      transition={{ duration: AUTOPLAY_INTERVAL_MS / 1000, ease: 'linear' }}
+                      className="block h-full w-full origin-left rounded-full bg-[var(--accent-fill)]"
+                    />
+                  ) : (
+                    <m.span
+                      key={`rest-${product.id}`}
+                      initial={false}
+                      animate={{ scaleX: isActive ? 1 : 0 }}
+                      transition={{
+                        duration: reducedMotion ? 0 : MOTION_DUR.micro,
+                        ease: MOTION_EASE.out,
+                      }}
+                      className="block h-full w-full origin-left rounded-full bg-[var(--accent-fill)]"
+                    />
+                  )}
+                </span>
+              </button>
+            );
+          })}
+        </div>
+
+        <button
+          type="button"
+          aria-pressed={isPaused}
+          aria-label={isPaused ? 'Reanudar rotación automática' : 'Pausar rotación automática'}
+          onClick={() => {
+            playClick();
+            onTogglePause();
+          }}
+          className="inline-flex min-h-11 min-w-11 cursor-pointer items-center justify-center rounded-[var(--radius-sm)] border border-[var(--border-control)] bg-[var(--surface-raised)] text-[var(--ink-secondary)] transition-[background-color,color,border-color,transform] duration-[var(--dur-micro)] ease-[var(--ease-out)] hover:border-[var(--accent-ink)] hover:text-[var(--accent-ink)] active:scale-[0.98] lg:min-h-8 lg:min-w-8"
+        >
+          {isPaused ? (
+            <Play size={14} strokeWidth={1.75} aria-hidden="true" />
+          ) : (
+            <Pause size={14} strokeWidth={1.75} aria-hidden="true" />
+          )}
+        </button>
       </div>
     </div>
   );

@@ -1,13 +1,14 @@
 'use client';
 
-import { useRef, useState } from 'react';
+import { useCallback, useRef, useState } from 'react';
 import Image from 'next/image';
 import gsap from 'gsap';
 import { useGSAP } from '@gsap/react';
-import { ArrowRight } from 'lucide-react';
+import { ArrowUpRight } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { Chip } from '@/components/ui/chip';
 import { StatItem } from '@/components/ui/stat-item';
+import { GSAP_ENTER, GSAP_STAGGER } from '@/lib/motion';
 import {
   HeroProductDeck,
   HeroProductDeckCaption,
@@ -15,16 +16,16 @@ import {
 
 gsap.registerPlugin(useGSAP);
 
-const PROOF_SIGNALS = [
-  { metric: '21k+', label: 'usuarios en BondiMDP' },
-  { metric: '6', label: 'productos publicados' },
-  { metric: '<6 h', label: 'Hackathon Cursor MdP' },
-];
-
 export function Hero() {
   const scopeRef = useRef<HTMLElement>(null);
   const [activeIndex, setActiveIndex] = useState(0);
   const [hoveredIndex, setHoveredIndex] = useState<number | null>(null);
+  const [isPaused, setIsPaused] = useState(false);
+  const [focusWithin, setFocusWithin] = useState(false);
+
+  const handleTogglePause = useCallback(() => {
+    setIsPaused((prev) => !prev);
+  }, []);
 
   useGSAP(
     () => {
@@ -33,11 +34,8 @@ export function Hero() {
         // Keep H1 visible at opacity: 1 from first paint so LCP is never delayed;
         // animate crisp upward settle on secondary elements only.
         gsap.from('[data-hero-stagger]', {
-          y: 14,
-          opacity: 0,
-          duration: 0.6,
-          stagger: 0.08,
-          ease: 'power3.out',
+          ...GSAP_ENTER,
+          stagger: GSAP_STAGGER,
           clearProps: 'transform,opacity',
         });
       });
@@ -47,83 +45,105 @@ export function Hero() {
 
   return (
     <section
+      id="inicio"
       ref={scopeRef}
-      className="mx-auto max-w-[1160px] overflow-x-clip px-4 pt-6 pb-10 sm:px-6 sm:pt-10 sm:pb-14 lg:px-12 lg:pt-10 lg:pb-14"
+      className="mx-auto max-w-[1160px] overflow-x-clip px-4 py-[var(--section-y-tight)] sm:px-6 lg:px-12"
     >
-      {/* Top 2-column showcase: headline/CTAs on the left, open-canvas 3D Product Deck on the right */}
-      <div className="grid grid-cols-1 gap-8 lg:grid-cols-[minmax(0,1.08fr)_minmax(0,0.92fr)] lg:items-center lg:gap-10">
-        <div className="min-w-0">
+      {/* Top 2-column showcase: 7/5 alignment on the 12-column grid */}
+      <div className="grid grid-cols-1 gap-8 lg:grid-cols-12 lg:items-center lg:gap-6">
+        <div className="min-w-0 lg:col-span-7">
           <div data-hero-stagger className="flex flex-wrap items-center gap-3">
-            <span className="inline-flex items-center gap-2 font-[family-name:var(--font-mono)] text-xs font-semibold uppercase tracking-[0.08em] text-[var(--ink-muted)]">
-              <span
-                className="inline-block h-2 w-2 rounded-full bg-[var(--accent-fill)]"
-                aria-hidden="true"
-              />
-              Nicolás Jiménez · dotfn
+            <Image
+              src="/contact-profile.jpg"
+              alt="Nicolás Jiménez"
+              width={44}
+              height={44}
+              priority
+              className="h-11 w-11 shrink-0 rounded-full border border-[var(--border-strong)] object-cover"
+            />
+            {/* TODO(nicolas): confirmar ciudad pública (Mar del Plata vs Buenos Aires) */}
+            <span className="font-[family-name:var(--font-sans)] text-[15px] font-medium text-[var(--ink-secondary)]">
+              Nicolás Jiménez · Mar del Plata
             </span>
             <Chip variant="accent" shape="pill">
-              Disponible · Respuesta &lt;24 h
+              Disponible
             </Chip>
           </div>
 
-          <h1 className="mt-5 max-w-[18ch] text-[clamp(2.15rem,3.6vw,3.35rem)] font-extrabold leading-[1.04] tracking-[-0.032em] text-[var(--ink-primary)]">
+          <h1 className="mt-5 max-w-[16ch] text-[clamp(2.75rem,5.4vw,4.75rem)] font-extrabold leading-[0.98] tracking-[-0.045em] text-[var(--ink-primary)]">
             Full Stack Engineer con mentalidad{' '}
             <em className="italic text-[var(--accent-ink)]">Forward Deployed.</em>
           </h1>
 
           <p className="mt-5 max-w-[46ch] text-[clamp(1.0625rem,1.25vw,1.1875rem)] leading-[1.5] tracking-[-0.01em] text-[var(--ink-secondary)]">
-            Diseño, programo y llevo a producción productos digitales con IA — sin handoff.
+            Diseño, programo y llevo a producción productos digitales con IA, sin handoff.
           </p>
 
           <div data-hero-stagger className="mt-7 flex flex-wrap items-center gap-3">
-            <Button href="#contacto" variant="primary" size="lg" magnetic>
-              <span>Hablemos</span>
-              <ArrowRight
+            <Button
+              href="https://www.linkedin.com/in/dotfn/"
+              target="_blank"
+              rel="noopener noreferrer"
+              variant="primary"
+              size="lg"
+              magnetic
+            >
+              <span>Hablemos por LinkedIn</span>
+              <ArrowUpRight
                 size={16}
+                strokeWidth={1.75}
                 aria-hidden="true"
-                className="transition-transform duration-[var(--dur-micro)] ease-[var(--ease-out)] group-hover:translate-x-1"
+                className="transition-transform duration-[var(--dur-micro)] ease-[var(--ease-out)] group-hover:translate-x-0.5 group-hover:-translate-y-0.5"
               />
             </Button>
-            <Button href="#proyectos" variant="secondary" size="lg">
+            <Button href="#trabajo" variant="secondary" size="lg">
               <span>Ver proyectos</span>
+            </Button>
+            <Button
+              href="https://x.com/dotfn_"
+              target="_blank"
+              rel="noopener noreferrer"
+              variant="link"
+              size="md"
+              className="text-[var(--ink-secondary)] hover:text-[var(--ink-primary)]"
+            >
+              o por X @dotfn_
             </Button>
           </div>
         </div>
 
-        <div className="min-w-0">
+        <div className="min-w-0 lg:col-span-5">
           <HeroProductDeck
             activeIndex={activeIndex}
             hoveredIndex={hoveredIndex}
+            isPaused={isPaused}
+            focusWithin={focusWithin}
             onActiveIndexChange={setActiveIndex}
             onHoveredIndexChange={setHoveredIndex}
+            onFocusWithinChange={setFocusWithin}
           />
         </div>
       </div>
 
-      {/* Unified full-width bottom rail sharing ONE continuous hairline and aligned 2-column grid */}
+      {/* Unified full-width bottom rail sharing ONE continuous hairline and aligned 7/5 grid */}
       <div
         data-hero-stagger
-        className="mt-8 grid grid-cols-1 gap-4 border-t border-[var(--hairline)] pt-5 lg:grid-cols-[minmax(0,1.08fr)_minmax(0,0.92fr)] lg:items-center lg:gap-10"
+        className="mt-8 grid grid-cols-1 gap-4 border-t border-[var(--hairline)] pt-5 lg:grid-cols-12 lg:items-center lg:gap-6"
       >
-        <div className="flex min-h-11 items-center gap-4">
-          <Image
-            src="/contact-profile.jpg"
-            alt="Nicolás Jiménez"
-            width={40}
-            height={40}
-            priority
-            className="h-10 w-10 shrink-0 rounded-full border border-[var(--border-strong)] object-cover"
-          />
-          <ul className="flex flex-wrap items-center gap-x-4 gap-y-1">
-            {PROOF_SIGNALS.map((signal) => (
-              <li key={signal.label}>
-                <StatItem variant="inline" value={signal.metric} label={signal.label} />
-              </li>
-            ))}
-          </ul>
+        <div className="flex min-h-11 items-center lg:col-span-7">
+          <StatItem variant="inline" value="21k+" label="personas usan BondiMDP" />
         </div>
 
-        <HeroProductDeckCaption activeIndex={activeIndex} hoveredIndex={hoveredIndex} />
+        <div className="lg:col-span-5">
+          <HeroProductDeckCaption
+            activeIndex={activeIndex}
+            hoveredIndex={hoveredIndex}
+            isPaused={isPaused}
+            focusWithin={focusWithin}
+            onSelectIndex={setActiveIndex}
+            onTogglePause={handleTogglePause}
+          />
+        </div>
       </div>
     </section>
   );
