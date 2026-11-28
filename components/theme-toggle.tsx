@@ -1,56 +1,44 @@
 'use client';
 
 import { useSyncExternalStore } from 'react';
+import { useTheme } from 'next-themes';
 import { Moon, Sun } from 'lucide-react';
+import { cn } from '@/lib/cn';
 
-type Theme = 'light' | 'dark';
+const emptySubscribe = () => () => {};
 
-const listeners = new Set<() => void>();
+export function ThemeToggle({ id, className }: { id?: string; className?: string }) {
+  const { resolvedTheme, setTheme } = useTheme();
+  const mounted = useSyncExternalStore(
+    emptySubscribe,
+    () => true,
+    () => false,
+  );
 
-function subscribe(callback: () => void) {
-  listeners.add(callback);
-  return () => {
-    listeners.delete(callback);
-  };
-}
-
-function getSnapshot(): Theme {
-  return document.documentElement.getAttribute('data-theme') === 'light' ? 'light' : 'dark';
-}
-
-function getServerSnapshot(): Theme {
-  return 'dark';
-}
-
-/** Shared theme control. The initial palette is set by the inline script in
- * app/layout.tsx, and synced across toggles via useSyncExternalStore. */
-export function ThemeToggle({ id, className = '' }: { id?: string; className?: string }) {
-  const theme = useSyncExternalStore(subscribe, getSnapshot, getServerSnapshot);
-
-  const toggle = () => {
-    const next: Theme = theme === 'dark' ? 'light' : 'dark';
-    document.documentElement.setAttribute('data-theme', next);
-    try {
-      localStorage.setItem('theme', next);
-    } catch {
-      // private mode / storage disabled — the theme still applies this session
-    }
-    listeners.forEach((listener) => listener());
-  };
-
-  const label = theme === 'dark' ? 'Cambiar a modo claro' : 'Cambiar a modo oscuro';
+  const isDark = mounted ? resolvedTheme === 'dark' : false;
+  const label = isDark ? 'Cambiar a modo claro' : 'Cambiar a modo oscuro';
 
   return (
     <button
       id={id}
       type="button"
-      className={`theme-toggle ${className}`.trim()}
-      onClick={toggle}
+      onClick={() => setTheme(isDark ? 'light' : 'dark')}
       aria-label={label}
       title={label}
+      className={cn(
+        'inline-flex items-center justify-center min-h-11 min-w-11 lg:min-h-9 lg:min-w-9 rounded-[var(--radius-sm)] border border-[var(--border-control)] bg-[var(--surface-raised)] text-[var(--ink-secondary)] cursor-pointer transition-[color,border-color,transform] duration-[var(--dur-fast)] ease-[var(--ease-out)] hover:border-[var(--accent-ink)] hover:text-[var(--accent-ink)] active:scale-[0.96]',
+        className,
+      )}
     >
-      <Sun size={16} className="icon-sun" aria-hidden="true" />
-      <Moon size={16} className="icon-moon" aria-hidden="true" />
+      {mounted ? (
+        isDark ? (
+          <Sun size={16} aria-hidden="true" />
+        ) : (
+          <Moon size={16} aria-hidden="true" />
+        )
+      ) : (
+        <Sun size={16} aria-hidden="true" />
+      )}
     </button>
   );
 }

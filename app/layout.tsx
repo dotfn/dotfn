@@ -1,22 +1,21 @@
 import type { Metadata, Viewport } from 'next';
 import { Analytics } from '@vercel/analytics/next';
 import { SpeedInsights } from '@vercel/speed-insights/next';
-import { Bricolage_Grotesque, DM_Sans, JetBrains_Mono } from 'next/font/google';
+import { Bricolage_Grotesque, Inter, JetBrains_Mono } from 'next/font/google';
+import { Providers } from '@/components/providers';
 import { SITE_URL } from '@/lib/site';
 import './globals.css';
 
 const display = Bricolage_Grotesque({
   subsets: ['latin'],
-  weight: ['400', '600', '700', '800'],
+  weight: ['600', '700', '800'],
   variable: '--font-display',
   display: 'swap',
 });
 
-const body = DM_Sans({
+const sans = Inter({
   subsets: ['latin'],
-  weight: ['300', '400', '500'],
-  style: ['normal', 'italic'],
-  variable: '--font-body',
+  variable: '--font-sans',
   display: 'swap',
 });
 
@@ -47,33 +46,26 @@ export const viewport: Viewport = {
   width: 'device-width',
   initialScale: 1,
   themeColor: [
-    { media: '(prefers-color-scheme: light)', color: '#fbfaf5' },
-    { media: '(prefers-color-scheme: dark)', color: '#08090b' },
+    { media: '(prefers-color-scheme: light)', color: '#f3f0e9' },
+    { media: '(prefers-color-scheme: dark)', color: '#0c0a07' },
   ],
 };
 
-// Applies the stored theme before paint so there is no flash of the wrong
-// palette. The same value is consumed by the client ThemeToggle component.
-const themeInit = `(() => {
-  try {
-    const stored = localStorage.getItem('theme');
-    const theme = stored === 'light' || stored === 'dark'
-      ? stored
-      : (window.matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light');
-    document.documentElement.setAttribute('data-theme', theme);
-  } catch (_) {}
-})();`;
-
 export default function RootLayout({ children }: Readonly<{ children: React.ReactNode }>) {
   return (
-    <html lang="es" data-theme="dark" suppressHydrationWarning className={`${display.variable} ${body.variable} ${mono.variable}`}>
-      <head>
-        <script dangerouslySetInnerHTML={{ __html: themeInit }} />
-      </head>
+    <html
+      lang="es"
+      suppressHydrationWarning
+      className={`${display.variable} ${sans.variable} ${mono.variable}`}
+    >
       <body className="min-h-dvh antialiased">
-        {children}
-        <Analytics />
-        <SpeedInsights />
+        <Providers>{children}</Providers>
+        {process.env.VERCEL ? (
+          <>
+            <Analytics />
+            <SpeedInsights />
+          </>
+        ) : null}
       </body>
     </html>
   );

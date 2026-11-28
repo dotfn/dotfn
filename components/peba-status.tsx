@@ -1,6 +1,7 @@
 'use client';
 
 import { useSyncExternalStore } from 'react';
+import { CalendarClock } from 'lucide-react';
 
 function classStartFor(date: Date) {
   const d = new Date(date);
@@ -54,8 +55,8 @@ export function PebaStatus() {
   );
 
   return (
-    <div className="course-status">
-      <span className="dot" aria-hidden="true" />
+    <div className="flex items-center gap-3 rounded-[var(--radius-pill)] border border-[var(--accent-border)] bg-[var(--accent-soft)] px-4 py-3 text-sm font-medium text-[var(--accent-ink)]">
+      <CalendarClock size={16} className="shrink-0" aria-hidden="true" />
       <span>{text}</span>
     </div>
   );

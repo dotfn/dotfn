@@ -1,53 +1,80 @@
+import Link from 'next/link';
 import { FileText, Mail } from 'lucide-react';
 import { Button } from '@/components/button';
+import { CopyEmailButton } from '@/components/copy-email-button';
 import { GithubIcon, LinkedInIcon, XIcon } from '@/components/icons';
 
 export function ContactSection() {
+  const pillClass =
+    'inline-flex min-h-11 min-w-11 items-center justify-center rounded-[var(--radius-sm)] border border-[var(--border-control)] bg-[var(--surface-raised)] text-[var(--ink-primary)] no-underline transition-[border-color,color,transform] duration-[var(--dur-fast)] hover:border-[var(--accent-ink)] hover:text-[var(--accent-ink)] active:scale-[0.96]';
+
   return (
-    <section className="contact-section" id="contacto">
-      <div className="contact-inner">
-        <span className="contact-badge">
-          <span className="contact-badge-dot" aria-hidden="true" />
+    <section
+      id="contacto"
+      className="mx-auto max-w-[1160px] px-4 pb-16 pt-8 sm:px-6 sm:pb-24 lg:px-12"
+    >
+      <div className="rounded-[var(--radius-lg)] border border-[var(--border-subtle)] bg-[var(--surface-subtle)] p-6 sm:p-10 lg:p-12">
+        <span className="inline-flex items-center gap-2 rounded-[var(--radius-pill)] border border-[var(--accent-border)] bg-[var(--accent-soft)] px-3 py-1 font-[family-name:var(--font-mono)] text-xs font-semibold text-[var(--accent-ink)]">
           Disponible para nuevos proyectos
         </span>
 
-        <h2 className="contact-title">
-          ¿Tenés un problema real
-          <br />
-          que necesita llegar a producción?
-          <br />
-          <span className="contact-title-accent">Escribime.</span>
+        <h2 className="mt-6 max-w-[20ch] text-[clamp(2rem,4.5vw,3.5rem)] font-extrabold leading-[1.06] tracking-[-0.03em] text-[var(--ink-primary)]">
+          ¿Tenés un problema real que necesita llegar a producción?{' '}
+          <span className="text-[var(--accent-ink)]">Escribime.</span>
         </h2>
 
-        <div className="contact-cta-row">
+        <div className="mt-8 flex flex-wrap items-center gap-3">
           <Button href="mailto:dotfn.contact@gmail.com" variant="primary" id="contactEmailLink">
-            <Mail size={18} className="btn-icon" /> Hablemos de tu proyecto
+            <Mail size={16} aria-hidden="true" />
+            <span>Hablemos de tu proyecto</span>
           </Button>
-          <span className="contact-response-time">Respuesta en menos de 24hs</span>
-        </div>
-
-        <div className="contact-social-row" id="contactFooter">
-          <a href="https://www.linkedin.com/in/dotfn" target="_blank" rel="noopener noreferrer" className="social-pill" aria-label="LinkedIn">
-            <LinkedInIcon size={18} />
-          </a>
-          <a href="https://github.com/dotfn" target="_blank" rel="noopener noreferrer" className="social-pill" aria-label="GitHub">
-            <GithubIcon size={18} />
-          </a>
-          <a href="https://x.com/dotfn_" target="_blank" rel="noopener noreferrer" className="social-pill" aria-label="X (Twitter)">
-            <XIcon size={18} />
-          </a>
-          <a href="/cv" className="social-pill" aria-label="Curriculum">
-            <FileText size={18} />
-          </a>
-          <span className="contact-location-chip">
-            Escribiendo código desde <strong>Argentina</strong>
+          <CopyEmailButton />
+          <span className="font-[family-name:var(--font-mono)] text-xs text-[var(--ink-muted)]">
+            Respuesta en menos de 24hs
           </span>
         </div>
-      </div>
 
-      <div className="contact-illustration" aria-hidden="true">
-        {/* eslint-disable-next-line @next/next/no-img-element */}
-        <img src="/assets/Growth.svg" alt="" />
+        <div
+          id="contactFooter"
+          className="mt-8 flex flex-wrap items-center justify-between gap-4 border-t border-[var(--hairline)] pt-6"
+        >
+          <div className="flex items-center gap-2">
+            <a
+              href="https://www.linkedin.com/in/dotfn"
+              target="_blank"
+              rel="noopener noreferrer"
+              className={pillClass}
+              aria-label="LinkedIn"
+            >
+              <LinkedInIcon size={18} aria-hidden="true" />
+            </a>
+            <a
+              href="https://github.com/dotfn"
+              target="_blank"
+              rel="noopener noreferrer"
+              className={pillClass}
+              aria-label="GitHub"
+            >
+              <GithubIcon size={18} aria-hidden="true" />
+            </a>
+            <a
+              href="https://x.com/dotfn_"
+              target="_blank"
+              rel="noopener noreferrer"
+              className={pillClass}
+              aria-label="X (Twitter)"
+            >
+              <XIcon size={18} aria-hidden="true" />
+            </a>
+            <Link href="/cv" className={pillClass} aria-label="Curriculum Vitae">
+              <FileText size={18} aria-hidden="true" />
+            </Link>
+          </div>
+
+          <span className="font-[family-name:var(--font-mono)] text-xs text-[var(--ink-secondary)]">
+            Escribiendo código desde <strong className="font-semibold text-[var(--ink-primary)]">Argentina</strong>
+          </span>
+        </div>
       </div>
     </section>
   );

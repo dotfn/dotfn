@@ -1,0 +1,1 @@
+> **This file is no longer the source of truth.** The living design system for `dotfn.dev` now lives in [`.agents/skills/dotfn-design/SKILL.md`](./.agents/skills/dotfn-design/SKILL.md), with measurable rules enforced in [`dotfn-audit.json`](./dotfn-audit.json) and OKLCH tokens defined in [`app/globals.css`](./app/globals.css).

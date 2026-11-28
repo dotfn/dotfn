@@ -20,7 +20,7 @@ export default function LinksPage() {
       <JsonLd data={linksSchema} />
       <SiteHeader />
 
-      <main className="links-wrapper">
+      <main className="mx-auto max-w-[520px] px-4 py-12 sm:px-6 sm:py-16">
         <ProfileCard headingLevel="h1" />
       </main>
 

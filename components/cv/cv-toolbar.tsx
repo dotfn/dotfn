@@ -11,7 +11,7 @@ async function copyToClipboard(text: string): Promise<boolean> {
       await navigator.clipboard.writeText(text);
       return true;
     } catch {
-      // fall through to the legacy path below
+      // fall through
     }
   }
   const textarea = document.createElement('textarea');
@@ -37,7 +37,7 @@ export function CVToolbar() {
   const [copied, setCopied] = useState(false);
 
   const clearHighlights = useCallback(() => {
-    const root = document.querySelector<HTMLElement>('.cv-page');
+    const root = document.querySelector<HTMLElement>('.cv-sheet');
     if (!root) return;
     root.querySelectorAll('mark.search-hit').forEach((mark) => {
       const parent = mark.parentNode;
@@ -52,7 +52,7 @@ export function CVToolbar() {
   const highlight = useCallback(
     (term: string) => {
       clearHighlights();
-      const root = document.querySelector<HTMLElement>('.cv-page');
+      const root = document.querySelector<HTMLElement>('.cv-sheet');
       if (term.length < 3 || !root) {
         setCount('');
         return;
@@ -61,7 +61,8 @@ export function CVToolbar() {
       const walker = document.createTreeWalker(root, NodeFilter.SHOW_TEXT, {
         acceptNode(node) {
           const parent = node.parentNode as HTMLElement | null;
-          if (!parent || ['SCRIPT', 'STYLE', 'MARK'].includes(parent.nodeName)) return NodeFilter.FILTER_REJECT;
+          if (!parent || ['SCRIPT', 'STYLE', 'MARK'].includes(parent.nodeName))
+            return NodeFilter.FILTER_REJECT;
           if (!node.nodeValue?.trim()) return NodeFilter.FILTER_REJECT;
           return NodeFilter.FILTER_ACCEPT;
         },
@@ -81,7 +82,8 @@ export function CVToolbar() {
         let lastIndex = 0;
         let index: number;
         while ((index = lowerText.indexOf(lower, lastIndex)) !== -1) {
-          if (index > lastIndex) fragment.appendChild(document.createTextNode(text.slice(lastIndex, index)));
+          if (index > lastIndex)
+            fragment.appendChild(document.createTextNode(text.slice(lastIndex, index)));
           const mark = document.createElement('mark');
           mark.className = 'search-hit';
           mark.textContent = text.slice(index, index + term.length);
@@ -89,7 +91,8 @@ export function CVToolbar() {
           matchesRef.current.push(mark);
           lastIndex = index + term.length;
         }
-        if (lastIndex < text.length) fragment.appendChild(document.createTextNode(text.slice(lastIndex)));
+        if (lastIndex < text.length)
+          fragment.appendChild(document.createTextNode(text.slice(lastIndex)));
         textNode.parentNode?.replaceChild(fragment, textNode);
       });
 
@@ -159,7 +162,11 @@ export function CVToolbar() {
     const url = window.location.href;
     if (navigator.share) {
       try {
-        await navigator.share({ title: 'dotfn - Curriculum Vitae', text: 'Curriculum Vitae de Nicolás Jiménez, Frontend Developer.', url });
+        await navigator.share({
+          title: 'dotfn · Curriculum Vitae',
+          text: 'Curriculum Vitae de Nicolás Jiménez, Full Stack Engineer.',
+          url,
+        });
         return;
       } catch (error) {
         if (error instanceof Error && error.name === 'AbortError') return;
@@ -171,48 +178,106 @@ export function CVToolbar() {
     }
   };
 
+  const btnBase =
+    'inline-flex items-center justify-center gap-2 min-h-11 min-w-11 lg:min-h-9 lg:min-w-9 px-3 rounded-[var(--radius-sm)] border border-[var(--border-control)] bg-[var(--surface-raised)] text-sm font-medium text-[var(--ink-secondary)] no-underline cursor-pointer transition-[border-color,color,transform] duration-[var(--dur-fast)] hover:border-[var(--accent-ink)] hover:text-[var(--accent-ink)] active:scale-[0.97]';
+
   return (
-    <div className="toolbar no-print" role="search">
-      <div className="toolbar-inner">
-        <Link href="/" className="btn-back-cv tool-btn tool-icon" aria-label="Volver a la página principal" title="Volver al Inicio">
-          <ArrowLeft size={16} />
+    <div
+      className="no-print sticky top-0 z-50 border-b border-[var(--hairline)] bg-[var(--surface-glass)] backdrop-blur-md"
+      role="search"
+    >
+      <div className="mx-auto flex max-w-[780px] items-center gap-2 px-4 py-3">
+        <Link
+          href="/"
+          className={`${btnBase} min-w-11 lg:min-w-9 px-0`}
+          aria-label="Volver a la página principal"
+          title="Volver al Inicio"
+        >
+          <ArrowLeft size={16} aria-hidden="true" />
         </Link>
 
-        <div className="search-wrap">
-          <Search size={16} className="search-icon-inside" aria-hidden="true" />
+        <div className="relative flex flex-1 items-center">
+          <Search
+            size={16}
+            className="pointer-events-none absolute left-3 text-[var(--ink-muted)]"
+            aria-hidden="true"
+          />
+          <label htmlFor="searchInput" className="sr-only">
+            Buscar en el CV
+          </label>
           <input
             ref={inputRef}
             id="searchInput"
             type="text"
-            placeholder="Buscar en el CV: React, UX, BondiMDP…"
+            placeholder="Buscar en el CV…"
             autoComplete="off"
             enterKeyHint="search"
-            aria-label="Buscar en el CV"
+            className={`min-h-11 w-full rounded-[var(--radius-sm)] border border-[var(--border-control)] bg-[var(--surface-raised)] py-2 pl-10 text-base text-[var(--ink-primary)] placeholder:text-[var(--ink-muted)] focus:border-[var(--accent-ink)] lg:min-h-9 lg:text-sm ${hasQuery ? 'pr-20' : 'pr-3'}`}
           />
-          <span className="search-count" id="searchCount" aria-live="polite">
-            {count}
-          </span>
-          <button type="button" className={`clear-btn ${hasQuery ? 'visible' : ''}`} onClick={reset} aria-label="Limpiar búsqueda">
-            <X size={16} />
+          {count ? (
+            <span
+              className="tabular-nums pointer-events-none absolute right-10 font-[family-name:var(--font-mono)] text-xs text-[var(--ink-muted)]"
+              aria-live="polite"
+            >
+              {count}
+            </span>
+          ) : null}
+          {hasQuery ? (
+            <button
+              type="button"
+              onClick={reset}
+              aria-label="Limpiar búsqueda"
+              className="absolute right-1 inline-flex min-h-9 min-w-9 items-center justify-center rounded-[var(--radius-xs)] text-[var(--ink-muted)] cursor-pointer hover:text-[var(--ink-primary)]"
+            >
+              <X size={15} aria-hidden="true" />
+            </button>
+          ) : null}
+        </div>
+
+        <div className="hidden items-center gap-1 sm:flex">
+          <button
+            type="button"
+            className={`${btnBase} min-w-9 px-0`}
+            onClick={() => activate(-1)}
+            aria-label="Resultado anterior"
+            title="Anterior"
+          >
+            <ChevronUp size={16} aria-hidden="true" />
+          </button>
+          <button
+            type="button"
+            className={`${btnBase} min-w-9 px-0`}
+            onClick={() => activate(1)}
+            aria-label="Resultado siguiente"
+            title="Siguiente"
+          >
+            <ChevronDown size={16} aria-hidden="true" />
           </button>
         </div>
 
-        <div className="search-nav">
-          <button type="button" className="tool-btn tool-icon" onClick={() => activate(-1)} aria-label="Resultado anterior" title="Anterior">
-            <ChevronUp size={16} />
-          </button>
-          <button type="button" className="tool-btn tool-icon" onClick={() => activate(1)} aria-label="Resultado siguiente" title="Siguiente">
-            <ChevronDown size={16} />
-          </button>
-        </div>
+        <button
+          type="button"
+          className={btnBase}
+          onClick={() => window.print()}
+          title="Imprimir o guardar como PDF"
+          aria-label="Imprimir o guardar como PDF"
+        >
+          <Printer size={16} aria-hidden="true" />
+          <span className="hidden sm:inline">PDF</span>
+        </button>
 
-        <button type="button" className="tool-btn print-btn" onClick={() => window.print()} title="Imprimir o guardar como PDF">
-          <Printer size={16} aria-hidden="true" /> <span>PDF</span>
+        <button
+          type="button"
+          className={btnBase}
+          onClick={share}
+          title="Compartir CV"
+          aria-label="Compartir CV"
+        >
+          <Share2 size={16} aria-hidden="true" />
+          <span className="hidden sm:inline">{copied ? '¡Copiado!' : 'Compartir'}</span>
         </button>
-        <button type="button" className="tool-btn share-btn" onClick={share} title="Compartir CV" aria-label="Compartir CV">
-          <Share2 size={16} aria-hidden="true" /> <span>{copied ? '¡Copiado!' : 'Compartir'}</span>
-        </button>
-        <ThemeToggle id="themeToggleCV" className="theme-toggle-cv" />
+
+        <ThemeToggle id="themeToggleCV" />
       </div>
     </div>
   );
