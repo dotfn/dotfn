@@ -1,0 +1,95 @@
+{
+  "section": {
+    "index": "05 / Vida",
+    "title": "Fuera del horario",
+    "description": "Comunidad, hackathons, música, arte y el ritmo de commits que sostienen el criterio."
+  },
+  "items": [
+    {
+      "id": "hackathon-cursor-mdp",
+      "kind": "hackathon",
+      "size": "large",
+      "title": "Hackathon Cursor MdP",
+      "kicker": "<6h · Equipo de 4",
+      "description": "De problema real de agroindustria a demo funcional en menos de seis horas.",
+      "date": "2026",
+      "href": "/proyectos/hackathon-cursor-mdp",
+      "confirmed": true,
+      "visible": true,
+      "todo": "TODO(nicolas): sumar foto real del equipo en la Hackathon Cursor MdP"
+    },
+    {
+      "id": "costa-mdp",
+      "kind": "map",
+      "size": "small",
+      "title": "Mar del Plata · Costa atlántica",
+      "kicker": "Base de operaciones",
+      "description": "Base de operaciones frente al mar: BondiMDP, UTN y comunidad tech.",
+      "date": "38°00′S 57°33′O",
+      "confirmed": true,
+      "visible": true,
+      "todo": "TODO(nicolas): confirmar ciudad pública"
+    },
+    {
+      "id": "macroblank-musica",
+      "kind": "image",
+      "size": "large",
+      "title": "Música y archivo Macroblank",
+      "kicker": "79 releases · Web Audio",
+      "description": "Archivo editorial 3D para 79 releases de Barbercut con Web Audio y estética de catálogo físico.",
+      "date": "2026",
+      "image": "/assets/macroblank-home.png",
+      "imageAlt": "Archivo editorial 3D de Macroblank",
+      "href": "/proyectos/dotfn-macroblank",
+      "confirmed": true,
+      "visible": true,
+      "todo": "TODO(nicolas): confirmar hobbies o música más allá de Macroblank"
+    },
+    {
+      "id": "github-constancia",
+      "kind": "github",
+      "size": "small",
+      "title": "Constancia en GitHub",
+      "kicker": "Night owl",
+      "description": "Ritmo de commits y experimentos sostenidos semana a semana.",
+      "date": "26 semanas",
+      "confirmed": true,
+      "visible": true
+    },
+    {
+      "id": "mardelplata-dev",
+      "kind": "community",
+      "size": "small",
+      "title": "Comunidad Mardelplata.dev",
+      "kicker": "Comunidad local",
+      "description": "Participación en la comunidad local de desarrollo y tecnología en Mar del Plata.",
+      "date": "Mar del Plata",
+      "confirmed": false,
+      "visible": true,
+      "todo": "TODO(nicolas): confirmar rol, años y foto en Mardelplata.dev"
+    },
+    {
+      "id": "diseno-multimedial",
+      "kind": "art",
+      "size": "small",
+      "title": "Diseño multimedial y arte",
+      "kicker": "Interacción física",
+      "description": "Del videojuego con alfombra de sensores físicos en la UNLP al detalle visual de cada interfaz.",
+      "date": "UNLP · FDA",
+      "confirmed": true,
+      "visible": true
+    },
+    {
+      "id": "docencia-peba",
+      "kind": "teaching",
+      "size": "small",
+      "title": "Docencia · IA para Emprendedores (PEBa)",
+      "kicker": "Curso práctico",
+      "description": "Clases presenciales de inteligencia artificial aplicada a proyectos reales en Mar del Plata.",
+      "date": "PEBa · MdP",
+      "confirmed": false,
+      "visible": false,
+      "todo": "TODO(nicolas): confirmar si mostrar docencia PEBa en la landing"
+    }
+  ]
+}
