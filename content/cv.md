@@ -25,8 +25,8 @@ Diseño y desarrollo en solitario de una app de menu bar para macOS que supervis
 Stack: Swift. Sitio: https://brewmenu.vercel.app/
 
 ### Desarrollo web freelance · Sitios para comercios locales
-2023 – 2024 · Mar del Plata, Argentina
-Diseño y desarrollo de sitios web a medida para pequeños negocios locales, incluyendo Graciela Soria (Joyería y Orfebrería en Mar del Plata) y otros comercios de la ciudad. En paralelo, práctica intensiva de frontend en GitHub (Frontend Mentor y astro-personal-template).
+2023 – Actualidad · Mar del Plata, Argentina
+Diseño y desarrollo continuo de sitios web a medida para pequeños negocios locales, incluyendo Graciela Soria (Joyería y Orfebrería en Mar del Plata) y otros comercios de la ciudad. En paralelo, autoformación constante desde 2018 (Frontend Mentor, Astro, sistemas de diseño, IA y agentes).
 Stack: HTML, CSS, JavaScript, Astro, Diseño responsive. Sitio: https://gracielasoria.com
 
 ### Gastronomía · Camarero, caja y cocina

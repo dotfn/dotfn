@@ -4,7 +4,7 @@ import { useRef } from 'react';
 import gsap from 'gsap';
 import { ScrollTrigger } from 'gsap/ScrollTrigger';
 import { useGSAP } from '@gsap/react';
-import { ArrowRight, MapPin } from 'lucide-react';
+import { ArrowRight, ArrowUpRight, MapPin } from 'lucide-react';
 import lifeData from '@/data/life.json';
 import { GitHubActivity } from '@/components/sections/github-activity';
 import { Button } from '@/components/ui/button';
@@ -30,7 +30,6 @@ interface LifeItem {
   todo?: string;
 }
 
-// TODO(nicolas): confirmar rol, años y foto en Mardelplata.dev (actualmente oculto en data/life.json)
 const VISIBLE_ITEMS = (lifeData.items as LifeItem[]).filter((item) => item.visible);
 
 const WAVEFORM_BARS = [
@@ -545,22 +544,88 @@ function MusicArchiveTile({ item }: { item: LifeItem }) {
 
 function MultimedialTile({ item }: { item: LifeItem }) {
   return (
-    <article className="grid grid-cols-1 items-center gap-4 rounded-[var(--radius-lg)] border border-[var(--border-subtle)] bg-[var(--surface-raised)] card-material p-2 md:grid-cols-12 lg:col-span-12">
+    <article className="flex h-full flex-col justify-between rounded-[var(--radius-lg)] border border-[var(--border-subtle)] bg-[var(--surface-raised)] card-material p-2 lg:col-span-7">
       {/* TODO(nicolas): sumar foto o frame del videojuego con alfombra de sensores (UNLP) */}
-      <div className="flex flex-col justify-center px-3 py-3 sm:px-4 sm:py-4 md:col-span-7">
-        <span className="font-[family-name:var(--font-sans)] text-[13px] font-medium text-[var(--ink-muted)]">
-          {item.kicker} · {item.date}
-        </span>
-        <h3 className="mt-2 font-[family-name:var(--font-display)] text-[1.375rem] font-bold leading-[1.2] tracking-[-0.015em] text-[var(--ink-primary)]">
-          {item.title}
-        </h3>
-        <p className="mt-2 max-w-[58ch] text-sm leading-relaxed text-[var(--ink-secondary)]">
-          {item.description}
-        </p>
+      <SensorMatDiagram />
+
+      <div className="flex flex-1 flex-col justify-between gap-3 px-3 pb-3 pt-3 sm:gap-4 sm:px-4 sm:pb-4 sm:pt-5">
+        <div>
+          <span className="font-[family-name:var(--font-sans)] text-[13px] font-medium text-[var(--ink-muted)]">
+            {item.kicker} · {item.date}
+          </span>
+          <h3 className="mt-2 font-[family-name:var(--font-display)] text-[1.375rem] font-bold leading-[1.2] tracking-[-0.015em] text-[var(--ink-primary)]">
+            {item.title}
+          </h3>
+          <p className="mt-2 max-w-[58ch] text-sm leading-relaxed text-[var(--ink-secondary)]">
+            {item.description}
+          </p>
+        </div>
+      </div>
+    </article>
+  );
+}
+
+function CommunityTile({ item }: { item: LifeItem }) {
+  return (
+    <article className="flex h-full flex-col justify-between rounded-[var(--radius-lg)] border border-[var(--border-subtle)] bg-[var(--surface-raised)] card-material p-2 lg:col-span-5">
+      <div className="surface-grid-subtle flex flex-col justify-between gap-3 overflow-hidden rounded-[12px] border border-[var(--border-subtle)] bg-[var(--surface-canvas)] p-4">
+        <div className="flex items-center justify-between gap-3">
+          <Chip variant="accent" shape="pill">
+            {item.kicker}
+          </Chip>
+          <span className="font-[family-name:var(--font-sans)] text-xs font-medium text-[var(--ink-muted)]">
+            {item.date}
+          </span>
+        </div>
+
+        <ul className="divide-y divide-[var(--hairline)] border-y border-[var(--hairline)]">
+          <li className="flex items-baseline justify-between gap-3 py-2">
+            <span className="font-[family-name:var(--font-sans)] text-sm font-semibold text-[var(--ink-primary)]">
+              Cursor Hackathon MdP
+            </span>
+            <span className="shrink-0 font-[family-name:var(--font-sans)] text-xs font-medium text-[var(--ink-muted)]">
+              1.ª ed. · MardelDev
+            </span>
+          </li>
+          <li className="flex items-baseline justify-between gap-3 py-2">
+            <span className="font-[family-name:var(--font-sans)] text-sm font-semibold text-[var(--ink-primary)]">
+              Premios ATiCMA
+            </span>
+            <span className="shrink-0 font-[family-name:var(--font-sans)] text-xs font-medium text-[var(--ink-muted)]">
+              BondiMDP en escenario
+            </span>
+          </li>
+        </ul>
       </div>
 
-      <div className="md:col-span-5">
-        <SensorMatDiagram />
+      <div className="flex flex-1 flex-col justify-between gap-3 px-3 pb-3 pt-3 sm:gap-4 sm:px-4 sm:pb-4 sm:pt-5">
+        <div>
+          <h3 className="font-[family-name:var(--font-display)] text-[1.375rem] font-bold leading-[1.2] tracking-[-0.015em] text-[var(--ink-primary)]">
+            {item.title} · participante
+          </h3>
+          <p className="mt-2 text-sm leading-relaxed text-[var(--ink-secondary)]">
+            {item.description}
+          </p>
+        </div>
+
+        <div className="flex items-center justify-between gap-4 border-t border-[var(--hairline)] pt-3 sm:pt-4">
+          <span className="font-[family-name:var(--font-sans)] text-xs font-medium text-[var(--ink-muted)]">
+            Comunidad local
+          </span>
+          {item.href ? (
+            <Button
+              href={item.href}
+              target="_blank"
+              rel="noopener noreferrer"
+              variant="link"
+              size="sm"
+              className="font-[family-name:var(--font-sans)]"
+            >
+              <span>mardelplata.dev.ar</span>
+              <ArrowUpRight size={14} strokeWidth={1.75} aria-hidden="true" />
+            </Button>
+          ) : null}
+        </div>
       </div>
     </article>
   );
@@ -615,6 +680,8 @@ export function Life() {
                   <GitHubActivity variant="tile" />
                 </div>
               );
+            case 'community':
+              return <CommunityTile key={item.id} item={item} />;
             case 'art':
             default:
               return <MultimedialTile key={item.id} item={item} />;

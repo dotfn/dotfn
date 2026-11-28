@@ -68,10 +68,10 @@ Producto, diseño y código desde 2018 hasta hoy.
 - Sep 2026 - Actualidad: Full Stack Engineer en Grupo Becon (Full-time · Mar del Plata, Argentina).
 - Ene 2026 - Actualidad: Co-creador y desarrollador en BondiMDP (PWA de transporte en tiempo real con más de 21.000 usuarios orgánicos).
 - 2025 - Actualidad: Productos propios (dotphin, dotfn-macroblank, lumus-control y brewmenu: diseñados, programados y mantenidos en producción).
+- 2023 - Actualidad: Freelance de sitios web para pequeños negocios, incluyendo Graciela Soria, Joyería y Orfebrería en Mar del Plata (https://gracielasoria.com) y otros sitios para comercios locales.
 - Dic 2024: menu-r (prototipo en repo privado, no en producción). De la cocina al código: carta digital en mesa con pedidos automáticos a caja y sistema de control para el restaurante.
-- Jun 2024: Autoformación frontend (Frontend Mentor challenges y astro-personal-template en https://github.com/dotfn).
-- 2023 - 2024: Freelance de sitios web para pequeños negocios, incluyendo Graciela Soria, Joyería y Orfebrería en Mar del Plata (https://gracielasoria.com) y otros sitios para comercios locales.
 - 2023 - 2024: Gastronomía (camarero, caja y cocina). Trabajo en el terreno con clientes y ritmo bajo presión.
+- 2018 - Actualidad: Autoformación continua (Frontend Mentor, Astro, sistemas de diseño, IA y agentes en producción).
 
 ### Académico
 - 2025 - Actualidad: Tecnicatura Universitaria en Programación (UTN Mar del Plata).
@@ -93,6 +93,7 @@ Un flujo directo con agentes de IA para ganar velocidad y criterio humano en cad
 - **Hackathons:** Hackathon Cursor MdP (<6 h, equipo de 4, problema real de agroindustria).
 - **Música y archivo editorial:** Archivo interactivo 3D de Barbercut/Macroblank con 79 releases y Web Audio.
 - **Diseño multimedial y arte:** Formación en Facultad de Artes (UNLP) y proyectos de hardware + software interactivo.
+- **Comunidad Mardelplata.dev (participante):** Participé de la primera Cursor Hackathon de Mar del Plata organizada por MardelDev, y BondiMDP subió al escenario de los premios ATiCMA como proyecto de la comunidad (https://mardelplata.dev.ar).
 - **Constancia en GitHub:** Actividad pública de commits del último año en https://github.com/dotfn.
 
 ## 06 / Contacto

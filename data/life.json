@@ -2,7 +2,7 @@
   "section": {
     "index": "05 / Vida",
     "title": "Fuera del horario",
-    "description": "Hackathons, música, arte multimedial y el ritmo de commits que sostienen el criterio."
+    "description": "Hackathons, comunidad, música, arte multimedial y el ritmo de commits que sostienen el criterio."
   },
   "pendingTodos": [
     "TODO(nicolas): sumar foto real del equipo en la Hackathon Cursor MdP",
@@ -73,12 +73,12 @@
       "kind": "community",
       "size": "small",
       "title": "Comunidad Mardelplata.dev",
-      "kicker": "Comunidad local",
-      "description": "Participación en la comunidad local de desarrollo y tecnología en Mar del Plata.",
+      "kicker": "Participante",
+      "description": "Participé de la primera Cursor Hackathon de Mar del Plata organizada por MardelDev, y BondiMDP subió al escenario de los premios ATiCMA como proyecto de la comunidad.",
       "date": "Mar del Plata",
-      "confirmed": false,
-      "visible": false,
-      "todo": "TODO(nicolas): confirmar rol, años y foto en Mardelplata.dev"
+      "href": "https://mardelplata.dev.ar",
+      "confirmed": true,
+      "visible": true
     },
     {
       "id": "docencia-peba",

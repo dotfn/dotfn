@@ -208,8 +208,8 @@ export default function AboutPage() {
             </p>
             <p className="mt-4 max-w-[62ch] text-base leading-relaxed text-[var(--ink-secondary)]">
               Entre 2023 y 2024 trabajé en gastronomía (camarero, caja y cocina), trato directo con
-              clientes y ritmo bajo presión, mientras hacía sitios web freelance para pequeños
-              comercios locales, como{' '}
+              clientes y ritmo bajo presión. Desde 2023 también desarrollo sitios web freelance para
+              pequeños comercios locales, como{' '}
               <a
                 href="https://gracielasoria.com"
                 target="_blank"
@@ -218,11 +218,22 @@ export default function AboutPage() {
               >
                 Graciela Soria
               </a>{' '}
-              (Joyería y Orfebrería en Mar del Plata). En junio de 2024 profundicé mi práctica
-              frontend con desafíos de Frontend Mentor y plantillas propias en Astro, y en diciembre
-              de 2024 armé el prototipo menu-r (en repo privado): una idea nacida en la cocina para
-              pedir desde una carta digital en la mesa con envío automático a caja y control del
-              restaurante.
+              (Joyería y Orfebrería en Mar del Plata) y otros sitios de comercios de la ciudad. Todo
+              ese recorrido se apoya en autoformación continua desde 2018 (Frontend Mentor, Astro,
+              sistemas de diseño, IA y agentes). En diciembre de 2024 armé el prototipo menu-r (en
+              repo privado): una idea nacida en la cocina para pedir desde una carta digital en la
+              mesa con envío automático a caja y control del restaurante. Además participo en la
+              comunidad{' '}
+              <a
+                href="https://mardelplata.dev.ar"
+                target="_blank"
+                rel="noopener noreferrer"
+                className="text-[var(--accent-ink)] underline decoration-[var(--accent-border)] underline-offset-4 hover:decoration-[var(--accent-ink)]"
+              >
+                Mardelplata.dev
+              </a>
+              , donde fui parte de la primera Cursor Hackathon de Mar del Plata y BondiMDP subió al
+              escenario de los premios ATiCMA como proyecto de la comunidad.
             </p>
             <p className="mt-4 max-w-[62ch] text-base leading-relaxed text-[var(--ink-secondary)]">
               Antes de esa etapa también fui el único programador en un equipo universitario
