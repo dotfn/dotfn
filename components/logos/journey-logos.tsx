@@ -11,19 +11,30 @@ export type JourneyLogoKey =
   | 'artes-audiovisuales'
   | 'informatica';
 
+export type JourneyLogoSize = 'sm' | 'thumb' | 'stage';
+
 /** Fixed dark charcoal ink calibrated for --logo-tile-bg (oklch(0.99 0.004 82)) in both themes. */
 const TILE_INK = 'oklch(0.200 0.012 75)';
 const TILE_INACTIVE_DOT = 'oklch(0.42 0.012 75)';
 const TILE_EMERALD = 'oklch(0.510 0.135 158)';
+const FDA_MULTIMEDIAL_ACCENT = 'oklch(0.470 0.160 312)';
+const FDA_AUDIOVISUAL_ACCENT = 'oklch(0.490 0.190 25)';
 
 /** Exact UTN emblem rendered with fixed high-contrast dark ink on the warm-white logo tile. */
-export function UtnLogo({ className }: { className?: string }) {
+export function UtnLogo({
+  className,
+  decorative = false,
+}: {
+  className?: string;
+  decorative?: boolean;
+}) {
   return (
     <svg
       xmlns="http://www.w3.org/2000/svg"
       viewBox="0 0 595.3 930"
-      role="img"
-      aria-label="Universidad Tecnológica Nacional"
+      role={decorative ? undefined : 'img'}
+      aria-hidden={decorative ? 'true' : undefined}
+      aria-label={decorative ? undefined : 'Universidad Tecnológica Nacional'}
       style={{ color: TILE_INK }}
       className={className}
     >
@@ -64,18 +75,21 @@ export function FdaLogo({
   accentDot,
   label = 'Facultad de Artes (UNLP)',
   className,
+  decorative = false,
 }: {
   accent: string;
   accentDot: 'row2-1' | 'row2-3';
   label?: string;
   className?: string;
+  decorative?: boolean;
 }) {
   return (
     <svg
       xmlns="http://www.w3.org/2000/svg"
       viewBox="0 0 240 240"
-      role="img"
-      aria-label={label}
+      role={decorative ? undefined : 'img'}
+      aria-hidden={decorative ? 'true' : undefined}
+      aria-label={decorative ? undefined : label}
       style={{ color: TILE_INK }}
       className={className}
     >
@@ -92,7 +106,7 @@ export function FdaLogo({
       <text
         x="95"
         y="192"
-        fontFamily="var(--font-display), Arial, sans-serif"
+        fontFamily="var(--font-sans), Arial, sans-serif"
         fontSize="46"
         fontWeight="800"
         fill="currentColor"
@@ -104,12 +118,21 @@ export function FdaLogo({
 }
 
 /** Signature dotfn brand emblem rendered on the warm-white logo tile with fixed dark charcoal + emerald. */
-export function DotfnEmblem({ size = 'thumb' }: { size?: 'stage' | 'thumb' }) {
+export function DotfnEmblem({
+  size = 'thumb',
+  framed = true,
+  decorative = false,
+}: {
+  size?: JourneyLogoSize;
+  framed?: boolean;
+  decorative?: boolean;
+}) {
   if (size === 'stage') {
     return (
       <LogoItem variant="stage" className="flex-col bg-[var(--logo-tile-bg)] p-3">
         <span
-          aria-label="dotfn · Productos propios"
+          aria-hidden={decorative ? 'true' : undefined}
+          aria-label={decorative ? undefined : 'dotfn · Productos propios'}
           className="flex flex-col items-center justify-center"
         >
           <span
@@ -134,13 +157,47 @@ export function DotfnEmblem({ size = 'thumb' }: { size?: 'stage' | 'thumb' }) {
     );
   }
 
+  if (size === 'sm') {
+    return (
+      <span
+        className={cn(
+          'inline-flex h-6 w-6 shrink-0 items-center justify-center overflow-hidden rounded-[var(--radius-xs)] bg-[var(--logo-tile-bg)]',
+          framed && 'border border-[var(--border-subtle)]',
+        )}
+      >
+        <svg
+          xmlns="http://www.w3.org/2000/svg"
+          viewBox="0 0 24 24"
+          role={decorative ? undefined : 'img'}
+          aria-hidden={decorative ? 'true' : undefined}
+          aria-label={decorative ? undefined : 'dotfn'}
+          className="h-6 w-6"
+        >
+          <circle cx="5.5" cy="13" r="2.5" fill={TILE_EMERALD} />
+          <text
+            x="9.5"
+            y="16.5"
+            fontFamily="var(--font-sans), Arial, sans-serif"
+            fontSize="11.5"
+            fontWeight="800"
+            letterSpacing="-0.5"
+            fill={TILE_INK}
+          >
+            fn
+          </text>
+        </svg>
+      </span>
+    );
+  }
+
   return (
     <LogoItem
       variant="badge"
-      className="font-[family-name:var(--font-display)] text-xs font-extrabold tracking-[-0.04em]"
+      className="font-[family-name:var(--font-sans)] text-xs font-bold tracking-[-0.03em]"
     >
       <span
-        aria-label="dotfn"
+        aria-hidden={decorative ? 'true' : undefined}
+        aria-label={decorative ? undefined : 'dotfn'}
         className="inline-flex items-center justify-center gap-1"
         style={{ color: TILE_INK }}
       >
@@ -155,27 +212,69 @@ export function DotfnEmblem({ size = 'thumb' }: { size?: 'stage' | 'thumb' }) {
   );
 }
 
+function SmallLogoTile({
+  framed,
+  children,
+}: {
+  framed: boolean;
+  children: React.ReactNode;
+}) {
+  return (
+    <span
+      className={cn(
+        'inline-flex h-6 w-6 shrink-0 items-center justify-center overflow-hidden rounded-[var(--radius-xs)] bg-[var(--logo-tile-bg)]',
+        framed && 'border border-[var(--border-subtle)]',
+      )}
+    >
+      {children}
+    </span>
+  );
+}
+
 export function JourneyLogoBadge({
   logoKey,
-  size = 'thumb',
+  size = 'sm',
+  framed = true,
+  decorative = false,
 }: {
   logoKey: JourneyLogoKey;
-  size?: 'stage' | 'thumb';
+  size?: JourneyLogoSize;
+  framed?: boolean;
+  decorative?: boolean;
 }) {
+  const isSm = size === 'sm';
   const isThumb = size === 'thumb';
   const variant = isThumb ? 'badge' : 'stage';
+  const imgSizes = isSm ? '24px' : isThumb ? '32px' : '88px';
 
   switch (logoKey) {
     case 'grupo-becon':
       // TODO(nicolas): reemplazar JPG de Grupo Becon por SVG o PNG 2x
+      if (isSm) {
+        return (
+          <SmallLogoTile framed={framed}>
+            <span className="relative block h-full w-full overflow-hidden">
+              <Image
+                src="/assets/grupo-becon-logo.jpg"
+                alt={decorative ? '' : 'Logo Grupo Becon Constructora'}
+                aria-hidden={decorative ? 'true' : undefined}
+                fill
+                sizes={imgSizes}
+                className="object-cover"
+              />
+            </span>
+          </SmallLogoTile>
+        );
+      }
       return (
         <LogoItem variant={variant} className="bg-[var(--logo-tile-bg)] p-1">
           <span className="relative block h-full w-full overflow-hidden rounded-[var(--radius-xs)]">
             <Image
               src="/assets/grupo-becon-logo.jpg"
-              alt="Logo Grupo Becon Constructora"
+              alt={decorative ? '' : 'Logo Grupo Becon Constructora'}
+              aria-hidden={decorative ? 'true' : undefined}
               fill
-              sizes={isThumb ? '32px' : '88px'}
+              sizes={imgSizes}
               className="object-cover"
             />
           </span>
@@ -183,14 +282,31 @@ export function JourneyLogoBadge({
       );
 
     case 'bondimdp':
+      if (isSm) {
+        return (
+          <SmallLogoTile framed={framed}>
+            <span className="relative block h-full w-full overflow-hidden">
+              <Image
+                src="/assets/bondimdp-icono.jpg"
+                alt={decorative ? '' : 'Logo BondiMDP'}
+                aria-hidden={decorative ? 'true' : undefined}
+                fill
+                sizes={imgSizes}
+                className="object-cover"
+              />
+            </span>
+          </SmallLogoTile>
+        );
+      }
       return (
         <LogoItem variant={variant} className="bg-[var(--logo-tile-bg)] p-1">
           <span className="relative block h-full w-full overflow-hidden rounded-[var(--radius-xs)]">
             <Image
               src="/assets/bondimdp-icono.jpg"
-              alt="Logo BondiMDP"
+              alt={decorative ? '' : 'Logo BondiMDP'}
+              aria-hidden={decorative ? 'true' : undefined}
               fill
-              sizes={isThumb ? '32px' : '88px'}
+              sizes={imgSizes}
               className="object-cover"
             />
           </span>
@@ -198,57 +314,109 @@ export function JourneyLogoBadge({
       );
 
     case 'productos-propios':
-      return <DotfnEmblem size={size} />;
+      return <DotfnEmblem size={size} framed={framed} decorative={decorative} />;
 
     case 'utn':
+      if (isSm) {
+        return (
+          <SmallLogoTile framed={framed}>
+            <UtnLogo className="h-5 w-auto" decorative={decorative} />
+          </SmallLogoTile>
+        );
+      }
       return (
         <LogoItem
           variant={variant}
           className={cn('bg-[var(--logo-tile-bg)]', isThumb ? 'p-1' : 'p-4')}
         >
-          <UtnLogo className="h-full w-auto" />
+          <UtnLogo className="h-full w-auto" decorative={decorative} />
         </LogoItem>
       );
 
     case 'diseno-multimedial':
+      if (isSm) {
+        return (
+          <SmallLogoTile framed={framed}>
+            <FdaLogo
+              accent={FDA_MULTIMEDIAL_ACCENT}
+              accentDot="row2-3"
+              label="UNLP · Facultad de Artes · Diseño Multimedial"
+              className="h-5 w-5"
+              decorative={decorative}
+            />
+          </SmallLogoTile>
+        );
+      }
       return (
         <LogoItem
           variant={variant}
           className={cn('bg-[var(--logo-tile-bg)]', isThumb ? 'p-1' : 'p-3')}
         >
           <FdaLogo
-            accent="#8e3aad"
+            accent={FDA_MULTIMEDIAL_ACCENT}
             accentDot="row2-3"
             label="UNLP · Facultad de Artes · Diseño Multimedial"
             className="h-full w-full"
+            decorative={decorative}
           />
         </LogoItem>
       );
 
     case 'artes-audiovisuales':
+      if (isSm) {
+        return (
+          <SmallLogoTile framed={framed}>
+            <FdaLogo
+              accent={FDA_AUDIOVISUAL_ACCENT}
+              accentDot="row2-1"
+              label="UNLP · Facultad de Artes · Artes Audiovisuales"
+              className="h-5 w-5"
+              decorative={decorative}
+            />
+          </SmallLogoTile>
+        );
+      }
       return (
         <LogoItem
           variant={variant}
           className={cn('bg-[var(--logo-tile-bg)]', isThumb ? 'p-1' : 'p-3')}
         >
           <FdaLogo
-            accent="#c62828"
+            accent={FDA_AUDIOVISUAL_ACCENT}
             accentDot="row2-1"
             label="UNLP · Facultad de Artes · Artes Audiovisuales"
             className="h-full w-full"
+            decorative={decorative}
           />
         </LogoItem>
       );
 
     case 'informatica':
+      if (isSm) {
+        return (
+          <SmallLogoTile framed={framed}>
+            <span className="relative block h-5 w-5 overflow-hidden">
+              <Image
+                src="/assets/logo-facultada-de-informatica.svg"
+                alt={decorative ? '' : 'Logo Facultad de Informática (UNLP)'}
+                aria-hidden={decorative ? 'true' : undefined}
+                fill
+                sizes={imgSizes}
+                className="object-contain"
+              />
+            </span>
+          </SmallLogoTile>
+        );
+      }
       return (
         <LogoItem variant={variant} className="bg-[var(--logo-tile-bg)] p-1">
           <span className="relative block h-full w-full overflow-hidden rounded-[var(--radius-xs)]">
             <Image
               src="/assets/logo-facultada-de-informatica.svg"
-              alt="Logo Facultad de Informática (UNLP)"
+              alt={decorative ? '' : 'Logo Facultad de Informática (UNLP)'}
+              aria-hidden={decorative ? 'true' : undefined}
               fill
-              sizes={isThumb ? '32px' : '88px'}
+              sizes={imgSizes}
               className="object-contain"
             />
           </span>
