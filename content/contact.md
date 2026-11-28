@@ -1,6 +1,6 @@
 # Contact · Nicolás Jiménez (dotfn)
 
-Estoy disponible para nuevos proyectos como Forward Deployed Engineer & AI Developer: desarrollo de producto full stack, UX/UI y automatización con IA. Escribime directo y te respondo en menos de 24hs.
+Disponible para proyectos full stack, UX/UI y flujos con IA. Escribime directo y te respondo en menos de 24 h.
 
 ## Contacto directo
 
@@ -14,6 +14,6 @@ Estoy disponible para nuevos proyectos como Forward Deployed Engineer & AI Devel
 - Nombre: Nicolás Jiménez (dotfn)
 - Ubicación: Buenos Aires, Argentina
 - Email: dotfn.contact@gmail.com
-- Tiempo de respuesta: menos de 24hs
+- Tiempo de respuesta: menos de 24 h
 
 Más información: https://dotfn.dev/about · CV: https://dotfn.dev/cv

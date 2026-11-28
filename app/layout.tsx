@@ -30,7 +30,7 @@ export const metadata: Metadata = {
   metadataBase: new URL(SITE_URL),
   title: { default: 'Nicolás Jiménez (dotfn) · Full Stack Engineer', template: '%s · dotfn' },
   description:
-    'Sitio personal de Nicolás Jiménez (dotfn). Full Stack Engineer con mentalidad Forward Deployed en Grupo Becon, co-creador de BondiMDP (21k+ usuarios) y autor de lumus-control y brewmenu.',
+    'Sitio personal de Nicolás Jiménez (dotfn). Full Stack Engineer con mentalidad Forward Deployed, co-creador de BondiMDP (21k+ usuarios) y autor de lumus-control y brewmenu.',
   icons: {
     icon: [
       { url: '/favicon.svg', type: 'image/svg+xml' },

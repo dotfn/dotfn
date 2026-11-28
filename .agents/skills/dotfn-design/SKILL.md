@@ -11,7 +11,7 @@ Source of truth for every screen, component, and token in `dotfn.dev`. Derived f
 
 | Route | Purpose | Audience | States |
 |---|---|---|---|
-| `/` | Portfolio home: hero, asymmetric impact cases, interactive method step-rail, live GitHub activity + Human-in-the-Loop matrix, reverse-chronological journey, contact band | Recruiters, CTOs, founders, collaborators | Static SSR + client `/api/github` (`loading` skeleton, `live`, `cached`), interactive BondiMDP freshness toggle & step-rail |
+| `/` | Conversion-first visual portfolio home: italic-accent Hero + Three.js 3D kinetic stack + Nico's face, immediate 2×2 visual project mockups (with looping video previews for `dotphin` & `dotfn-macroblank` + expandable full catalog), Simple Icons tool logo marquee, visual day-timeline process (`Día 1–21`), big-number impact proof, live GitHub activity + Human-in-the-Loop, concise Trayectoria (only Home placement of Grupo Becon), strong quick-form Contact closer + floating/sticky mobile CTA | Founders, clients, CTOs, collaborators | Static SSR + lazy WebGL 3D + viewport-gated video loops + client `/api/github` + interactive BondiMDP freshness toggle & day-timeline |
 | `/about` | Technical essay (`680px`) + grouped NAP table | People evaluating background & product craft | Static |
 | `/cv` | Interactive searchable CV + printable A4 PDF | Hiring teams, recruiters, PDF export | Client search highlight (`/` shortcut, `Enter`/`Shift+Enter`, `Esc`), share/copy feedback, `@media print` A4 mode |
 | `/links` | Mobile-first profile hub (`520px`) with grouped rows | Visitors from LinkedIn/X/QR bios | Static |
@@ -98,10 +98,12 @@ Creative-developer craft is part of `dotfn.dev`'s identity — every motion laye
   - `MotionConfig reducedMotion="user"`, CSS `@media (prefers-reduced-motion: reduce)` clamps all transitions/animations/view-transitions, and `GitHubActivity` skips the 900ms radar sweep.
 - **Signature interaction retained:** `GitHubActivity` 900ms radar sweep (40ms ticks) on viewport entry.
 
-## 7. Navigation
+## 7. Navigation & Conversion Hierarchy
 
-- **Persistent sticky `SiteHeader`** (`●fn`, `Proyectos`, `Sobre mí`, `CV`, `Links`, `Contacto`, `SoundToggle` [opt-in, off by default], `ThemeToggle`).
-- Mobile (`< md`): Radix `@radix-ui/react-dialog` sheet with focus trap, `Escape` close, and `.grouped-list` rows (`min-h-14`).
+- **Persistent sticky `SiteHeader`** (`●fn`, `Proyectos`, `Sobre mí`, `CV`, `Links`, `Contacto`, `SoundToggle` [opt-in, off by default], `ThemeToggle`, plus a persistent solid Signal Emerald `Hablemos →` CTA on desktop and drawer-bottom `Agendar llamada · <24h` CTA on mobile).
+- **Floating / Sticky Contact CTA (`FloatingContactCTA`):** appears after scrolling past the Hero (`> 320px`) and auto-hides via `IntersectionObserver` once `#contacto` enters the viewport (desktop: bottom-right floating pill with Nico's mini portrait; mobile `< md`: sticky bottom bar). Never duplicates `#contacto` and never traps keyboard focus when hidden (`aria-hidden` + `tabIndex={-1}`).
+- **Contact CTA visual weight:** the primary Signal Emerald CTA (`Agendar llamada` / `Hablemos` / `Enviar mensaje`) carries the highest visual weight on every view and repeats at key scroll checkpoints (Hero, end of Projects, bottom of Process timeline, sticky/floating widget, and quick-form Contact closer).
+- Mobile (`< md`): Radix `@radix-ui/react-dialog` sheet with focus trap, `Escape` close, `.grouped-list` rows (`min-h-14`), and full-width primary CTA.
 - `/cv` replaces `SiteHeader` with sticky `CVToolbar` (back link, search input, result nav, Print/PDF, Share, `ThemeToggle`), hidden in `@media print`.
 
 ## 8. States
@@ -116,10 +118,13 @@ Creative-developer craft is part of `dotfn.dev`'s identity — every motion laye
 - Touch targets (`< 1024px`): `>= 44×44px` (`min-h-11`, `min-w-11` on icon buttons). Pointer viewports: `>= 36px` (`>= 24px` hard floor).
 - Search input in `CVToolbar` uses `text-base` (`16px`) on mobile to prevent iOS Safari auto-zoom. Zoom is never locked.
 
-## 10. Writing
+## 10. Writing, Imagery & Brand Assets
 
 - Río de la Plata Spanish (`vos`: *escribime*, *hablemos*, *podés*, *tenés*).
-- Concrete product outcomes and real numbers; never narrate what a heading already said.
+- **Conversion-first brevity:** max 1–2 lines per text block on marketing surfaces; every block pushes toward inspecting a project or contacting Nicolás. Never write essays where a large visual mockup, metric, or timeline communicates faster.
+- **Grupo Becon placement rule:** current employment at Grupo Becon appears **only** in `05 / Trayectoria` and `/cv` (plus structured JSON-LD `worksFor`) — never in the Hero, meta descriptions, or prominent headers.
+- **Founder portrait (`/contact-profile.jpg`):** rendered via `next/image` alongside the Hero trust strip and the Contact closer (`"Hablá directo conmigo · Respondo en menos de 24 h"`) and mini avatar in `FloatingContactCTA`.
+- **Tool logos (`ToolLogos`):** authentic Simple Icons SVG paths (`data/tool-logos.ts`, zero invented icons) resting monochrome (`--ink-muted`) and shifting to brand hue on hover (monochrome brands shift to `--ink-primary` so contrast holds across light & dark). Marquee pauses on hover and degrades to a static centered flex-wrap grid under `prefers-reduced-motion: reduce`.
 - Copy in `data/*.json` and `content/*.md` is the source of truth.
 
 ## 11. Rejected on sight
@@ -127,7 +132,7 @@ Creative-developer craft is part of `dotfn.dev`'s identity — every motion laye
 - **Blurred ambient blobs and multi-layer hero gradients:** decoration for its own sake; replaced by clean warm paper/obsidian surfaces and typographic hierarchy.
 - **Four 500px 3D flip cards with stock illustrations (`Focus`):** hid real content behind clicks and repeated identical cards; replaced by the editorial Step-Rail.
 - **Infinite 3-row logo marquee (`CurrentFocus`) and external devicon CDN calls:** motion as wallpaper + runtime CDN dependency; replaced by a quiet, grouped tool matrix.
-- **Motion as wallpaper (generic fade-ups on every element without choreography, hiding LCP headlines before hydration, or un-gated WebGL loops):** creative-developer motion must have clear cause-and-effect, zero CLS, and strict `prefers-reduced-motion` shutdown.
+- **Motion as wallpaper (generic fade-ups on every element without choreography, hiding LCP headlines before hydration, or un-gated WebGL/video loops):** creative-developer motion must have clear cause-and-effect, zero CLS, and strict `prefers-reduced-motion` shutdown. Marquee is used exclusively for the real Simple Icons production-stack bar (`ToolLogos`) with static reduced-motion fallback — never for generic 3-row devicon CDN wallpaper.
 - **Gruvbox print colors (`#b57614`, `#d5c4a1`):** legacy drift from old `DESIGN.md`; replaced by clean charcoal + printed emerald `#006636`.
 - **Hover-only tooltips on mobile (`/links`):** inaccessible on touch devices; replaced by readable grouped rows.
 
@@ -144,7 +149,8 @@ All five open decisions from the visual brief were confirmed by Nicolás:
 2. **Primary accent:** Signal Emerald with Warm Amber strictly for editorial badges (`Caso de Éxito`, `Hackathon`).
 3. **Body typeface:** `Inter` Variable (`cv01, cv05, cv11`) + `tabular-nums`, paired with `Bricolage Grotesque` display and `JetBrains Mono`.
 4. **Opt-in micro-audio & creative-developer motion:** Three.js (`@react-three/fiber` + `@react-three/drei`) hero sculpture, GSAP + ScrollTrigger choreography, Lenis smooth scroll (`lerp: 0.12`), and opt-in synthesized Web Audio (**off by default**, toggled in `SiteHeader`) are active across the site, all strictly gated by `prefers-reduced-motion`.
-5. **Hero & Contact positioning:** Hero leads with the Forward Deployed Engineer @ Grupo Becon profile while keeping the freelance availability CTA (`Respuesta en menos de 24hs`, `Disponible para nuevos proyectos`), and Contact retains the hiring/project CTA.
+5. **Hero & Contact positioning:** Hero leads with the Forward Deployed Full Stack Engineer positioning (`italic` Signal Emerald accent keyword), concise 1-line subhead, magnetic primary Contact CTA, Nico's portrait + proof strip, and the interactive Three.js 3D workshop stack — with zero Grupo Becon callout (Becon lives strictly in `Trayectoria` and `/cv`). Contact closes with Nico's portrait, quick 1-sentence message form (`mailto:`), copy-email button, and `<24 h` promise.
+6. **Projects showcase:** Visual-first 2×2 grid immediately below Hero featuring `BondiMDP`, `dotfn-macroblank` (video loop), `dotphin` (video loop), and `lumus-control`, with expandable toggle for `brewmenu`, `Hackathon Cursor MdP`, and archive.
 
 ## 14. Still open
 

@@ -301,6 +301,42 @@ mark.search-hit.active {
   }
 }
 
+/* ── Stack tool logos marquee (Simple Icons monochrome → brand hover) ── */
+@keyframes tool-marquee {
+  from {
+    transform: translate3d(0, 0, 0);
+  }
+  to {
+    transform: translate3d(-50%, 0, 0);
+  }
+}
+
+.tool-marquee-wrap {
+  -webkit-mask-image: linear-gradient(
+    to right,
+    transparent,
+    black 40px,
+    black calc(100% - 40px),
+    transparent
+  );
+  mask-image: linear-gradient(
+    to right,
+    transparent,
+    black 40px,
+    black calc(100% - 40px),
+    transparent
+  );
+}
+
+.tool-marquee-track {
+  animation: tool-marquee 38s linear infinite;
+  will-change: transform;
+}
+
+.tool-marquee-wrap:hover .tool-marquee-track {
+  animation-play-state: paused;
+}
+
 /* ── Lenis smooth scroll integration ── */
 html.lenis,
 html.lenis body {
@@ -457,6 +493,27 @@ html.lenis body {
 
   .spotlight-card::after {
     display: none !important;
+  }
+
+  .tool-marquee-wrap {
+    -webkit-mask-image: none;
+    mask-image: none;
+  }
+
+  .tool-marquee-track {
+    animation: none !important;
+    width: auto;
+  }
+
+  .tool-marquee-dup {
+    display: none !important;
+  }
+
+  .tool-marquee-static {
+    flex-wrap: wrap;
+    justify-content: center;
+    padding-right: 0;
+    gap: 16px 24px;
   }
 
   ::view-transition-old(root),

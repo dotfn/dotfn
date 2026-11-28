@@ -1,6 +1,6 @@
 # Nicolás Jiménez (@dotfn)
 
-Full Stack Engineer @ Grupo Becon | AI-Augmented Developer · Mentalidad Forward Deployed | Co-creador de BondiMDP (21k+ usuarios)
+Full Stack Engineer con mentalidad Forward Deployed · Diseño, código e IA de punta a punta · Co-creador de BondiMDP (21k+ usuarios)
 
 Buenos Aires, Argentina
 

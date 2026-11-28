@@ -32,7 +32,7 @@ const ITEMS: JourneyItem[] = [
     year: 'Sep 2026 – Pres.',
     title: 'Full Stack Engineer · Grupo Becon',
     shortLabel: 'Grupo Becon',
-    description: 'Full-time, en Mar del Plata.',
+    description: 'Desarrollo full stack full-time desde Mar del Plata.',
     icon: Briefcase,
     current: true,
   },
@@ -40,8 +40,7 @@ const ITEMS: JourneyItem[] = [
     year: 'Ene 2026 – Pres.',
     title: 'Co-creador & desarrollador · BondiMDP',
     shortLabel: 'BondiMDP',
-    description:
-      'PWA de transporte público en tiempo real para Mar del Plata, con más de 21.000 usuarios orgánicos.',
+    description: 'PWA de transporte en tiempo real con más de 21.000 usuarios orgánicos.',
     icon: Bus,
     current: true,
   },
@@ -49,38 +48,35 @@ const ITEMS: JourneyItem[] = [
     year: '2025 – Pres.',
     title: 'Productos propios',
     shortLabel: 'lumus-control & brewmenu',
-    description: 'lumus-control y brewmenu: los diseño, programo y mantengo en producción.',
+    description: 'lumus-control y brewmenu: diseñados, programados y mantenidos en producción.',
     icon: Package,
   },
   {
     year: '2025 – Pres.',
     title: 'Tecnicatura en Programación UTN - MDP',
     shortLabel: 'UTN · Programación',
-    description: 'Consolidé mis fundamentos en desarrollo de software.',
+    description: 'Fundamentos sólidos en arquitectura, algoritmos y desarrollo de software.',
     icon: GraduationCap,
   },
   {
     year: '2019 – 2022',
     title: 'Licenciatura en Diseño Multimedial (UNLP - FDA)',
     shortLabel: 'UNLP · Diseño Multimedial',
-    description:
-      'Profundicé en diseño de interfaces, experiencia de usuario, prototipado y desarrollo interactivo. Fue la etapa donde entendí que el diseño y la tecnología no compiten: trabajan mejor cuando forman parte del mismo proceso.',
+    description: 'UX/UI, prototipado y desarrollo interactivo integrando diseño y tecnología.',
     icon: LayoutTemplate,
   },
   {
     year: '2018',
     title: 'Artes Audiovisuales (UNLP - FDA)',
     shortLabel: 'UNLP · Audiovisuales',
-    description:
-      'Exploré la narrativa, el lenguaje visual y la comunicación. Aprendí que toda experiencia transmite un mensaje, incluso cuando el espectador no lo percibe de forma consciente.',
+    description: 'Narrativa, lenguaje visual y comunicación aplicada a experiencias digitales.',
     icon: Video,
   },
   {
     year: '2018',
     title: 'Licenciatura en Informática (UNLP - FI)',
     shortLabel: 'UNLP · Informática',
-    description:
-      'Mi primer acercamiento a la programación y al pensamiento lógico. Descubrí cómo descomponer problemas y construir soluciones paso a paso.',
+    description: 'Primer acercamiento formal a la programación y al pensamiento lógico.',
     icon: Terminal,
   },
 ];
@@ -113,7 +109,7 @@ export function Journey() {
           );
         }
 
-        // Scroll-driven active milestone tracking (echoing dotfn/Journey.astro:389-407)
+        // Scroll-driven active milestone tracking
         const nodes = gsap.utils.toArray<HTMLElement>('[data-journey-item]');
         nodes.forEach((node, idx) => {
           gsap.from(node, {
@@ -148,7 +144,7 @@ export function Journey() {
     <section
       ref={scopeRef}
       id="journey"
-      className="mx-auto max-w-[1160px] px-4 py-16 sm:px-6 sm:py-24 lg:px-12"
+      className="mx-auto max-w-[1160px] scroll-mt-20 px-4 py-16 sm:px-6 sm:py-24 lg:px-12"
     >
       <div className="grid grid-cols-1 gap-8 lg:grid-cols-[260px_minmax(0,1fr)] lg:gap-12">
         <div className="lg:sticky lg:top-24 lg:self-start">
@@ -158,10 +154,8 @@ export function Journey() {
           <h2 className="mt-2 text-[clamp(1.75rem,3vw,2.5rem)] font-bold leading-[1.08] tracking-[-0.025em] text-[var(--ink-primary)]">
             Un criterio de producto construido desde distintas disciplinas
           </h2>
-          <p className="mt-4 max-w-[40ch] text-sm leading-relaxed text-[var(--ink-secondary)]">
-            Pasé por la informática, el arte y el diseño antes de dedicarme al desarrollo de
-            software. Esa mezcla es la que hoy me permite pensar tu producto de punta a punta:
-            negocio, experiencia y código, no solo una parte.
+          <p className="mt-4 max-w-[34ch] text-sm leading-relaxed text-[var(--ink-secondary)]">
+            Informática, arte y diseño antes de programar: hoy pienso producto, UX y código juntos.
           </p>
 
           {/* Live scroll-tracked era badge */}
@@ -195,12 +189,12 @@ export function Journey() {
               <li
                 key={`${item.year}-${item.title}`}
                 data-journey-item
-                className="relative pb-10 last:pb-0"
+                className="relative pb-8 last:pb-0"
               >
                 <span
                   aria-hidden="true"
                   className={cn(
-                    'absolute -left-[31px] top-1.5 h-3 w-3 rounded-full border-2 transition-[background-color,border-color,transform] duration-[var(--dur-base)] ease-[var(--ease-out)]',
+                    'absolute -left-[31px] top-2 h-3 w-3 rounded-full border-2 transition-[background-color,border-color,transform] duration-[var(--dur-base)] ease-[var(--ease-out)]',
                     item.current || reached
                       ? 'border-[var(--accent-fill)] bg-[var(--accent-fill)]'
                       : 'border-[var(--accent-ink)] bg-[var(--surface-canvas)]',

@@ -1,19 +1,19 @@
 'use client';
 
 import { useRef } from 'react';
+import Image from 'next/image';
 import gsap from 'gsap';
 import { useGSAP } from '@gsap/react';
-import { ArrowRight, FileText } from 'lucide-react';
+import { ArrowRight } from 'lucide-react';
 import { Button } from '@/components/button';
-import { GithubIcon, LinkedInIcon } from '@/components/icons';
 import { HeroWorkshopStage } from '@/components/three/hero-workshop-stage';
 
 gsap.registerPlugin(useGSAP);
 
-const PROOF_ITEMS = [
-  { value: '21k+', label: 'Usuarios únicos en BondiMDP' },
-  { value: '100%', label: 'De la idea a producción, sin handoff' },
-  { value: '<24h', label: 'Tiempo de respuesta' },
+const PROOF_SIGNALS = [
+  { metric: '21k+', label: 'usuarios en BondiMDP' },
+  { metric: '6', label: 'productos publicados' },
+  { metric: '<6 h', label: 'Hackathon Cursor MdP' },
 ];
 
 export function Hero() {
@@ -26,9 +26,9 @@ export function Hero() {
         // Keep H1 visible at opacity: 1 from first paint so LCP is never delayed;
         // animate crisp upward settle on secondary elements only.
         gsap.from('[data-hero-stagger]', {
-          y: 16,
+          y: 14,
           opacity: 0,
-          duration: 0.65,
+          duration: 0.6,
           stagger: 0.08,
           ease: 'power3.out',
           clearProps: 'transform,opacity',
@@ -41,7 +41,7 @@ export function Hero() {
   return (
     <section
       ref={scopeRef}
-      className="mx-auto max-w-[1160px] px-4 pt-12 pb-16 sm:px-6 sm:pt-16 sm:pb-24 lg:px-12 lg:pt-16"
+      className="mx-auto max-w-[1160px] px-4 pt-8 pb-12 sm:px-6 sm:pt-12 sm:pb-16 lg:px-12 lg:pt-12 lg:pb-16"
     >
       <div className="grid grid-cols-1 gap-8 lg:grid-cols-[minmax(0,1.22fr)_minmax(0,0.78fr)] lg:items-center lg:gap-12">
         <div className="min-w-0">
@@ -53,24 +53,23 @@ export function Hero() {
               />
               Nicolás Jiménez · dotfn
             </span>
-            <span className="inline-flex items-center rounded-[var(--radius-pill)] border border-[var(--accent-border)] bg-[var(--accent-soft)] px-3 py-1 font-[family-name:var(--font-mono)] text-xs font-medium text-[var(--accent-ink)]">
-              Full Stack Engineer @ Grupo Becon
+            <span className="tabular-nums inline-flex items-center rounded-[var(--radius-pill)] border border-[var(--accent-border)] bg-[var(--accent-soft)] px-3 py-1 font-[family-name:var(--font-mono)] text-xs font-medium text-[var(--accent-ink)]">
+              Disponible · Respuesta &lt;24 h
             </span>
           </div>
 
-          <h1 className="mt-6 max-w-[20ch] text-[clamp(2.25rem,4.1vw,3.75rem)] font-extrabold leading-[1.05] tracking-[-0.032em] text-[var(--ink-primary)]">
-            Full Stack Engineer con mentalidad Forward Deployed.
+          <h1 className="mt-5 max-w-[19ch] text-[clamp(2.25rem,4.3vw,3.85rem)] font-extrabold leading-[1.04] tracking-[-0.032em] text-[var(--ink-primary)]">
+            Full Stack Engineer con mentalidad{' '}
+            <em className="italic text-[var(--accent-ink)]">Forward Deployed.</em>
           </h1>
 
-          <p className="mt-6 max-w-[58ch] text-[clamp(1.0625rem,1.25vw,1.1875rem)] leading-[1.55] tracking-[-0.01em] text-[var(--ink-secondary)]">
-            Entiendo el problema real, construyo la solución con IA y la llevo a producción. Hoy soy
-            Full Stack Engineer en Grupo Becon. Co-creé BondiMDP, usada por más de 21.000 personas
-            en Mar del Plata. Diseño, código e IA, de punta a punta.
+          <p className="mt-5 max-w-[46ch] text-[clamp(1.0625rem,1.25vw,1.1875rem)] leading-[1.5] tracking-[-0.01em] text-[var(--ink-secondary)]">
+            Diseño, programo y llevo a producción productos digitales con IA — sin handoff.
           </p>
 
-          <div data-hero-stagger className="mt-8 flex flex-wrap items-center gap-3">
+          <div data-hero-stagger className="mt-7 flex flex-wrap items-center gap-3">
             <Button href="#contacto" variant="primary" magnetic>
-              <span>Agendar llamada estratégica</span>
+              <span>Agendar llamada</span>
               <ArrowRight
                 size={16}
                 aria-hidden="true"
@@ -78,39 +77,39 @@ export function Hero() {
               />
             </Button>
             <Button href="#proyectos" variant="secondary">
-              <span>Ver casos de impacto</span>
-            </Button>
-            <Button href="/cv" variant="tertiary">
-              <FileText size={16} aria-hidden="true" />
-              <span>Ver CV</span>
+              <span>Ver proyectos</span>
             </Button>
           </div>
 
           <div
             data-hero-stagger
-            className="mt-5 flex flex-wrap items-center gap-x-4 gap-y-2 text-sm text-[var(--ink-muted)]"
+            className="mt-8 flex items-center gap-4 border-t border-[var(--hairline)] pt-5"
           >
-            <span>Respuesta en menos de 24hs · Disponible para nuevos proyectos</span>
-            <div className="flex items-center gap-3 font-[family-name:var(--font-mono)] text-xs">
-              <a
-                href="https://www.linkedin.com/in/dotfn"
-                target="_blank"
-                rel="noopener noreferrer"
-                className="inline-flex min-h-11 items-center gap-2 text-[var(--ink-secondary)] no-underline transition-colors duration-[var(--dur-fast)] hover:text-[var(--accent-ink)] lg:min-h-8"
-              >
-                <LinkedInIcon size={14} aria-hidden="true" />
-                <span>LinkedIn</span>
-              </a>
-              <a
-                href="https://github.com/dotfn"
-                target="_blank"
-                rel="noopener noreferrer"
-                className="inline-flex min-h-11 items-center gap-2 text-[var(--ink-secondary)] no-underline transition-colors duration-[var(--dur-fast)] hover:text-[var(--accent-ink)] lg:min-h-8"
-              >
-                <GithubIcon size={14} aria-hidden="true" />
-                <span>GitHub</span>
-              </a>
-            </div>
+            <Image
+              src="/contact-profile.jpg"
+              alt="Nicolás Jiménez"
+              width={40}
+              height={40}
+              priority
+              className="h-10 w-10 shrink-0 rounded-full border border-[var(--border-strong)] object-cover"
+            />
+            <ul className="flex flex-wrap items-center gap-x-3 gap-y-1 text-xs leading-snug text-[var(--ink-secondary)]">
+              {PROOF_SIGNALS.map((signal, idx) => (
+                <li key={signal.label} className="inline-flex items-center gap-2">
+                  {idx > 0 ? (
+                    <span aria-hidden="true" className="text-[var(--ink-muted)]">
+                      ·
+                    </span>
+                  ) : null}
+                  <span>
+                    <strong className="tabular-nums font-[family-name:var(--font-mono)] font-semibold text-[var(--ink-primary)]">
+                      {signal.metric}
+                    </strong>{' '}
+                    {signal.label}
+                  </span>
+                </li>
+              ))}
+            </ul>
           </div>
         </div>
 
@@ -118,20 +117,6 @@ export function Hero() {
           <HeroWorkshopStage />
         </div>
       </div>
-
-      <dl
-        data-hero-stagger
-        className="mt-10 grid grid-cols-1 gap-6 border-t border-[var(--hairline)] pt-6 sm:grid-cols-3"
-      >
-        {PROOF_ITEMS.map((item) => (
-          <div key={item.label} className="flex flex-col gap-1">
-            <dt className="order-2 text-sm text-[var(--ink-secondary)]">{item.label}</dt>
-            <dd className="tabular-nums order-1 font-[family-name:var(--font-mono)] text-2xl font-bold leading-[1.1] tracking-[-0.03em] text-[var(--accent-ink)]">
-              {item.value}
-            </dd>
-          </div>
-        ))}
-      </dl>
     </section>
   );
 }

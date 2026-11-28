@@ -50,7 +50,7 @@ export function Magnetic({ children, className, strength = 6 }: MagneticProps) {
       onPointerLeave={handlePointerLeave}
       className={cn('inline-flex', className)}
     >
-      <m.div style={reduced ? undefined : { x, y }} className="inline-flex">
+      <m.div style={{ x, y }} className="inline-flex">
         {children}
       </m.div>
     </div>

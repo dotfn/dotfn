@@ -246,7 +246,7 @@ export function HeroWorkshopStage() {
 
       {/* Bottom interactive hint & keyboard-accessible impulse trigger */}
       <div className="flex items-center justify-between gap-3 border-t border-[var(--hairline)] px-4 py-2 font-[family-name:var(--font-mono)] text-xs text-[var(--ink-muted)]">
-        <span className="truncate">De la idea a producción · 4 capas</span>
+        <span className="truncate">Idea → Producción · 4 capas</span>
         {!reducedMotion ? (
           <button
             type="button"

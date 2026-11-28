@@ -18,7 +18,7 @@ export const personSchema: JsonLd = {
   ...person,
   image: `${SITE_URL}/contact-profile.jpg`,
   description:
-    'Full Stack Engineer con mentalidad Forward Deployed en Grupo Becon. Co-creador de BondiMDP, PWA de transporte público usada por más de 21.000 personas en Mar del Plata, y autor de productos propios como lumus-control y brewmenu. Combina diseño, código e IA de punta a punta.',
+    'Full Stack Engineer con mentalidad Forward Deployed. Co-creador de BondiMDP, PWA de transporte público usada por más de 21.000 personas en Mar del Plata, y autor de productos propios como dotphin, dotfn-macroblank, lumus-control y brewmenu. Combina diseño, código e IA de punta a punta.',
 };
 
 export const bondiMDPSchema: JsonLd = {

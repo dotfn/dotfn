@@ -40,10 +40,9 @@ export default function ContactPage() {
           Hablemos de tu proyecto
         </h1>
 
-        <p className="mt-6 max-w-[62ch] text-lg leading-[1.6] text-[var(--ink-secondary)]">
-          Estoy disponible para nuevos proyectos como Forward Deployed Engineer &amp; AI Developer:
-          desarrollo de producto full stack, UX/UI y automatización con IA. Escribime directo y te
-          respondo en menos de 24hs.
+        <p className="mt-6 max-w-[56ch] text-lg leading-[1.6] text-[var(--ink-secondary)]">
+          Disponible para proyectos full stack, UX/UI y flujos con IA. Escribime directo y te
+          respondo en menos de 24 h.
         </p>
 
         <div className="mt-8 flex flex-wrap items-center gap-3">
@@ -102,33 +101,33 @@ export default function ContactPage() {
           </div>
           <div className="grouped-row flex flex-col justify-between gap-1 px-4 py-3 sm:flex-row sm:items-center">
             <dt className="font-[family-name:var(--font-mono)] text-xs text-[var(--ink-muted)]">Tiempo de respuesta</dt>
-            <dd className="text-sm font-medium text-[var(--ink-primary)]">menos de 24hs</dd>
+            <dd className="tabular-nums text-sm font-medium text-[var(--ink-primary)]">menos de 24 h</dd>
           </div>
         </dl>
 
-        <p className="mt-8 max-w-[62ch] text-sm leading-relaxed text-[var(--ink-muted)]">
-          También podés ver la sección de contacto completa en la{' '}
+        <p className="mt-8 max-w-[56ch] text-sm leading-relaxed text-[var(--ink-muted)]">
+          También podés ver la sección de contacto en el{' '}
           <Link
             href="/#contacto"
             className="text-[var(--accent-ink)] underline decoration-[var(--accent-border)] underline-offset-4 hover:decoration-[var(--accent-ink)]"
           >
-            página de inicio
+            inicio
           </Link>
-          , o revisar{' '}
+          , conocer{' '}
           <Link
             href="/about"
             className="text-[var(--accent-ink)] underline decoration-[var(--accent-border)] underline-offset-4 hover:decoration-[var(--accent-ink)]"
           >
             quién soy
           </Link>{' '}
-          y mi{' '}
+          o revisar mi{' '}
           <Link
             href="/cv"
             className="text-[var(--accent-ink)] underline decoration-[var(--accent-border)] underline-offset-4 hover:decoration-[var(--accent-ink)]"
           >
             CV
-          </Link>{' '}
-          antes de escribirme.
+          </Link>
+          .
         </p>
         </main>
       </PageViewTransition>

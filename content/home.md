@@ -1,12 +1,11 @@
 # Nicolás Jiménez (dotfn)
 
-Full Stack Engineer con mentalidad Forward Deployed. Entiendo el problema real, construyo la solución con IA y la llevo a producción.
+Full Stack Engineer con mentalidad Forward Deployed. Diseño, programo y llevo a producción productos digitales con IA — sin handoff.
 
-Hoy soy Full Stack Engineer en Grupo Becon. Co-creé BondiMDP, usada por más de 21.000 personas en Mar del Plata. Diseño, código e IA, de punta a punta.
-
-- 21k+ usuarios únicos en BondiMDP
-- De la idea a producción, sin handoff
-- Respuesta en menos de 24hs
+- 21k+ usuarios en BondiMDP
+- 6 productos publicados
+- <6 h Hackathon Cursor MdP
+- Disponible · Respuesta <24 h
 
 ## 01 / Casos de impacto
 
@@ -26,12 +25,14 @@ Stack: TypeScript, Tauri. Sitio: https://lumus-control.vercel.app/
 App nativa de barra de menú para macOS (Swift): ve tus fórmulas y casks de Homebrew y actualizalos en un clic.
 Stack: Swift. Sitio: https://brewmenu.vercel.app/
 
-## 02 / Cómo trabajo
+## 02 / Proceso — De la idea a producción en días, no meses
 
-1. **Voy al problema.** Hablo con quien lo sufre antes de escribir código.
-2. **Construyo de punta a punta.** Research, Figma, React/Next.js y deploy, sin handoff.
-3. **IA donde suma, humano que decide.** Agentes para ir rápido; yo reviso y decido cada línea que sale.
-4. **Mido e itero.** Usuarios reales, no supuestos.
+Un flujo directo con IA donde suma velocidad y criterio humano en cada decisión.
+
+1. **01 · Día 1–2 · Problema:** Valido el problema real antes de escribir código. (BondiMDP · 21k+)
+2. **02 · Día 3–6 · Diseño:** Prototipo interactivo en Figma listo para construir. (Sin handoff)
+3. **03 · Día 7–14 · Build + IA:** React, Next.js y agentes IA; reviso cada línea. (Hackathon <6 h)
+4. **04 · Día 15+ · Producción:** Deploy, métricas reales e iteración continua. (lumus · brewmenu · dotphin)
 
 ## 03 / Constancia
 
@@ -39,23 +40,23 @@ Actividad de commits en GitHub en vivo (calendario de contribuciones del último
 
 ## 04 / Foco actual: Human in the Loop
 
-Uso agentes de IA para prototipar, programar y automatizar, pero la decisión final es humana. Así se gana velocidad sin perder criterio ni calidad.
+Agentes IA para velocidad; revisión y criterio humano en cada línea que sale a producción.
 
 ## 05 / Trayectoria
 
-Pasé por la informática, el arte y el diseño antes de dedicarme al desarrollo de software. Esa mezcla es la que hoy me permite pensar un producto de punta a punta: negocio, experiencia y código.
+Informática, arte y diseño antes de programar: hoy pienso producto, UX y código juntos.
 
-- 2018: Licenciatura en Informática (UNLP - FI)
-- 2018: Artes Audiovisuales (UNLP - FDA)
-- 2019-2022: Licenciatura en Diseño Multimedial (UNLP - FDA)
-- 2025-Presente: Tecnicatura en Programación (UTN - MDP)
-- 2025-Presente: Productos propios (lumus-control, brewmenu)
-- Ene 2026-Presente: Co-creador & desarrollador, BondiMDP
-- Sep 2026-Presente: Full Stack Engineer, Grupo Becon (Mar del Plata)
+- Sep 2026-Presente: Full Stack Engineer, Grupo Becon — Desarrollo full stack full-time desde Mar del Plata.
+- Ene 2026-Presente: Co-creador & desarrollador, BondiMDP — PWA de transporte en tiempo real con más de 21.000 usuarios orgánicos.
+- 2025-Presente: Productos propios — lumus-control y brewmenu: diseñados, programados y mantenidos en producción.
+- 2025-Presente: Tecnicatura en Programación (UTN - MDP) — Fundamentos sólidos en arquitectura, algoritmos y desarrollo de software.
+- 2019-2022: Licenciatura en Diseño Multimedial (UNLP - FDA) — UX/UI, prototipado y desarrollo interactivo integrando diseño y tecnología.
+- 2018: Artes Audiovisuales (UNLP - FDA) — Narrativa, lenguaje visual y comunicación aplicada a experiencias digitales.
+- 2018: Licenciatura en Informática (UNLP - FI) — Primer acercamiento formal a la programación y al pensamiento lógico.
 
 ## Contacto
 
-¿Tenés un problema real que necesita llegar a producción? Escribime a dotfn.contact@gmail.com. Respuesta en menos de 24hs.
+¿Tenés un problema real que necesita llegar a producción? Escribime a dotfn.contact@gmail.com. Respuesta en menos de 24 h.
 
 - LinkedIn: https://www.linkedin.com/in/dotfn
 - GitHub: https://github.com/dotfn

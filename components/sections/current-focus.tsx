@@ -63,8 +63,7 @@ export function CurrentFocus() {
         className="flex flex-1 flex-col justify-between rounded-[var(--radius-lg)] border border-[var(--border-subtle)] bg-[var(--surface-raised)] p-5"
       >
         <p className="max-w-[54ch] text-base leading-relaxed text-[var(--ink-secondary)]">
-          Uso agentes de IA para prototipar, programar y automatizar, pero la decisión final es
-          humana. Así se gana velocidad sin perder criterio ni calidad.
+          Agentes IA para velocidad; revisión y criterio humano en cada línea que sale a producción.
         </p>
 
         <dl className="mt-6 divide-y divide-[var(--hairline)] border-t border-[var(--hairline)]">
