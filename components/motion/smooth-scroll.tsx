@@ -86,10 +86,17 @@ export function SmoothScroll() {
     const onLoad = () => ScrollTrigger.refresh();
     window.addEventListener('load', onLoad, { once: true });
 
+    const onLayoutChange = () => {
+      lenisRef.current?.resize();
+      ScrollTrigger.refresh();
+    };
+    window.addEventListener('dotfn:layout-change', onLayoutChange);
+
     return () => {
       media.removeEventListener('change', onMediaChange);
       document.removeEventListener('click', onAnchorClick);
       window.removeEventListener('load', onLoad);
+      window.removeEventListener('dotfn:layout-change', onLayoutChange);
       teardown();
     };
   }, []);

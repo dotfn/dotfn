@@ -1,9 +1,11 @@
 'use client';
 
 import { useState } from 'react';
+import { AnimatePresence, m } from 'motion/react';
 import { Check, Copy } from 'lucide-react';
-import { Button } from '@/components/ui/button';
 import { cn } from '@/lib/cn';
+import { MOTION_DUR, MOTION_EASE } from '@/lib/motion';
+import { Button } from '@/components/ui/button';
 import { playSuccess } from '@/lib/sound';
 
 async function copyText(text: string): Promise<boolean> {
@@ -50,21 +52,38 @@ export function CopyEmailButton({
     <Button
       variant="secondary"
       size="md"
-      aria-live="polite"
+      active={copied}
       onClick={handleCopy}
-      className={cn('font-[family-name:var(--font-mono)] text-xs', className)}
+      aria-live="polite"
+      className={cn('font-[family-name:var(--font-mono)] text-xs font-medium', className)}
     >
-      {copied ? (
-        <>
-          <Check size={14} className="text-[var(--accent-ink)]" aria-hidden="true" />
-          <span>¡Copiado!</span>
-        </>
-      ) : (
-        <>
-          <Copy size={14} aria-hidden="true" />
-          <span>{email}</span>
-        </>
-      )}
+      <AnimatePresence mode="wait" initial={false}>
+        {copied ? (
+          <m.span
+            key="copied"
+            initial={{ opacity: 0, y: 3 }}
+            animate={{ opacity: 1, y: 0 }}
+            exit={{ opacity: 0, y: -3 }}
+            transition={{ duration: MOTION_DUR.micro, ease: MOTION_EASE.out }}
+            className="inline-flex items-center gap-2"
+          >
+            <Check size={14} className="text-[var(--accent-ink)]" aria-hidden="true" />
+            <span>¡Copiado!</span>
+          </m.span>
+        ) : (
+          <m.span
+            key="copy"
+            initial={{ opacity: 0, y: 3 }}
+            animate={{ opacity: 1, y: 0 }}
+            exit={{ opacity: 0, y: -3 }}
+            transition={{ duration: MOTION_DUR.micro, ease: MOTION_EASE.out }}
+            className="inline-flex items-center gap-2"
+          >
+            <Copy size={14} aria-hidden="true" />
+            <span>{email}</span>
+          </m.span>
+        )}
+      </AnimatePresence>
     </Button>
   );
 }

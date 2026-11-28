@@ -151,7 +151,7 @@ export function ProjectCard({
       {...(animateAttr ? { 'data-project-card': '' } : {})}
       className="flex h-full scroll-mt-24"
     >
-      <SpotlightCard className="group/card flex h-full w-full flex-col rounded-[var(--radius-lg)] border border-[var(--border-subtle)] bg-[var(--surface-raised)] p-4 sm:p-5">
+      <SpotlightCard className="group/card flex h-full w-full flex-col rounded-[var(--radius-lg)] border border-[var(--border-subtle)] bg-[var(--surface-raised)] p-4 transition-[border-color] duration-[var(--dur-micro)] ease-[var(--ease-out)] hover:border-[var(--border-strong)] sm:p-5">
         {/* Visual Stage — concentric bezel framing */}
         <div className="rounded-[var(--radius-md)] border border-[var(--border-subtle)] bg-[var(--surface-subtle)] p-2">
           {project.video && project.image ? (

@@ -119,10 +119,10 @@ export function SiteHeader() {
             </Dialog.Trigger>
 
             <Dialog.Portal>
-              <Dialog.Overlay className="fixed inset-0 z-50 bg-[oklch(0.10_0.008_75_/_0.52)] backdrop-blur-xs" />
+              <Dialog.Overlay className="dialog-overlay fixed inset-0 z-50 bg-[oklch(0.10_0.008_75_/_0.52)] backdrop-blur-xs" />
               <Dialog.Content
                 aria-describedby={undefined}
-                className="fixed inset-x-4 top-4 z-50 rounded-[var(--radius-lg)] border border-[var(--border-subtle)] bg-[var(--surface-canvas)] p-4 shadow-[var(--shadow-float)]"
+                className="dialog-sheet fixed inset-x-4 top-4 z-50 rounded-[var(--radius-lg)] border border-[var(--border-subtle)] bg-[var(--surface-canvas)] p-4 shadow-[var(--shadow-float)]"
               >
                 <div className="mb-4 flex items-center justify-between">
                   <Dialog.Title className="flex items-center gap-2 font-[family-name:var(--font-display)] text-base font-extrabold tracking-[-0.02em] text-[var(--ink-primary)]">
@@ -179,11 +179,11 @@ export function SiteHeader() {
                   className="mt-4 w-full"
                   onClick={() => setOpen(false)}
                 >
-                  <span className="tabular-nums">Agendar llamada · &lt;24h</span>
+                  <span className="tabular-nums">Escribime · &lt;24h</span>
                   <ArrowRight
                     size={16}
                     aria-hidden="true"
-                    className="transition-transform duration-[var(--dur-fast)] ease-[var(--ease-out)] group-hover:translate-x-1"
+                    className="transition-transform duration-[var(--dur-micro)] ease-[var(--ease-out)] group-hover:translate-x-1"
                   />
                 </Button>
               </Dialog.Content>

@@ -102,11 +102,11 @@ export function FloatingContactCTA() {
           tabIndex={tabIndex}
           className="w-full flex-1"
         >
-          <span>Agendar llamada</span>
+          <span className="tabular-nums">Hablemos · &lt;24h</span>
           <ArrowRight
             size={16}
             aria-hidden="true"
-            className="transition-transform duration-[var(--dur-fast)] ease-[var(--ease-out)] group-hover:translate-x-1"
+            className="transition-transform duration-[var(--dur-micro)] ease-[var(--ease-out)] group-hover:translate-x-1"
           />
         </Button>
       </div>

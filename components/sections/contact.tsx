@@ -1,28 +1,90 @@
 'use client';
 
-import { useEffect, useRef, useState, type FormEvent } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import Image from 'next/image';
 import gsap from 'gsap';
 import { ScrollTrigger } from 'gsap/ScrollTrigger';
 import { useGSAP } from '@gsap/react';
-import { ArrowRight, Check, FileText } from 'lucide-react';
-import { Button } from '@/components/ui/button';
-import { Chip } from '@/components/ui/chip';
+import { AnimatePresence, m } from 'motion/react';
+import { ArrowUpRight, Check, FileText, Mail } from 'lucide-react';
+import { MOTION_DUR, MOTION_EASE } from '@/lib/motion';
 import { CopyEmailButton } from '@/components/copy-email-button';
 import { GithubIcon, LinkedInIcon, XIcon } from '@/components/icons';
 import { SpotlightCard } from '@/components/motion/spotlight-card';
-import { playSuccess } from '@/lib/sound';
+import { Button } from '@/components/ui/button';
+import { Chip, InteractiveChip } from '@/components/ui/chip';
+import { playSuccess, playTick } from '@/lib/sound';
 
 gsap.registerPlugin(ScrollTrigger, useGSAP);
 
 const CONTACT_EMAIL = 'dotfn.contact@gmail.com';
-const DEFAULT_MESSAGE = 'Hola Nico, quiero contarte sobre un proyecto...';
+const LINKEDIN_URL = 'https://www.linkedin.com/in/dotfn/';
+const X_RECIPIENT_ID = '2050586767380643840';
+
+interface IntentOption {
+  id: 'project' | 'hire' | 'hello';
+  label: string;
+  subject: string;
+  message: string;
+}
+
+const INTENT_OPTIONS: readonly IntentOption[] = [
+  {
+    id: 'project',
+    label: 'Tengo un proyecto',
+    subject: 'Proyecto con dotfn',
+    message:
+      'Hola Nico, vi tu portfolio y tengo un proyecto en mente para diseñar y llevar a producción. ¿Podemos hablar?',
+  },
+  {
+    id: 'hire',
+    label: 'Quiero contratarte',
+    subject: 'Oportunidad en equipo · dotfn',
+    message:
+      'Hola Nico, vi tu trabajo en dotfn.dev y me gustaría conversar sobre una oportunidad para sumarte al equipo.',
+  },
+  {
+    id: 'hello',
+    label: 'Solo saludar',
+    subject: 'Saludo desde dotfn.dev',
+    message: 'Hola Nico, pasé por dotfn.dev y quería saludarte y conectar por acá.',
+  },
+];
+
+async function copyToClipboard(text: string): Promise<boolean> {
+  if (navigator.clipboard?.writeText) {
+    try {
+      await navigator.clipboard.writeText(text);
+      return true;
+    } catch {
+      // fall through
+    }
+  }
+  const textarea = document.createElement('textarea');
+  textarea.value = text;
+  textarea.style.position = 'fixed';
+  textarea.style.opacity = '0';
+  document.body.appendChild(textarea);
+  textarea.focus();
+  textarea.select();
+  try {
+    return document.execCommand('copy');
+  } finally {
+    textarea.remove();
+  }
+}
 
 export function ContactSection() {
   const scopeRef = useRef<HTMLElement>(null);
-  const feedbackTimerRef = useRef<number | null>(null);
-  const [message, setMessage] = useState('');
-  const [submitted, setSubmitted] = useState(false);
+  const toastTimerRef = useRef<number | null>(null);
+  const [selectedIntentId, setSelectedIntentId] = useState<IntentOption['id']>('project');
+  const [toastMessage, setToastMessage] = useState<string | null>(null);
+
+  const selectedIntent =
+    INTENT_OPTIONS.find((item) => item.id === selectedIntentId) ?? INTENT_OPTIONS[0];
+
+  const xDmHref = `https://x.com/messages/compose?recipient_id=${X_RECIPIENT_ID}&text=${encodeURIComponent(selectedIntent.message)}`;
+  const mailtoHref = `mailto:${CONTACT_EMAIL}?subject=${encodeURIComponent(selectedIntent.subject)}&body=${encodeURIComponent(selectedIntent.message)}`;
 
   useGSAP(
     () => {
@@ -47,30 +109,36 @@ export function ContactSection() {
 
   useEffect(() => {
     return () => {
-      if (feedbackTimerRef.current !== null) {
-        window.clearTimeout(feedbackTimerRef.current);
+      if (toastTimerRef.current !== null) {
+        window.clearTimeout(toastTimerRef.current);
       }
     };
   }, []);
 
-  const handleSubmit = (event: FormEvent<HTMLFormElement>) => {
-    event.preventDefault();
-    const trimmed = message.trim();
-    const body = trimmed || DEFAULT_MESSAGE;
-    const mailtoUrl = `mailto:${CONTACT_EMAIL}?subject=${encodeURIComponent('Proyecto con dotfn')}&body=${encodeURIComponent(body)}`;
-
-    playSuccess();
-    setSubmitted(true);
-
-    if (feedbackTimerRef.current !== null) {
-      window.clearTimeout(feedbackTimerRef.current);
+  const showToast = (msg: string) => {
+    setToastMessage(msg);
+    if (toastTimerRef.current !== null) {
+      window.clearTimeout(toastTimerRef.current);
     }
-    feedbackTimerRef.current = window.setTimeout(() => {
-      setSubmitted(false);
-      feedbackTimerRef.current = null;
-    }, 3000);
+    toastTimerRef.current = window.setTimeout(() => {
+      setToastMessage(null);
+      toastTimerRef.current = null;
+    }, 3600);
+  };
 
-    window.location.href = mailtoUrl;
+  const handleLinkedInClick = async () => {
+    const copied = await copyToClipboard(selectedIntent.message);
+    playSuccess();
+    showToast(
+      copied
+        ? 'Mensaje copiado — pegalo en LinkedIn'
+        : 'Abriendo LinkedIn…',
+    );
+  };
+
+  const handleXClick = () => {
+    playSuccess();
+    showToast('Abriendo DM en X con el mensaje listo');
   };
 
   return (
@@ -82,8 +150,9 @@ export function ContactSection() {
       <div data-contact-band>
         <SpotlightCard
           as="div"
-          className="rounded-[var(--radius-lg)] border border-[var(--border-subtle)] bg-[var(--surface-subtle)] p-6 sm:p-10 lg:p-12"
+          className="relative overflow-hidden rounded-[var(--radius-lg)] border border-[var(--border-subtle)] bg-[var(--surface-subtle)] p-6 sm:p-10 lg:p-12"
         >
+          {/* Identity & availability */}
           <div className="flex flex-wrap items-center gap-4 sm:gap-5">
             <Image
               src="/contact-profile.jpg"
@@ -94,10 +163,14 @@ export function ContactSection() {
             />
             <div className="flex flex-col gap-2">
               <Chip variant="accent" shape="pill" className="w-fit font-semibold">
-                Disponible para nuevos proyectos
+                <span
+                  className="inline-block h-2 w-2 shrink-0 rounded-full bg-[var(--accent-fill)]"
+                  aria-hidden="true"
+                />
+                <span>Disponible · Respuesta &lt;24 h</span>
               </Chip>
-              <span className="tabular-nums font-[family-name:var(--font-mono)] text-xs font-medium text-[var(--ink-secondary)]">
-                Hablá directo conmigo · Respondo en menos de 24 h
+              <span className="font-[family-name:var(--font-mono)] text-xs font-medium text-[var(--ink-secondary)]">
+                Elegí el motivo y escribime en 1 toque
               </span>
             </div>
           </div>
@@ -107,102 +180,149 @@ export function ContactSection() {
             <span className="italic text-[var(--accent-ink)]">Hablemos.</span>
           </h2>
 
-          <form
-            onSubmit={handleSubmit}
-            className="mt-8 flex max-w-2xl flex-col gap-3 sm:flex-row sm:items-center"
-          >
-            <label htmlFor="quickContactInput" className="sr-only">
-              Contame en una línea tu proyecto
-            </label>
-            <input
-              id="quickContactInput"
-              name="message"
-              type="text"
-              value={message}
-              onChange={(event) => setMessage(event.target.value)}
-              placeholder="Contame en 1 línea qué querés construir…"
-              autoComplete="off"
-              className="min-h-12 flex-1 rounded-[var(--radius-md)] border border-[var(--border-control)] bg-[var(--surface-raised)] px-4 py-3 text-base text-[var(--ink-primary)] placeholder:text-[var(--ink-muted)] transition-[border-color] duration-[var(--dur-fast)] ease-[var(--ease-out)] hover:border-[var(--accent-ink)] focus:border-[var(--accent-ink)]"
-            />
-            <Button
-              type="submit"
-              variant="primary"
-              size="lg"
-              magnetic
-              id="contactEmailLink"
-              className="shrink-0"
-            >
-              <span>Enviar mensaje</span>
-              <ArrowRight
-                size={16}
-                aria-hidden="true"
-                className="transition-transform duration-[var(--dur-fast)] ease-[var(--ease-out)] group-hover:translate-x-1"
-              />
-            </Button>
-          </form>
-
+          {/* 1-tap intent chips */}
           <div
-            aria-live="polite"
-            className="mt-3 min-h-5 font-[family-name:var(--font-mono)] text-xs text-[var(--accent-ink)]"
+            role="group"
+            aria-label="Elegí el motivo de tu mensaje"
+            className="mt-8 flex flex-wrap items-center gap-2"
           >
-            {submitted ? (
-              <span className="inline-flex items-center gap-2">
-                <Check size={14} aria-hidden="true" />
-                <span>Abriendo tu cliente de correo… también podés copiar el email abajo.</span>
-              </span>
-            ) : null}
+            {INTENT_OPTIONS.map((option) => {
+              const selected = option.id === selectedIntent.id;
+              return (
+                <InteractiveChip
+                  key={option.id}
+                  selected={selected}
+                  onClick={() => {
+                    playTick();
+                    setSelectedIntentId(option.id);
+                  }}
+                >
+                  <span
+                    aria-hidden="true"
+                    className={
+                      selected
+                        ? 'inline-block h-2 w-2 rounded-full bg-[var(--accent-fill)]'
+                        : 'inline-block h-2 w-2 rounded-full bg-[var(--border-strong)]'
+                    }
+                  />
+                  <span>{option.label}</span>
+                </InteractiveChip>
+              );
+            })}
           </div>
 
+          {/* Transparent live message preview */}
+          <div className="mt-4 max-w-2xl rounded-[var(--radius-md)] border border-[var(--border-subtle)] bg-[var(--surface-raised)] px-4 py-3">
+            <AnimatePresence mode="wait" initial={false}>
+              <m.p
+                key={selectedIntent.id}
+                initial={{ opacity: 0, y: 4 }}
+                animate={{ opacity: 1, y: 0 }}
+                exit={{ opacity: 0, y: -4 }}
+                transition={{ duration: MOTION_DUR.micro, ease: MOTION_EASE.out }}
+                className="text-sm leading-relaxed text-[var(--ink-secondary)]"
+              >
+                “{selectedIntent.message}”
+              </m.p>
+            </AnimatePresence>
+          </div>
+
+          {/* Primary channels: LinkedIn & X side by side — full 50/50 grid width */}
+          <div className="mt-6 grid max-w-2xl grid-cols-1 gap-3 sm:grid-cols-2">
+            <Button
+              href={LINKEDIN_URL}
+              target="_blank"
+              rel="noopener noreferrer"
+              variant="primary"
+              size="lg"
+              onClick={handleLinkedInClick}
+              className="min-h-14 w-full justify-between px-5"
+            >
+              <span className="inline-flex items-center gap-3">
+                <LinkedInIcon size={18} aria-hidden="true" />
+                <span>Escribime por LinkedIn</span>
+              </span>
+              <ArrowUpRight
+                size={16}
+                aria-hidden="true"
+                className="shrink-0 transition-transform duration-[var(--dur-micro)] ease-[var(--ease-out)] group-hover:translate-x-0.5 group-hover:-translate-y-0.5"
+              />
+            </Button>
+
+            <Button
+              href={xDmHref}
+              target="_blank"
+              rel="noopener noreferrer"
+              variant="secondary"
+              size="lg"
+              onClick={handleXClick}
+              className="min-h-14 w-full justify-between px-5"
+            >
+              <span className="inline-flex items-center gap-3">
+                <XIcon size={17} aria-hidden="true" />
+                <span>Mandame un DM en X</span>
+              </span>
+              <ArrowUpRight
+                size={16}
+                aria-hidden="true"
+                className="shrink-0 transition-transform duration-[var(--dur-micro)] ease-[var(--ease-out)] group-hover:translate-x-0.5 group-hover:-translate-y-0.5"
+              />
+            </Button>
+          </div>
+
+          {/* Smooth animated toast confirmation */}
+          <div aria-live="polite" className="mt-4 min-h-8">
+            <AnimatePresence mode="wait">
+              {toastMessage ? (
+                <m.div
+                  key={toastMessage}
+                  initial={{ opacity: 0, y: 6 }}
+                  animate={{ opacity: 1, y: 0 }}
+                  exit={{ opacity: 0, y: -4 }}
+                  transition={{ duration: MOTION_DUR.micro, ease: MOTION_EASE.out }}
+                  className="inline-flex"
+                >
+                  <Chip variant="accent" shape="pill" className="font-semibold">
+                    <Check size={14} aria-hidden="true" />
+                    <span>{toastMessage}</span>
+                  </Chip>
+                </m.div>
+              ) : null}
+            </AnimatePresence>
+          </div>
+
+          {/* Secondary bar: Email (copy + prefilled mailto), CV, GitHub — no duplicate LinkedIn/X */}
           <div
             id="contactFooter"
             className="mt-6 flex flex-wrap items-center justify-between gap-4 border-t border-[var(--hairline)] pt-6"
           >
             <div className="flex flex-wrap items-center gap-3">
               <CopyEmailButton email={CONTACT_EMAIL} />
-              <div className="flex items-center gap-2">
-                <Button
-                  href="https://www.linkedin.com/in/dotfn"
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  variant="secondary"
-                  size="md"
-                  iconOnly
-                  aria-label="LinkedIn"
-                >
-                  <LinkedInIcon size={18} aria-hidden="true" />
-                </Button>
-                <Button
-                  href="https://github.com/dotfn"
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  variant="secondary"
-                  size="md"
-                  iconOnly
-                  aria-label="GitHub"
-                >
-                  <GithubIcon size={18} aria-hidden="true" />
-                </Button>
-                <Button
-                  href="https://x.com/dotfn_"
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  variant="secondary"
-                  size="md"
-                  iconOnly
-                  aria-label="X (Twitter)"
-                >
-                  <XIcon size={18} aria-hidden="true" />
-                </Button>
-                <Button
-                  href="/cv"
-                  variant="secondary"
-                  size="md"
-                  iconOnly
-                  aria-label="Curriculum Vitae"
-                >
-                  <FileText size={18} aria-hidden="true" />
-                </Button>
-              </div>
+              <Button href={mailtoHref} variant="link" size="sm" id="contactEmailLink">
+                <Mail size={14} aria-hidden="true" />
+                <span>Abrir email</span>
+                <ArrowUpRight size={13} aria-hidden="true" />
+              </Button>
+              <Button
+                href="/cv"
+                variant="link"
+                size="sm"
+                className="text-[var(--ink-secondary)] hover:text-[var(--ink-primary)]"
+              >
+                <FileText size={14} aria-hidden="true" />
+                <span>Ver CV</span>
+              </Button>
+              <Button
+                href="https://github.com/dotfn"
+                target="_blank"
+                rel="noopener noreferrer"
+                variant="link"
+                size="sm"
+                className="text-[var(--ink-secondary)] hover:text-[var(--ink-primary)]"
+              >
+                <GithubIcon size={14} aria-hidden="true" />
+                <span>GitHub</span>
+              </Button>
             </div>
 
             <span className="font-[family-name:var(--font-mono)] text-xs text-[var(--ink-secondary)]">

@@ -11,7 +11,6 @@ export function Providers({ children }: { children: ReactNode }) {
       attribute="data-theme"
       defaultTheme="system"
       enableSystem
-      disableTransitionOnChange
     >
       <MotionConfig reducedMotion="user">
         <LazyMotion features={domAnimation}>

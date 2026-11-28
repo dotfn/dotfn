@@ -66,12 +66,18 @@ Loaded via `next/font/google` in `app/layout.tsx`:
 
 Creative-developer craft is part of `dotfn.dev`'s identity — every motion layer has a strict job, never overlapping runtimes or animating as wallpaper.
 
-### Curves & Durations
+### Curves & Durations (Motion Token System — `app/globals.css` + `lib/motion.ts`)
 - **CSS easing:**
-  - `--ease-out`: `cubic-bezier(0.22, 1, 0.36, 1)` — standard hover, spotlight fade, directional View Transitions.
-  - `--ease-editorial`: `cubic-bezier(0.2, 0.9, 0.3, 1)` — step-rail disclosure (`grid-template-rows`), evidence stage crossfades, image hover scale.
+  - `--ease-out`: `cubic-bezier(0.22, 1, 0.36, 1)` — microinteractions (buttons, chips, cards, links), spotlight fade, dialogs, directional View Transitions.
+  - `--ease-editorial`: `cubic-bezier(0.2, 0.9, 0.3, 1)` — step-rail disclosures, expandable grids, image hover scale.
   - `--ease-tactile`: `cubic-bezier(0.3, 0.7, 0.3, 1)` — tactile switches and controls.
-- **Durations:** `--dur-instant: 100ms` (`active:scale-[0.98]`), `--dur-fast: 160ms` (hovers, borders, exits), `--dur-base: 260ms` (disclosures, tabs, spotlight fade), `--dur-editorial: 440ms` (step-rail expansion, 3D stage crossfade).
+  - `--ease-spring`: `cubic-bezier(0.34, 1.32, 0.64, 1)` — subtle spring micro-settles.
+- **Durations:**
+  - `--dur-instant: 100ms` (`active:scale-[0.98]`)
+  - `--dur-micro: 160ms` (120–200 ms tier: hover/focus/active/disabled on buttons, chips, links, cards, icon crossfades in `ThemeToggle`/`SoundToggle`/`CopyEmailButton`, toast notifications)
+  - `--dur-base: 260ms` (tabs, spotlight fade, Radix Dialog open/close via `.dialog-overlay`/`.dialog-sheet`, chevron rotation)
+  - `--dur-layout: 360ms` / `--dur-editorial: 440ms` (250–440 ms layout tier: `ExpandableGrid` smooth `height: 0 ↔ auto` disclosure with `70ms` staggered `ExpandableItem` fade/lift/blur-to-sharp + `notifyLayoutSettled()` refreshing Lenis & ScrollTrigger, scoped `.theme-transitioning` 280 ms dark↔light color glide)
+- **Motion JS tokens (`lib/motion.ts`):** `MOTION_DUR`, `MOTION_EASE`, `MOTION_SPRING` (`snappy`, `tactile`, `deck`) consumed directly inside `components/ui/*` so interactive transitions never rely on ad-hoc inline numbers.
 - **GSAP defaults:** `power3.out` (`0.55s`–`0.75s`) for section/card entrances, `power2.out` (`0.45s`–`1.05s`) for chips and tabular metric count-ups, `scrub: 0.35`–`0.4` for scroll-linked rails and parallax.
 - **Motion springs:**
   - Navigation & step-rail `layoutId` indicators: `{ type: "spring", stiffness: 420, damping: 36, mass: 0.9 }`.
@@ -101,9 +107,9 @@ Creative-developer craft is part of `dotfn.dev`'s identity — every motion laye
 
 ## 7. Navigation & Conversion Hierarchy
 
-- **Persistent sticky `SiteHeader`** (`●fn`, `Proyectos`, `Sobre mí`, `CV`, `Links`, `Contacto`, `SoundToggle` [opt-in, off by default], `ThemeToggle`, plus a persistent solid Signal Emerald `Hablemos →` CTA on desktop and drawer-bottom `Agendar llamada · <24h` CTA on mobile).
-- **Floating / Sticky Contact CTA (`FloatingContactCTA`):** appears after scrolling past the Hero (`> 320px`) and auto-hides via `IntersectionObserver` once `#contacto` enters the viewport (desktop: bottom-right floating pill with Nico's mini portrait; mobile `< md`: sticky bottom bar). Never duplicates `#contacto` and never traps keyboard focus when hidden (`aria-hidden` + `tabIndex={-1}`).
-- **Contact CTA visual weight:** the primary Signal Emerald CTA (`Agendar llamada` / `Hablemos` / `Enviar mensaje`) carries the highest visual weight on every view and repeats at key scroll checkpoints (Hero, end of Projects, bottom of Process timeline, sticky/floating widget, and quick-form Contact closer).
+- **Persistent sticky `SiteHeader`** (`●fn`, `Proyectos`, `Sobre mí`, `CV`, `Links`, `Contacto`, `SoundToggle` [opt-in, off by default], `ThemeToggle`, plus a persistent solid Signal Emerald `Hablemos →` CTA on desktop and drawer-bottom `Escribime · <24h` CTA on mobile).
+- **Floating / Sticky Contact CTA (`FloatingContactCTA`):** appears after scrolling past the Hero (`> 320px`) and auto-hides via `IntersectionObserver` once `#contacto` enters the viewport (desktop: bottom-right floating pill with Nico's mini portrait; mobile `< md`: sticky bottom bar with `Hablemos · <24h`). Never duplicates `#contacto` and never traps keyboard focus when hidden (`aria-hidden` + `tabIndex={-1}`).
+- **Contact CTA honesty & visual weight:** the primary Signal Emerald CTA (`Hablemos` / `Escribime` / `Escribime por LinkedIn`) carries the highest visual weight on every view and never promises a fake calendar booking (`Agendar llamada` is retired). `#contacto` leads with 1-tap intent chips (`Tengo un proyecto`, `Quiero contratarte`, `Solo saludar`) + side-by-side LinkedIn (clipboard copy + toast) & prefilled X DM (`recipient_id=2050586767380643840`) primary buttons, with Email (copy + prefilled `mailto:`), CV, and GitHub cleanly positioned in the secondary bar.
 - Mobile (`< md`): Radix `@radix-ui/react-dialog` sheet with focus trap, `Escape` close, `.grouped-list` rows (`min-h-14`), and full-width primary CTA.
 - `/cv` replaces `SiteHeader` with sticky `CVToolbar` (back link, search input, result nav, Print/PDF, Share, `ThemeToggle`), hidden in `@media print`.
 
@@ -135,8 +141,9 @@ Never write ad-hoc button, chip, section-header, stat, CTA-band, project-card, o
 
 | Component | Path | Variants & Sizes | When to use |
 |---|---|---|---|
-| **`Button`** | `components/ui/button.tsx` (`components/button.tsx` re-export) | `variant`: `'primary' \| 'secondary' \| 'ghost' \| 'link'` · `size`: `'sm' \| 'md' \| 'lg'` · `shape`: `'default' \| 'pill'` · `iconOnly` · `active` · `magnetic` · `href` | `primary`: single main conversion action per view (`Agendar llamada`, `Hablemos`, `Enviar mensaje`, `Curriculum Vitae`). `secondary`: supporting actions, bordered icon toggles (`iconOnly`), `CopyEmailButton`, `CVToolbar` actions, Akila-style `shape="pill"` expanders. `ghost`: low-emphasis inline controls (e.g. search clear). `link`: inline navigation (`Web ↗`, `GitHub ↗`, `@dotfn`, `github.com/dotfn`). Enforces `min-h-11` touch floor on `< lg` and `--border-control` on bordered controls automatically. |
-| **`Chip` / `Tag`** | `components/ui/chip.tsx` | `variant`: `'neutral' \| 'accent' \| 'warm'` · `shape`: `'tag' \| 'pill'` · `size`: `'sm' \| 'md'` | `shape="tag"` (`--radius-xs`) for tech stacks and tool matrices (`ProjectCard`, `CurrentFocus`, `/cv`). `shape="pill"` (`--radius-pill`) for live status & editorial badges (`Disponible`, `En vivo`, `Cacheado`, `21k+ usuarios`, `Hackathon`). Always `.tabular-nums` mono. |
+| **`Button`** | `components/ui/button.tsx` (`components/button.tsx` re-export) | `variant`: `'primary' \| 'secondary' \| 'ghost' \| 'link'` · `size`: `'sm' \| 'md' \| 'lg'` · `shape`: `'default' \| 'pill'` · `iconOnly` · `active` · `magnetic` · `href` | `primary`: single main conversion action per view (`Hablemos`, `Escribime por LinkedIn`, `Curriculum Vitae`). `secondary`: supporting actions, `Mandame un DM en X`, bordered icon toggles (`iconOnly`), `CopyEmailButton`, `CVToolbar` actions, Akila-style `shape="pill"` expanders. `ghost`: low-emphasis inline controls (e.g. search clear). `link`: inline navigation (`Web ↗`, `GitHub ↗`, `@dotfn`, `Abrir email`). Enforces `min-h-11` touch floor on `< lg`, `--border-control` on bordered controls, `--dur-micro` transitions, and `disabled` state automatically. |
+| **`Chip` / `InteractiveChip`** | `components/ui/chip.tsx` | `variant`: `'neutral' \| 'accent' \| 'warm'` · `shape`: `'tag' \| 'pill'` · `size`: `'sm' \| 'md'` · `selected` (interactive) | `Chip` (`shape="tag"` for tech stacks, `shape="pill"` for live status/badges). `InteractiveChip`: selectable 1-tap intent buttons (`Tengo un proyecto`, `Quiero contratarte`, `Solo saludar`) with `aria-pressed`, `min-h-11 lg:min-h-9`, and `--dur-micro` transitions. |
+| **`ExpandableGrid` / `ExpandableItem`** | `components/ui/expandable-grid.tsx` | `open`, `onSettled`, `index` | Smooth `height: 0 ↔ auto` disclosure (`--dur-editorial`) with `70ms` staggered fade/lift/blur-to-sharp item reveals and automatic `notifyLayoutSettled()` refresh for Lenis & ScrollTrigger (short opacity fade only under reduced motion). |
 | **`SectionHeader`** | `components/ui/section-header.tsx` | `size`: `'default' \| 'compact'` · `index`, `title`, `description`, `action` | Every numbered Home section (`01 / Proyectos` through `05 / Trayectoria`). Enforces uniform `12px` mono uppercase accent index, display `<h2>` scale, and split action baseline. |
 | **`StatItem`** | `components/ui/stat-item.tsx` | `variant`: `'inline' \| 'compact' \| 'card'` | `inline`: Hero proof strip (`21k+ usuarios en BondiMDP`). `compact`: `<dl>` telemetry strip inside `ProjectCard`. `card`: `ImpactProof` 4-column metric tiles with GSAP count-up hooks. |
 | **`CtaBlock`** | `components/ui/cta-block.tsx` | `kicker`, `title`, `description`, `actions` | Editorial conversion band between major showcase sections (e.g. under `Trabajo seleccionado`) featuring top emerald accent bar, availability kicker, display headline, and primary + secondary `Button` pair. |

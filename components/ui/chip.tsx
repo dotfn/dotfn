@@ -1,4 +1,4 @@
-import type { HTMLAttributes, ReactNode } from 'react';
+import type { ButtonHTMLAttributes, HTMLAttributes, ReactNode } from 'react';
 import { cn } from '@/lib/cn';
 
 export type ChipVariant = 'neutral' | 'accent' | 'warm';
@@ -9,6 +9,12 @@ export interface ChipProps extends HTMLAttributes<HTMLSpanElement> {
   variant?: ChipVariant;
   shape?: ChipShape;
   size?: ChipSize;
+  children: ReactNode;
+}
+
+export interface InteractiveChipProps extends ButtonHTMLAttributes<HTMLButtonElement> {
+  selected?: boolean;
+  shape?: ChipShape;
   children: ReactNode;
 }
 
@@ -39,7 +45,7 @@ export function Chip({
   return (
     <span
       className={cn(
-        'tabular-nums inline-flex items-center gap-2 border font-[family-name:var(--font-mono)] font-medium leading-snug',
+        'tabular-nums inline-flex items-center gap-2 border font-[family-name:var(--font-mono)] font-medium leading-snug transition-[background-color,color,border-color,transform] duration-[var(--dur-micro)] ease-[var(--ease-out)]',
         VARIANT_CLASSES[variant],
         SHAPE_CLASSES[shape],
         SIZE_CLASSES[size],
@@ -49,6 +55,33 @@ export function Chip({
     >
       {children}
     </span>
+  );
+}
+
+export function InteractiveChip({
+  selected = false,
+  shape = 'pill',
+  className,
+  children,
+  type = 'button',
+  ...rest
+}: InteractiveChipProps) {
+  return (
+    <button
+      type={type}
+      aria-pressed={selected}
+      className={cn(
+        'tabular-nums inline-flex min-h-11 lg:min-h-9 cursor-pointer select-none items-center justify-center gap-2 border px-4 py-2 font-[family-name:var(--font-mono)] text-xs font-semibold leading-none transition-[background-color,color,border-color,transform] duration-[var(--dur-micro)] ease-[var(--ease-out)] active:scale-[0.97] disabled:pointer-events-none disabled:opacity-50',
+        SHAPE_CLASSES[shape],
+        selected
+          ? 'border-[var(--accent-fill)] bg-[var(--accent-soft)] text-[var(--accent-ink)]'
+          : 'border-[var(--border-control)] bg-[var(--surface-raised)] text-[var(--ink-secondary)] hover:border-[var(--accent-ink)] hover:text-[var(--ink-primary)]',
+        className,
+      )}
+      {...rest}
+    >
+      {children}
+    </button>
   );
 }
 

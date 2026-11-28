@@ -77,11 +77,11 @@ export function Hero() {
 
           <div data-hero-stagger className="mt-7 flex flex-wrap items-center gap-3">
             <Button href="#contacto" variant="primary" size="lg" magnetic>
-              <span>Agendar llamada</span>
+              <span>Hablemos</span>
               <ArrowRight
                 size={16}
                 aria-hidden="true"
-                className="transition-transform duration-[var(--dur-fast)] ease-[var(--ease-out)] group-hover:translate-x-1"
+                className="transition-transform duration-[var(--dur-micro)] ease-[var(--ease-out)] group-hover:translate-x-1"
               />
             </Button>
             <Button href="#proyectos" variant="secondary" size="lg">

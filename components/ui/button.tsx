@@ -69,7 +69,7 @@ function getRadiusClass(variant: ButtonVariant, shape: ButtonShape, iconOnly: bo
 }
 
 const BASE_CLASSES =
-  'group inline-flex items-center justify-center gap-2 font-[family-name:var(--font-display)] font-semibold leading-none tracking-[-0.01em] no-underline cursor-pointer select-none transition-[background-color,color,border-color,transform] duration-[var(--dur-fast)] ease-[var(--ease-out)]';
+  'group inline-flex items-center justify-center gap-2 font-[family-name:var(--font-display)] font-semibold leading-none tracking-[-0.01em] no-underline cursor-pointer select-none transition-[background-color,color,border-color,box-shadow,transform,opacity] duration-[var(--dur-micro)] ease-[var(--ease-out)] disabled:pointer-events-none disabled:opacity-50';
 
 export function Button({
   variant = 'primary',
