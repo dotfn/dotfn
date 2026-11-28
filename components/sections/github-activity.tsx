@@ -9,9 +9,7 @@ import { SectionHeader } from '@/components/ui/section-header';
 import { cn } from '@/lib/cn';
 
 const WEEK_DAYS = 7;
-const WEEKS_COUNT = 53;
 const COMPACT_WEEKS_COUNT = 26;
-const TOTAL_DAYS = WEEKS_COUNT * WEEK_DAYS;
 const SCAN_DURATION_MS = 900;
 const SCAN_TICK_MS = 40;
 const MONTH_NAMES = [
@@ -41,49 +39,64 @@ interface Week {
   monthLabel?: string;
 }
 
-function getDeterministicCount(dateStr: string): number {
-  let hash = 0;
-  for (let i = 0; i < dateStr.length; i += 1)
-    hash = dateStr.charCodeAt(i) + ((hash << 5) - hash);
-  const mod = Math.abs(hash) % 100;
-  if (mod < 65) return 0;
-  if (mod < 82) return 1;
-  if (mod < 93) return 3;
-  if (mod < 98) return 5;
-  return 8;
+interface ContributionPoint {
+  date: string;
+  count: number;
+}
+
+interface GitHubResponse {
+  source?: 'live' | 'snapshot' | 'empty';
+  simulated?: boolean;
+  generatedAt?: string | null;
+  totalContributions?: number;
+  contributions?: ContributionPoint[];
 }
 
 function mapCountToLevel(count: number): number {
   if (count <= 0) return 0;
   if (count <= 2) return 1;
-  if (count <= 4) return 2;
-  if (count <= 6) return 3;
+  if (count <= 5) return 2;
+  if (count <= 9) return 3;
   return 4;
 }
 
-function generateDateList(today: Date): DateCell[] {
-  const startDate = new Date(today);
-  startDate.setDate(today.getDate() - 364);
-  startDate.setDate(startDate.getDate() - startDate.getDay());
+function buildWeeksFromContributions(items: ContributionPoint[]): Week[] {
+  const valid = items
+    .filter((item) => typeof item?.date === 'string' && typeof item?.count === 'number')
+    .sort((a, b) => a.date.localeCompare(b.date));
 
-  const dates: DateCell[] = [];
-  const cursor = new Date(startDate);
-  for (let i = 0; i < TOTAL_DAYS; i += 1) {
-    dates.push({
-      dateStr: cursor.toISOString().slice(0, 10),
-      dateObj: new Date(cursor),
-      count: 0,
-      level: 0,
-    });
-    cursor.setDate(cursor.getDate() + 1);
+  if (!valid.length) return [];
+
+  const cells: DateCell[] = valid.map((item) => {
+    const dateObj = new Date(`${item.date}T12:00:00`);
+    const count = Math.max(0, Math.floor(item.count));
+    return {
+      dateStr: item.date,
+      dateObj,
+      count,
+      level: mapCountToLevel(count),
+    };
+  });
+
+  const firstDayOfWeek = cells[0].dateObj.getDay();
+  if (firstDayOfWeek > 0) {
+    const padded: DateCell[] = [];
+    for (let offset = firstDayOfWeek; offset > 0; offset -= 1) {
+      const d = new Date(cells[0].dateObj);
+      d.setDate(d.getDate() - offset);
+      padded.push({
+        dateStr: d.toISOString().slice(0, 10),
+        dateObj: d,
+        count: 0,
+        level: 0,
+      });
+    }
+    cells.unshift(...padded);
   }
-  return dates;
-}
 
-function groupIntoWeeks(dates: DateCell[]): Week[] {
   const weeks: Week[] = [];
-  for (let i = 0; i < dates.length; i += WEEK_DAYS) {
-    weeks.push({ days: dates.slice(i, i + WEEK_DAYS) });
+  for (let i = 0; i < cells.length; i += WEEK_DAYS) {
+    weeks.push({ days: cells.slice(i, i + WEEK_DAYS) });
   }
   return weeks;
 }
@@ -94,7 +107,9 @@ function annotateMonthLabels(weeks: Week[]): Week[] {
   const maxLabelIndex = weeks.length - 4;
 
   return weeks.map((week, index) => {
-    const month = week.days[0].dateObj.getMonth();
+    const firstDay = week.days[0];
+    if (!firstDay) return { days: week.days };
+    const month = firstDay.dateObj.getMonth();
     let monthLabel: string | undefined;
     if (month !== lastMonth) {
       if (index - lastLabeledWeek >= 4 && index <= maxLabelIndex) {
@@ -107,7 +122,7 @@ function annotateMonthLabels(weeks: Week[]): Week[] {
   });
 }
 
-function randomLevel(wIdx: number, dIdx: number, tick: number): number {
+function scanShimmerLevel(wIdx: number, dIdx: number, tick: number): number {
   const seed = Math.sin(wIdx * 12.9898 + dIdx * 78.233 + tick * 45.19) * 43758.5453;
   const r = seed - Math.floor(seed);
   if (r < 0.45) return 0;
@@ -133,21 +148,14 @@ function getNarrowViewportServerSnapshot() {
   return false;
 }
 
-interface GitHubResponse {
-  simulated?: boolean;
-  totalContributions?: number;
-  contributions?: { date: string; count: number }[];
-}
-
 export interface GitHubActivityProps {
   variant?: 'default' | 'tile';
 }
 
 export function GitHubActivity({ variant = 'default' }: GitHubActivityProps = {}) {
   const cardRef = useRef<HTMLDivElement>(null);
-  const [status, setStatus] = useState<'loading' | 'live' | 'cached'>('loading');
+  const [status, setStatus] = useState<'loading' | 'live' | 'snapshot' | 'empty'>('loading');
   const [weeks, setWeeks] = useState<Week[]>([]);
-  const [total, setTotal] = useState(0);
   const [scan, setScan] = useState<{ tick: number; progress: number } | null>(null);
 
   const isMobile = useSyncExternalStore(
@@ -164,9 +172,15 @@ export function GitHubActivity({ variant = 'default' }: GitHubActivityProps = {}
     return annotateMonthLabels(slice);
   }, [weeks, isCompact]);
 
+  const displayedTotal = useMemo(() => {
+    return displayedWeeks.reduce(
+      (totalAcc, week) => totalAcc + week.days.reduce((weekAcc, day) => weekAcc + day.count, 0),
+      0,
+    );
+  }, [displayedWeeks]);
+
   useEffect(() => {
     const controller = new AbortController();
-    const baseDates = generateDateList(new Date());
 
     fetch('/api/github', { signal: controller.signal })
       .then((response) => {
@@ -174,34 +188,27 @@ export function GitHubActivity({ variant = 'default' }: GitHubActivityProps = {}
         return response.json() as Promise<GitHubResponse>;
       })
       .then((data) => {
-        const today = new Date();
-        const ninetyDaysAgo = new Date();
-        ninetyDaysAgo.setDate(today.getDate() - 90);
+        const contributions = Array.isArray(data.contributions) ? data.contributions : [];
+        if (data.source === 'empty' || contributions.length === 0) {
+          setWeeks([]);
+          setStatus('empty');
+          return;
+        }
 
-        const liveCounts: Record<string, number> = {};
-        data.contributions?.forEach((item) => {
-          liveCounts[item.date] = item.count;
-        });
+        const parsedWeeks = buildWeeksFromContributions(contributions);
+        if (!parsedWeeks.length) {
+          setWeeks([]);
+          setStatus('empty');
+          return;
+        }
 
-        let sum = 0;
-        const updated = baseDates.map((day) => {
-          let count = 0;
-          if (liveCounts[day.dateStr] !== undefined) count = liveCounts[day.dateStr];
-          else if (data.simulated && day.dateObj < ninetyDaysAgo)
-            count = getDeterministicCount(day.dateStr);
-          sum += count;
-          return { ...day, count, level: mapCountToLevel(count) };
-        });
-
-        setWeeks(groupIntoWeeks(updated));
-        setTotal(data.totalContributions || sum);
-        setStatus(data.simulated ? 'cached' : 'live');
+        setWeeks(parsedWeeks);
+        setStatus(data.source === 'live' ? 'live' : 'snapshot');
       })
       .catch((error: unknown) => {
         if (error instanceof Error && error.name === 'AbortError') return;
-        const base = baseDates.map((day) => ({ ...day, count: 0, level: 0 }));
-        setWeeks(groupIntoWeeks(base));
-        setStatus('cached');
+        setWeeks([]);
+        setStatus('empty');
       });
 
     return () => controller.abort();
@@ -209,7 +216,7 @@ export function GitHubActivity({ variant = 'default' }: GitHubActivityProps = {}
 
   useEffect(() => {
     const element = cardRef.current;
-    if (!element || !weeks.length) return;
+    if (!element || !weeks.length || status === 'empty') return;
     if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
 
     let frame: number | null = null;
@@ -241,16 +248,20 @@ export function GitHubActivity({ variant = 'default' }: GitHubActivityProps = {}
       observer.disconnect();
       if (frame !== null) cancelAnimationFrame(frame);
     };
-  }, [weeks]);
+  }, [weeks, status]);
 
   const animating = scan !== null;
+  const isEmpty = status === 'empty' || (status !== 'loading' && displayedWeeks.length === 0);
+
   const statusText = animating
     ? 'Escaneando…'
     : status === 'loading'
       ? 'Cargando…'
       : status === 'live'
         ? 'En vivo'
-        : 'Cacheado';
+        : status === 'snapshot'
+          ? 'Snapshot'
+          : 'Sin datos';
 
   const rangeLabel = isCompact ? 'últimas 26 semanas' : 'en el último año';
 
@@ -258,66 +269,80 @@ export function GitHubActivity({ variant = 'default' }: GitHubActivityProps = {}
     <div
       ref={cardRef}
       className={cn(
-        'flex flex-col justify-between rounded-[var(--radius-lg)] border border-[var(--border-subtle)] bg-[var(--surface-raised)] card-material p-5',
+        'flex flex-col rounded-[var(--radius-lg)] border border-[var(--border-subtle)] bg-[var(--surface-raised)] card-material p-4 sm:p-5',
         variant === 'tile' ? 'h-full' : 'flex-1',
       )}
     >
-      <div>
-        <div className="mb-4 flex items-center justify-between gap-3">
-          <Button
-            href="https://github.com/dotfn"
-            variant="link"
-            size="sm"
-            target="_blank"
-            rel="noopener noreferrer"
-            className="font-[family-name:var(--font-mono)] text-sm text-[var(--ink-primary)] hover:text-[var(--accent-ink)] hover:no-underline"
-          >
-            <GithubIcon size={16} aria-hidden="true" />
-            <span>@dotfn</span>
-          </Button>
+      <div className="mb-4 flex items-center justify-between gap-3">
+        <Button
+          href="https://github.com/dotfn"
+          variant="link"
+          size="sm"
+          target="_blank"
+          rel="noopener noreferrer"
+          className="font-[family-name:var(--font-mono)] text-sm text-[var(--ink-primary)] hover:text-[var(--accent-ink)] hover:no-underline"
+        >
+          <GithubIcon size={16} aria-hidden="true" />
+          <span>@dotfn</span>
+        </Button>
 
-          <Chip variant={status === 'live' && !animating ? 'accent' : 'neutral'} shape="pill">
-            {status === 'loading' || animating ? (
-              <LoaderCircle size={14} strokeWidth={1.75} aria-hidden="true" />
-            ) : status === 'live' ? (
-              <Activity size={14} strokeWidth={1.75} aria-hidden="true" />
-            ) : (
-              <Database size={14} strokeWidth={1.75} aria-hidden="true" />
-            )}
-            <span>{statusText}</span>
-          </Chip>
-        </div>
-
-        {status === 'loading' ? (
-          <div className="mb-4 space-y-2" aria-hidden="true">
-            <div className="skeleton-shimmer h-8 w-52 rounded-[var(--radius-xs)]" />
-            <div className="skeleton-shimmer h-4 w-32 rounded-[var(--radius-xs)]" />
-          </div>
-        ) : (
-          <div className="mb-4">
-            <p className="font-[family-name:var(--font-display)] text-[2rem] font-extrabold leading-none tracking-[-0.03em] text-[var(--ink-primary)] tabular-nums">
-              {total}{' '}
-              <span className="text-xl font-bold text-[var(--ink-secondary)]">
-                contribuciones
-              </span>
-            </p>
-            <p className="mt-1 font-[family-name:var(--font-mono)] text-xs text-[var(--ink-muted)]">
-              {rangeLabel}
-            </p>
-          </div>
-        )}
+        <Chip variant={status === 'live' && !animating ? 'accent' : 'neutral'} shape="pill">
+          {status === 'loading' || animating ? (
+            <LoaderCircle size={14} strokeWidth={1.75} aria-hidden="true" />
+          ) : status === 'live' ? (
+            <Activity size={14} strokeWidth={1.75} aria-hidden="true" />
+          ) : (
+            <Database size={14} strokeWidth={1.75} aria-hidden="true" />
+          )}
+          <span>{statusText}</span>
+        </Chip>
       </div>
 
       {status === 'loading' ? (
-        <div className="space-y-3" aria-label="Cargando historial de contribuciones">
+        <div className="space-y-4" aria-label="Cargando historial de contribuciones">
+          <div className="space-y-2" aria-hidden="true">
+            <div className="skeleton-shimmer h-8 w-52 rounded-[var(--radius-xs)]" />
+            <div className="skeleton-shimmer h-4 w-32 rounded-[var(--radius-xs)]" />
+          </div>
           <div className="skeleton-shimmer h-[96px] w-full rounded-[var(--radius-sm)]" />
-          <div className="flex items-center justify-between">
+          <div className="flex items-center justify-between pt-2">
             <div className="skeleton-shimmer h-4 w-44 rounded-[var(--radius-xs)]" />
             <div className="skeleton-shimmer h-4 w-24 rounded-[var(--radius-xs)]" />
           </div>
         </div>
+      ) : isEmpty ? (
+        <div className="flex flex-1 flex-col justify-between gap-4">
+          <div className="rounded-[12px] border border-[var(--border-subtle)] bg-[var(--surface-canvas)] p-4">
+            <p className="font-[family-name:var(--font-sans)] text-sm leading-relaxed text-[var(--ink-secondary)]">
+              Actividad temporalmente no disponible. Podés verla directo en{' '}
+              <a
+                href="https://github.com/dotfn"
+                target="_blank"
+                rel="noopener noreferrer"
+                className="font-medium text-[var(--accent-ink)] underline underline-offset-4 transition-colors duration-[var(--dur-micro)] ease-[var(--ease-out)] hover:text-[var(--ink-primary)]"
+              >
+                github.com/dotfn
+              </a>
+              .
+            </p>
+          </div>
+
+          <div className="mt-auto border-t border-[var(--hairline)] pt-4 font-[family-name:var(--font-sans)] text-xs text-[var(--ink-muted)]">
+            <span>Sin registros locales disponibles</span>
+          </div>
+        </div>
       ) : (
-        <div>
+        <>
+          <div className="mb-4">
+            <p className="font-[family-name:var(--font-display)] text-[2rem] font-extrabold leading-none tracking-[-0.03em] text-[var(--ink-primary)] tabular-nums">
+              {displayedTotal.toLocaleString('es-AR')}{' '}
+              <span className="text-xl font-bold text-[var(--ink-secondary)]">contribuciones</span>
+            </p>
+            <p className="mt-1 font-[family-name:var(--font-sans)] text-[13px] text-[var(--ink-muted)]">
+              {rangeLabel}
+            </p>
+          </div>
+
           <div className="flex items-stretch gap-2">
             <div
               className="flex w-7 shrink-0 flex-col justify-between pt-5 font-[family-name:var(--font-mono)] text-xs leading-none text-[var(--ink-muted)]"
@@ -345,7 +370,7 @@ export function GitHubActivity({ variant = 'default' }: GitHubActivityProps = {}
               </div>
 
               <div
-                className="grid min-w-0 gap-[3px]"
+                className="grid min-w-0 gap-1"
                 style={{
                   gridTemplateColumns: `repeat(${displayedWeeks.length}, minmax(0, 1fr))`,
                 }}
@@ -353,12 +378,12 @@ export function GitHubActivity({ variant = 'default' }: GitHubActivityProps = {}
                 {displayedWeeks.map((week, wIdx) => (
                   <div
                     key={week.days[0]?.dateStr ?? wIdx}
-                    className="flex min-w-0 flex-col gap-[3px]"
+                    className="flex min-w-0 flex-col gap-1"
                   >
                     {week.days.map((day, dIdx) => {
                       const level =
                         scan && scan.progress < wIdx / displayedWeeks.length
-                          ? randomLevel(wIdx, dIdx, scan.tick)
+                          ? scanShimmerLevel(wIdx, dIdx, scan.tick)
                           : day.level;
                       return (
                         <span
@@ -387,26 +412,28 @@ export function GitHubActivity({ variant = 'default' }: GitHubActivityProps = {}
             </div>
           </div>
 
-          <div className="mt-4 flex flex-wrap items-center justify-between gap-2 border-t border-[var(--hairline)] pt-4 font-[family-name:var(--font-mono)] text-xs text-[var(--ink-muted)]">
-            <span>
-              {animating
-                ? 'Obteniendo historial de commits…'
-                : 'Night owl · commits después de medianoche'}
-            </span>
-            <span className="inline-flex items-center gap-1">
-              <span>Menos</span>
-              {[0, 1, 2, 3, 4].map((lvl) => (
-                <span
-                  key={lvl}
-                  className="contrib-cell inline-block h-3 w-3 rounded-[2px]"
-                  data-level={lvl}
-                  aria-hidden="true"
-                />
-              ))}
-              <span>Más</span>
-            </span>
+          <div className="mt-auto pt-4">
+            <div className="flex flex-wrap items-center justify-between gap-2 border-t border-[var(--hairline)] pt-4 font-[family-name:var(--font-sans)] text-xs text-[var(--ink-muted)]">
+              <span>
+                {animating
+                  ? 'Obteniendo historial de commits…'
+                  : 'Night owl · commits después de medianoche'}
+              </span>
+              <span className="inline-flex items-center gap-1">
+                <span>Menos</span>
+                {[0, 1, 2, 3, 4].map((lvl) => (
+                  <span
+                    key={lvl}
+                    className="contrib-cell inline-block h-3 w-3 rounded-[2px]"
+                    data-level={lvl}
+                    aria-hidden="true"
+                  />
+                ))}
+                <span>Más</span>
+              </span>
+            </div>
           </div>
-        </div>
+        </>
       )}
     </div>
   );

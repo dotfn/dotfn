@@ -1,12 +1,10 @@
 'use client';
 
 import { useRef } from 'react';
-import Image from 'next/image';
-import Link from 'next/link';
 import gsap from 'gsap';
 import { ScrollTrigger } from 'gsap/ScrollTrigger';
 import { useGSAP } from '@gsap/react';
-import { ArrowRight, Layers, MapPin, Users } from 'lucide-react';
+import { ArrowRight, MapPin } from 'lucide-react';
 import lifeData from '@/data/life.json';
 import { GitHubActivity } from '@/components/sections/github-activity';
 import { Button } from '@/components/ui/button';
@@ -16,7 +14,7 @@ import { GSAP_ENTER } from '@/lib/motion';
 
 gsap.registerPlugin(ScrollTrigger, useGSAP);
 
-type LifeKind = 'hackathon' | 'map' | 'image' | 'github' | 'community' | 'art' | 'teaching';
+type LifeKind = 'hackathon' | 'map' | 'music' | 'github' | 'community' | 'art' | 'teaching';
 
 interface LifeItem {
   id: string;
@@ -26,81 +24,90 @@ interface LifeItem {
   kicker: string;
   description: string;
   date: string;
-  image?: string;
-  imageAlt?: string;
   href?: string;
   confirmed: boolean;
   visible: boolean;
   todo?: string;
 }
 
+// TODO(nicolas): confirmar rol, años y foto en Mardelplata.dev (actualmente oculto en data/life.json)
 const VISIBLE_ITEMS = (lifeData.items as LifeItem[]).filter((item) => item.visible);
 
-/** Minimal inline SVG coastline map of Mar del Plata (0 KB network, theme-aware tokens). */
+const WAVEFORM_BARS = [
+  18, 30, 46, 28, 62, 74, 42, 36, 68, 86, 54, 40, 78, 92, 60, 48, 84, 70, 44, 58, 34, 50, 26, 20,
+];
+
+const SENSOR_PADS = [
+  { row: 0, col: 0, active: false },
+  { row: 0, col: 1, active: true },
+  { row: 0, col: 2, active: false },
+  { row: 1, col: 0, active: true },
+  { row: 1, col: 1, active: false },
+  { row: 1, col: 2, active: false },
+  { row: 2, col: 0, active: false },
+  { row: 2, col: 1, active: false },
+  { row: 2, col: 2, active: true },
+];
+
+/** Minimal inline SVG coastline map of Mar del Plata (0 KB network, OKLCH tokens). */
 function MarDelPlataCoastMap() {
   return (
     <div className="surface-grid-subtle relative overflow-hidden rounded-[12px] border border-[var(--border-subtle)] bg-[var(--surface-canvas)] p-4">
       <svg
-        viewBox="0 0 320 176"
+        viewBox="0 0 320 168"
         role="img"
-        aria-label="Mapa minimalista de la costa de Mar del Plata con ubicaciones de Mdp.dev, BondiMDP y UTN"
+        aria-label="Mapa minimalista de la costa de Mar del Plata con referencias de Cursor MdP, BondiMDP y UTN"
         className="block h-auto w-full"
       >
-        {/* Atlantic Ocean subtle east wash */}
         <path
-          d="M214 0 L320 0 L320 176 L194 176 C206 154, 214 134, 224 114 C234 94, 244 82, 236 62 C228 44, 218 24, 214 0 Z"
+          d="M214 0 L320 0 L320 168 L194 168 C206 146, 214 128, 224 108 C234 90, 244 78, 236 58 C228 42, 218 22, 214 0 Z"
           fill="var(--surface-subtle)"
         />
 
-        {/* Subtle bathymetry / wave contour lines */}
         <path
-          d="M238 0 C244 26, 256 48, 260 68 C264 90, 246 116, 232 146 L218 176"
+          d="M238 0 C244 24, 256 46, 260 66 C264 88, 246 112, 232 140 L218 168"
           fill="none"
           stroke="var(--hairline)"
           strokeWidth="1"
           strokeDasharray="3 4"
         />
         <path
-          d="M266 0 C272 28, 282 52, 284 74 C286 98, 268 128, 254 156 L244 176"
+          d="M266 0 C272 26, 282 50, 284 72 C286 94, 268 122, 254 150 L244 168"
           fill="none"
           stroke="var(--hairline)"
           strokeWidth="1"
           strokeDasharray="2 5"
         />
 
-        {/* Stylized urban avenue grid on the land side */}
-        <line x1="24" y1="42" x2="218" y2="42" stroke="var(--hairline)" strokeWidth="1" />
-        <line x1="24" y1="88" x2="232" y2="88" stroke="var(--hairline)" strokeWidth="1" />
-        <line x1="24" y1="134" x2="210" y2="134" stroke="var(--hairline)" strokeWidth="1" />
-        <line x1="88" y1="12" x2="88" y2="164" stroke="var(--hairline)" strokeWidth="1" />
-        <line x1="152" y1="12" x2="152" y2="164" stroke="var(--hairline)" strokeWidth="1" />
+        <line x1="20" y1="40" x2="218" y2="40" stroke="var(--hairline)" strokeWidth="1" />
+        <line x1="20" y1="84" x2="232" y2="84" stroke="var(--hairline)" strokeWidth="1" />
+        <line x1="20" y1="128" x2="210" y2="128" stroke="var(--hairline)" strokeWidth="1" />
+        <line x1="88" y1="12" x2="88" y2="156" stroke="var(--hairline)" strokeWidth="1" />
+        <line x1="152" y1="12" x2="152" y2="156" stroke="var(--hairline)" strokeWidth="1" />
 
-        {/* Mar del Plata Atlantic coastline stroke (Constitución -> Centro -> Cabo Corrientes -> Puerto) */}
         <path
-          d="M214 0 C218 24, 228 44, 236 62 C244 82, 234 94, 224 114 C214 134, 206 154, 194 176"
+          d="M214 0 C218 22, 228 42, 236 58 C244 78, 234 90, 224 108 C214 128, 206 146, 194 168"
           fill="none"
           stroke="var(--border-strong)"
           strokeWidth="2"
           strokeLinecap="round"
         />
 
-        {/* Connecting route line between pins */}
         <path
-          d="M174 34 L206 82 L182 136"
+          d="M174 34 L206 80 L182 130"
           fill="none"
           stroke="var(--accent-border)"
           strokeWidth="1.25"
           strokeDasharray="3 3"
         />
 
-        {/* Pin 1: Mdp.dev (Norte / Constitución) */}
         <g transform="translate(174, 34)">
           <circle r="8" fill="var(--accent-soft)" />
           <circle r="3.5" fill="var(--accent-fill)" />
           <rect
-            x="-76"
+            x="-96"
             y="-12"
-            width="64"
+            width="84"
             height="24"
             rx="6"
             fill="var(--surface-raised)"
@@ -108,20 +115,19 @@ function MarDelPlataCoastMap() {
             strokeWidth="1"
           />
           <text
-            x="-44"
+            x="-54"
             y="4"
             textAnchor="middle"
             fontSize="12"
-            fontFamily="var(--font-mono), monospace"
+            fontFamily="var(--font-sans), system-ui, sans-serif"
             fontWeight="600"
             fill="var(--ink-primary)"
           >
-            Mdp.dev
+            Cursor MdP
           </text>
         </g>
 
-        {/* Pin 2: BondiMDP (Centro / Costa) */}
-        <g transform="translate(206, 82)">
+        <g transform="translate(206, 80)">
           <circle r="9" fill="var(--accent-soft)" />
           <circle r="4" fill="var(--accent-fill)" />
           <rect
@@ -139,7 +145,7 @@ function MarDelPlataCoastMap() {
             y="4"
             textAnchor="middle"
             fontSize="12"
-            fontFamily="var(--font-mono), monospace"
+            fontFamily="var(--font-sans), system-ui, sans-serif"
             fontWeight="600"
             fill="var(--ink-primary)"
           >
@@ -147,8 +153,7 @@ function MarDelPlataCoastMap() {
           </text>
         </g>
 
-        {/* Pin 3: UTN (Zona Puerto) */}
-        <g transform="translate(182, 136)">
+        <g transform="translate(182, 130)">
           <circle r="8" fill="var(--accent-soft)" />
           <circle r="3.5" fill="var(--accent-fill)" />
           <rect
@@ -166,7 +171,7 @@ function MarDelPlataCoastMap() {
             y="4"
             textAnchor="middle"
             fontSize="12"
-            fontFamily="var(--font-mono), monospace"
+            fontFamily="var(--font-sans), system-ui, sans-serif"
             fontWeight="600"
             fill="var(--ink-primary)"
           >
@@ -174,13 +179,13 @@ function MarDelPlataCoastMap() {
           </text>
         </g>
 
-        {/* Ocean compass label */}
         <text
           x="286"
-          y="162"
+          y="154"
           textAnchor="middle"
           fontSize="12"
-          fontFamily="var(--font-mono), monospace"
+          fontFamily="var(--font-sans), system-ui, sans-serif"
+          fontWeight="500"
           fill="var(--ink-muted)"
         >
           ATL
@@ -190,42 +195,243 @@ function MarDelPlataCoastMap() {
   );
 }
 
+/** Architectural editorial vinyl + waveform catalog graphic (replaces duplicate Macroblank screenshot). */
+function VinylWaveformGraphic() {
+  return (
+    <div className="surface-grid-subtle relative overflow-hidden rounded-[12px] border border-[var(--border-subtle)] bg-[var(--surface-canvas)] p-4">
+      <svg
+        viewBox="0 0 360 144"
+        role="img"
+        aria-label="Diagrama editorial de vinilo y forma de onda para el archivo de 79 releases de Macroblank"
+        className="block h-auto w-full"
+      >
+        {/* Left drafting platter / vinyl geometry */}
+        <g transform="translate(72, 72)">
+          <circle
+            r="56"
+            fill="var(--surface-raised)"
+            stroke="var(--border-strong)"
+            strokeWidth="1.25"
+          />
+          <circle r="46" fill="none" stroke="var(--hairline)" strokeWidth="1" />
+          <circle r="38" fill="none" stroke="var(--hairline)" strokeWidth="1" />
+          <circle
+            r="30"
+            fill="none"
+            stroke="var(--border-subtle)"
+            strokeWidth="1"
+            strokeDasharray="4 4"
+          />
+          <circle
+            r="20"
+            fill="var(--accent-soft)"
+            stroke="var(--accent-border)"
+            strokeWidth="1.25"
+          />
+          <circle r="4.5" fill="var(--accent-fill)" />
+          {/* Precision radial tick marks */}
+          <line x1="-62" y1="0" x2="-56" y2="0" stroke="var(--border-strong)" strokeWidth="1" />
+          <line x1="56" y1="0" x2="62" y2="0" stroke="var(--border-strong)" strokeWidth="1" />
+          <line x1="0" y1="-62" x2="0" y2="-56" stroke="var(--border-strong)" strokeWidth="1" />
+          <line x1="0" y1="56" x2="0" y2="62" stroke="var(--border-strong)" strokeWidth="1" />
+        </g>
+
+        {/* Stylized tonearm vector */}
+        <g>
+          <circle
+            cx="132"
+            cy="24"
+            r="5"
+            fill="var(--surface-raised)"
+            stroke="var(--border-strong)"
+            strokeWidth="1.25"
+          />
+          <path
+            d="M132 24 L126 78 L112 96"
+            fill="none"
+            stroke="var(--border-strong)"
+            strokeWidth="1.5"
+            strokeLinecap="round"
+            strokeLinejoin="round"
+          />
+          <circle cx="112" cy="96" r="2.5" fill="var(--accent-fill)" />
+        </g>
+
+        {/* Divider hairline */}
+        <line x1="152" y1="16" x2="152" y2="128" stroke="var(--hairline)" strokeWidth="1" />
+
+        {/* Right stereo tape-catalog waveform */}
+        <g transform="translate(166, 0)">
+          <line x1="0" y1="76" x2="180" y2="76" stroke="var(--hairline)" strokeWidth="1" />
+          {WAVEFORM_BARS.map((height, index) => {
+            const x = index * 7.5;
+            const barH = Math.round((height / 100) * 76);
+            const y = Math.round(76 - barH / 2);
+            const isActive = index >= 6 && index <= 14;
+            return (
+              <rect
+                key={`bar-${index}`}
+                x={x}
+                y={y}
+                width="4"
+                height={barH}
+                rx="2"
+                fill={isActive ? 'var(--accent-fill)' : 'var(--border-strong)'}
+                opacity={isActive ? 1 : 0.65}
+              />
+            );
+          })}
+
+          {/* Active playhead cursor */}
+          <line
+            x1="107"
+            y1="22"
+            x2="107"
+            y2="126"
+            stroke="var(--accent-ink)"
+            strokeWidth="1.25"
+            strokeDasharray="2 2"
+          />
+          <circle cx="107" cy="22" r="3" fill="var(--accent-fill)" />
+        </g>
+      </svg>
+    </div>
+  );
+}
+
+/** 3x3 tactile pressure sensor-mat architectural schematic referencing the UNLP physical game. */
+function SensorMatDiagram() {
+  return (
+    <div className="surface-grid-subtle relative overflow-hidden rounded-[12px] border border-[var(--border-subtle)] bg-[var(--surface-canvas)] p-4">
+      <svg
+        viewBox="0 0 320 132"
+        role="img"
+        aria-label="Esquema de matriz 3 por 3 de alfombra de sensores táctiles del proyecto multimedial en la UNLP"
+        className="block h-auto w-full"
+      >
+        {/* Outer mat housing */}
+        <rect
+          x="16"
+          y="12"
+          width="112"
+          height="108"
+          rx="10"
+          fill="var(--surface-raised)"
+          stroke="var(--border-strong)"
+          strokeWidth="1.25"
+        />
+
+        {/* 3x3 tactile sensor pad grid */}
+        {SENSOR_PADS.map((pad) => {
+          const x = 26 + pad.col * 32;
+          const y = 22 + pad.row * 30;
+          return (
+            <g key={`pad-${pad.row}-${pad.col}`}>
+              <rect
+                x={x}
+                y={y}
+                width="26"
+                height="24"
+                rx="4"
+                fill={pad.active ? 'var(--accent-soft)' : 'var(--surface-subtle)'}
+                stroke={pad.active ? 'var(--accent-border)' : 'var(--border-subtle)'}
+                strokeWidth="1.25"
+              />
+              <circle
+                cx={x + 13}
+                cy={y + 12}
+                r={pad.active ? 3.5 : 2}
+                fill={pad.active ? 'var(--accent-fill)' : 'var(--border-strong)'}
+              />
+            </g>
+          );
+        })}
+
+        {/* Signal routing traces from active pads to edge controller bus */}
+        <path
+          d="M128 34 L196 34 L212 48 L244 48"
+          fill="none"
+          stroke="var(--accent-border)"
+          strokeWidth="1.5"
+          strokeDasharray="3 3"
+        />
+        <path
+          d="M128 66 L244 66"
+          fill="none"
+          stroke="var(--accent-border)"
+          strokeWidth="1.5"
+          strokeDasharray="3 3"
+        />
+        <path
+          d="M128 96 L196 96 L212 84 L244 84"
+          fill="none"
+          stroke="var(--accent-border)"
+          strokeWidth="1.5"
+          strokeDasharray="3 3"
+        />
+
+        {/* Edge signal node module */}
+        <rect
+          x="244"
+          y="32"
+          width="56"
+          height="68"
+          rx="8"
+          fill="var(--surface-raised)"
+          stroke="var(--border-strong)"
+          strokeWidth="1.25"
+        />
+        <circle cx="256" cy="48" r="3" fill="var(--accent-fill)" />
+        <circle cx="256" cy="66" r="3" fill="var(--accent-fill)" />
+        <circle cx="256" cy="84" r="3" fill="var(--accent-fill)" />
+        <line x1="266" y1="48" x2="288" y2="48" stroke="var(--border-subtle)" strokeWidth="2" />
+        <line x1="266" y1="66" x2="284" y2="66" stroke="var(--accent-fill)" strokeWidth="2" />
+        <line x1="266" y1="84" x2="288" y2="84" stroke="var(--border-subtle)" strokeWidth="2" />
+      </svg>
+    </div>
+  );
+}
+
 function HackathonTile({ item }: { item: LifeItem }) {
   return (
     <article className="flex h-full flex-col justify-between rounded-[var(--radius-lg)] border border-[var(--border-subtle)] bg-[var(--surface-raised)] card-material p-2 lg:col-span-7">
       {/* TODO(nicolas): sumar foto real del equipo en la Hackathon Cursor MdP */}
-      <div className="surface-grid-subtle flex min-h-[208px] flex-col justify-between overflow-hidden rounded-[12px] border border-[var(--border-subtle)] bg-[var(--surface-canvas)] p-5">
+      <div className="surface-grid-subtle flex flex-col justify-between gap-4 overflow-hidden rounded-[12px] border border-[var(--border-subtle)] bg-[var(--surface-canvas)] p-5">
         <div className="flex items-center justify-between gap-3">
-          <Chip variant="warm" shape="pill" mono>
+          <Chip variant="warm" shape="pill">
             Hackathon
           </Chip>
-          <span className="tabular-nums font-[family-name:var(--font-mono)] text-xs font-medium text-[var(--ink-muted)]">
+          <span className="tabular-nums font-[family-name:var(--font-sans)] text-xs font-medium text-[var(--ink-muted)]">
             {item.date}
           </span>
         </div>
 
-        <div className="my-4 flex flex-wrap items-end gap-6">
-          <span className="tabular-nums font-[family-name:var(--font-display)] text-[clamp(2.75rem,5vw,4rem)] font-extrabold leading-none tracking-[-0.045em] text-[var(--warm-ink)]">
-            &lt;6h
+        <div className="flex flex-wrap items-end gap-4">
+          <span className="font-[family-name:var(--font-display)] text-[clamp(1.75rem,2.8vw,2.25rem)] font-extrabold leading-none tracking-[-0.03em] text-[var(--warm-ink)]">
+            Equipo de 4
           </span>
           <div className="border-l border-[var(--hairline)] pl-4">
             <p className="font-[family-name:var(--font-sans)] text-sm font-semibold text-[var(--ink-primary)]">
-              Equipo de 4 · Cursor MdP
+              Cursor MdP · Agroindustria
             </p>
-            <p className="mt-1 font-[family-name:var(--font-mono)] text-xs text-[var(--ink-muted)]">
-              Agroindustria · Problema real → Demo
+            <p className="mt-1 font-[family-name:var(--font-sans)] text-xs text-[var(--ink-muted)]">
+              Problema real → Prototipo → Demo funcional
             </p>
           </div>
         </div>
 
         <div className="space-y-2" aria-hidden="true">
-          <div className="flex items-center justify-between font-[family-name:var(--font-mono)] text-xs text-[var(--ink-muted)] tabular-nums">
-            <span>00:00</span>
-            <span>03:00</span>
-            <span>06:00</span>
+          <div className="grid grid-cols-4 gap-2 font-[family-name:var(--font-sans)] text-xs text-[var(--ink-muted)]">
+            <span>Problema</span>
+            <span>Prototipo</span>
+            <span>Build</span>
+            <span className="text-right font-medium text-[var(--warm-ink)]">Demo</span>
           </div>
-          <div className="h-2 w-full overflow-hidden rounded-full bg-[var(--surface-subtle)]">
-            <div className="h-full w-[92%] rounded-full bg-[var(--warm-ink)]" />
+          <div className="grid grid-cols-4 gap-2">
+            <span className="h-2 rounded-full bg-[var(--warm-border)]" />
+            <span className="h-2 rounded-full bg-[var(--warm-border)]" />
+            <span className="h-2 rounded-full bg-[var(--warm-ink)]" />
+            <span className="h-2 rounded-full bg-[var(--warm-ink)]" />
           </div>
         </div>
       </div>
@@ -241,11 +447,16 @@ function HackathonTile({ item }: { item: LifeItem }) {
         </div>
 
         <div className="flex items-center justify-between gap-4 border-t border-[var(--hairline)] pt-4">
-          <span className="tabular-nums font-[family-name:var(--font-mono)] text-xs text-[var(--ink-muted)]">
+          <span className="font-[family-name:var(--font-sans)] text-xs text-[var(--ink-muted)]">
             {item.kicker}
           </span>
           {item.href ? (
-            <Button href={item.href} variant="link" size="sm">
+            <Button
+              href={item.href}
+              variant="link"
+              size="sm"
+              className="font-[family-name:var(--font-sans)]"
+            >
               <span>Ver caso</span>
               <ArrowRight
                 size={14}
@@ -270,7 +481,12 @@ function CoastMapTile({ item }: { item: LifeItem }) {
       <div className="flex flex-1 flex-col justify-between gap-4 px-4 pb-4 pt-5">
         <div>
           <div className="flex items-center gap-2 font-[family-name:var(--font-mono)] text-xs text-[var(--ink-muted)] tabular-nums">
-            <MapPin size={14} strokeWidth={1.75} aria-hidden="true" className="text-[var(--accent-ink)]" />
+            <MapPin
+              size={14}
+              strokeWidth={1.75}
+              aria-hidden="true"
+              className="text-[var(--accent-ink)]"
+            />
             <span>{item.date}</span>
           </div>
           <h3 className="mt-2 font-[family-name:var(--font-display)] text-[1.375rem] font-bold leading-[1.2] tracking-[-0.015em] text-[var(--ink-primary)]">
@@ -285,37 +501,11 @@ function CoastMapTile({ item }: { item: LifeItem }) {
   );
 }
 
-function MacroblankTile({ item }: { item: LifeItem }) {
+function MusicArchiveTile({ item }: { item: LifeItem }) {
   return (
     <article className="flex h-full flex-col justify-between rounded-[var(--radius-lg)] border border-[var(--border-subtle)] bg-[var(--surface-raised)] card-material p-2 lg:col-span-5">
       {/* TODO(nicolas): confirmar hobbies o música más allá de Macroblank */}
-      {item.image ? (
-        item.href ? (
-          <Link
-            href={item.href}
-            aria-label={`Ver proyecto ${item.title}`}
-            className="group relative block aspect-[16/10] w-full overflow-hidden rounded-[12px] border border-[var(--border-subtle)] bg-[var(--surface-canvas)]"
-          >
-            <Image
-              src={item.image}
-              alt={item.imageAlt ?? item.title}
-              fill
-              sizes="(max-width: 1024px) 100vw, 460px"
-              className="object-cover object-top transition-transform duration-[var(--dur-editorial)] ease-[var(--ease-editorial)] group-hover:scale-[1.03]"
-            />
-          </Link>
-        ) : (
-          <div className="relative aspect-[16/10] w-full overflow-hidden rounded-[12px] border border-[var(--border-subtle)] bg-[var(--surface-canvas)]">
-            <Image
-              src={item.image}
-              alt={item.imageAlt ?? item.title}
-              fill
-              sizes="(max-width: 1024px) 100vw, 460px"
-              className="object-cover object-top"
-            />
-          </div>
-        )
-      ) : null}
+      <VinylWaveformGraphic />
 
       <div className="flex flex-1 flex-col justify-between gap-4 px-4 pb-4 pt-5">
         <div>
@@ -328,11 +518,16 @@ function MacroblankTile({ item }: { item: LifeItem }) {
         </div>
 
         <div className="flex items-center justify-between gap-4 border-t border-[var(--hairline)] pt-4">
-          <span className="tabular-nums font-[family-name:var(--font-mono)] text-xs text-[var(--ink-muted)]">
-            {item.date}
+          <span className="font-[family-name:var(--font-sans)] text-xs text-[var(--ink-muted)]">
+            {item.kicker}
           </span>
           {item.href ? (
-            <Button href={item.href} variant="link" size="sm">
+            <Button
+              href={item.href}
+              variant="link"
+              size="sm"
+              className="font-[family-name:var(--font-sans)]"
+            >
               <span>Ver archivo</span>
               <ArrowRight
                 size={14}
@@ -348,32 +543,24 @@ function MacroblankTile({ item }: { item: LifeItem }) {
   );
 }
 
-function EditorialCompactTile({ item }: { item: LifeItem }) {
-  const isCommunity = item.kind === 'community';
-
+function MultimedialTile({ item }: { item: LifeItem }) {
   return (
-    <article className="flex h-full flex-col justify-between gap-6 rounded-[var(--radius-lg)] border border-[var(--border-subtle)] bg-[var(--surface-raised)] card-material p-6 lg:col-span-6">
-      {/* TODO(nicolas): confirmar rol, años y foto en Mardelplata.dev */}
-      <div className="flex items-center justify-between gap-4">
-        <span className="inline-flex h-10 w-10 shrink-0 items-center justify-center rounded-[var(--radius-sm)] border border-[var(--border-subtle)] bg-[var(--surface-canvas)] text-[var(--accent-ink)]">
-          {isCommunity ? (
-            <Users size={20} strokeWidth={1.75} aria-hidden="true" />
-          ) : (
-            <Layers size={20} strokeWidth={1.75} aria-hidden="true" />
-          )}
+    <article className="grid grid-cols-1 items-center gap-4 rounded-[var(--radius-lg)] border border-[var(--border-subtle)] bg-[var(--surface-raised)] card-material p-2 md:grid-cols-12 lg:col-span-12">
+      {/* TODO(nicolas): sumar foto o frame del videojuego con alfombra de sensores (UNLP) */}
+      <div className="flex flex-col justify-center px-4 py-4 md:col-span-7">
+        <span className="font-[family-name:var(--font-sans)] text-[13px] font-medium text-[var(--ink-muted)]">
+          {item.kicker} · {item.date}
         </span>
-        <span className="tabular-nums font-[family-name:var(--font-mono)] text-xs font-medium text-[var(--ink-muted)]">
-          {item.date}
-        </span>
-      </div>
-
-      <div>
-        <h3 className="font-[family-name:var(--font-display)] text-[1.375rem] font-bold leading-[1.2] tracking-[-0.015em] text-[var(--ink-primary)]">
+        <h3 className="mt-2 font-[family-name:var(--font-display)] text-[1.375rem] font-bold leading-[1.2] tracking-[-0.015em] text-[var(--ink-primary)]">
           {item.title}
         </h3>
-        <p className="mt-2 max-w-[54ch] text-sm leading-relaxed text-[var(--ink-secondary)]">
+        <p className="mt-2 max-w-[58ch] text-sm leading-relaxed text-[var(--ink-secondary)]">
           {item.description}
         </p>
+      </div>
+
+      <div className="md:col-span-5">
+        <SensorMatDiagram />
       </div>
     </article>
   );
@@ -404,7 +591,7 @@ export function Life() {
     <section
       ref={scopeRef}
       id="vida"
-      className="mx-auto max-w-[1160px] scroll-mt-20 px-4 py-[var(--section-y)] sm:px-6 lg:px-12"
+      className="mx-auto max-w-[1160px] scroll-mt-20 px-4 pt-[var(--section-y)] pb-0 sm:px-6 lg:px-12"
     >
       <SectionHeader
         index={lifeData.section.index}
@@ -420,18 +607,17 @@ export function Life() {
               return <HackathonTile key={item.id} item={item} />;
             case 'map':
               return <CoastMapTile key={item.id} item={item} />;
-            case 'image':
-              return <MacroblankTile key={item.id} item={item} />;
+            case 'music':
+              return <MusicArchiveTile key={item.id} item={item} />;
             case 'github':
               return (
                 <div key={item.id} className="h-full lg:col-span-7">
                   <GitHubActivity variant="tile" />
                 </div>
               );
-            case 'community':
             case 'art':
             default:
-              return <EditorialCompactTile key={item.id} item={item} />;
+              return <MultimedialTile key={item.id} item={item} />;
           }
         })}
       </div>

@@ -1,4 +1,5 @@
 import { NextResponse } from 'next/server';
+import snapshotData from '@/data/github-snapshot.json';
 
 export const dynamic = 'force-dynamic';
 
@@ -22,6 +23,7 @@ interface GitHubGraphQLResponse {
       };
     };
   };
+  errors?: { message?: string }[];
 }
 
 interface GitHubEvent {
@@ -33,19 +35,72 @@ interface GitHubEvent {
   };
 }
 
-export async function GET() {
-  const token = process.env.GITHUB_TOKEN;
+interface ContributionPoint {
+  date: string;
+  count: number;
+}
 
-  if (!token) {
+interface SnapshotPayload {
+  generatedAt?: string;
+  username?: string;
+  totalContributions?: number;
+  contributions?: ContributionPoint[];
+}
+
+function buildFallbackResponse() {
+  const snapshot = snapshotData as SnapshotPayload;
+  const contributions = Array.isArray(snapshot.contributions)
+    ? snapshot.contributions.filter(
+        (item): item is ContributionPoint =>
+          typeof item?.date === 'string' && typeof item?.count === 'number',
+      )
+    : [];
+
+  if (contributions.length > 0) {
+    const computedTotal = contributions.reduce((sum, item) => sum + item.count, 0);
     return NextResponse.json(
       {
-        simulated: true,
-        totalContributions: 0,
-        contributions: [],
+        source: 'snapshot' as const,
+        simulated: false,
+        generatedAt: typeof snapshot.generatedAt === 'string' ? snapshot.generatedAt : null,
+        totalContributions:
+          typeof snapshot.totalContributions === 'number'
+            ? snapshot.totalContributions
+            : computedTotal,
+        contributions,
         commits: [],
       },
-      { status: 200 },
+      {
+        status: 200,
+        headers: {
+          'Cache-Control': 'public, max-age=600',
+        },
+      },
     );
+  }
+
+  return NextResponse.json(
+    {
+      source: 'empty' as const,
+      simulated: false,
+      totalContributions: 0,
+      contributions: [],
+      commits: [],
+    },
+    {
+      status: 200,
+      headers: {
+        'Cache-Control': 'no-store',
+      },
+    },
+  );
+}
+
+export async function GET() {
+  const token = process.env.GITHUB_TOKEN?.trim();
+
+  if (!token) {
+    return buildFallbackResponse();
   }
 
   try {
@@ -87,16 +142,21 @@ export async function GET() {
         Authorization: `Bearer ${token}`,
         'User-Agent': 'dotfn-portfolio',
       },
-    }).then((res) => {
-      if (!res.ok) throw new Error(`REST API returned status ${res.status}`);
-      return res.json() as Promise<GitHubEvent[]>;
-    });
+    })
+      .then((res) => {
+        if (!res.ok) return [] as GitHubEvent[];
+        return res.json() as Promise<GitHubEvent[]>;
+      })
+      .catch(() => [] as GitHubEvent[]);
 
     const [gqlData, restEvents] = await Promise.all([gqlPromise, restPromise]);
 
+    if (Array.isArray(gqlData.errors) && gqlData.errors.length > 0) {
+      return buildFallbackResponse();
+    }
+
     const calendar = gqlData?.data?.user?.contributionsCollection?.contributionCalendar;
-    const totalContributions = calendar?.totalContributions ?? 0;
-    const contributions: { date: string; count: number }[] = [];
+    const contributions: ContributionPoint[] = [];
 
     calendar?.weeks?.forEach((week) => {
       week.contributionDays?.forEach((day) => {
@@ -106,6 +166,15 @@ export async function GET() {
         });
       });
     });
+
+    if (contributions.length === 0) {
+      return buildFallbackResponse();
+    }
+
+    const totalContributions =
+      typeof calendar?.totalContributions === 'number'
+        ? calendar.totalContributions
+        : contributions.reduce((sum, item) => sum + item.count, 0);
 
     const commits: { repo: string; message: string; sha: string; url: string; date: string }[] = [];
     if (Array.isArray(restEvents)) {
@@ -127,6 +196,7 @@ export async function GET() {
 
     return NextResponse.json(
       {
+        source: 'live' as const,
         simulated: false,
         totalContributions,
         contributions,
@@ -139,8 +209,7 @@ export async function GET() {
         },
       },
     );
-  } catch (error: unknown) {
-    const message = error instanceof Error ? error.message : 'Unknown error';
-    return NextResponse.json({ error: message }, { status: 500 });
+  } catch {
+    return buildFallbackResponse();
   }
 }
