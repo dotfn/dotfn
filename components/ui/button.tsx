@@ -31,11 +31,11 @@ export type ButtonProps = ButtonAsButtonProps | ButtonAsLinkProps;
 
 const VARIANT_CLASSES: Record<ButtonVariant, string> = {
   primary:
-    'border border-transparent bg-[var(--accent-fill)] text-[var(--accent-on-fill)] hover:bg-[var(--accent-fill-hov)] active:scale-[0.98]',
+    'border border-transparent bg-[var(--accent-fill)] text-[var(--accent-on-fill)] hover:bg-[var(--accent-fill-hov)]',
   secondary:
-    'border border-[var(--border-control)] bg-[var(--surface-raised)] text-[var(--ink-primary)] hover:border-[var(--accent-ink)] hover:text-[var(--accent-ink)] active:scale-[0.98]',
+    'border border-[var(--border-control)] bg-[var(--surface-raised)] text-[var(--ink-primary)] hover:border-[var(--accent-ink)] hover:text-[var(--accent-ink)]',
   ghost:
-    'border border-transparent bg-transparent text-[var(--ink-secondary)] hover:bg-[var(--surface-subtle)] hover:text-[var(--ink-primary)] active:scale-[0.98]',
+    'border border-transparent bg-transparent text-[var(--ink-secondary)] hover:bg-[var(--surface-subtle)] hover:text-[var(--ink-primary)]',
   link:
     'border-0 bg-transparent text-[var(--accent-ink)] hover:underline underline-offset-4',
 };
@@ -69,7 +69,7 @@ function getRadiusClass(variant: ButtonVariant, shape: ButtonShape, iconOnly: bo
 }
 
 const BASE_CLASSES =
-  'group inline-flex items-center justify-center gap-2 font-[family-name:var(--font-display)] font-semibold leading-none tracking-[-0.01em] no-underline cursor-pointer select-none transition-[background-color,color,border-color,box-shadow,transform,opacity] duration-[var(--dur-micro)] ease-[var(--ease-out)] disabled:pointer-events-none disabled:opacity-50';
+  'group inline-flex items-center justify-center gap-2 font-[family-name:var(--font-display)] font-semibold leading-none tracking-[-0.01em] no-underline cursor-pointer select-none transition-[background-color,color,border-color,box-shadow,transform,opacity] duration-[var(--dur-micro)] ease-[var(--ease-out)] active:scale-[0.98] active:duration-[var(--dur-instant)] disabled:pointer-events-none disabled:opacity-50';
 
 export function Button({
   variant = 'primary',

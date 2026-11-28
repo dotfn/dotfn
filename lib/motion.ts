@@ -13,10 +13,13 @@ export const MOTION_EASE = {
 };
 
 export const MOTION_SPRING = {
-  snappy: { type: 'spring' as const, stiffness: 420, damping: 34, mass: 0.85 },
-  tactile: { type: 'spring' as const, stiffness: 320, damping: 28, mass: 0.75 },
-  deck: { type: 'spring' as const, stiffness: 200, damping: 26, mass: 0.95 },
-};
+  snap: { type: 'spring' as const, stiffness: 420, damping: 36, mass: 0.9 },
+  lift: { type: 'spring' as const, stiffness: 320, damping: 28, mass: 0.72 },
+  drift: { type: 'spring' as const, stiffness: 130, damping: 24, mass: 0.75 },
+} as const;
+
+export const GSAP_ENTER = { y: 16, opacity: 0, duration: 0.6, ease: 'power3.out' } as const;
+export const GSAP_STAGGER = 0.06;
 
 /**
  * Notifies Lenis smooth scroll and GSAP ScrollTrigger after a layout-changing

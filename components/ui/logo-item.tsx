@@ -1,9 +1,11 @@
-import type { CSSProperties, ReactNode } from 'react';
+import type { ReactNode } from 'react';
 import { cn } from '@/lib/cn';
 
 export interface LogoItemProps {
-  variant?: 'marquee' | 'badge' | 'stage';
+  variant?: 'stack' | 'marquee' | 'badge' | 'stage';
   label?: string;
+  count?: string | number;
+  active?: boolean;
   brandColor?: string;
   monochromeBrand?: boolean;
   children: ReactNode;
@@ -13,35 +15,33 @@ export interface LogoItemProps {
 export function LogoItem({
   variant = 'badge',
   label,
-  brandColor,
-  monochromeBrand = false,
+  count,
+  active = false,
   children,
   className,
 }: LogoItemProps) {
-  if (variant === 'marquee') {
-    const style =
-      !monochromeBrand && brandColor
-        ? ({ '--brand-color': brandColor } as CSSProperties)
-        : undefined;
-
+  if (variant === 'stack' || variant === 'marquee') {
     return (
       <li
-        style={style}
-        className={cn('group flex shrink-0 select-none items-center gap-2 py-2', className)}
+        className={cn(
+          'group inline-flex shrink-0 select-none items-center gap-2 py-2 transition-colors duration-[var(--dur-micro)] ease-[var(--ease-out)]',
+          active
+            ? 'text-[var(--ink-primary)]'
+            : 'text-[var(--ink-secondary)] hover:text-[var(--ink-primary)]',
+          className,
+        )}
       >
-        <span
-          className={cn(
-            'inline-flex h-5 w-5 shrink-0 items-center justify-center text-[var(--ink-muted)] transition-colors duration-[var(--dur-fast)] ease-[var(--ease-out)]',
-            monochromeBrand
-              ? 'group-hover:text-[var(--ink-primary)]'
-              : 'group-hover:text-[var(--brand-color)]',
-          )}
-        >
+        <span className="inline-flex h-5 w-5 shrink-0 items-center justify-center">
           {children}
         </span>
         {label ? (
-          <span className="whitespace-nowrap font-[family-name:var(--font-mono)] text-xs font-medium tracking-[-0.01em] text-[var(--ink-secondary)] transition-colors duration-[var(--dur-fast)] ease-[var(--ease-out)] group-hover:text-[var(--ink-primary)]">
+          <span className="whitespace-nowrap font-[family-name:var(--font-sans)] text-sm font-medium leading-none tracking-[-0.01em]">
             {label}
+          </span>
+        ) : null}
+        {count !== undefined ? (
+          <span className="tabular-nums font-[family-name:var(--font-mono)] text-xs text-[var(--ink-muted)]">
+            {count}
           </span>
         ) : null}
       </li>
@@ -64,7 +64,7 @@ export function LogoItem({
   return (
     <span
       className={cn(
-        'inline-flex h-8 w-8 shrink-0 items-center justify-center overflow-hidden rounded-[var(--radius-xs)] border border-[var(--border-subtle)] bg-[var(--surface-raised)] p-1',
+        'inline-flex h-10 w-10 shrink-0 items-center justify-center overflow-hidden rounded-[var(--radius-sm)] border border-[var(--border-subtle)] bg-[var(--logo-tile-bg)] p-1',
         className,
       )}
     >

@@ -33,16 +33,16 @@ export function SectionHeader({
     >
       <div className="min-w-0">
         {index ? (
-          <span className="block font-[family-name:var(--font-mono)] text-xs font-semibold uppercase tracking-[0.08em] text-[var(--accent-ink)]">
+          <span className="block font-[family-name:var(--font-mono)] text-xs font-semibold uppercase tracking-[0.08em] text-[var(--ink-muted)]">
             {index}
           </span>
         ) : null}
         <h2
           className={cn(
-            'mt-2 font-bold tracking-[-0.025em] text-[var(--ink-primary)]',
+            'mt-2 font-bold text-[var(--ink-primary)]',
             size === 'compact'
-              ? 'text-[clamp(1.5rem,2.4vw,2rem)] leading-[1.12]'
-              : 'text-[clamp(1.75rem,3.4vw,2.75rem)] leading-[1.08]',
+              ? 'text-[clamp(1.5rem,2.2vw,2rem)] leading-[1.12] tracking-[-0.025em]'
+              : 'text-[clamp(2rem,3.4vw,3rem)] leading-[1.04] tracking-[-0.03em]',
             titleClassName,
           )}
         >

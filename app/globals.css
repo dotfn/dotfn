@@ -95,6 +95,10 @@
 
   /* Elevation (floating chrome only — never static cards) */
   --shadow-float: 0 1px 2px oklch(0.2 0.01 75 / 0.05), 0 12px 32px oklch(0.2 0.01 75 / 0.10);
+  --card-highlight: inset 0 1px 0 oklch(1 0 0 / 0.65);
+
+  /* Institutional logo tile surface (crisp warm-white across light & dark) */
+  --logo-tile-bg: oklch(0.99 0.004 82);
 
   /* Focus Ring */
   --focus-ring: var(--accent-ink);
@@ -118,9 +122,13 @@
   --dur-layout: 360ms;
   --dur-editorial: 440ms;
 
-  /* Workshop background textures (inline SVG grain + subtle drafting dots, zero network requests) */
-  --bg-grain: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='220' height='220'%3E%3Cfilter id='g'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.8' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='220' height='220' filter='url(%23g)' opacity='0.032'/%3E%3C/svg%3E");
-  --bg-dots: radial-gradient(oklch(0.200 0.012 75 / 0.065) 1px, transparent 1px);
+  /* 4-Layer Signature Textures (zero network requests, monochrome grain + per-theme light) */
+  --bg-grain: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='256' height='256'%3E%3Cfilter id='g'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix type='saturate' values='0'/%3E%3CfeComponentTransfer%3E%3CfeFuncR type='gamma' amplitude='1' exponent='1.2'/%3E%3CfeFuncG type='gamma' amplitude='1' exponent='1.2'/%3E%3CfeFuncB type='gamma' amplitude='1' exponent='1.2'/%3E%3C/feComponentTransfer%3E%3C/filter%3E%3Crect width='256' height='256' filter='url(%23g)'/%3E%3C/svg%3E");
+  --grain-blend: multiply;
+  --grain-opacity: 0.07;
+  --bg-light:
+    radial-gradient(1100px 640px at 12% -8%, oklch(1 0 0 / 0.55), transparent 62%),
+    radial-gradient(140% 100% at 50% 0%, transparent 60%, oklch(0.2 0.012 75 / 0.05));
   --surface-grid-line: oklch(0.200 0.012 75 / 0.045);
 
   color-scheme: light;
@@ -174,15 +182,42 @@
 
   /* Elevation */
   --shadow-float: 0 1px 2px oklch(0 0 0 / 0.40), 0 16px 40px oklch(0 0 0 / 0.50);
+  --card-highlight: inset 0 1px 0 oklch(1 0 0 / 0.05);
+
+  /* Institutional logo tile surface (crisp warm-white across light & dark) */
+  --logo-tile-bg: oklch(0.99 0.004 82);
 
   --focus-ring: var(--accent-ink);
 
-  /* Workshop background textures — Warm Obsidian fine grain + subtle dots */
-  --bg-grain: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='220' height='220'%3E%3Cfilter id='g'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.8' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='220' height='220' filter='url(%23g)' opacity='0.045'/%3E%3C/svg%3E");
-  --bg-dots: radial-gradient(oklch(0.955 0.008 82 / 0.06) 1px, transparent 1px);
+  /* 4-Layer Signature Textures — Warm Obsidian monochrome grain + per-theme light */
+  --grain-blend: soft-light;
+  --grain-opacity: 0.10;
+  --bg-light:
+    radial-gradient(900px 520px at 85% -10%, oklch(0.76 0.155 155 / 0.07), transparent 60%),
+    radial-gradient(140% 100% at 50% 0%, transparent 60%, oklch(0 0 0 / 0.18));
   --surface-grid-line: oklch(0.955 0.008 82 / 0.04);
 
   color-scheme: dark;
+}
+
+/* ── Section Rhythm Tokens (strict 4px grid — 2 distinct values per breakpoint) ── */
+:root {
+  --section-y: 80px;
+  --section-y-tight: 48px;
+}
+
+@media (min-width: 640px) {
+  :root {
+    --section-y: 112px;
+    --section-y-tight: 64px;
+  }
+}
+
+@media (min-width: 1024px) {
+  :root {
+    --section-y: 144px;
+    --section-y-tight: 80px;
+  }
 }
 
 /* ── Base & Typography ── */
@@ -202,20 +237,31 @@
     isolation: isolate;
     background-color: var(--surface-canvas);
     color: var(--ink-primary);
-    line-height: 1.6;
+    line-height: 1.55;
     overflow-x: clip;
   }
 
-  /* Workshop surface texture on a dedicated fixed ::before layer (dotfn-library pattern)
-     so GPU never repaints on scroll and dotfn-audit measures 100% of text contrast. */
+  /* Layer 1: Monochrome workshop grain on fixed ::before (GPU composite, zero scroll repaint) */
   body::before {
     content: '';
     position: fixed;
     inset: 0;
     z-index: -1;
     pointer-events: none;
-    background-image: var(--bg-grain), var(--bg-dots);
-    background-size: 220px 220px, 24px 24px;
+    background-image: var(--bg-grain);
+    background-size: 256px 256px;
+    mix-blend-mode: var(--grain-blend);
+    opacity: var(--grain-opacity);
+  }
+
+  /* Layer 2: Per-theme studio light on fixed ::after */
+  body::after {
+    content: '';
+    position: fixed;
+    inset: 0;
+    z-index: -1;
+    pointer-events: none;
+    background-image: var(--bg-light);
   }
 
   .surface-grid-subtle {
@@ -246,6 +292,8 @@
   h4 {
     font-family: var(--font-display), system-ui, sans-serif;
     text-wrap: balance;
+    hanging-punctuation: first;
+    font-feature-settings: 'ss01' 1;
     color: var(--ink-primary);
   }
 
@@ -258,10 +306,98 @@
     color: var(--ink-primary);
   }
 
-  :focus-visible {
+  :focus-visible,
+  a:focus-visible,
+  button:focus-visible,
+  [tabindex]:focus-visible {
     outline: 2px solid var(--focus-ring);
     outline-offset: 3px;
   }
+}
+
+/* ── Subtle Live Grain (fine pointers + motion allowed only) ── */
+@keyframes dotfn-grain {
+  0%,
+  100% {
+    transform: translate3d(0, 0, 0);
+  }
+  16.66% {
+    transform: translate3d(-24px, 16px, 0);
+  }
+  33.33% {
+    transform: translate3d(18px, -22px, 0);
+  }
+  50% {
+    transform: translate3d(-14px, -18px, 0);
+  }
+  66.66% {
+    transform: translate3d(22px, 14px, 0);
+  }
+  83.33% {
+    transform: translate3d(-20px, 6px, 0);
+  }
+}
+
+@media (prefers-reduced-motion: no-preference) and (pointer: fine) {
+  body::before {
+    inset: -64px;
+    animation: dotfn-grain 0.75s steps(1) infinite;
+    will-change: transform;
+  }
+}
+
+/* ── Section Rhythm & Workshop Material Utilities ── */
+.section-space {
+  padding-block: var(--section-y);
+}
+
+.section-space-tight {
+  padding-block: var(--section-y-tight);
+}
+
+.card-material {
+  box-shadow: var(--card-highlight);
+}
+
+/* Layer 3: Architectural corner registration marks (uses ::before so it never collides with .spotlight-card::after) */
+.registration-marks {
+  position: relative;
+}
+
+.registration-marks::before {
+  content: '';
+  position: absolute;
+  inset: 12px;
+  z-index: 1;
+  pointer-events: none;
+  background-repeat: no-repeat;
+  background-image:
+    linear-gradient(var(--border-strong), var(--border-strong)),
+    linear-gradient(var(--border-strong), var(--border-strong)),
+    linear-gradient(var(--border-strong), var(--border-strong)),
+    linear-gradient(var(--border-strong), var(--border-strong)),
+    linear-gradient(var(--border-strong), var(--border-strong)),
+    linear-gradient(var(--border-strong), var(--border-strong)),
+    linear-gradient(var(--border-strong), var(--border-strong)),
+    linear-gradient(var(--border-strong), var(--border-strong));
+  background-size:
+    10px 1px,
+    1px 10px,
+    10px 1px,
+    1px 10px,
+    10px 1px,
+    1px 10px,
+    10px 1px,
+    1px 10px;
+  background-position:
+    top left,
+    top left,
+    top right,
+    top right,
+    bottom left,
+    bottom left,
+    bottom right,
+    bottom right;
 }
 
 .tabular-nums {
@@ -424,42 +560,6 @@ mark.search-hit.active {
   }
 }
 
-/* ── Stack tool logos marquee (Simple Icons monochrome → brand hover) ── */
-@keyframes tool-marquee {
-  from {
-    transform: translate3d(0, 0, 0);
-  }
-  to {
-    transform: translate3d(-50%, 0, 0);
-  }
-}
-
-.tool-marquee-wrap {
-  -webkit-mask-image: linear-gradient(
-    to right,
-    transparent,
-    black 40px,
-    black calc(100% - 40px),
-    transparent
-  );
-  mask-image: linear-gradient(
-    to right,
-    transparent,
-    black 40px,
-    black calc(100% - 40px),
-    transparent
-  );
-}
-
-.tool-marquee-track {
-  animation: tool-marquee 38s linear infinite;
-  will-change: transform;
-}
-
-.tool-marquee-wrap:hover .tool-marquee-track {
-  animation-play-state: paused;
-}
-
 /* ── Lenis smooth scroll integration ── */
 html.lenis,
 html.lenis body {
@@ -477,6 +577,7 @@ html.lenis body {
 /* ── Subtle cursor spotlight on interactive workshop cards (fine pointers only) ── */
 .spotlight-card {
   position: relative;
+  box-shadow: var(--card-highlight);
   transition: border-color var(--dur-fast) var(--ease-out);
 }
 
@@ -614,29 +715,14 @@ html.lenis body {
     transition-duration: 0.01ms !important;
   }
 
+  body::before {
+    animation: none !important;
+    inset: 0;
+    transform: none;
+  }
+
   .spotlight-card::after {
     display: none !important;
-  }
-
-  .tool-marquee-wrap {
-    -webkit-mask-image: none;
-    mask-image: none;
-  }
-
-  .tool-marquee-track {
-    animation: none !important;
-    width: auto;
-  }
-
-  .tool-marquee-dup {
-    display: none !important;
-  }
-
-  .tool-marquee-static {
-    flex-wrap: wrap;
-    justify-content: center;
-    padding-right: 0;
-    gap: 16px 24px;
   }
 
   ::view-transition-old(root),
@@ -674,7 +760,9 @@ html.lenis body {
   }
 
   body::before,
-  .surface-grid-subtle::before {
+  body::after,
+  .surface-grid-subtle::before,
+  .registration-marks::before {
     display: none !important;
   }
 

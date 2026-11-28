@@ -3,8 +3,7 @@
 import { useRef, type PointerEvent, type ReactNode } from 'react';
 import { m, useMotionValue, useReducedMotion, useSpring } from 'motion/react';
 import { cn } from '@/lib/cn';
-
-const SPRING = { stiffness: 260, damping: 20, mass: 0.5 } as const;
+import { MOTION_SPRING } from '@/lib/motion';
 
 interface MagneticProps {
   children: ReactNode;
@@ -24,8 +23,8 @@ export function Magnetic({ children, className, strength = 6 }: MagneticProps) {
 
   const rawX = useMotionValue(0);
   const rawY = useMotionValue(0);
-  const x = useSpring(rawX, SPRING);
-  const y = useSpring(rawY, SPRING);
+  const x = useSpring(rawX, MOTION_SPRING.lift);
+  const y = useSpring(rawY, MOTION_SPRING.lift);
 
   const handlePointerMove = (event: PointerEvent<HTMLDivElement>) => {
     if (reduced || event.pointerType !== 'mouse') return;

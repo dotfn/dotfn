@@ -6,6 +6,7 @@ import { Chip } from '@/components/ui/chip';
 
 export interface CtaBlockProps {
   kicker?: string;
+  kickerIcon?: ReactNode;
   title: ReactNode;
   description?: string;
   actions: ReactNode;
@@ -15,6 +16,7 @@ export interface CtaBlockProps {
 
 export function CtaBlock({
   kicker,
+  kickerIcon,
   title,
   description,
   actions,
@@ -25,7 +27,7 @@ export function CtaBlock({
     <div {...dataAttr} className={className}>
       <SpotlightCard
         as="div"
-        className="relative overflow-hidden rounded-[var(--radius-lg)] border border-[var(--border-subtle)] bg-[var(--surface-raised)] p-6 sm:p-8 lg:p-10"
+        className="registration-marks relative overflow-hidden rounded-[var(--radius-lg)] border border-[var(--border-subtle)] bg-[var(--surface-raised)] p-6 sm:p-8 lg:p-10"
       >
         <div
           aria-hidden="true"
@@ -35,14 +37,11 @@ export function CtaBlock({
           <div className="min-w-0 max-w-[54ch]">
             {kicker ? (
               <Chip variant="accent" shape="pill" className="mb-3">
-                <span
-                  className="inline-block h-2 w-2 rounded-full bg-[var(--accent-fill)]"
-                  aria-hidden="true"
-                />
+                {kickerIcon}
                 <span>{kicker}</span>
               </Chip>
             ) : null}
-            <h3 className="font-[family-name:var(--font-display)] text-[clamp(1.375rem,2.4vw,1.875rem)] font-bold leading-[1.14] tracking-[-0.02em] text-[var(--ink-primary)]">
+            <h3 className="font-[family-name:var(--font-display)] text-[clamp(1.5rem,2.4vw,2rem)] font-bold leading-[1.12] tracking-[-0.025em] text-[var(--ink-primary)]">
               {title}
             </h3>
             {description ? (

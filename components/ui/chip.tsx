@@ -9,6 +9,7 @@ export interface ChipProps extends HTMLAttributes<HTMLSpanElement> {
   variant?: ChipVariant;
   shape?: ChipShape;
   size?: ChipSize;
+  mono?: boolean;
   children: ReactNode;
 }
 
@@ -30,14 +31,15 @@ const SHAPE_CLASSES: Record<ChipShape, string> = {
 };
 
 const SIZE_CLASSES: Record<ChipSize, string> = {
-  sm: 'px-2 py-1 text-xs',
-  md: 'px-3 py-1 text-xs',
+  sm: 'px-2 py-1',
+  md: 'px-3 py-1',
 };
 
 export function Chip({
   variant = 'neutral',
   shape = 'tag',
   size = shape === 'pill' ? 'md' : 'sm',
+  mono = false,
   className,
   children,
   ...rest
@@ -45,7 +47,10 @@ export function Chip({
   return (
     <span
       className={cn(
-        'tabular-nums inline-flex items-center gap-2 border font-[family-name:var(--font-mono)] font-medium leading-snug transition-[background-color,color,border-color,transform] duration-[var(--dur-micro)] ease-[var(--ease-out)]',
+        'tabular-nums inline-flex items-center gap-2 border font-medium leading-snug transition-[background-color,color,border-color,transform] duration-[var(--dur-micro)] ease-[var(--ease-out)]',
+        mono
+          ? 'font-[family-name:var(--font-mono)] text-xs'
+          : 'font-[family-name:var(--font-sans)] text-[13px]',
         VARIANT_CLASSES[variant],
         SHAPE_CLASSES[shape],
         SIZE_CLASSES[size],
@@ -71,7 +76,7 @@ export function InteractiveChip({
       type={type}
       aria-pressed={selected}
       className={cn(
-        'tabular-nums inline-flex min-h-11 lg:min-h-9 cursor-pointer select-none items-center justify-center gap-2 border px-4 py-2 font-[family-name:var(--font-mono)] text-xs font-semibold leading-none transition-[background-color,color,border-color,transform] duration-[var(--dur-micro)] ease-[var(--ease-out)] active:scale-[0.97] disabled:pointer-events-none disabled:opacity-50',
+        'tabular-nums inline-flex min-h-11 lg:min-h-9 cursor-pointer select-none items-center justify-center gap-2 border px-4 py-2 font-[family-name:var(--font-sans)] text-sm font-semibold leading-none transition-[background-color,color,border-color,transform] duration-[var(--dur-micro)] ease-[var(--ease-out)] active:scale-[0.97] disabled:pointer-events-none disabled:opacity-50',
         SHAPE_CLASSES[shape],
         selected
           ? 'border-[var(--accent-fill)] bg-[var(--accent-soft)] text-[var(--accent-ink)]'

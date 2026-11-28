@@ -1,7 +1,16 @@
 'use client';
 
-import { useSyncExternalStore, type ReactNode } from 'react';
-import { AnimatePresence, m } from 'motion/react';
+import {
+  createContext,
+  useContext,
+  useEffect,
+  useRef,
+  useSyncExternalStore,
+  type ReactNode,
+  type TransitionEvent,
+} from 'react';
+import { m } from 'motion/react';
+import { cn } from '@/lib/cn';
 import { MOTION_DUR, MOTION_EASE, notifyLayoutSettled } from '@/lib/motion';
 
 function subscribeReducedMotion(cb: () => void) {
@@ -14,6 +23,8 @@ function getReducedMotion() {
   return window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 }
 
+const ExpandableGridContext = createContext<boolean>(true);
+
 export interface ExpandableGridProps {
   id?: string;
   open: boolean;
@@ -23,9 +34,9 @@ export interface ExpandableGridProps {
 }
 
 /**
- * Smooth height-animated disclosure container for expandable project grids and accordions.
- * Animates height: 0 <-> auto without downstream jumps and refreshes Lenis + ScrollTrigger
- * once the transition settles. Under prefers-reduced-motion: short opacity crossfade only.
+ * Smooth grid-template-rows disclosure container that stays mounted in the DOM
+ * so aria-controls always resolves to a live element. Uses inert + aria-hidden
+ * while collapsed and notifies Lenis + ScrollTrigger once the layout settles.
  */
 export function ExpandableGrid({
   id,
@@ -35,40 +46,70 @@ export function ExpandableGrid({
   onSettled,
 }: ExpandableGridProps) {
   const reducedMotion = useSyncExternalStore(subscribeReducedMotion, getReducedMotion, () => true);
+  const prevOpenRef = useRef(open);
+  const settledRef = useRef(true);
+  const timerRef = useRef<number | null>(null);
+  const onSettledRef = useRef(onSettled);
+
+  useEffect(() => {
+    onSettledRef.current = onSettled;
+  }, [onSettled]);
+
+  const flushSettled = (nextOpen: boolean) => {
+    if (settledRef.current) return;
+    settledRef.current = true;
+    if (timerRef.current !== null) {
+      window.clearTimeout(timerRef.current);
+      timerRef.current = null;
+    }
+    notifyLayoutSettled();
+    onSettledRef.current?.(nextOpen);
+  };
+
+  useEffect(() => {
+    if (prevOpenRef.current === open) return;
+    prevOpenRef.current = open;
+    settledRef.current = false;
+
+    if (timerRef.current !== null) {
+      window.clearTimeout(timerRef.current);
+    }
+
+    const delayMs = reducedMotion ? 20 : 460;
+    timerRef.current = window.setTimeout(() => {
+      flushSettled(open);
+    }, delayMs);
+
+    return () => {
+      if (timerRef.current !== null) {
+        window.clearTimeout(timerRef.current);
+        timerRef.current = null;
+      }
+    };
+  }, [open, reducedMotion]);
+
+  const handleTransitionEnd = (event: TransitionEvent<HTMLDivElement>) => {
+    if (event.target !== event.currentTarget || event.propertyName !== 'grid-template-rows') {
+      return;
+    }
+    flushSettled(open);
+  };
 
   return (
-    <AnimatePresence
-      initial={false}
-      onExitComplete={() => {
-        notifyLayoutSettled();
-        onSettled?.(false);
-      }}
+    <div
+      id={id}
+      data-open={open ? 'true' : 'false'}
+      aria-hidden={!open}
+      inert={!open}
+      onTransitionEnd={handleTransitionEnd}
+      className={cn('disclosure-body', className)}
     >
-      {open ? (
-        <m.div
-          key="expandable-content"
-          id={id}
-          initial={reducedMotion ? { opacity: 0 } : { height: 0, opacity: 0 }}
-          animate={reducedMotion ? { opacity: 1 } : { height: 'auto', opacity: 1 }}
-          exit={reducedMotion ? { opacity: 0 } : { height: 0, opacity: 0 }}
-          transition={
-            reducedMotion
-              ? { duration: 0.14, ease: 'easeOut' }
-              : {
-                  height: { duration: MOTION_DUR.editorial, ease: MOTION_EASE.out },
-                  opacity: { duration: MOTION_DUR.base, ease: MOTION_EASE.out },
-                }
-          }
-          onAnimationComplete={() => {
-            notifyLayoutSettled();
-            onSettled?.(true);
-          }}
-          className={className ? `overflow-hidden ${className}` : 'overflow-hidden'}
-        >
+      <div className="disclosure-inner">
+        <ExpandableGridContext.Provider value={open}>
           {children}
-        </m.div>
-      ) : null}
-    </AnimatePresence>
+        </ExpandableGridContext.Provider>
+      </div>
+    </div>
   );
 }
 
@@ -79,32 +120,29 @@ export interface ExpandableItemProps {
 }
 
 /**
- * Staggered entrance wrapper for cards revealed inside ExpandableGrid:
- * fade + gentle translateY/scale + subtle blur-to-sharp, clamped to a short
- * opacity fade under prefers-reduced-motion.
+ * Staggered entrance wrapper for cards revealed inside ExpandableGrid.
+ * Respects grid open state and clamps to an opacity fade under reduced motion.
  */
 export function ExpandableItem({ index, children, className }: ExpandableItemProps) {
+  const open = useContext(ExpandableGridContext);
   const reducedMotion = useSyncExternalStore(subscribeReducedMotion, getReducedMotion, () => true);
 
   return (
     <m.div
-      initial={
-        reducedMotion
-          ? { opacity: 0 }
-          : { opacity: 0, y: 18, scale: 0.985, filter: 'blur(6px)' }
-      }
+      initial={false}
       animate={
         reducedMotion
-          ? { opacity: 1 }
-          : { opacity: 1, y: 0, scale: 1, filter: 'blur(0px)' }
+          ? { opacity: open ? 1 : 0 }
+          : open
+            ? { opacity: 1, y: 0 }
+            : { opacity: 0, y: 12 }
       }
-      exit={reducedMotion ? { opacity: 0 } : { opacity: 0, y: 8, scale: 0.99 }}
       transition={
         reducedMotion
           ? { duration: 0.12, ease: 'easeOut' }
           : {
               duration: MOTION_DUR.layout,
-              delay: index * 0.07,
+              delay: open ? index * 0.06 : 0,
               ease: MOTION_EASE.out,
             }
       }

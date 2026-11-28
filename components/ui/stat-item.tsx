@@ -45,8 +45,8 @@ export function StatItem({
   if (variant === 'compact') {
     return (
       <div className={cn('inline-flex items-baseline gap-1 font-[family-name:var(--font-mono)] text-xs', className)}>
-        <dd className="tabular-nums font-bold text-[var(--accent-ink)]">{value}</dd>
-        <dt className="text-[var(--ink-muted)]">{label}</dt>
+        <dt className="order-2 text-[var(--ink-muted)]">{label}</dt>
+        <dd className="order-1 tabular-nums font-bold text-[var(--accent-ink)]">{value}</dd>
       </div>
     );
   }
