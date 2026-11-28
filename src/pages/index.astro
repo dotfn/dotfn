@@ -26,8 +26,12 @@ const personSchema = {
 		"https://www.linkedin.com/in/dotfn",
 		"https://x.com/dotfn_"
 	],
-	"jobTitle": "Forward Deployed Engineer & AI Developer",
-	"description": "Software Developer argentino con background en Diseño Multimedia y UX/UI, cocreador de BondiMDP (PWA de transporte usada por miles de personas en Mar del Plata) y autor de herramientas propias como lumus-control y brewmenu. Combina diseño, producto y desarrollo full stack."
+	"jobTitle": "Full Stack Engineer",
+	"worksFor": {
+		"@type": "Organization",
+		"name": "Grupo Becon"
+	},
+	"description": "Full Stack Engineer con mentalidad Forward Deployed en Grupo Becon. Co-creador de BondiMDP, PWA de transporte público usada por más de 21.000 personas en Mar del Plata, y autor de productos propios como lumus-control y brewmenu. Combina diseño, código e IA de punta a punta."
 };
 
 const bondiMDPSchema = {
@@ -60,8 +64,8 @@ const schemas = [personSchema, bondiMDPSchema, howHeWorksSchema];
 ---
 
 <Layout
-	title={`${profileData.name} (dotfn) · Digital Products`}
-	description="Sitio personal de Nicolás Jiménez (dotfn). Software Developer & AI Developer, cocreador de BondiMDP y autor de herramientas como lumus-control y brewmenu."
+	title={`${profileData.name} (dotfn) · Full Stack Engineer`}
+	description="Sitio personal de Nicolás Jiménez (dotfn). Full Stack Engineer con mentalidad Forward Deployed en Grupo Becon, co-creador de BondiMDP (21k+ usuarios) y autor de lumus-control y brewmenu."
 	schema={schemas}
 >
 	<button type="button" class="theme-toggle" id="themeToggleNav" aria-label="Cambiar tema" title="Cambiar tema">

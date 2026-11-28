@@ -1,14 +1,17 @@
-# Nicolás Jiménez · Full Stack Developer · Producto Digital · IA & Automatización
+# Nicolás Jiménez · Full Stack Engineer · AI-Augmented Developer · Forward Deployed
 
 Buenos Aires, Argentina · dotfn.contact@gmail.com · https://dotfn.dev
 
-Full Stack Developer con foco en producto: diseño, desarrollo y mantengo productos digitales completos, de la idea a producción, apoyado en una formación previa en diseño multimedial. Uso IA (Claude, agentes) para acelerar el desarrollo y la iteración, revisando y decidiendo yo cada línea antes de shippear. Co-creé BondiMDP, una PWA de transporte público con adopción orgánica de más de 19.000 usuarios en su primer mes, y diseño, programo y mantengo en producción mis propios productos como lumus-control y brewmenu.
+Full Stack Engineer con mentalidad Forward Deployed: me acerco al problema real, construyo la solución de punta a punta con IA en el proceso y la llevo a producción. Hoy soy Full Stack Engineer en Grupo Becon. Co-creé BondiMDP, una PWA de transporte público en tiempo real para Mar del Plata con más de 21.000 usuarios orgánicos y cobertura en medios locales. Mi formación en diseño multimedial me permite llevar un producto desde la investigación y Figma hasta React/Next.js en producción, sin handoff. Uso agentes de IA (Claude, Cursor) para ir rápido, pero cada línea que sale la reviso y la decido yo.
 
 ## Experiencia / Productos
 
+### Grupo Becon · Full Stack Engineer
+Sep 2026 – Actualidad · Full-time · Mar del Plata, Argentina
+
 ### BondiMDP · Co-creador & Frontend Developer
-Abr 2026 – Actualidad · Producto digital colaborativo · Mar del Plata, Argentina
-Co-creación de una plataforma digital para mejorar la experiencia del transporte público mediante información de arribos en tiempo real. Participación en investigación, diseño de experiencia y desarrollo frontend. Alcanzó más de 19.000 usuarios únicos, 87.000 sesiones y ~300.000 vistas en su primer mes, con cobertura en medios locales.
+Ene 2026 – Actualidad · Producto digital colaborativo · Mar del Plata, Argentina
+Co-creación de una plataforma digital para mejorar la experiencia del transporte público mediante información de arribos en tiempo real. Participación en investigación, diseño de experiencia y desarrollo frontend. Superó los 21.000 usuarios únicos de forma orgánica (87.000 sesiones y ~300.000 vistas en su primer mes), con cobertura en diarios, radio y TV locales.
 Stack: React, Next.js, JavaScript, PWA, APIs REST, Geolocalización, Git. Sitio: https://bondimdp.com.ar
 
 ### lumus-control · Producto Personal
@@ -41,7 +44,7 @@ Desarrollo Full Stack, UX/UI, Diseño de Producto Digital, IA Aplicada al Desarr
 
 ## Logros
 
-- Co-creador de BondiMDP, plataforma de transporte público utilizada por más de 19.000 usuarios únicos durante su primer mes.
+- Co-creador de BondiMDP, plataforma de transporte público utilizada por más de 21.000 usuarios únicos.
 - Diseño, desarrollo y mantengo en solitario productos multiplataforma en producción: lumus-control (Mac, Windows, Linux) y brewmenu (macOS).
 - Videojuego interactivo probado por más de 100 personas en una muestra pública.
 - Más de 10 años utilizando Linux y automatizando tareas mediante scripts y herramientas de línea de comandos.

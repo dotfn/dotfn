@@ -3,22 +3,36 @@
     "id": "bondimdp",
     "name": "BondiMDP",
     "badge": "Caso de Éxito",
-    "description": "Co-creé BondiMDP para resolver algo bien concreto: en Mar del Plata no había forma simple de ver recorridos y arribos del transporte público. Es una PWA con geolocalización en tiempo real que la comunidad adoptó de forma orgánica.",
+    "description": "La app de colectivos que había fallaba donde más importa: pasos de más, interfaz confusa y colectivos \"llegando\" que ya habían pasado. Rediseñamos la experiencia desde el problema: feedback mientras cargan los datos y aviso cuando la información puede estar desactualizada. Resultado: 21.000+ usuarios orgánicos y cobertura en diarios, radio y TV.",
     "tech": ["React", "Next.js", "PWA", "Geolocalización"],
     "url": "https://bondimdp.com.ar",
     "urlLabel": "bondimdp.com.ar",
     "big": true,
     "stats": [
-      { "value": "+19k", "label": "Usuarios únicos" },
+      { "value": "21k+", "label": "Usuarios únicos" },
       { "value": "+87k", "label": "Sesiones totales" },
       { "value": "~300k", "label": "Vistas de página" }
     ]
   },
   {
+    "id": "hackathon-cursor-mdp",
+    "name": "Hackathon Cursor MdP",
+    "badge": "Hackathon",
+    "description": "Problema real de la agroindustria → solución funcional en menos de 6 horas, con flujos agénticos y equipo de 4.",
+    "tech": ["Cursor", "Flujos agénticos"]
+  },
+  {
+    "id": "sensor-game",
+    "name": "Videojuego con sensores físicos",
+    "badge": "Proyecto Universitario",
+    "description": "Diseño de software y hardware (alfombra sensorizada) para un videojuego interactivo presentado en una muestra pública para más de 100 personas.",
+    "tech": ["JavaScript", "Hardware"]
+  },
+  {
     "id": "lumus-control",
     "name": "lumus-control",
     "badge": "Público",
-    "description": "Panel para controlar lámparas WiZ por UDP, local, sin depender de la nube de nadie. Construido con Tauri: corre en Mac, Windows y Linux.",
+    "description": "App de escritorio (Tauri) para controlar lámparas WiZ por red local en Mac, Windows y Linux.",
     "tech": ["TypeScript", "Tauri"],
     "url": "https://lumus-control.vercel.app/",
     "urlLabel": "lumus-control.vercel.app"
@@ -27,17 +41,10 @@
     "id": "brewmenu",
     "name": "brewmenu",
     "badge": "Público",
-    "description": "Saca a Homebrew de la terminal y lo lleva a la menu bar: supervisa fórmulas y casks instalados, marca los paquetes desactualizados con actualizaciones de un clic y organiza todo por ecosistema (Core, Cask y taps de terceros).",
+    "description": "App nativa de barra de menú para macOS (Swift): ve tus fórmulas y casks de Homebrew y actualizalos en un clic.",
     "tech": ["Swift"],
     "url": "https://brewmenu.vercel.app/",
     "urlLabel": "brewmenu.vercel.app"
-  },
-  {
-    "id": "sensor-game",
-    "name": "Videojuego con sensores físicos",
-    "badge": "Proyecto Universitario",
-    "description": "Diseño de software y hardware (alfombra sensorizada) para un videojuego interactivo presentado en una muestra pública para más de 100 personas.",
-    "tech": ["JavaScript", "Hardware"]
   },
   {
     "id": "links-hub",

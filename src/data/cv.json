@@ -1,17 +1,22 @@
 {
   "name": "Nicolás Jiménez",
-  "title": "Full Stack Developer · Producto Digital · IA & Automatización",
+  "title": "Full Stack Engineer · AI-Augmented Developer · Forward Deployed",
   "location": "Buenos Aires, Argentina",
   "email": "dotfn.contact@gmail.com",
   "linkedin": "https://www.linkedin.com/in/dotfn",
   "github": "https://github.com/dotfn",
   "website": "https://dotfn.dev",
   "x": "https://x.com/dotfn_",
-  "summary": "Full Stack Developer con foco en producto: diseño, desarrollo y mantengo productos digitales completos, de la idea a producción, apoyado en una formación previa en diseño multimedial. Uso IA (Claude, agentes) para acelerar el desarrollo y la iteración, revisando y decidiendo yo cada línea antes de shippear. Co-creé BondiMDP, una PWA de transporte público con adopción orgánica de más de 19.000 usuarios en su primer mes, y diseño, programo y mantengo en producción mis propios productos como lumus-control y brewmenu.",
+  "summary": "Full Stack Engineer con mentalidad Forward Deployed: me acerco al problema real, construyo la solución de punta a punta con IA en el proceso y la llevo a producción. Hoy soy Full Stack Engineer en Grupo Becon. Co-creé BondiMDP, una PWA de transporte público en tiempo real para Mar del Plata con más de 21.000 usuarios orgánicos y cobertura en medios locales. Mi formación en diseño multimedial me permite llevar un producto desde la investigación y Figma hasta React/Next.js en producción, sin handoff. Uso agentes de IA (Claude, Cursor) para ir rápido, pero cada línea que sale la reviso y la decido yo.",
   "experience": [
     {
+      "role": "Grupo Becon · Full Stack Engineer",
+      "period": "Sep 2026 – Actualidad",
+      "subtitle": "Full-time · Mar del Plata, Argentina"
+    },
+    {
       "role": "BondiMDP · Co-creador & Frontend Developer",
-      "period": "Abr 2026 – Actualidad",
+      "period": "Ene 2026 – Actualidad",
       "subtitle": "Producto digital colaborativo · Mar del Plata, Argentina",
       "description": "Co-creación de una plataforma digital para mejorar la experiencia del transporte público mediante información de arribos en tiempo real.",
       "highlights": [
@@ -20,8 +25,8 @@
         "Implementación de una Progressive Web App (PWA) instalable en dispositivos móviles.",
         "Integración de datos oficiales de transporte y geolocalización para facilitar el acceso a información de recorridos, paradas y tiempos de arribo.",
         "Trabajo colaborativo en la evolución del producto, validación de ideas y definición de nuevas funcionalidades.",
-        "Alcanzó más de 19.000 usuarios únicos, 87.000 sesiones y aproximadamente 300.000 vistas durante su primer mes de operación.",
-        "Cobertura en medios de comunicación locales y adopción orgánica por parte de la comunidad marplatense."
+        "Superó los 21.000 usuarios únicos de forma orgánica; en su primer mes sumó 87.000 sesiones y aproximadamente 300.000 vistas.",
+        "Cobertura en diarios, radio y TV locales y adopción orgánica por parte de la comunidad marplatense."
       ],
       "techs": "React, Next.js, JavaScript, PWA, APIs REST, Geolocalización, Git",
       "link": "https://bondimdp.com.ar"
@@ -107,7 +112,7 @@
     "Aprendizaje Autónomo"
   ],
   "achievements": [
-    "Co-creador de BondiMDP, plataforma de transporte público utilizada por más de 19.000 usuarios únicos durante su primer mes.",
+    "Co-creador de BondiMDP, plataforma de transporte público utilizada por más de 21.000 usuarios únicos.",
     "Diseño, desarrollo y mantengo en solitario productos multiplataforma en producción: lumus-control (Mac, Windows, Linux) y brewmenu (macOS).",
     "Videojuego interactivo probado por más de 100 personas en una muestra pública.",
     "Más de 10 años utilizando Linux y automatizando tareas mediante scripts y herramientas de línea de comandos.",

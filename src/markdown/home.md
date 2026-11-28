@@ -1,34 +1,37 @@
 # Nicolás Jiménez (dotfn)
 
-Diseño y desarrollo productos digitales pensados para convertir, escalar y durar.
+Full Stack Engineer con mentalidad Forward Deployed. Entiendo el problema real, construyo la solución con IA y la llevo a producción.
 
-Forward Deployed Engineer & AI Developer con foco en producto y background en diseño multimedial, Buenos Aires, Argentina. Ayudo a empresas y startups a transformar ideas complejas en software rápido, intuitivo y rentable.
+Hoy soy Full Stack Engineer en Grupo Becon. Co-creé BondiMDP, usada por más de 21.000 personas en Mar del Plata. Diseño, código e IA, de punta a punta.
 
-- +19k usuarios únicos en BondiMDP
-- 100% end-to-end: producto, diseño y código
+- 21k+ usuarios únicos en BondiMDP
+- De la idea a producción, sin handoff
 - Respuesta en menos de 24hs
 
 ## 01 / Casos de impacto
 
 ### BondiMDP
-Co-creé BondiMDP para resolver algo concreto: en Mar del Plata no había forma simple de ver recorridos y arribos del transporte público. PWA con geolocalización en tiempo real, adoptada de forma orgánica por la comunidad.
-+19k usuarios únicos · +87k sesiones · ~300k vistas de página
+La app de colectivos que había fallaba donde más importa: pasos de más, interfaz confusa y colectivos "llegando" que ya habían pasado. Rediseñamos la experiencia desde el problema: feedback mientras cargan los datos y aviso cuando la información puede estar desactualizada. Resultado: 21.000+ usuarios orgánicos y cobertura en diarios, radio y TV.
+21k+ usuarios únicos · +87k sesiones · ~300k vistas de página
 Stack: React, Next.js, PWA, Geolocalización. Sitio: https://bondimdp.com.ar
 
+### Hackathon Cursor MdP
+Problema real de la agroindustria → solución funcional en menos de 6 horas, con flujos agénticos y equipo de 4.
+
 ### lumus-control
-Panel para controlar lámparas WiZ por UDP, local, sin depender de la nube de nadie. Construido con Tauri: corre en Mac, Windows y Linux.
+App de escritorio (Tauri) para controlar lámparas WiZ por red local en Mac, Windows y Linux.
 Stack: TypeScript, Tauri. Sitio: https://lumus-control.vercel.app/
 
 ### brewmenu
-Saca a Homebrew de la terminal y lo lleva a la menu bar: supervisa fórmulas y casks instalados, marca actualizaciones con un clic.
+App nativa de barra de menú para macOS (Swift): ve tus fórmulas y casks de Homebrew y actualizalos en un clic.
 Stack: Swift. Sitio: https://brewmenu.vercel.app/
 
 ## 02 / Cómo trabajo
 
-- **Puente entre diseño y código**: diseño y prototipo en Figma, programo el frontend completo (React, Next.js, Astro), cero handoff entre equipos.
-- **Constructor de productos reales**: research y validación con usuarios reales, como en BondiMDP.
-- **IA & Tooling**: uso Claude y agentes para prototipar y escribir código más rápido, pero reviso y decido cada línea antes de shippear.
-- **Shipper de proyectos propios**: diseño, programo y mantengo mis propios productos en producción (lumus-control, brewmenu).
+1. **Voy al problema.** Hablo con quien lo sufre antes de escribir código.
+2. **Construyo de punta a punta.** Research, Figma, React/Next.js y deploy, sin handoff.
+3. **IA donde suma, humano que decide.** Agentes para ir rápido; yo reviso y decido cada línea que sale.
+4. **Mido e itero.** Usuarios reales, no supuestos.
 
 ## 03 / Constancia
 
@@ -36,7 +39,7 @@ Actividad de commits en GitHub en vivo (calendario de contribuciones del último
 
 ## 04 / Foco actual: Human in the Loop
 
-Los agentes de IA aceleran mi flujo de trabajo: prototipo ideas, automatizo tareas repetitivas y escribo código más rápido. Las decisiones importantes las sigo tomando yo: reviso cada output, cuestiono lo que proponen y decido qué llega a producción.
+Uso agentes de IA para prototipar, programar y automatizar, pero la decisión final es humana. Así se gana velocidad sin perder criterio ni calidad.
 
 ## 05 / Trayectoria
 
@@ -46,10 +49,13 @@ Pasé por la informática, el arte y el diseño antes de dedicarme al desarrollo
 - 2018: Artes Audiovisuales (UNLP - FDA)
 - 2019-2022: Licenciatura en Diseño Multimedial (UNLP - FDA)
 - 2025-Presente: Tecnicatura en Programación (UTN - MDP)
+- 2025-Presente: Productos propios (lumus-control, brewmenu)
+- Ene 2026-Presente: Co-creador & desarrollador, BondiMDP
+- Sep 2026-Presente: Full Stack Engineer, Grupo Becon (Mar del Plata)
 
 ## Contacto
 
-¿Tu producto necesita un socio técnico? Escribime a dotfn.contact@gmail.com. Respuesta en menos de 24hs.
+¿Tenés un problema real que necesita llegar a producción? Escribime a dotfn.contact@gmail.com. Respuesta en menos de 24hs.
 
 - LinkedIn: https://www.linkedin.com/in/dotfn
 - GitHub: https://github.com/dotfn

@@ -1,14 +1,14 @@
 # About · Nicolás Jiménez (dotfn)
 
-Ayudo a que tu producto digital deje de ser una idea en un doc y se convierta en algo que la gente usa de verdad. Soy Nico, de Buenos Aires, Argentina: vengo del diseño multimedial y hoy programo full stack, así que la misma persona piensa la experiencia, la diseña y la construye. Nada se pierde en el traspaso entre etapas, porque no hay traspaso.
+Soy Nico, Full Stack Engineer con mentalidad Forward Deployed: me acerco al problema real, construyo la solución de punta a punta con IA en el proceso y la llevo a producción. Hoy soy Full Stack Engineer en Grupo Becon. Vengo del diseño multimedial, así que la misma persona piensa la experiencia, la diseña y la construye, sin handoff.
 
 ## En qué te puedo ayudar
 
-Tomo tu proyecto de punta a punta: investigo qué necesita resolver, diseño la experiencia en Figma y después lo construyo yo mismo con React, Next.js o Astro, según lo que pida el proyecto. Para las partes repetitivas del trabajo uso Claude y otros agentes de IA, así avanzo más rápido sin bajar la calidad, pero la decisión de qué llega a producción siempre la tomo yo. Eso es lo que te garantiza que lo que se entrega funciona, no solo que se ve bien en una demo.
+Tomo un problema de punta a punta: hablo con quien lo sufre antes de escribir código, diseño la experiencia en Figma y la construyo con React, Next.js o Astro hasta el deploy. Uso agentes de IA (Claude, Cursor) para prototipar, programar y automatizar más rápido, pero cada línea que sale a producción la reviso y la decido yo. En la primera Cursor Hackathon de Mar del Plata, con un equipo de 4, convertimos un problema real de la agroindustria en una solución funcional en menos de 6 horas.
 
 ## Un caso real: BondiMDP
 
-Con un equipo chico armamos BondiMDP (https://bondimdp.com.ar) porque en Mar del Plata no había una forma simple de saber cuándo llegaba el colectivo. La gente la adoptó sola, sin que gastáramos un peso en marketing: hoy suma más de 19.000 usuarios únicos, 87.000 sesiones y cerca de 300.000 vistas en su primer mes. Es la prueba de que, si el producto resuelve algo real, la gente lo usa.
+Co-creé BondiMDP (https://bondimdp.com.ar), una PWA de transporte público en tiempo real para Mar del Plata. La app de colectivos que había fallaba donde más importa: pasos de más, una interfaz confusa y colectivos "llegando" que ya habían pasado. Rediseñamos la experiencia desde ese problema, con feedback mientras cargan los datos y aviso cuando la información puede estar desactualizada. Sin gastar en marketing, hoy la usan más de 21.000 personas y tuvo cobertura en diarios, radio y TV.
 
 ## Por qué pienso distinto
 

@@ -35,54 +35,54 @@ import orderDeliveredIcon from '../../assets/iconografia/Idea.svg?raw';
 // named export (used elsewhere to build structured data), and Astro's
 // compiler doesn't hoist the raw-SVG import chain correctly when it's
 // embedded inside an exported object literal.
-const powerIcons = [codingIcon, productLaunchIcon, aiIcon, orderDeliveredIcon];
+const powerIcons = [orderDeliveredIcon, codingIcon, aiIcon, productLaunchIcon];
 
 export const powers = [
 	{
-		frontTitle: 'Puente entre diseño y código',
-		role: 'Full Stack Developer',
-		backTitle: 'Menos idas y vueltas, más velocidad',
-		backDesc: 'Diseño y desarrollo salen de la misma cabeza: sin handoff, sin fricción entre equipos.',
-		bullets: [
-			{ icon: PenTool, text: 'Diseño y prototipo en Figma antes de escribir código' },
-			{ icon: Code, text: 'Programo el frontend completo: React, Next.js, Astro' },
-			{ icon: Layers, text: 'Cero handoff: la misma persona diseña y construye' },
-		],
-		stats: ['PWA en producción', 'React · Next.js · Astro'],
-	},
-	{
-		frontTitle: 'Constructor de productos reales',
+		frontTitle: 'Voy al problema',
 		role: 'Product Thinking',
-		backTitle: 'BondiMDP, de la idea a producción',
-		backDesc: 'Una PWA de transporte que la comunidad adoptó sola, hoy en charlas para ser la app oficial.',
+		backTitle: 'Hablo con quien lo sufre antes de escribir código',
+		backDesc: 'BondiMDP nació de detectar exactamente dónde la app existente le fallaba a la gente.',
 		bullets: [
 			{ icon: Search, text: 'Research y validación con usuarios reales de Mar del Plata' },
 			{ icon: MapPin, text: 'Arribos y recorridos en tiempo real vía geolocalización' },
 			{ icon: Smartphone, text: 'Adopción orgánica, cero gasto en marketing' },
 		],
-		stats: ['+19k usuarios únicos', '+87k sesiones'],
+		stats: ['21k+ usuarios únicos', '+87k sesiones'],
 	},
 	{
-		frontTitle: 'Velocidad sin perder calidad',
-		role: 'IA & Tooling',
-		backTitle: 'Si lo hago dos veces, lo automatizo',
-		backDesc: 'Uso IA para acortar tiempos de entrega, pero la decisión final de cada línea sigue siendo mía.',
+		frontTitle: 'Construyo de punta a punta',
+		role: 'Full Stack Engineer',
+		backTitle: 'Research, Figma, React/Next.js y deploy, sin handoff',
+		backDesc: 'Diseño y desarrollo salen de la misma cabeza: sin fricción entre equipos.',
 		bullets: [
-			{ icon: Sparkle, text: 'Uso Claude y agentes para prototipar y escribir código más rápido' },
+			{ icon: PenTool, text: 'Diseño y prototipo en Figma antes de escribir código' },
+			{ icon: Code, text: 'Programo el producto completo: React, Next.js, Astro' },
+			{ icon: Layers, text: 'Cero handoff: la misma persona diseña y construye' },
+		],
+		stats: ['PWA en producción', 'React · Next.js · Astro'],
+	},
+	{
+		frontTitle: 'IA donde suma, humano que decide',
+		role: 'IA & Tooling',
+		backTitle: 'Agentes para ir rápido; yo reviso y decido cada línea que sale',
+		backDesc: 'En la Hackathon Cursor MdP llevamos un problema real de la agroindustria a una solución funcional en menos de 6 horas.',
+		bullets: [
+			{ icon: Sparkle, text: 'Uso Claude, Cursor y agentes para prototipar y programar más rápido' },
 			{ icon: RefreshCw, text: 'Automatizo tareas repetitivas con scripts y APIs propias' },
 			{ icon: Brain, text: 'Reviso y decido yo cada línea antes de shippear' },
 		],
-		stats: ['Entregas más rápidas', 'Calidad revisada por mí'],
+		stats: ['Hackathon Cursor MdP', 'Menos de 6 h'],
 	},
 	{
-		frontTitle: 'Shipper de proyectos propios',
-		role: 'Indie Maker',
-		backTitle: 'Si digo que lo entrego, lo entrego',
-		backDesc: 'Diseño, programo y mantengo mis propios productos en producción, con la misma disciplina que le pongo al tuyo.',
+		frontTitle: 'Mido e itero',
+		role: 'Producto vivo',
+		backTitle: 'Usuarios reales, no supuestos',
+		backDesc: 'Lo que sale a producción se mide con uso real y se ajusta en base a eso.',
 		bullets: [
-			{ icon: Lightbulb, text: 'lumus-control: lámparas WiZ por UDP con Tauri, sin nube (Mac/Win/Linux)' },
+			{ icon: Wrench, text: 'BondiMDP: feedback mientras cargan los datos y aviso si la información puede estar desactualizada' },
+			{ icon: Lightbulb, text: 'lumus-control: lámparas WiZ por red local, sin nube (Mac/Win/Linux)' },
 			{ icon: Terminal, text: 'brewmenu: monitorea Homebrew desde la barra de menú' },
-			{ icon: Wrench, text: 'Los diseño, programo y mantengo yo, solo' },
 		],
 		stats: ['lumus-control', 'brewmenu'],
 	},

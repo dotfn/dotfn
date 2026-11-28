@@ -1,9 +1,10 @@
 ---
-import { Terminal, Video, LayoutTemplate as LayoutIcon, GraduationCap } from '@lucide/astro';
+import { Terminal, Video, LayoutTemplate as LayoutIcon, GraduationCap, Package, Bus, Briefcase } from '@lucide/astro';
 import { Image } from 'astro:assets';
 import FdaLogo from '../icons/FdaLogo.astro';
 import UtnLogo from '../icons/UtnLogo.astro';
 import facultadInformaticaLogo from '../../assets/logo-facultada-de-informatica.svg';
+import bondimdpIcon from '../../assets/bondimdp-icono.jpg';
 ---
 
 <section class="home-section journey-section" id="journey" data-no-reveal>
@@ -56,6 +57,36 @@ import facultadInformaticaLogo from '../../assets/logo-facultada-de-informatica.
 					<p>Consolidé mis fundamentos en desarrollo de software.</p>
 				</div>
 			</div>
+			<div class="journey-item" data-index="4" data-logo="productos-propios">
+				<span class="journey-year">2025 - Pres.</span>
+				<div class="journey-content">
+					<h4>
+						<Package size={19} class="timeline-icon" />
+						Productos propios
+					</h4>
+					<p>lumus-control y brewmenu: los diseño, programo y mantengo en producción.</p>
+				</div>
+			</div>
+			<div class="journey-item" data-index="5" data-logo="bondimdp">
+				<span class="journey-year">Ene 2026 - Pres.</span>
+				<div class="journey-content">
+					<h4>
+						<Bus size={19} class="timeline-icon" />
+						Co-creador & desarrollador · BondiMDP
+					</h4>
+					<p>PWA de transporte público en tiempo real para Mar del Plata, con más de 21.000 usuarios orgánicos.</p>
+				</div>
+			</div>
+			<div class="journey-item" data-index="6" data-logo="grupo-becon">
+				<span class="journey-year">Sep 2026 - Pres.</span>
+				<div class="journey-content">
+					<h4>
+						<Briefcase size={19} class="timeline-icon" />
+						Full Stack Engineer · Grupo Becon
+					</h4>
+					<p>Full-time, en Mar del Plata.</p>
+				</div>
+			</div>
 		</div>
 	</div>
 
@@ -64,6 +95,7 @@ import facultadInformaticaLogo from '../../assets/logo-facultada-de-informatica.
 		<FdaLogo accent="#c62828" accentDot="row2-1" class="journey-logo-img journey-logo-svg" data-logo-key="artes-audiovisuales" />
 		<FdaLogo accent="#8e3aad" accentDot="row2-3" class="journey-logo-img journey-logo-svg" data-logo-key="diseno-multimedial" />
 		<UtnLogo class="journey-logo-img journey-logo-svg" data-logo-key="utn" />
+		<Image src={bondimdpIcon} alt="BondiMDP" width={220} height={220} class="journey-logo-img" data-logo-key="bondimdp" />
 	</div>
 </section>
 
