@@ -11,12 +11,32 @@
     "image": "/assets/bondi-mdp-home.png",
     "icon": "/assets/bondimdp-icono.jpg",
     "tech": ["Next.js", "PWA", "GPS"],
+    "stack": ["Next.js", "React", "Tailwind CSS", "Vercel", "Claude", "Cursor"],
     "featured": true,
     "stats": [
       { "value": "21k+", "label": "usuarios" },
       { "value": "+87k", "label": "sesiones" },
       { "value": "~300k", "label": "vistas" }
-    ]
+    ],
+    "caseStudy": {
+      "seoTitle": "BondiMDP · Colectivos en tiempo real en Mar del Plata",
+      "seoDescription": "Caso de estudio de BondiMDP: PWA de arribos en tiempo real para Mar del Plata con más de 21.000 usuarios orgánicos y avisos honestos de frescura.",
+      "h1": "BondiMDP: arribos en vivo para 21.000 personas",
+      "role": "Co-creador · Diseño UX/UI y Desarrollo Frontend",
+      "timeline": "Ene 2026 · En producción",
+      "problem": "La aplicación oficial de colectivos en Mar del Plata fallaba justo en la parada: demasiados pasos para consultar un ramal, interfaz confusa y unidades marcadas como llegando que ya habían pasado porque el GPS dejaba de reportar sin avisarle al pasajero.",
+      "approach": "Partimos de escuchar a quienes toman el colectivo todos los días y rediseñamos el flujo completo alrededor de dos preguntas concretas: cuánto falta para el próximo coche y qué tan confiable es ese dato. Construimos una PWA instalable sin fricción de tiendas ni descargas pesadas.",
+      "decisions": [
+        "Frescura explícita del dato: si una unidad lleva minutos sin reportar GPS, la interfaz muestra un aviso claro en lugar de inventar un arribo falso.",
+        "Feedback inmediato mientras cargan los datos oficiales de transporte y geolocalización, evitando pantallas en blanco en redes móviles lentas.",
+        "Acceso directo a recorridos, paradas cercanas, unidades en mapa y favoritos desde el primer toque en pantalla.",
+        "Arquitectura PWA liviana con Next.js y Tailwind CSS lista para instalarse en iOS y Android desde el navegador."
+      ],
+      "outcome": "Más de 21.000 usuarios únicos orgánicos sin pauta publicitaria, con más de 87.000 sesiones y cerca de 300.000 vistas en el primer mes, además de cobertura en diarios, radio y televisión local de Mar del Plata.",
+      "schemaType": "SoftwareApplication",
+      "applicationCategory": "TravelApplication",
+      "operatingSystem": "Web, iOS, Android"
+    }
   },
   {
     "id": "dotfn-macroblank",
@@ -31,7 +51,25 @@
     "image": "/assets/macroblank-home.png",
     "video": "/assets/macroblank-preview.mp4",
     "tech": ["Next.js 16", "Motion", "Web Audio"],
-    "featured": true
+    "stack": ["Next.js", "React", "Tailwind CSS", "Vercel", "GSAP", "Claude", "Cursor"],
+    "featured": true,
+    "caseStudy": {
+      "seoTitle": "Macroblank · Archivo editorial 3D de Barbercut",
+      "seoDescription": "Caso de estudio de dotfn-macroblank: archivo editorial interactivo de Barbercut con 79 releases, pila 3D en Next.js 16, View Transitions y Web Audio.",
+      "h1": "Macroblank: archivo editorial 3D de 79 releases",
+      "role": "Diseño, dirección interactiva y desarrollo completo",
+      "timeline": "2026 · Publicado",
+      "problem": "Un catálogo extenso de 79 lanzamientos musicales suele quedar reducido a una lista plana donde se pierde el arte de tapa y el carácter editorial de cada obra.",
+      "approach": "Diseñé un archivo navegable con estética editorial donde la pila 3D de portadas es el gesto central de la experiencia, acompañada de transiciones nativas de vista y feedback táctil con Web Audio.",
+      "decisions": [
+        "Pila 3D interactiva para explorar los 79 releases como objeto principal, dejando el resto de la interfaz quieta y legible.",
+        "Navegación fluida entre catálogo y ficha de cada lanzamiento aprovechando Next.js 16 y View Transitions nativas.",
+        "Micro-interacciones con GSAP y Motion reservadas al recorrido visual, con soporte limpio para preferencia de movimiento reducido.",
+        "Capa de Web Audio integrada para acompañar la exploración del archivo sin depender de librerías pesadas."
+      ],
+      "outcome": "Un archivo editorial publicado en producción con los 79 lanzamientos catalogados, carga rápida en Vercel y código abierto disponible en GitHub.",
+      "schemaType": "CreativeWork"
+    }
   },
   {
     "id": "dotphin",
@@ -46,7 +84,27 @@
     "image": "/assets/dotphin-home.png",
     "video": "/assets/dotphin-preview.mp4",
     "tech": ["SwiftUI", "macOS", "SwiftTerm"],
-    "featured": true
+    "stack": ["Swift / SwiftUI", "Claude", "Cursor"],
+    "featured": true,
+    "caseStudy": {
+      "seoTitle": "dotphin · Gestor de archivos nativo para macOS en SwiftUI",
+      "seoDescription": "Caso de estudio de dotphin: gestor de archivos nativo para macOS en SwiftUI con paneles divididos, terminal integrada vía SwiftTerm y soporte Git.",
+      "h1": "dotphin: gestor de archivos nativo para macOS",
+      "role": "Diseño de producto y desarrollo nativo en solitario",
+      "timeline": "2026 · Open source",
+      "problem": "Al trabajar entre carpetas de código, scripts y repositorios en macOS, Finder obliga a saltar constantemente entre múltiples ventanas y una terminal separada para ver estado de Git o ejecutar comandos.",
+      "approach": "Construí un gestor de archivos nativo en SwiftUI pensado para flujos técnicos diarios: paneles divididos para comparar y mover archivos rápido, terminal embebida sincronizada con el directorio activo e información de Git visible en contexto.",
+      "decisions": [
+        "Desarrollo 100% nativo en SwiftUI para responder a la velocidad del sistema y respetar convenciones y materiales de macOS.",
+        "Terminal integrada mediante SwiftTerm sincronizada con la carpeta abierta, evitando copiar rutas manualmente.",
+        "Paneles divididos orientados a teclado para recorrer directorios y trabajar con múltiples rutas en una sola ventana.",
+        "Indicadores directos de estado de Git sobre los proyectos para identificar cambios sin salir del explorador."
+      ],
+      "outcome": "Aplicación nativa para macOS publicada junto a su landing de documentación y repositorio abierto en GitHub.",
+      "schemaType": "SoftwareApplication",
+      "applicationCategory": "UtilitiesApplication",
+      "operatingSystem": "macOS"
+    }
   },
   {
     "id": "lumus-control",
@@ -60,7 +118,27 @@
     "repoUrl": "https://github.com/dotfn/lumus-control",
     "image": "/assets/lumus-control-home.png",
     "tech": ["Tauri", "Three.js", "TypeScript"],
-    "featured": true
+    "stack": ["Tauri", "Three.js", "React", "Tailwind CSS", "Cursor"],
+    "featured": true,
+    "caseStudy": {
+      "seoTitle": "lumus-control · Control local de lámparas WiZ",
+      "seoDescription": "Caso de estudio de lumus-control: app de escritorio en Tauri y Three.js para controlar lámparas WiZ por UDP en red local, sin nube.",
+      "h1": "lumus-control: lámparas WiZ sin nube y en 3D",
+      "role": "Diseño y desarrollo en solitario",
+      "timeline": "2025 · Multiplataforma",
+      "problem": "Controlar lámparas inteligentes WiZ desde la computadora suele exigir apps móviles dependientes de la nube, cuentas obligatorias y latencia innecesaria para encender una luz que está en la misma habitación.",
+      "approach": "Diseñé y programé una aplicación de escritorio con Tauri que habla directo con las lámparas por protocolo UDP en red local, acompañada por una vista 3D interactiva en Three.js para ubicar y ajustar cada luminaria visualmente.",
+      "decisions": [
+        "Comunicación local por UDP sobre la red LAN: respuesta instantánea y cero dependencia de servidores externos o nube.",
+        "Empaquetado liviano con Tauri para correr de forma consistente en macOS, Windows y Linux desde una sola base de código.",
+        "Escena 3D en Three.js que representa la habitación y refleja cambios de brillo, temperatura y color en tiempo real.",
+        "Interfaz en React y Tailwind CSS con controles directos agrupados para ajustar escenas en pocos clics."
+      ],
+      "outcome": "Producto personal multiplataforma en producción para Mac, Windows y Linux, con web pública y código fuente abierto en GitHub.",
+      "schemaType": "SoftwareApplication",
+      "applicationCategory": "UtilitiesApplication",
+      "operatingSystem": "macOS, Windows, Linux"
+    }
   },
   {
     "id": "brewmenu",
@@ -74,17 +152,56 @@
     "repoUrl": "https://github.com/dotfn/brewmenu",
     "image": "/assets/brewmenu-home.png",
     "tech": ["Swift", "SwiftUI", "Astro"],
-    "featured": false
+    "stack": ["Swift / SwiftUI", "Astro", "Tailwind CSS", "Vercel"],
+    "featured": false,
+    "caseStudy": {
+      "seoTitle": "brewmenu · Homebrew en la barra de menú de macOS",
+      "seoDescription": "Caso de estudio de brewmenu: app nativa de barra de menú en Swift y SwiftUI para monitorear y actualizar fórmulas y casks de Homebrew en un clic.",
+      "h1": "brewmenu: Homebrew a la vista en tu barra de menú",
+      "role": "Diseño y desarrollo en solitario",
+      "timeline": "2025 · En producción",
+      "problem": "Mantener actualizados fórmulas y casks de Homebrew implica acordarse de abrir la terminal, correr comandos de revisión y leer salidas largas para saber qué paquete quedó atrás.",
+      "approach": "Creé una utilidad liviana para la barra de menú de macOS escrita en Swift y SwiftUI que supervisa tus paquetes instalados, destaca lo desactualizado y permite actualizar con un solo clic.",
+      "decisions": [
+        "Presencia discreta en la barra de menú con popover nativo: disponible cuando lo necesitás, invisible el resto del día.",
+        "Separación clara entre fórmulas y casks desactualizados con conteo inmediato del estado de tu entorno.",
+        "Acciones directas de actualización en un clic sin tener que alternar a la terminal para tareas rutinarias.",
+        "Landing liviana construida con Astro y Tailwind CSS desplegada en Vercel para presentar el producto con el mismo lenguaje limpio."
+      ],
+      "outcome": "App nativa para macOS mantenida en producción junto a su sitio oficial en Astro y repositorio abierto en GitHub.",
+      "schemaType": "SoftwareApplication",
+      "applicationCategory": "DeveloperApplication",
+      "operatingSystem": "macOS"
+    }
   },
   {
     "id": "hackathon-cursor-mdp",
     "name": "Hackathon Cursor MdP",
     "category": "Agroindustria · IA",
     "year": "2026",
-    "highlight": "<6 h · Equipo de 4",
+    "highlight": "<6h · Equipo de 4",
     "description": "De problema real de agroindustria a solución funcional en menos de 6 horas.",
     "tech": ["Cursor", "Agentes IA"],
-    "featured": false
+    "stack": ["Next.js", "React", "Node.js", "Supabase", "Python", "Claude", "Cursor", "Gemini"],
+    "featured": false,
+    "caseStudy": {
+      "seoTitle": "Hackathon Cursor MdP · De idea a demo en menos de 6h",
+      "seoDescription": "Caso de estudio de la Hackathon Cursor MdP: equipo de 4 personas construyendo una solución funcional para agroindustria en menos de 6 horas con IA.",
+      "h1": "Hackathon Cursor MdP: de problema real a demo en <6h",
+      "role": "Full Stack & Producto en equipo de 4",
+      "timeline": "2026 · Mar del Plata · <6 horas",
+      "problem": "Con menos de 6 horas de reloj, necesitábamos transformar una necesidad concreta de la agroindustria en una demostración funcional real, no en una presentación de diapositivas.",
+      "approach": "Aplicamos un flujo de trabajo agéntico disciplinado con Cursor, Claude y Gemini para paralelizar prototipado, backend y datos, manteniendo revisión humana estricta en cada integración para llegar con un flujo punta a punta operativo.",
+      "decisions": [
+        "Recorte agresivo de alcance en la primera hora para validar un flujo central completo en vez de acumular pantallas incompletas.",
+        "División clara entre interfaz en Next.js/React, servicios en Node.js/Python y persistencia rápida en Supabase.",
+        "Uso de agentes de IA en Cursor para acelerar boilerplate e iteraciones, validando cada decisión técnica en equipo.",
+        "Enfoque en demo navegable con datos reales desde la mitad del tiempo disponible para depurar bordes antes del cierre."
+      ],
+      "outcome": "Solución funcional lista y demostrada en vivo frente al jurado en menos de 6 horas, validando la velocidad de un equipo chico con flujo Human in the Loop.",
+      "schemaType": "CreativeWork",
+      "isEvent": true
+    }
   },
   {
     "id": "sensor-game",

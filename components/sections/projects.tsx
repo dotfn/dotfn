@@ -8,11 +8,11 @@ import { AnimatePresence, m } from 'motion/react';
 import { ArrowRight, ArrowUpRight, ChevronDown } from 'lucide-react';
 import projectsData from '@/data/projects.json';
 import { cn } from '@/lib/cn';
-import { MOTION_DUR, MOTION_EASE } from '@/lib/motion';
+import { GSAP_ENTER, MOTION_DUR, MOTION_EASE } from '@/lib/motion';
 import { GithubIcon } from '@/components/icons';
+import { ImpactStrip } from '@/components/sections/impact-strip';
 import { Button } from '@/components/ui/button';
 import { Chip } from '@/components/ui/chip';
-import { CtaBlock } from '@/components/ui/cta-block';
 import { ExpandableGrid, ExpandableItem } from '@/components/ui/expandable-grid';
 import { ProjectCard, type ProjectItem } from '@/components/ui/project-card';
 import { SectionHeader } from '@/components/ui/section-header';
@@ -24,6 +24,8 @@ const PROJECTS = projectsData as ProjectItem[];
 export function Projects() {
   const scopeRef = useRef<HTMLElement>(null);
   const toggleWrapRef = useRef<HTMLDivElement>(null);
+  const firstSecondaryHeadingRef = useRef<HTMLHeadingElement>(null);
+  const expandingByUserRef = useRef(false);
   const collapsingByUserRef = useRef(false);
   const [freshnessDemo, setFreshnessDemo] = useState<'live' | 'stale'>('live');
   const [showAll, setShowAll] = useState(false);
@@ -35,6 +37,7 @@ export function Projects() {
 
   useEffect(() => {
     const onFocusProject = () => {
+      expandingByUserRef.current = false;
       collapsingByUserRef.current = false;
       setShowAll(true);
     };
@@ -47,41 +50,11 @@ export function Projects() {
       const mm = gsap.matchMedia();
       mm.add('(prefers-reduced-motion: no-preference)', () => {
         gsap.from('[data-projects-heading]', {
-          y: 20,
-          opacity: 0,
-          duration: 0.65,
-          ease: 'power3.out',
+          ...GSAP_ENTER,
           clearProps: 'transform,opacity',
           scrollTrigger: {
             trigger: '[data-projects-heading]',
             start: 'top 86%',
-            once: true,
-          },
-        });
-
-        gsap.from('[data-project-card]', {
-          y: 26,
-          opacity: 0,
-          duration: 0.68,
-          stagger: 0.09,
-          ease: 'power3.out',
-          clearProps: 'transform,opacity',
-          scrollTrigger: {
-            trigger: '[data-projects-grid]',
-            start: 'top 84%',
-            once: true,
-          },
-        });
-
-        gsap.from('[data-projects-cta]', {
-          y: 18,
-          opacity: 0,
-          duration: 0.6,
-          ease: 'power3.out',
-          clearProps: 'transform,opacity',
-          scrollTrigger: {
-            trigger: '[data-projects-cta]',
-            start: 'top 90%',
             once: true,
           },
         });
@@ -93,12 +66,19 @@ export function Projects() {
   const handleToggle = () => {
     setShowAll((prev) => {
       const next = !prev;
+      expandingByUserRef.current = next;
       collapsingByUserRef.current = !next;
       return next;
     });
   };
 
   const handleExpandSettled = (isOpen: boolean) => {
+    if (isOpen && expandingByUserRef.current) {
+      expandingByUserRef.current = false;
+      firstSecondaryHeadingRef.current?.focus({ preventScroll: true });
+      return;
+    }
+
     if (!isOpen && collapsingByUserRef.current) {
       collapsingByUserRef.current = false;
       const el = toggleWrapRef.current;
@@ -114,11 +94,11 @@ export function Projects() {
   return (
     <section
       ref={scopeRef}
-      id="proyectos"
-      className="mx-auto max-w-[1160px] scroll-mt-20 px-4 py-16 sm:px-6 sm:py-24 lg:px-12"
+      id="trabajo"
+      className="mx-auto max-w-[1160px] scroll-mt-20 px-4 pt-[var(--section-y-tight)] pb-[var(--section-y)] sm:px-6 lg:px-12"
     >
       <SectionHeader
-        index="01 / Proyectos"
+        index="01 / Trabajo"
         title="Trabajo seleccionado"
         dataAttr={{ 'data-projects-heading': '' }}
         action={
@@ -126,18 +106,28 @@ export function Projects() {
             <span className="tabular-nums font-[family-name:var(--font-mono)] text-xs text-[var(--ink-muted)]">
               {showAll ? `0${mainCount}` : `0${featured.length}`} / 0{mainCount} productos
             </span>
+            <Button href="/proyectos" variant="link" size="sm">
+              <span>Ver índice completo</span>
+              <ArrowRight
+                size={14}
+                strokeWidth={1.75}
+                aria-hidden="true"
+                className="transition-transform duration-[var(--dur-micro)] ease-[var(--ease-out)] group-hover:translate-x-0.5"
+              />
+            </Button>
             <Button
               href="https://github.com/dotfn"
               variant="link"
               size="sm"
               target="_blank"
               rel="noopener noreferrer"
-              className="font-[family-name:var(--font-mono)]"
+              className="font-[family-name:var(--font-mono)] text-[var(--ink-secondary)] hover:text-[var(--ink-primary)]"
             >
               <GithubIcon size={14} aria-hidden="true" />
               <span>github.com/dotfn</span>
               <ArrowUpRight
-                size={13}
+                size={14}
+                strokeWidth={1.75}
                 aria-hidden="true"
                 className="transition-transform duration-[var(--dur-micro)] ease-[var(--ease-out)] group-hover:translate-x-0.5 group-hover:-translate-y-0.5"
               />
@@ -146,14 +136,13 @@ export function Projects() {
         }
       />
 
-      {/* Primary 2×2 Featured Showcase Grid + dissolving bottom veil when collapsed */}
+      {/* Primary 2x2 Featured Showcase Grid + dissolving bottom veil when collapsed */}
       <div className="relative">
         <div data-projects-grid className="grid grid-cols-1 gap-6 md:grid-cols-2">
           {featured.map((project) => (
             <ProjectCard
               key={project.id}
               project={project}
-              animateAttr
               freshnessDemo={project.id === 'bondimdp' ? freshnessDemo : undefined}
               onFreshnessChange={project.id === 'bondimdp' ? setFreshnessDemo : undefined}
             />
@@ -176,7 +165,10 @@ export function Projects() {
           <div className="grid grid-cols-1 gap-6 md:grid-cols-2">
             {secondary.map((project, idx) => (
               <ExpandableItem key={project.id} index={idx} className="h-full">
-                <ProjectCard project={project} />
+                <ProjectCard
+                  project={project}
+                  headingRef={idx === 0 ? firstSecondaryHeadingRef : undefined}
+                />
               </ExpandableItem>
             ))}
           </div>
@@ -218,7 +210,7 @@ export function Projects() {
         </div>
       </ExpandableGrid>
 
-      {/* Akila-style centered pill over fading horizontal hairline with rotating chevron & crossfade */}
+      {/* Centered pill toggle over fading horizontal hairline */}
       <div ref={toggleWrapRef} className="relative mt-8 flex items-center justify-center">
         <span
           aria-hidden="true"
@@ -247,7 +239,8 @@ export function Projects() {
             </AnimatePresence>
           </span>
           <ChevronDown
-            size={15}
+            size={16}
+            strokeWidth={1.75}
             aria-hidden="true"
             className={cn(
               'transition-transform duration-[var(--dur-base)] ease-[var(--ease-out)]',
@@ -257,29 +250,8 @@ export function Projects() {
         </Button>
       </div>
 
-      {/* High-presence Editorial Conversion Block */}
-      <CtaBlock
-        dataAttr={{ 'data-projects-cta': '' }}
-        className="mt-10"
-        kicker="Disponible · Respuesta <24 h"
-        title="¿Tenés un producto para diseñar o llevar a producción?"
-        description="Diseño, código e IA de punta a punta — sin handoff."
-        actions={
-          <>
-            <Button href="#contacto" variant="primary" size="lg" magnetic>
-              <span>Hablemos</span>
-              <ArrowRight
-                size={16}
-                aria-hidden="true"
-                className="transition-transform duration-[var(--dur-micro)] ease-[var(--ease-out)] group-hover:translate-x-1"
-              />
-            </Button>
-            <Button href="#como-trabajo" variant="secondary" size="lg">
-              <span>Ver proceso</span>
-            </Button>
-          </>
-        }
-      />
+      {/* Single typographic proof strip inside #trabajo */}
+      <ImpactStrip className="mt-10" />
     </section>
   );
 }
