@@ -8,7 +8,10 @@ import { m } from 'motion/react';
 import { ArrowUpRight, Menu, MessageCircleQuestion, X } from 'lucide-react';
 import { cn } from '@/lib/cn';
 import { MOTION_SPRING } from '@/lib/motion';
-import { FOOTER_PAGE_LINKS, HOME_ANCHORS } from '@/lib/routes';
+import { getFooterPageLinks, getHomeAnchors, getSubpageNavItems } from '@/lib/routes';
+import { localizePath, parseLocalePath } from '@/lib/i18n/config';
+import { useLocale } from '@/components/i18n/locale-provider';
+import { LocaleSwitch } from '@/components/ui/locale-switch';
 import { playTick } from '@/lib/sound';
 import { Button } from '@/components/ui/button';
 import { BrandMark } from '@/components/ui/brand-mark';
@@ -18,14 +21,34 @@ import { useAssistant } from '@/components/assistant/assistant-context';
 
 const LINKEDIN_URL = 'https://www.linkedin.com/in/dotfn/';
 
-const SUBPAGE_NAV_ITEMS = [
-  { href: '/', label: 'Inicio' },
-  { href: '/proyectos', label: 'Proyectos' },
-  { href: '/about', label: 'Sobre mí' },
-  { href: '/cv', label: 'CV' },
-  { href: '/links', label: 'Links' },
-  { href: '/contact', label: 'Contacto' },
-] as const;
+const HEADER_COPY = {
+  es: {
+    home: 'dotfn.dev · inicio',
+    main: 'Navegación principal',
+    openMenu: 'Abrir menú de navegación',
+    closeMenu: 'Cerrar menú',
+    onPage: 'En esta página',
+    sections: 'Secciones de la página',
+    pages: 'Páginas',
+    mobileNav: 'Navegación móvil',
+    language: 'Idioma',
+    ask: 'Preguntale a Nico',
+    linkedin: 'Hablemos por LinkedIn',
+  },
+  en: {
+    home: 'dotfn.dev · home',
+    main: 'Main navigation',
+    openMenu: 'Open navigation menu',
+    closeMenu: 'Close menu',
+    onPage: 'On this page',
+    sections: 'Page sections',
+    pages: 'Pages',
+    mobileNav: 'Mobile navigation',
+    language: 'Language',
+    ask: 'Ask Nico',
+    linkedin: "Let's talk on LinkedIn",
+  },
+};
 
 const TRACKED_SECTION_IDS = [
   'inicio',
@@ -41,7 +64,13 @@ const FOCUS_LINK_CLASS = '';
 
 export function SiteHeader() {
   const pathname = usePathname();
-  const isHome = pathname === '/';
+  const locale = useLocale();
+  const t = HEADER_COPY[locale];
+  const currentPath = parseLocalePath(pathname).path;
+  const isHome = currentPath === '/';
+  const HOME_ANCHORS = getHomeAnchors(locale);
+  const FOOTER_PAGE_LINKS = getFooterPageLinks(locale);
+  const SUBPAGE_NAV_ITEMS = getSubpageNavItems(locale);
   const [open, setOpen] = useState(false);
   const [activeSection, setActiveSection] = useState<string>('inicio');
   const { setDialogOpen, prepare } = useAssistant();
@@ -95,19 +124,20 @@ export function SiteHeader() {
     };
   }, [isHome]);
 
-  const isSubpageActive = (href: string) => {
-    if (href === '/') return pathname === '/';
-    if (href === '/proyectos') return pathname === '/proyectos' || pathname.startsWith('/proyectos/');
-    return pathname === href;
+  const isSubpageActive = (localizedHref: string) => {
+    const href = parseLocalePath(localizedHref).path;
+    if (href === '/') return currentPath === '/';
+    if (href === '/proyectos') return currentPath === '/proyectos' || currentPath.startsWith('/proyectos/');
+    return currentPath === href;
   };
 
   return (
     <header className="no-print sticky top-0 z-50 border-b border-[var(--hairline)] bg-[var(--surface-glass)] backdrop-blur-md">
       <div className="mx-auto flex max-w-[1160px] items-center justify-between gap-4 px-4 py-3 sm:px-6 lg:px-12">
         <Link
-          href={isHome ? '#inicio' : '/'}
+          href={isHome ? '#inicio' : localizePath('/', locale)}
           onClick={() => playTick()}
-          aria-label="dotfn.dev · inicio"
+          aria-label={t.home}
           className={cn(
             'inline-flex min-h-11 min-w-11 items-center justify-center rounded-[var(--radius-sm)] px-2 text-[var(--ink-primary)] no-underline transition-colors duration-[var(--dur-micro)] ease-[var(--ease-out)] hover:text-[var(--accent-ink)] lg:min-h-9 lg:min-w-0',
             FOCUS_LINK_CLASS,
@@ -117,7 +147,7 @@ export function SiteHeader() {
         </Link>
 
         {/* Desktop navigation: scroll-spy anchors on /, route links on SEO subpages */}
-        <nav aria-label="Navegación principal" className="hidden items-center gap-1 md:flex">
+        <nav aria-label={t.main} className="hidden items-center gap-1 md:flex">
           {isHome
             ? HOME_ANCHORS.map((anchor) => {
                 const active = activeSection === anchor.id;
@@ -180,6 +210,7 @@ export function SiteHeader() {
 
         {/* Right controls: ThemeToggle + LinkedIn CTA on desktop, ThemeToggle + Menu on mobile (sound lives in footer) */}
         <div className="flex items-center gap-2">
+          <LocaleSwitch id="header" className="hidden sm:flex" />
           <AskNico />
           <ThemeToggle id="themeToggleNav" />
 
@@ -206,7 +237,7 @@ export function SiteHeader() {
                 variant="secondary"
                 size="sm"
                 iconOnly
-                aria-label="Abrir menú de navegación"
+                aria-label={t.openMenu}
                 className="md:hidden"
               >
                 <Menu size={20} strokeWidth={1.75} aria-hidden="true" />
@@ -225,7 +256,7 @@ export function SiteHeader() {
                     <span className="sr-only">dotfn.dev</span>
                   </Dialog.Title>
                   <Dialog.Close asChild>
-                    <Button variant="secondary" size="sm" iconOnly aria-label="Cerrar menú">
+                    <Button variant="secondary" size="sm" iconOnly aria-label={t.closeMenu}>
                       <X size={20} strokeWidth={1.75} aria-hidden="true" />
                     </Button>
                   </Dialog.Close>
@@ -234,9 +265,9 @@ export function SiteHeader() {
                 {isHome ? (
                   <div className="mb-4 border-b border-[var(--hairline)] pb-4">
                     <span className="mb-2 block font-[family-name:var(--font-mono)] text-xs font-medium uppercase tracking-[0.08em] text-[var(--ink-muted)]">
-                      En esta página
+                      {t.onPage}
                     </span>
-                    <nav aria-label="Secciones de la página" className="grid grid-cols-2 gap-1">
+                    <nav aria-label={t.sections} className="grid grid-cols-2 gap-1">
                       {HOME_ANCHORS.map((anchor) => {
                         const active = activeSection === anchor.id;
                         return (
@@ -266,9 +297,9 @@ export function SiteHeader() {
                 ) : null}
 
                 <span className="mb-2 block font-[family-name:var(--font-mono)] text-xs font-medium uppercase tracking-[0.08em] text-[var(--ink-muted)]">
-                  Páginas
+                  {t.pages}
                 </span>
-                <nav aria-label="Navegación móvil" className="divide-y divide-[var(--hairline)]">
+                <nav aria-label={t.mobileNav} className="divide-y divide-[var(--hairline)]">
                   {FOOTER_PAGE_LINKS.map((item) => {
                     const active = isSubpageActive(item.href);
                     return (
@@ -301,6 +332,13 @@ export function SiteHeader() {
                   })}
                 </nav>
 
+                <div className="mt-4 flex items-center justify-between gap-4 border-t border-[var(--hairline)] pt-4 sm:hidden">
+                  <span className="font-[family-name:var(--font-mono)] text-xs font-medium uppercase tracking-[0.08em] text-[var(--ink-muted)]">
+                    {t.language}
+                  </span>
+                  <LocaleSwitch id="mobile-menu" />
+                </div>
+
                 <Button
                   variant="secondary"
                   size="lg"
@@ -312,7 +350,7 @@ export function SiteHeader() {
                   }}
                 >
                   <MessageCircleQuestion size={16} strokeWidth={1.75} aria-hidden="true" />
-                  <span>Preguntale a Nico</span>
+                  <span>{t.ask}</span>
                 </Button>
 
                 <Button
@@ -324,7 +362,7 @@ export function SiteHeader() {
                   className="mt-2 w-full"
                   onClick={() => setOpen(false)}
                 >
-                  <span>Hablemos por LinkedIn</span>
+                  <span>{t.linkedin}</span>
                   <ArrowUpRight
                     size={16}
                     strokeWidth={1.75}

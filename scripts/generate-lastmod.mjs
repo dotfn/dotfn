@@ -1,4 +1,5 @@
 // Generates lib/lastmod.ts with real per-route ISO 8601 timestamps from git history.
+// Routes are internal (Spanish) paths; both language versions share one lastmod.
 // Run via `node scripts/generate-lastmod.mjs` (wired into prebuild by coordinator).
 import { execFileSync } from 'node:child_process';
 import { existsSync, mkdirSync, readFileSync, statSync, writeFileSync } from 'node:fs';
@@ -44,7 +45,9 @@ const publishedProjects = rawProjects.filter((project) => !project.archive);
 
 const routeFileMap = {
   '/': [
-    'app/page.tsx',
+    'app/[lang]/page.tsx',
+    'content/home.md',
+    'content/en/home.md',
     'components/sections/hero.tsx',
     'components/sections/hero-product-deck.tsx',
     'components/sections/projects.tsx',
@@ -56,16 +59,17 @@ const routeFileMap = {
     'components/sections/timezone-comparator.tsx',
     'components/sections/contact.tsx',
   ],
-  '/proyectos': ['app/proyectos/page.tsx', 'data/projects.json'],
-  '/about': ['app/about/page.tsx', 'content/about.md'],
+  '/proyectos': ['app/[lang]/proyectos/page.tsx', 'data/projects.json', 'data/en/projects.json'],
+  '/about': ['app/[lang]/about/page.tsx', 'content/about.md', 'content/en/about.md'],
   '/cv': [
-    'app/cv/page.tsx',
+    'app/[lang]/cv/page.tsx',
     'data/cv.json',
+    'data/en/cv.json',
     'components/cv/cv-header.tsx',
     'components/cv/cv-toolbar.tsx',
   ],
-  '/contact': ['app/contact/page.tsx', 'content/contact.md'],
-  '/privacy': ['app/privacy/page.tsx', 'content/privacy.md'],
+  '/contact': ['app/[lang]/contact/page.tsx', 'content/contact.md', 'content/en/contact.md'],
+  '/privacy': ['app/[lang]/privacy/page.tsx', 'content/privacy.md', 'content/en/privacy.md'],
 };
 
 for (const project of publishedProjects) {
@@ -81,7 +85,7 @@ for (const project of publishedProjects) {
   routeFileMap[`/proyectos/${project.id}`] =
     projectAssets.length > 0
       ? projectAssets
-      : ['app/proyectos/[slug]/page.tsx', 'data/projects.json'];
+      : ['app/[lang]/proyectos/[slug]/page.tsx', 'data/projects.json'];
 }
 
 const fallbackIso = getGitLastmod(['package.json']) ?? '2026-11-28T00:00:00Z';

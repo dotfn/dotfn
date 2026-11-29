@@ -1,6 +1,15 @@
 import type { NextConfig } from 'next';
 
+const varyAccept = { key: 'Vary', value: 'Accept, Accept-Encoding' };
+// Markdown twins live at the same public URL in both languages (proxy.ts).
+const MARKDOWN_PATHS = ['/about', '/cv', '/links', '/contact', '/privacy', '/proyectos', '/proyectos/:slug'];
+const MARKDOWN_PATHS_EN = ['/en/about', '/en/cv', '/en/links', '/en/contact', '/en/privacy', '/en/projects', '/en/projects/:slug'];
+
 const nextConfig: NextConfig = {
+  experimental: {
+    // app/global-not-found.tsx: the root layout sits under the dynamic [lang] segment.
+    globalNotFound: true,
+  },
   images: {
     formats: ['image/avif', 'image/webp'],
   },
@@ -14,17 +23,16 @@ const nextConfig: NextConfig = {
     ];
   },
   async headers() {
-    const varyAccept = { key: 'Vary', value: 'Accept, Accept-Encoding' };
     return [
       {
         source: '/',
         headers: [{ key: 'Link', value: '</llms.txt>; rel="describedby"' }, varyAccept],
       },
-      { source: '/about', headers: [varyAccept] },
-      { source: '/cv', headers: [varyAccept] },
-      { source: '/links', headers: [varyAccept] },
-      { source: '/contact', headers: [varyAccept] },
-      { source: '/privacy', headers: [varyAccept] },
+      {
+        source: '/en',
+        headers: [{ key: 'Link', value: '</en/llms.txt>; rel="describedby"' }, varyAccept],
+      },
+      ...[...MARKDOWN_PATHS, ...MARKDOWN_PATHS_EN].map((source) => ({ source, headers: [varyAccept] })),
     ];
   },
 };

@@ -1,8 +1,8 @@
 import Image from 'next/image';
 import Link from 'next/link';
 import { ArrowRight, ArrowUpRight, FileText, FolderKanban, Globe, Mail, MapPin, User } from 'lucide-react';
-import profileData from '@/data/profile.json';
-import achievementsData from '@/data/achievements.json';
+import { getAchievements, getProfile } from '@/lib/content';
+import { localizePath, type Locale } from '@/lib/i18n/config';
 import { PUBLIC_LOCATION } from '@/lib/site';
 import { Button } from '@/components/ui/button';
 import { GithubIcon, LinkedInIcon, XIcon } from '@/components/icons';
@@ -16,28 +16,78 @@ const LINK_ICON = {
   cv: FileText,
 } as const;
 
-const SITE_LINKS = [
-  {
-    href: '/about',
-    label: 'Sobre mí',
-    description: 'Trayectoria, formación en UTN y UNLP, y cómo trabajo',
-    icon: User,
+const CARD_COPY = {
+  es: {
+    siteLinks: [
+      {
+        href: '/about',
+        label: 'Sobre mí',
+        description: 'Trayectoria, formación en UTN y UNLP, y cómo trabajo',
+        icon: User,
+      },
+      {
+        href: '/proyectos',
+        label: 'Todos los proyectos',
+        description: '6 productos publicados con stack, decisiones y métricas',
+        icon: FolderKanban,
+      },
+    ],
+    region: 'Tarjeta de perfil',
+    webPdf: '· Web y PDF',
+    channels: 'Canales y enlaces',
+    direct: 'Enlaces directos',
+    explore: 'Explorar en dotfn.dev',
+    onSite: 'En dotfn.dev',
+    orgs: 'Organizaciones',
+    featured: 'Proyecto destacado',
+    bondi: '22,9k usuarios (90 días) · Transporte en vivo en Mar del Plata',
+    summary: 'En resumen',
   },
-  {
-    href: '/proyectos',
-    label: 'Todos los proyectos',
-    description: '6 productos publicados con stack, decisiones y métricas',
-    icon: FolderKanban,
+  en: {
+    siteLinks: [
+      {
+        href: '/about',
+        label: 'About',
+        description: 'Background, studies at UTN and UNLP, and how I work',
+        icon: User,
+      },
+      {
+        href: '/proyectos',
+        label: 'All projects',
+        description: '6 shipped products with stack, decisions and metrics',
+        icon: FolderKanban,
+      },
+    ],
+    region: 'Profile card',
+    webPdf: '· Web and PDF',
+    channels: 'Channels and links',
+    direct: 'Direct links',
+    explore: 'Explore dotfn.dev',
+    onSite: 'On dotfn.dev',
+    orgs: 'Organizations',
+    featured: 'Featured project',
+    bondi: '22.9k users (90 days) · Live transit in Mar del Plata',
+    summary: 'In short',
   },
-] as const;
+};
 
-export function ProfileCard({ headingLevel = 'h2' }: { headingLevel?: 'h1' | 'h2' }) {
+export function ProfileCard({
+  headingLevel = 'h2',
+  locale,
+}: {
+  headingLevel?: 'h1' | 'h2';
+  locale: Locale;
+}) {
   const Heading = headingLevel;
+  const t = CARD_COPY[locale];
+  const profileData = getProfile(locale);
+  const achievementsData = getAchievements(locale);
+  const SITE_LINKS = t.siteLinks;
   const cvLink = profileData.links.find((link) => link.icon === 'cv');
   const metaLinks = profileData.links.filter((link) => link.icon !== 'cv');
 
   return (
-    <div className="flex flex-col gap-6" role="region" aria-label="Tarjeta de perfil">
+    <div className="flex flex-col gap-6" role="region" aria-label={t.region}>
       <section className="rounded-[var(--radius-md)] border border-[var(--border-subtle)] bg-[var(--surface-raised)] p-6">
         <div className="flex flex-col items-center gap-5 text-center sm:flex-row sm:items-start sm:text-left">
           <div className="relative h-24 w-24 shrink-0 overflow-hidden rounded-full border border-[var(--border-subtle)] bg-[var(--surface-subtle)]">
@@ -71,20 +121,20 @@ export function ProfileCard({ headingLevel = 'h2' }: { headingLevel?: 'h1' | 'h2
 
         {cvLink ? (
           <div className="mt-6">
-            <Button href={cvLink.url} variant="primary" size="lg" className="w-full">
+            <Button href={localizePath(cvLink.url, locale)} variant="primary" size="lg" className="w-full">
               <FileText size={16} strokeWidth={1.75} aria-hidden="true" />
               <span>{cvLink.label}</span>
               <span className="font-[family-name:var(--font-mono)] text-xs">
-                · Web y PDF
+                {t.webPdf}
               </span>
             </Button>
           </div>
         ) : null}
       </section>
 
-      <section aria-label="Canales y enlaces">
+      <section aria-label={t.channels}>
         <h2 className="mb-3 px-1 font-[family-name:var(--font-mono)] text-xs font-semibold uppercase tracking-[0.08em] text-[var(--ink-muted)]">
-          Enlaces directos
+          {t.direct}
         </h2>
         <ul className="grouped-list">
           {metaLinks.map((link) => {
@@ -134,7 +184,7 @@ export function ProfileCard({ headingLevel = 'h2' }: { headingLevel?: 'h1' | 'h2
             return (
               <li key={link.label} className="grouped-row">
                 {isInternal ? (
-                  <Link href={link.url} className={rowClasses}>
+                  <Link href={localizePath(link.url, locale)} className={rowClasses}>
                     {content}
                   </Link>
                 ) : (
@@ -153,9 +203,9 @@ export function ProfileCard({ headingLevel = 'h2' }: { headingLevel?: 'h1' | 'h2
         </ul>
       </section>
 
-      <section aria-label="Explorar en dotfn.dev">
+      <section aria-label={t.explore}>
         <h2 className="mb-3 px-1 font-[family-name:var(--font-mono)] text-xs font-semibold uppercase tracking-[0.08em] text-[var(--ink-muted)]">
-          En dotfn.dev
+          {t.onSite}
         </h2>
         <ul className="grouped-list">
           {SITE_LINKS.map((item) => {
@@ -163,7 +213,7 @@ export function ProfileCard({ headingLevel = 'h2' }: { headingLevel?: 'h1' | 'h2
             return (
               <li key={item.href} className="grouped-row">
                 <Link
-                  href={item.href}
+                  href={localizePath(item.href, locale)}
                   className="flex min-h-14 items-center justify-between gap-4 px-4 py-3 no-underline transition-colors duration-[var(--dur-micro)] hover:bg-[var(--surface-subtle)]"
                 >
                   <span className="flex min-w-0 items-center gap-3">
@@ -196,15 +246,15 @@ export function ProfileCard({ headingLevel = 'h2' }: { headingLevel?: 'h1' | 'h2
       </section>
 
       {achievementsData.organizations.length > 0 ? (
-        <section aria-label="Organizaciones">
+        <section aria-label={t.orgs}>
           <h2 className="mb-3 px-1 font-[family-name:var(--font-mono)] text-xs font-semibold uppercase tracking-[0.08em] text-[var(--ink-muted)]">
-            Proyecto destacado
+            {t.featured}
           </h2>
           <ul className="grouped-list">
             {achievementsData.organizations.map((org) => (
               <li key={org.label} className="grouped-row">
                 <Link
-                  href="/proyectos/bondimdp"
+                  href={localizePath('/proyectos/bondimdp', locale)}
                   className="flex min-h-14 items-center justify-between gap-4 px-4 py-3 no-underline transition-colors duration-[var(--dur-micro)] hover:bg-[var(--surface-subtle)]"
                 >
                   <span className="flex min-w-0 items-center gap-3">
@@ -220,7 +270,7 @@ export function ProfileCard({ headingLevel = 'h2' }: { headingLevel?: 'h1' | 'h2
                         BondiMDP
                       </span>
                       <span className="truncate text-xs text-[var(--ink-muted)]">
-                        22,9k usuarios (90 días) · Transporte en vivo en Mar del Plata
+                        {t.bondi}
                       </span>
                     </span>
                   </span>
@@ -240,7 +290,7 @@ export function ProfileCard({ headingLevel = 'h2' }: { headingLevel?: 'h1' | 'h2
       {achievementsData.achievements.length > 0 ? (
         <section aria-label="Highlights">
           <h2 className="mb-3 px-1 font-[family-name:var(--font-mono)] text-xs font-semibold uppercase tracking-[0.08em] text-[var(--ink-muted)]">
-            En resumen
+            {t.summary}
           </h2>
           <ul className="grouped-list">
             {achievementsData.achievements.map((achievement) => {

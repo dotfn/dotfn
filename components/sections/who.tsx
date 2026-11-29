@@ -7,6 +7,7 @@ import { useAssistant } from '@/components/assistant/assistant-context';
 import { FilmStrip } from '@/components/sections/quien/film-strip';
 import { Button } from '@/components/ui/button';
 import { playTick } from '@/lib/sound';
+import { useLocale } from '@/components/i18n/locale-provider';
 
 const MONO_LABEL =
   'shrink-0 font-[family-name:var(--font-mono)] text-xs uppercase tracking-[0.08em] text-[var(--accent-ink)]';
@@ -34,15 +35,54 @@ function LiveMdpClockValue() {
   return <span className="tabular-nums">{time}</span>;
 }
 
-const FICHA_ROWS: ReadonlyArray<{ term: string; value: string | 'clock' }> = [
-  { term: 'Base', value: 'Mar del Plata' },
-  { term: 'Hora local', value: 'clock' },
-  { term: 'Idiomas', value: 'Español, inglés' },
-  { term: 'Ritmo', value: 'Tranqui y con arrancones' },
-  { term: 'Proyectos', value: 'Varios a la vez' },
-];
+const WHO_COPY = {
+  es: {
+    index: '05 / Quién hace el trabajo',
+    hello: 'Hola, soy Nico.',
+    leadStrong: 'Diseño, programo y llevo a producción desde Mar del Plata.',
+    leadRest: 'Cuando escribís, te contesta la misma persona que después escribe el código.',
+    lifeLead:
+      'Fuera de la compu ando en bici por la costa, escucho de todo y me muevo en la comunidad tech de Mardel.',
+    lifeStrong: 'En la bici voy tranqui y de golpe meto un arrancón.',
+    lifeTail: 'Con los proyectos me pasa igual: exploro con calma y, cuando veo el camino, acelero.',
+    offline: 'Fuera de la compu',
+    bike: 'Bici por la costa',
+    aside: 'Ficha y asistente',
+    sheet: 'Ficha',
+    rows: [
+      { term: 'Base', value: 'Mar del Plata' },
+      { term: 'Hora local', value: 'clock' },
+      { term: 'Idiomas', value: 'Español, inglés' },
+      { term: 'Ritmo', value: 'Tranqui y con arrancones' },
+      { term: 'Proyectos', value: 'Varios a la vez' },
+    ],
+  },
+  en: {
+    index: '05 / Who does the work',
+    hello: "Hi, I'm Nico.",
+    leadStrong: 'I design, build and ship from Mar del Plata.',
+    leadRest: 'When you write, you get the same person who will later write the code.',
+    lifeLead:
+      'Away from the computer I ride my bike along the coast, listen to a bit of everything and hang out with the Mardel tech community.',
+    lifeStrong: 'On the bike I cruise, then out of nowhere I sprint.',
+    lifeTail: 'Projects work the same way: I explore calmly, and once I see the path, I speed up.',
+    offline: 'Away from the computer',
+    bike: 'Biking the coast',
+    aside: 'Fact sheet and assistant',
+    sheet: 'Fact sheet',
+    rows: [
+      { term: 'Base', value: 'Mar del Plata' },
+      { term: 'Local time', value: 'clock' },
+      { term: 'Languages', value: 'Spanish, English' },
+      { term: 'Pace', value: 'Easy, with sprints' },
+      { term: 'Projects', value: 'Several at once' },
+    ],
+  },
+} satisfies Record<string, { rows: ReadonlyArray<{ term: string; value: string | 'clock' }> } & Record<string, unknown>>;
+
 
 export function WhoDoesTheWork() {
+  const t = WHO_COPY[useLocale()];
   const sectionRef = useRef<HTMLElement>(null);
   const { prepare } = useAssistant();
   const [stripPinned, setStripPinned] = useState(false);
@@ -89,7 +129,7 @@ export function WhoDoesTheWork() {
 
       <div className="mx-auto max-w-[1160px] px-4 sm:px-6 lg:px-12">
         <p className="mb-6 font-[family-name:var(--font-mono)] text-xs font-medium uppercase tracking-[0.08em] text-[var(--accent-ink)]">
-          05 / Quién hace el trabajo
+          {t.index}
         </p>
 
         <div className="grid grid-cols-1 items-start gap-10 lg:grid-cols-12 lg:gap-12">
@@ -112,29 +152,28 @@ export function WhoDoesTheWork() {
               id="quien-heading"
               className="mt-8 text-[clamp(2rem,3.6vw,3rem)] font-bold leading-[1.06] tracking-[-0.03em] text-[var(--ink-primary)]"
             >
-              Hola, soy Nico.
+              {t.hello}
             </h2>
 
             <p className="mt-4 max-w-[58ch] text-base leading-[1.55] text-[var(--ink-secondary)] sm:text-[17px]">
               <strong className="font-semibold text-[var(--ink-primary)]">
-                Diseño, programo y llevo a producción desde Mar del Plata.
+                {t.leadStrong}
               </strong>{' '}
-              Cuando escribís, te contesta la misma persona que después escribe el código.
+              {t.leadRest}
             </p>
 
             <p className="mt-4 max-w-[58ch] text-base leading-[1.55] text-[var(--ink-secondary)] sm:text-[17px]">
-              Fuera de la compu ando en bici por la costa, escucho de todo y me muevo en la
-              comunidad tech de Mardel.{' '}
+              {t.lifeLead}{' '}
               <strong className="font-semibold text-[var(--ink-primary)]">
-                En la bici voy tranqui y de golpe meto un arrancón.
+                {t.lifeStrong}
               </strong>{' '}
-              Con los proyectos me pasa igual: exploro con calma y, cuando veo el camino, acelero.
+              {t.lifeTail}
             </p>
 
-            <nav aria-label="Fuera de la compu" className="mt-6 flex flex-wrap items-center gap-6">
+            <nav aria-label={t.offline} className="mt-6 flex flex-wrap items-center gap-6">
               <Button variant="link" size="md" onClick={handleFocusBike}>
                 <Bike size={16} strokeWidth={1.75} aria-hidden="true" />
-                <span className="text-[var(--ink-primary)]">Bici por la costa</span>
+                <span className="text-[var(--ink-primary)]">{t.bike}</span>
               </Button>
 
               <Button
@@ -152,12 +191,12 @@ export function WhoDoesTheWork() {
           </div>
 
           {/* Right 5 columns: Ficha on the drafting grid + inline Preguntale a Nico */}
-          <aside className="min-w-0 space-y-6 lg:col-span-5" aria-label="Ficha y asistente">
+          <aside className="min-w-0 space-y-6 lg:col-span-5" aria-label={t.aside}>
             {/* Ficha panel — exact drafting-grid discipline from BrandConstruction */}
             <div className="border-l border-t border-[var(--grid-major)] bg-[var(--surface-canvas)] px-6 py-5">
-              <p className={MONO_LABEL}>Ficha</p>
+              <p className={MONO_LABEL}>{t.sheet}</p>
               <dl className="mt-3">
-                {FICHA_ROWS.map((row) => (
+                {t.rows.map((row) => (
                   <div key={row.term} className="flex items-baseline gap-3 py-2">
                     <dt className={MONO_LABEL}>{row.term}</dt>
                     <span

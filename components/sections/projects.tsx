@@ -6,21 +6,43 @@ import { ScrollTrigger } from 'gsap/ScrollTrigger';
 import { useGSAP } from '@gsap/react';
 import { AnimatePresence, m } from 'motion/react';
 import { ArrowRight, ChevronDown } from 'lucide-react';
-import projectsData from '@/data/projects.json';
 import { cn } from '@/lib/cn';
+import { getProjects } from '@/lib/content';
+import { localizePath } from '@/lib/i18n/config';
+import { useLocale } from '@/components/i18n/locale-provider';
 import { GSAP_ENTER, MOTION_DUR, MOTION_EASE } from '@/lib/motion';
 import { ImpactStrip } from '@/components/sections/impact-strip';
 import { Button } from '@/components/ui/button';
 import { Chip } from '@/components/ui/chip';
 import { ExpandableGrid, ExpandableItem } from '@/components/ui/expandable-grid';
-import { ProjectCard, type ProjectItem } from '@/components/ui/project-card';
+import { ProjectCard } from '@/components/ui/project-card';
 import { SectionHeader } from '@/components/ui/section-header';
 
 gsap.registerPlugin(ScrollTrigger, useGSAP);
 
-const PROJECTS = projectsData as ProjectItem[];
+const COPY = {
+  es: {
+    index: '01 / Trabajo',
+    title: 'Trabajo seleccionado',
+    fullIndex: 'Ver índice completo',
+    archive: 'Archivo de experimentos',
+    less: 'Ver menos',
+    all: (n: number) => `Ver todos los proyectos (${n})`,
+  },
+  en: {
+    index: '01 / Work',
+    title: 'Selected work',
+    fullIndex: 'See the full index',
+    archive: 'Experiments archive',
+    less: 'Show less',
+    all: (n: number) => `See all projects (${n})`,
+  },
+};
 
 export function Projects() {
+  const locale = useLocale();
+  const t = COPY[locale];
+  const PROJECTS = getProjects(locale);
   const scopeRef = useRef<HTMLElement>(null);
   const toggleWrapRef = useRef<HTMLDivElement>(null);
   const firstSecondaryHeadingRef = useRef<HTMLHeadingElement>(null);
@@ -97,16 +119,16 @@ export function Projects() {
       className="mx-auto max-w-[1160px] scroll-mt-20 px-4 pt-[var(--section-y)] pb-0 sm:px-6 lg:px-12"
     >
       <SectionHeader
-        index="01 / Trabajo"
-        title="Trabajo seleccionado"
+        index={t.index}
+        title={t.title}
         dataAttr={{ 'data-projects-heading': '' }}
         action={
           <>
             <span className="tabular-nums font-[family-name:var(--font-mono)] text-xs font-medium text-[var(--ink-muted)]">
               {showAll ? `0${mainCount}` : `0${featured.length}`} / 0{mainCount}
             </span>
-            <Button href="/proyectos" variant="link" size="sm">
-              <span>Ver índice completo</span>
+            <Button href={localizePath('/proyectos', locale)} variant="link" size="sm">
+              <span>{t.fullIndex}</span>
               <ArrowRight
                 size={14}
                 strokeWidth={1.75}
@@ -147,7 +169,7 @@ export function Projects() {
 
           {archive.length > 0 ? (
             <ExpandableItem index={secondary.length}>
-              <ul className="grouped-list" aria-label="Archivo de experimentos">
+              <ul className="grouped-list" aria-label={t.archive}>
                 {archive.map((project) => (
                   <li
                     key={project.id}
@@ -205,7 +227,7 @@ export function Projects() {
                 exit={{ opacity: 0, y: -4 }}
                 transition={{ duration: MOTION_DUR.micro, ease: MOTION_EASE.out }}
               >
-                {showAll ? 'Ver menos' : `Ver todos los proyectos (${mainCount})`}
+                {showAll ? t.less : t.all(mainCount)}
               </m.span>
             </AnimatePresence>
           </span>

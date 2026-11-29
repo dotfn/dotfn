@@ -26,6 +26,25 @@ import {
   type AssistantTier,
   type WorkerOut,
 } from '@/lib/assistant/protocol';
+import { useLocale } from '@/components/i18n/locale-provider';
+import { localizePath } from '@/lib/i18n/config';
+
+const STATUS_COPY = {
+  es: {
+    llmReady: 'Listo: las próximas respuestas se redactan en tu navegador.',
+    idle: 'Corre en tu navegador · ⌘K desde cualquier lugar.',
+    lexical: 'Modo liviano: respuestas curadas sin descargas.',
+    ready: (label: string) => `Listo · ${label} en tu navegador (WebGPU).`,
+    loading: (pct: number, mb: number) => `Preparando modelo local · ${pct}% de ${mb} MB`,
+  },
+  en: {
+    llmReady: 'Ready: the next answers are written in your browser.',
+    idle: 'Runs in your browser · ⌘K from anywhere.',
+    lexical: 'Light mode: curated answers, no downloads.',
+    ready: (label: string) => `Ready · ${label} in your browser (WebGPU).`,
+    loading: (pct: number, mb: number) => `Preparing local model · ${pct}% of ${mb} MB`,
+  },
+};
 
 export interface AssistantAnswer {
   id: number;
@@ -71,6 +90,9 @@ function scheduleIdle(fn: () => void) {
 }
 
 export function AssistantProvider({ children }: { children: ReactNode }) {
+  const locale = useLocale();
+  const t = STATUS_COPY[locale];
+  const tRef = useRef(t);
   const [dialogOpen, setDialogOpen] = useState(false);
   const [inlineOpen, setInlineOpen] = useState(false);
   const [tier, setTier] = useState<AssistantTier | null>(null);
@@ -93,6 +115,10 @@ export function AssistantProvider({ children }: { children: ReactNode }) {
   useEffect(() => {
     readyRef.current = ready;
   }, [ready]);
+
+  useEffect(() => {
+    tRef.current = t;
+  }, [t]);
 
   const loadIndex = useCallback(async () => {
     if (!indexRef.current) {
@@ -126,7 +152,7 @@ export function AssistantProvider({ children }: { children: ReactNode }) {
         } else if (msg.type === 'ready') {
           setReady((r) => ({ ...r, [msg.stage]: true }));
           if (msg.stage === 'llm' && answeredCuratedRef.current) {
-            setNotice('Listo: las próximas respuestas se redactan en tu navegador.');
+            setNotice(tRef.current.llmReady);
           }
         } else if (msg.type === 'result') {
           const lang = msg.lang;
@@ -210,7 +236,7 @@ export function AssistantProvider({ children }: { children: ReactNode }) {
       }
 
       const id = nextIdRef.current++;
-      const lang = detectLang(q);
+      const lang = detectLang(q, locale);
       const worker = workerRef.current;
       if (worker && readyRef.current.embed) {
         setAnswer({
@@ -222,7 +248,7 @@ export function AssistantProvider({ children }: { children: ReactNode }) {
           mode: 'llm',
           streaming: true,
         });
-        worker.postMessage({ type: 'ask', id, query: q });
+        worker.postMessage({ type: 'ask', id, query: q, siteLang: locale });
         return;
       }
 
@@ -240,14 +266,14 @@ export function AssistantProvider({ children }: { children: ReactNode }) {
         streaming: false,
       });
     },
-    [loadIndex, prepare],
+    [loadIndex, prepare, locale],
   );
 
   // Support shareable ?preguntar=... deep link on first mount
   useEffect(() => {
     if (typeof window === 'undefined') return;
     const params = new URLSearchParams(window.location.search);
-    const initial = params.get('preguntar')?.trim();
+    const initial = (params.get('preguntar') ?? params.get('ask'))?.trim();
     if (!initial) return;
     const timer = window.setTimeout(() => {
       void ask(initial, 'dialog');
@@ -267,11 +293,12 @@ export function AssistantProvider({ children }: { children: ReactNode }) {
       const reduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
       contactEl.scrollIntoView({ behavior: reduced ? 'auto' : 'smooth', block: 'start' });
     } else {
+      const home = localizePath('/', locale);
       window.location.href = trimmed
-        ? `/#contacto?pregunta=${encodeURIComponent(trimmed)}`
-        : '/#contacto';
+        ? `${home}#contacto?pregunta=${encodeURIComponent(trimmed)}`
+        : `${home}#contacto`;
     }
-  }, []);
+  }, [locale]);
 
   const loadedMb = Math.round((progress.embed.loaded + progress.llm.loaded) / 1e6);
   const totalMb = ASSISTANT_EMBEDDER_MB + ASSISTANT_LLM.mb;
@@ -280,12 +307,12 @@ export function AssistantProvider({ children }: { children: ReactNode }) {
 
   const statusText =
     tier === null
-      ? 'Corre en tu navegador · ⌘K desde cualquier lugar.'
+      ? t.idle
       : tier === 'lexical'
-        ? 'Modo liviano: respuestas curadas sin descargas.'
+        ? t.lexical
         : ready.llm
-          ? `Listo · ${ASSISTANT_LLM.label} en tu navegador (WebGPU).`
-          : `Preparando modelo local · ${pctLoaded}% de ${totalMb} MB`;
+          ? t.ready(ASSISTANT_LLM.label)
+          : t.loading(pctLoaded, totalMb);
 
   return (
     <AssistantContext.Provider

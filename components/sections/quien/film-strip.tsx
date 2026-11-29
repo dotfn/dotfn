@@ -3,6 +3,8 @@
 import { useState, useSyncExternalStore } from 'react';
 import Image from 'next/image';
 import { cn } from '@/lib/cn';
+import type { Locale } from '@/lib/i18n/config';
+import { useLocale } from '@/components/i18n/locale-provider';
 
 /**
  * 35mm film contact strip for "Quién hace el trabajo".
@@ -93,6 +95,57 @@ export const QUIEN_FRAMES: readonly FilmFrame[] = [
     },
   },
 ];
+
+const FRAME_TEXT_EN: Record<string, { caption: string; alt: string; credit?: string; note: string }> = {
+  nico: { caption: 'Nico', alt: 'Portrait of Nicolás Jiménez, who makes dotfn.dev', note: 'nico' },
+  bici: {
+    caption: 'Coast',
+    alt: 'A bicycle leaning on the railing facing the sea along the coast',
+    credit: 'Photo: Unsplash',
+    note: 'the coast',
+  },
+  comunidad: {
+    caption: 'Mardelplata.dev',
+    alt: 'BondiMDP receiving the ATiCMA Awards 2026 award',
+    note: 'community',
+  },
+  hackathon: {
+    caption: 'Hackathon',
+    alt: 'Team working on laptops at the Cursor Hackathon Mar del Plata; Nicolás, bearded, in the center',
+    note: 'me',
+  },
+};
+
+function localizeFrames(locale: Locale): readonly FilmFrame[] {
+  if (locale === 'es') return QUIEN_FRAMES;
+  return QUIEN_FRAMES.map((frame) => {
+    const text = FRAME_TEXT_EN[frame.id];
+    return {
+      ...frame,
+      caption: text.caption,
+      alt: text.alt,
+      credit: frame.credit ? text.credit : undefined,
+      note: { ...frame.note, label: text.note },
+    };
+  });
+}
+
+const STRIP_COPY = {
+  es: {
+    strip: 'Tira de rollo de película: Nico, bici en la costa, comunidad Mardelplata.dev y hackathon',
+    open: 'Tira abierta',
+    hint: 'Pasá el cursor o tocá para abrir',
+    fold: 'Plegar rollo',
+    pin: 'Fijar abierto',
+  },
+  en: {
+    strip: 'Film strip: Nico, a bike on the coast, the Mardelplata.dev community and a hackathon',
+    open: 'Strip open',
+    hint: 'Hover or tap to open',
+    fold: 'Fold the roll',
+    pin: 'Keep open',
+  },
+};
 
 function subscribeReducedMotion(cb: () => void) {
   if (typeof window === 'undefined') return () => {};
@@ -190,6 +243,9 @@ export function FilmStrip({
   onTogglePinned,
   onSelectFrame,
 }: FilmStripProps) {
+  const locale = useLocale();
+  const t = STRIP_COPY[locale];
+  const frames = localizeFrames(locale);
   const [hovered, setHovered] = useState(false);
   const [focused, setFocused] = useState(false);
   const reducedMotion = useSyncExternalStore(
@@ -216,11 +272,11 @@ export function FilmStrip({
       >
         <div
           role="group"
-          aria-label="Tira de rollo de película: Nico, bici en la costa, comunidad Mardelplata.dev y hackathon"
+          aria-label={t.strip}
           className="relative"
         >
           <div className="grid grid-cols-4 gap-0">
-            {QUIEN_FRAMES.map((item, idx) => {
+            {frames.map((item, idx) => {
               const isHighlighted = highlightedId === item.id;
               // At rest, frames 1..3 tuck smoothly behind frame 1A; on open, all 4 glide to 0.
               const restShiftPct = idx * -62;
@@ -245,7 +301,7 @@ export function FilmStrip({
                   className={cn(
                     'group/frame relative block cursor-pointer bg-[var(--film)] px-2 text-left focus-visible:z-50 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--focus-ring)]',
                     idx === 0 && 'rounded-l-[var(--radius-xs)] pl-3',
-                    idx === QUIEN_FRAMES.length - 1 && 'rounded-r-[var(--radius-xs)] pr-3',
+                    idx === frames.length - 1 && 'rounded-r-[var(--radius-xs)] pr-3',
                     idx > 0 && 'border-l border-[var(--film-perf)]/40',
                   )}
                 >
@@ -298,7 +354,7 @@ export function FilmStrip({
 
         <div className="mt-2 flex items-center justify-between gap-3">
           <span className={cn(MONO, 'tabular-nums text-[var(--ink-muted)]')}>
-            1A – 4A · 35 mm · {isOpen ? 'Tira abierta' : 'Pasá el cursor o tocá para abrir'}
+            1A – 4A · 35 mm · {isOpen ? t.open : t.hint}
           </span>
           <button
             type="button"
@@ -309,7 +365,7 @@ export function FilmStrip({
               'min-h-7 cursor-pointer rounded-[var(--radius-xs)] px-2 text-[var(--accent-ink)] underline-offset-4 hover:underline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--focus-ring)]',
             )}
           >
-            {pinnedOpen ? 'Plegar rollo' : 'Fijar abierto'}
+            {pinnedOpen ? t.fold : t.pin}
           </button>
         </div>
       </div>
@@ -318,17 +374,17 @@ export function FilmStrip({
       <div className="md:hidden">
         <div
           role="region"
-          aria-label="Tira de rollo de película: Nico, bici en la costa, comunidad Mardelplata.dev y hackathon"
+          aria-label={t.strip}
           className="flex snap-x snap-mandatory overflow-x-auto rounded-[var(--radius-xs)] bg-[var(--film)]"
         >
-          {QUIEN_FRAMES.map((item, idx) => (
+          {frames.map((item, idx) => (
             <figure
               key={item.id}
               id={`quien-frame-${item.id}`}
               className={cn(
                 'w-[74%] shrink-0 snap-start px-2',
                 idx === 0 && 'pl-3',
-                idx === QUIEN_FRAMES.length - 1 && 'pr-3',
+                idx === frames.length - 1 && 'pr-3',
                 idx > 0 && 'border-l border-[var(--film-perf)]/40',
               )}
             >

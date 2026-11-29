@@ -20,7 +20,9 @@ export const STREAM_UNVERIFIED = false;
 
 export const ASSISTANT_EMBEDDER_MB = 162;
 
-export type WorkerIn = { type: 'prepare'; llm: boolean } | { type: 'ask'; id: number; query: string };
+export type WorkerIn =
+  | { type: 'prepare'; llm: boolean }
+  | { type: 'ask'; id: number; query: string; siteLang: Lang };
 
 export type WorkerOut =
   | { type: 'progress'; stage: 'embed' | 'llm'; loaded: number; total: number }

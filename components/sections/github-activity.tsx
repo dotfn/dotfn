@@ -7,25 +7,66 @@ import { Button } from '@/components/ui/button';
 import { Chip } from '@/components/ui/chip';
 import { SectionHeader } from '@/components/ui/section-header';
 import { cn } from '@/lib/cn';
+import type { Locale } from '@/lib/i18n/config';
+import { useLocale } from '@/components/i18n/locale-provider';
 
 const WEEK_DAYS = 7;
 const COMPACT_WEEKS_COUNT = 26;
 const SCAN_DURATION_MS = 900;
 const SCAN_TICK_MS = 40;
-const MONTH_NAMES = [
-  'Ene',
-  'Feb',
-  'Mar',
-  'Abr',
-  'May',
-  'Jun',
-  'Jul',
-  'Ago',
-  'Sep',
-  'Oct',
-  'Nov',
-  'Dic',
-];
+const MONTH_NAMES: Record<Locale, string[]> = {
+  es: ['Ene', 'Feb', 'Mar', 'Abr', 'May', 'Jun', 'Jul', 'Ago', 'Sep', 'Oct', 'Nov', 'Dic'],
+  en: ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'],
+};
+
+const GH_COPY = {
+  es: {
+    intl: 'es-AR',
+    scanning: 'Escaneando…',
+    loading: 'Cargando…',
+    live: 'En vivo',
+    snapshot: 'Snapshot',
+    empty: 'Sin datos',
+    compactRange: 'últimas 26 semanas',
+    fullRange: 'en el último año',
+    loadingLabel: 'Cargando historial de contribuciones',
+    unavailable: 'Actividad temporalmente no disponible. Podés verla directo en',
+    noLocal: 'Sin registros locales disponibles',
+    contributions: 'contribuciones',
+    days: ['Dom', 'Mar', 'Jue', 'Sáb'],
+    analyzing: 'Analizando actividad…',
+    dayTitle: (count: number, date: string) => `${count} contribuciones el ${date}`,
+    fetching: 'Obteniendo historial…',
+    night: 'Commits nocturnos',
+    less: 'Menos',
+    more: 'Más',
+    index: '03 / Constancia',
+    title: 'Ritmo de ejecución diario',
+  },
+  en: {
+    intl: 'en-US',
+    scanning: 'Scanning…',
+    loading: 'Loading…',
+    live: 'Live',
+    snapshot: 'Snapshot',
+    empty: 'No data',
+    compactRange: 'last 26 weeks',
+    fullRange: 'in the last year',
+    loadingLabel: 'Loading contribution history',
+    unavailable: 'Activity is temporarily unavailable. You can see it directly at',
+    noLocal: 'No local records available',
+    contributions: 'contributions',
+    days: ['Sun', 'Tue', 'Thu', 'Sat'],
+    analyzing: 'Analyzing activity…',
+    dayTitle: (count: number, date: string) => `${count} contributions on ${date}`,
+    fetching: 'Fetching history…',
+    night: 'Night commits',
+    less: 'Less',
+    more: 'More',
+    index: '03 / Cadence',
+    title: 'Daily execution rhythm',
+  },
+};
 
 interface DateCell {
   dateStr: string;
@@ -101,7 +142,7 @@ function buildWeeksFromContributions(items: ContributionPoint[]): Week[] {
   return weeks;
 }
 
-function annotateMonthLabels(weeks: Week[]): Week[] {
+function annotateMonthLabels(weeks: Week[], locale: Locale): Week[] {
   let lastMonth = -1;
   let lastLabeledWeek = -4;
   const maxLabelIndex = weeks.length - 4;
@@ -113,7 +154,7 @@ function annotateMonthLabels(weeks: Week[]): Week[] {
     let monthLabel: string | undefined;
     if (month !== lastMonth) {
       if (index - lastLabeledWeek >= 4 && index <= maxLabelIndex) {
-        monthLabel = MONTH_NAMES[month];
+        monthLabel = MONTH_NAMES[locale][month];
         lastLabeledWeek = index;
       }
       lastMonth = month;
@@ -153,6 +194,8 @@ export interface GitHubActivityProps {
 }
 
 export function GitHubActivity({ variant = 'default' }: GitHubActivityProps = {}) {
+  const locale = useLocale();
+  const t = GH_COPY[locale];
   const cardRef = useRef<HTMLDivElement>(null);
   const [status, setStatus] = useState<'loading' | 'live' | 'snapshot' | 'empty'>('loading');
   const [weeks, setWeeks] = useState<Week[]>([]);
@@ -169,8 +212,8 @@ export function GitHubActivity({ variant = 'default' }: GitHubActivityProps = {}
   const displayedWeeks = useMemo(() => {
     if (!weeks.length) return [];
     const slice = isCompact ? weeks.slice(-COMPACT_WEEKS_COUNT) : weeks;
-    return annotateMonthLabels(slice);
-  }, [weeks, isCompact]);
+    return annotateMonthLabels(slice, locale);
+  }, [weeks, isCompact, locale]);
 
   const displayedTotal = useMemo(() => {
     return displayedWeeks.reduce(
@@ -254,16 +297,16 @@ export function GitHubActivity({ variant = 'default' }: GitHubActivityProps = {}
   const isEmpty = status === 'empty' || (status !== 'loading' && displayedWeeks.length === 0);
 
   const statusText = animating
-    ? 'Escaneando…'
+    ? t.scanning
     : status === 'loading'
-      ? 'Cargando…'
+      ? t.loading
       : status === 'live'
-        ? 'En vivo'
+        ? t.live
         : status === 'snapshot'
-          ? 'Snapshot'
-          : 'Sin datos';
+          ? t.snapshot
+          : t.empty;
 
-  const rangeLabel = isCompact ? 'últimas 26 semanas' : 'en el último año';
+  const rangeLabel = isCompact ? t.compactRange : t.fullRange;
 
   const card = (
     <div
@@ -303,7 +346,7 @@ export function GitHubActivity({ variant = 'default' }: GitHubActivityProps = {}
       </div>
 
       {status === 'loading' ? (
-        <div className="space-y-4" aria-label="Cargando historial de contribuciones">
+        <div className="space-y-4" aria-label={t.loadingLabel}>
           <div className="space-y-2" aria-hidden="true">
             <div className="skeleton-shimmer h-8 w-52 rounded-[var(--radius-xs)]" />
             <div className="skeleton-shimmer h-4 w-32 rounded-[var(--radius-xs)]" />
@@ -317,7 +360,7 @@ export function GitHubActivity({ variant = 'default' }: GitHubActivityProps = {}
       ) : isEmpty ? (
         <div className="flex flex-1 flex-col justify-between gap-4">
           <p className="border-l-2 border-[var(--border-strong)] pl-4 font-[family-name:var(--font-sans)] text-sm leading-relaxed text-[var(--ink-secondary)]">
-            Actividad temporalmente no disponible. Podés verla directo en{' '}
+            {t.unavailable}{' '}
             <a
               href="https://github.com/dotfn"
               target="_blank"
@@ -330,7 +373,7 @@ export function GitHubActivity({ variant = 'default' }: GitHubActivityProps = {}
           </p>
 
           <div className="mt-auto border-t border-[var(--hairline)] pt-4 font-[family-name:var(--font-sans)] text-xs text-[var(--ink-muted)]">
-            <span>Sin registros locales disponibles</span>
+            <span>{t.noLocal}</span>
           </div>
         </div>
       ) : (
@@ -338,10 +381,10 @@ export function GitHubActivity({ variant = 'default' }: GitHubActivityProps = {}
           <div className="mb-4">
             <p className="flex items-baseline gap-2">
               <span className="font-[family-name:var(--font-sans)] text-2xl font-bold leading-none tracking-[-0.03em] text-[var(--ink-primary)] tabular-nums">
-                {displayedTotal.toLocaleString('es-AR')}
+                {displayedTotal.toLocaleString(t.intl)}
               </span>
               <span className="font-[family-name:var(--font-sans)] text-sm font-semibold text-[var(--ink-secondary)]">
-                contribuciones
+                {t.contributions}
               </span>
             </p>
             <p className="mt-1 font-[family-name:var(--font-sans)] text-xs font-medium text-[var(--ink-muted)]">
@@ -354,10 +397,9 @@ export function GitHubActivity({ variant = 'default' }: GitHubActivityProps = {}
               className="flex w-7 shrink-0 flex-col justify-between pt-5 font-[family-name:var(--font-sans)] text-xs font-medium leading-none text-[var(--ink-muted)]"
               aria-hidden="true"
             >
-              <span>Dom</span>
-              <span>Mar</span>
-              <span>Jue</span>
-              <span>Sáb</span>
+              {t.days.map((day) => (
+                <span key={day}>{day}</span>
+              ))}
             </div>
 
             <div className="min-w-0 flex-1">
@@ -398,16 +440,16 @@ export function GitHubActivity({ variant = 'default' }: GitHubActivityProps = {}
                           data-level={level}
                           title={
                             animating
-                              ? 'Analizando actividad…'
-                              : `${day.count} contribuciones el ${day.dateObj.toLocaleDateString(
-                                  'es-AR',
-                                  {
+                              ? t.analyzing
+                              : t.dayTitle(
+                                  day.count,
+                                  day.dateObj.toLocaleDateString(t.intl, {
                                     weekday: 'long',
                                     year: 'numeric',
                                     month: 'long',
                                     day: 'numeric',
-                                  },
-                                )}`
+                                  }),
+                                )
                           }
                         />
                       );
@@ -421,10 +463,10 @@ export function GitHubActivity({ variant = 'default' }: GitHubActivityProps = {}
           <div className="mt-auto pt-4">
             <div className="flex flex-wrap items-center justify-between gap-2 border-t border-[var(--hairline)] pt-4 font-[family-name:var(--font-sans)] text-xs font-medium text-[var(--ink-muted)]">
               <span>
-                {animating ? 'Obteniendo historial…' : 'Commits nocturnos'}
+                {animating ? t.fetching : t.night}
               </span>
               <span className="inline-flex items-center gap-1">
-                <span>Menos</span>
+                <span>{t.less}</span>
                 {[0, 1, 2, 3, 4].map((lvl) => (
                   <span
                     key={lvl}
@@ -433,7 +475,7 @@ export function GitHubActivity({ variant = 'default' }: GitHubActivityProps = {}
                     aria-hidden="true"
                   />
                 ))}
-                <span>Más</span>
+                <span>{t.more}</span>
               </span>
             </div>
           </div>
@@ -448,7 +490,7 @@ export function GitHubActivity({ variant = 'default' }: GitHubActivityProps = {}
 
   return (
     <div className="flex flex-col">
-      <SectionHeader index="03 / Constancia" title="Ritmo de ejecución diario" size="compact" />
+      <SectionHeader index={t.index} title={t.title} size="compact" />
       {card}
     </div>
   );

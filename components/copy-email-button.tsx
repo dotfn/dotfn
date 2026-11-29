@@ -7,6 +7,7 @@ import { cn } from '@/lib/cn';
 import { MOTION_DUR, MOTION_EASE } from '@/lib/motion';
 import { Button } from '@/components/ui/button';
 import { playSuccess } from '@/lib/sound';
+import { useLocale } from '@/components/i18n/locale-provider';
 
 async function copyText(text: string): Promise<boolean> {
   if (navigator.clipboard?.writeText) {
@@ -38,6 +39,7 @@ export function CopyEmailButton({
   email?: string;
   className?: string;
 }) {
+  const locale = useLocale();
   const [copied, setCopied] = useState(false);
   const timerRef = useRef<number | null>(null);
 
@@ -83,7 +85,7 @@ export function CopyEmailButton({
             className="inline-flex items-center gap-2"
           >
             <Check size={16} strokeWidth={1.75} className="text-[var(--accent-ink)]" aria-hidden="true" />
-            <span>¡Copiado!</span>
+            <span>{locale === 'es' ? '¡Copiado!' : 'Copied!'}</span>
           </m.span>
         ) : (
           <m.span

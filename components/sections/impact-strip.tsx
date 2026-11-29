@@ -5,6 +5,8 @@ import gsap from 'gsap';
 import { ScrollTrigger } from 'gsap/ScrollTrigger';
 import { useGSAP } from '@gsap/react';
 import { cn } from '@/lib/cn';
+import { useLocale } from '@/components/i18n/locale-provider';
+import type { Copy } from '@/lib/i18n/copy';
 
 gsap.registerPlugin(ScrollTrigger, useGSAP);
 
@@ -16,42 +18,27 @@ interface ImpactMetric {
   label: string;
 }
 
-const IMPACT_METRICS: readonly ImpactMetric[] = [
-  {
-    value: '22,9k',
-    prefix: '',
-    target: 22.9,
-    suffix: 'k',
-    label: 'usuarios BondiMDP',
-  },
-  {
-    value: '763k',
-    prefix: '',
-    target: 763,
-    suffix: 'k',
-    label: 'vistas en 90 días',
-  },
-  {
-    value: '79',
-    prefix: '',
-    target: 79,
-    suffix: '',
-    label: 'releases Macroblank',
-  },
-  {
-    value: '<6h',
-    prefix: '<',
-    target: 6,
-    suffix: 'h',
-    label: 'Hackathon Cursor MdP',
-  },
-];
+const IMPACT_METRICS: Copy<readonly ImpactMetric[]> = {
+  es: [
+    { value: '22,9k', prefix: '', target: 22.9, suffix: 'k', label: 'usuarios BondiMDP' },
+    { value: '763k', prefix: '', target: 763, suffix: 'k', label: 'vistas en 90 días' },
+    { value: '79', prefix: '', target: 79, suffix: '', label: 'releases Macroblank' },
+    { value: '<6h', prefix: '<', target: 6, suffix: 'h', label: 'Hackathon Cursor MdP' },
+  ],
+  en: [
+    { value: '22.9k', prefix: '', target: 22.9, suffix: 'k', label: 'BondiMDP users' },
+    { value: '763k', prefix: '', target: 763, suffix: 'k', label: 'views in 90 days' },
+    { value: '79', prefix: '', target: 79, suffix: '', label: 'Macroblank releases' },
+    { value: '<6h', prefix: '<', target: 6, suffix: 'h', label: 'Hackathon Cursor MdP' },
+  ],
+};
 
 export interface ImpactStripProps {
   className?: string;
 }
 
 export function ImpactStrip({ className }: ImpactStripProps = {}) {
+  const locale = useLocale();
   const scopeRef = useRef<HTMLDivElement>(null);
 
   useGSAP(
@@ -80,7 +67,9 @@ export function ImpactStrip({ className }: ImpactStripProps = {}) {
             onUpdate: () => {
               const formatted = Number.isInteger(target)
                 ? String(Math.round(counter.val))
-                : counter.val.toFixed(1).replace('.', ',');
+                : locale === 'es'
+                  ? counter.val.toFixed(1).replace('.', ',')
+                  : counter.val.toFixed(1);
               el.textContent = `${prefix}${formatted}${suffix}`;
             },
             onComplete: () => {
@@ -90,20 +79,20 @@ export function ImpactStrip({ className }: ImpactStripProps = {}) {
         });
       });
     },
-    { scope: scopeRef },
+    { scope: scopeRef, dependencies: [locale] },
   );
 
   return (
     <div
       ref={scopeRef}
-      aria-label="Impacto en producción"
+      aria-label={locale === 'es' ? 'Impacto en producción' : 'Impact in production'}
       className={cn('border-y border-[var(--hairline)] py-5 sm:py-8', className)}
     >
       <ul
         data-impact-strip
         className="grid grid-cols-2 gap-x-6 gap-y-4 sm:gap-y-6 lg:grid-cols-4 lg:gap-x-0 lg:divide-x lg:divide-[var(--hairline)]"
       >
-        {IMPACT_METRICS.map((metric) => (
+        {IMPACT_METRICS[locale].map((metric) => (
           <li key={metric.label} className="lg:px-6 lg:first:pl-0 lg:last:pr-0">
             <span
               data-impact-value={metric.value}

@@ -12,6 +12,8 @@ import { GitHubActivity } from '@/components/sections/github-activity';
 import { cn } from '@/lib/cn';
 import { GSAP_ENTER, MOTION_DUR, MOTION_EASE } from '@/lib/motion';
 import { playTick } from '@/lib/sound';
+import { localizePath, type Locale } from '@/lib/i18n/config';
+import { useLocale } from '@/components/i18n/locale-provider';
 
 gsap.registerPlugin(ScrollTrigger, useGSAP);
 
@@ -94,9 +96,48 @@ const PHASES: Phase[] = [
   },
 ];
 
+// English copy per phase; day geometry stays in PHASES above.
+const PHASE_TEXT_EN: Record<string, Pick<Phase, 'days' | 'title' | 'takeaway'>> = {
+  '01': { days: 'Day 1–2', title: 'Problem', takeaway: 'I validate the real problem before writing code.' },
+  '02': { days: 'Day 3–6', title: 'Design', takeaway: 'An interactive Figma prototype, ready to build.' },
+  '03': { days: 'Day 7–14', title: 'Build + AI', takeaway: 'React, Next.js and AI agents; I review every line.' },
+  '04': { days: 'Day 15+', title: 'Production', takeaway: 'Deploy, real metrics and continuous iteration.' },
+};
+
+function localizePhases(locale: Locale): Phase[] {
+  if (locale === 'es') return PHASES;
+  return PHASES.map((phase) => ({ ...phase, ...PHASE_TEXT_EN[phase.num] }));
+}
+
+const FOCUS_COPY = {
+  es: {
+    index: '04 / Proceso',
+    title: 'De idea a producción en días',
+    description: 'IA para velocidad; criterio humano en cada línea.',
+    phases: 'Fases del proceso de trabajo',
+    day: (n: number) => `Día ${n}`,
+    bondi: 'Ver caso BondiMDP',
+    cadence: 'Constancia en código',
+    cadenceSub: 'Actividad pública en GitHub',
+  },
+  en: {
+    index: '04 / Process',
+    title: 'From idea to production in days',
+    description: 'AI for speed; human judgment on every line.',
+    phases: 'Phases of the work process',
+    day: (n: number) => `Day ${n}`,
+    bondi: 'See the BondiMDP case',
+    cadence: 'Steady in code',
+    cadenceSub: 'Public activity on GitHub',
+  },
+};
+
 const INITIAL_PLAYHEAD_PCT = PHASES[0].leftPct + PHASES[0].widthPct / 2;
 
 export function Focus() {
+  const locale = useLocale();
+  const t = FOCUS_COPY[locale];
+  const phases = localizePhases(locale);
   const scopeRef = useRef<HTMLElement>(null);
   const stageRef = useRef<HTMLDivElement>(null);
   const playheadRef = useRef<HTMLSpanElement>(null);
@@ -185,7 +226,7 @@ export function Focus() {
     }
   };
 
-  const activePhase = PHASES[activeIndex] ?? PHASES[0];
+  const activePhase = phases[activeIndex] ?? phases[0];
 
   return (
     <section
@@ -194,9 +235,9 @@ export function Focus() {
       className="mx-auto max-w-[1160px] scroll-mt-20 px-4 pt-[var(--section-y)] pb-0 sm:px-6 lg:px-12"
     >
       <SectionHeader
-        index="04 / Proceso"
-        title="De idea a producción en días"
-        description="IA para velocidad; criterio humano en cada línea."
+        index={t.index}
+        title={t.title}
+        description={t.description}
         titleClassName="max-w-[24ch]"
         dataAttr={{ 'data-focus-heading': '' }}
       />
@@ -220,7 +261,7 @@ export function Focus() {
                   style={tick.alignRight ? { right: 0 } : { left: `${dayLeftPct(tick.day)}%` }}
                   className="absolute top-0 whitespace-nowrap leading-none"
                 >
-                  {tick.label}
+                  {t.day(tick.day)}
                 </span>
               ))}
             </div>
@@ -253,10 +294,10 @@ export function Focus() {
               {/* Responsive interactive phase tracks */}
               <div
                 role="tablist"
-                aria-label="Fases del proceso de trabajo"
+                aria-label={t.phases}
                 className="relative flex flex-col gap-3"
               >
-                {PHASES.map((phase, index) => {
+                {phases.map((phase, index) => {
                   const isActive = index === activeIndex;
                   const barStyle = {
                     '--bar-left': `${phase.leftPct}%`,
@@ -434,8 +475,8 @@ export function Focus() {
             </div>
 
             <div className="shrink-0">
-              <Button href="/proyectos/bondimdp" variant="link" size="md">
-                <span>Ver caso BondiMDP</span>
+              <Button href={localizePath('/proyectos/bondimdp', locale)} variant="link" size="md">
+                <span>{t.bondi}</span>
                 <ArrowRight
                   size={16}
                   strokeWidth={1.75}
@@ -452,10 +493,10 @@ export function Focus() {
       <div className="mt-8 border-b border-[var(--hairline)] pb-6 sm:mt-10 sm:pb-8">
         <div className="mb-3 flex flex-wrap items-baseline justify-between gap-2">
           <h3 className="font-[family-name:var(--font-mono)] text-xs font-medium uppercase tracking-[0.08em] text-[var(--ink-muted)]">
-            Constancia en código
+            {t.cadence}
           </h3>
           <span className="font-[family-name:var(--font-sans)] text-xs font-medium text-[var(--ink-muted)]">
-            Actividad pública en GitHub
+            {t.cadenceSub}
           </span>
         </div>
         <GitHubActivity variant="embedded" />

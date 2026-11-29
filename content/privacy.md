@@ -1,6 +1,6 @@
 # Política de privacidad · dotfn.dev
 
-Última actualización: 2026-11-28
+Última actualización: 2026-11-29
 
 dotfn.dev es el sitio personal de Nicolás Jiménez. No tiene cuentas de usuario, no guarda datos de formularios en un servidor propio y no vende datos a terceros.
 
@@ -11,6 +11,10 @@ Vercel Web Analytics y Vercel Speed Insights, de forma agregada y anónima, sin 
 ## Almacenamiento local
 
 Solo se guardan preferencias locales en el localStorage de tu navegador: el modo de tema (claro/oscuro) y si activaste el sonido opcional de interfaz (apagado por defecto). Nunca salen de tu dispositivo.
+
+## Idioma
+
+Una cookie propia, `dotfn-lang`, guarda si leés el sitio en español o en inglés (dura un año). Se crea en tu primera visita a partir del idioma de tu navegador o cuando elegís un idioma en el selector. No identifica a nadie y no se comparte con terceros.
 
 ## Preguntale a Nico
 

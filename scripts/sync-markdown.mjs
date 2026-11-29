@@ -8,6 +8,63 @@ import { join } from 'node:path';
 const root = process.cwd();
 const SITE_URL = 'https://dotfn.dev';
 
+const LOCALES = ['es', 'en'];
+// Public URL for an internal path, mirrors localizePath() in lib/i18n/config.ts.
+function publicPath(path, locale) {
+  if (locale === 'es') return path;
+  const segments = path.split('/').filter(Boolean);
+  if (segments[0] === 'proyectos') segments[0] = 'projects';
+  return segments.length ? `/en/${segments.join('/')}` : '/en';
+}
+const abs = (path, locale) => `${SITE_URL}${publicPath(path, locale) === '/' ? '' : publicPath(path, locale)}`;
+
+const L = {
+  es: {
+    projectsTitle: '# Proyectos · Nicolás Jiménez (dotfn)',
+    projectsIntro:
+      'Casos de estudio y productos digitales diseñados, programados y publicados por Nicolás Jiménez desde Mar del Plata, Argentina.',
+    fullCase: 'Ficha completa',
+    site: 'Sitio',
+    repo: 'Repositorio',
+    impact: 'Impacto',
+    team: 'Equipo',
+    award: 'Premio',
+    period: 'Período',
+    verified: 'Resultados verificados',
+    press: 'Prensa',
+    tech: 'Tecnologías',
+    links: 'Enlaces',
+    liveSite: 'Sitio en producción',
+    source: 'Código fuente',
+    allProjects: 'Todos los proyectos',
+    contact: 'Contacto',
+    footer: (l) =>
+      `Inicio: ${abs('/', l)} · Sobre mí: ${abs('/about', l)} · CV: ${abs('/cv', l)} · Contacto: ${abs('/contact', l)}`,
+  },
+  en: {
+    projectsTitle: '# Projects · Nicolás Jiménez (dotfn)',
+    projectsIntro:
+      'Case studies and digital products designed, built and shipped by Nicolás Jiménez from Mar del Plata, Argentina.',
+    fullCase: 'Full case study',
+    site: 'Site',
+    repo: 'Repository',
+    impact: 'Impact',
+    team: 'Team',
+    award: 'Award',
+    period: 'Timeline',
+    verified: 'Verified results',
+    press: 'Press',
+    tech: 'Technologies',
+    links: 'Links',
+    liveSite: 'Live site',
+    source: 'Source code',
+    allProjects: 'All projects',
+    contact: 'Contact',
+    footer: (l) =>
+      `Home: ${abs('/', l)} · About: ${abs('/about', l)} · CV: ${abs('/cv', l)} · Contact: ${abs('/contact', l)}`,
+  },
+};
+
 const staticRoutes = [
   { path: '/', file: 'home.md' },
   { path: '/cv', file: 'cv.md' },
@@ -19,15 +76,16 @@ const staticRoutes = [
 
 const docs = new Map();
 
-for (const { path, file } of staticRoutes) {
-  const markdown = readFileSync(join(root, 'content', file), 'utf8');
-  docs.set(path, markdown);
+for (const locale of LOCALES) {
+  for (const { path, file } of staticRoutes) {
+    const dir = locale === 'es' ? 'content' : join('content', locale);
+    const markdown = readFileSync(join(root, dir, file), 'utf8');
+    docs.set(publicPath(path, locale), markdown);
+  }
 }
 
-const rawProjects = JSON.parse(readFileSync(join(root, 'data', 'projects.json'), 'utf8'));
-const publishedProjects = rawProjects.filter((project) => !project.archive);
-
-function buildProjectsIndexMarkdown(projects) {
+function buildProjectsIndexMarkdown(projects, locale) {
+  const t = L[locale];
   const sections = projects.map((project) => {
     const lines = [
       `## ${project.name}`,
@@ -36,31 +94,22 @@ function buildProjectsIndexMarkdown(projects) {
       project.description,
       '',
       `- Stack: ${project.tech.join(', ')}`,
-      `- Ficha completa: ${SITE_URL}/proyectos/${project.id}`,
+      `- ${t.fullCase}: ${abs(`/proyectos/${project.id}`, locale)}`,
     ];
-    if (project.url) lines.push(`- Sitio: ${project.url}`);
-    if (project.repoUrl) lines.push(`- Repositorio: ${project.repoUrl}`);
+    if (project.url) lines.push(`- ${t.site}: ${project.url}`);
+    if (project.repoUrl) lines.push(`- ${t.repo}: ${project.repoUrl}`);
     if (Array.isArray(project.stats) && project.stats.length > 0) {
       const statsText = project.stats.map((s) => `${s.value} ${s.label}`).join(' · ');
-      lines.push(`- Impacto: ${statsText}`);
+      lines.push(`- ${t.impact}: ${statsText}`);
     }
     return lines.join('\n');
   });
 
-  return [
-    '# Proyectos · Nicolás Jiménez (dotfn)',
-    '',
-    'Casos de estudio y productos digitales diseñados, programados y publicados por Nicolás Jiménez desde Mar del Plata, Argentina.',
-    '',
-    ...sections,
-    '',
-    '---',
-    `Inicio: ${SITE_URL} · Sobre mí: ${SITE_URL}/about · CV: ${SITE_URL}/cv · Contacto: ${SITE_URL}/contact`,
-    '',
-  ].join('\n');
+  return [t.projectsTitle, '', t.projectsIntro, '', ...sections, '', '---', t.footer(locale), ''].join('\n');
 }
 
-function buildProjectDetailMarkdown(project) {
+function buildProjectDetailMarkdown(project, locale) {
+  const t = L[locale];
   const lines = [
     `# ${project.name} · Nicolás Jiménez (dotfn)`,
     '',
@@ -71,13 +120,13 @@ function buildProjectDetailMarkdown(project) {
   ];
 
   const cs = project.caseStudy;
-  if (cs?.team) lines.push(`- Equipo: ${cs.team}`);
-  if (cs?.award) lines.push(`- Premio: ${cs.award}`);
-  if (cs?.timeline) lines.push(`- Período: ${cs.timeline}`);
+  if (cs?.team) lines.push(`- ${t.team}: ${cs.team}`);
+  if (cs?.award) lines.push(`- ${t.award}: ${cs.award}`);
+  if (cs?.timeline) lines.push(`- ${t.period}: ${cs.timeline}`);
   if (cs?.team || cs?.award || cs?.timeline) lines.push('');
 
   if (Array.isArray(cs?.metricsPeriods) && cs.metricsPeriods.length > 0) {
-    lines.push('## Resultados verificados', '');
+    lines.push(`## ${t.verified}`, '');
     for (const period of cs.metricsPeriods) {
       lines.push(`### ${period.title} (${period.source})`);
       for (const item of period.items) {
@@ -86,7 +135,7 @@ function buildProjectDetailMarkdown(project) {
       lines.push('');
     }
   } else if (Array.isArray(project.stats) && project.stats.length > 0) {
-    lines.push('## Impacto', '');
+    lines.push(`## ${t.impact}`, '');
     for (const stat of project.stats) {
       lines.push(`- ${stat.value} ${stat.label}`);
     }
@@ -94,29 +143,33 @@ function buildProjectDetailMarkdown(project) {
   }
 
   if (Array.isArray(cs?.press) && cs.press.length > 0) {
-    lines.push('## Prensa', '');
+    lines.push(`## ${t.press}`, '');
     for (const item of cs.press) {
       lines.push(item.url ? `- ${item.outlet} (${item.date}): ${item.title} (${item.url})` : `- ${item.outlet} (${item.date}): ${item.title}`);
     }
     lines.push('');
   }
 
-  lines.push('## Tecnologías', '', project.tech.join(', '), '');
+  lines.push(`## ${t.tech}`, '', project.tech.join(', '), '');
 
   const linkLines = [];
-  if (project.url) linkLines.push(`- Sitio en producción: ${project.url}`);
-  if (project.repoUrl) linkLines.push(`- Código fuente: ${project.repoUrl}`);
-  linkLines.push(`- Todos los proyectos: ${SITE_URL}/proyectos`);
-  linkLines.push(`- Contacto: ${SITE_URL}/contact (dotfn.contact@gmail.com)`);
+  if (project.url) linkLines.push(`- ${t.liveSite}: ${project.url}`);
+  if (project.repoUrl) linkLines.push(`- ${t.source}: ${project.repoUrl}`);
+  linkLines.push(`- ${t.allProjects}: ${abs('/proyectos', locale)}`);
+  linkLines.push(`- ${t.contact}: ${abs('/contact', locale)} (dotfn.contact@gmail.com)`);
 
-  lines.push('## Enlaces', '', ...linkLines, '');
+  lines.push(`## ${t.links}`, '', ...linkLines, '');
   return lines.join('\n');
 }
 
-docs.set('/proyectos', buildProjectsIndexMarkdown(publishedProjects));
-
-for (const project of publishedProjects) {
-  docs.set(`/proyectos/${project.id}`, buildProjectDetailMarkdown(project));
+for (const locale of LOCALES) {
+  const file = locale === 'es' ? join('data', 'projects.json') : join('data', locale, 'projects.json');
+  const rawProjects = JSON.parse(readFileSync(join(root, file), 'utf8'));
+  const publishedProjects = rawProjects.filter((project) => !project.archive);
+  docs.set(publicPath('/proyectos', locale), buildProjectsIndexMarkdown(publishedProjects, locale));
+  for (const project of publishedProjects) {
+    docs.set(publicPath(`/proyectos/${project.id}`, locale), buildProjectDetailMarkdown(project, locale));
+  }
 }
 
 const entries = Array.from(docs.entries()).map(
@@ -125,7 +178,8 @@ const entries = Array.from(docs.entries()).map(
 
 const output =
   `// GENERATED by scripts/sync-markdown.mjs: do not edit.\n` +
-  `// Source: content/*.md and data/projects.json.\n\n` +
+  `// Source: content/*.md, content/en/*.md, data/projects.json and data/en/projects.json.\n` +
+  `// Keys are public paths (Spanish at the root, English under /en).\n\n` +
   `export const MARKDOWN_BY_PATH: Record<string, string> = {\n${entries.join('\n')}\n};\n`;
 
 mkdirSync(join(root, 'lib'), { recursive: true });

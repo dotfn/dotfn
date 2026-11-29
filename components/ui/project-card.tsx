@@ -17,6 +17,43 @@ import { SpotlightCard } from '@/components/motion/spotlight-card';
 import { Button } from '@/components/ui/button';
 import { Chip } from '@/components/ui/chip';
 import { StatItem } from '@/components/ui/stat-item';
+import { useLocale } from '@/components/i18n/locale-provider';
+import { localizePath } from '@/lib/i18n/config';
+
+const CARD_COPY = {
+  es: {
+    openCase: (name: string) => `Ver caso de estudio de ${name}`,
+    preview: (name: string) => `Vista previa de ${name}`,
+    screenshot: (name: string) => `Captura de ${name}`,
+    placeholderMeta: 'Mar del Plata · Agroindustria · Equipo de 4',
+    placeholderTitle: 'De problema real a demo funcional',
+    placeholderSub: 'Flujo agéntico Human in the Loop con Cursor',
+    viewCase: 'Ver caso',
+    freshness: 'Simular estado de frescura de BondiMDP',
+    live: 'En vivo · 4 min',
+    stale: 'Aviso · 18 min',
+    tech: (name: string) => `Tecnologías de ${name}`,
+    openWeb: (name: string) => `Abrir web de ${name}`,
+    openRepo: (name: string) => `Ver código de ${name} en GitHub`,
+    readCase: (name: string) => `Leer caso de estudio de ${name}`,
+  },
+  en: {
+    openCase: (name: string) => `Open the ${name} case study`,
+    preview: (name: string) => `${name} preview`,
+    screenshot: (name: string) => `${name} screenshot`,
+    placeholderMeta: 'Mar del Plata · Agribusiness · Team of 4',
+    placeholderTitle: 'From a real problem to a working demo',
+    placeholderSub: 'Human in the Loop agentic workflow with Cursor',
+    viewCase: 'View case',
+    freshness: 'Simulate BondiMDP data freshness',
+    live: 'Live · 4 min',
+    stale: 'Stale · 18 min',
+    tech: (name: string) => `${name} tech stack`,
+    openWeb: (name: string) => `Open the ${name} website`,
+    openRepo: (name: string) => `View the ${name} source on GitHub`,
+    readCase: (name: string) => `Read the ${name} case study`,
+  },
+};
 
 export interface ProjectStat {
   value: string;
@@ -71,7 +108,7 @@ export interface ProjectItem {
   urlLabel?: string;
   repoUrl?: string;
   image?: string;
-  /** Descriptive alt for photos; screenshots fall back to "Captura de {name}". */
+  /** Descriptive alt for photos; screenshots fall back to "Captura de {name}" / "{name} screenshot". */
   imageAlt?: string;
   icon?: string;
   video?: string;
@@ -191,7 +228,9 @@ export function ProjectCard({
   const isBondi = project.id === 'bondimdp';
   const isHackathon = project.id === 'hackathon-cursor-mdp';
   const usesWarmBadge = isBondi || isHackathon;
-  const caseHref = `/proyectos/${project.id}`;
+  const locale = useLocale();
+  const t = CARD_COPY[locale];
+  const caseHref = localizePath(`/proyectos/${project.id}`, locale);
 
   const handleFreshnessKeyDown = (event: KeyboardEvent<HTMLButtonElement>) => {
     if (!onFreshnessChange || !freshnessDemo) return;
@@ -220,19 +259,19 @@ export function ProjectCard({
           <Link
             href={caseHref}
             tabIndex={-1}
-            aria-label={`Ver caso de estudio de ${project.name}`}
+            aria-label={t.openCase(project.name)}
             className="group/media relative block aspect-[16/10] w-full overflow-hidden bg-[var(--surface-canvas)]"
           >
             {project.video && project.image ? (
               <ProjectVideoPreview
                 poster={project.image}
                 videoSrc={project.video}
-                alt={project.imageAlt ?? `Vista previa de ${project.name}`}
+                alt={project.imageAlt ?? t.preview(project.name)}
               />
             ) : project.image ? (
               <Image
                 src={project.image}
-                alt={project.imageAlt ?? `Captura de ${project.name}`}
+                alt={project.imageAlt ?? t.screenshot(project.name)}
                 fill
                 sizes="(max-width: 768px) 100vw, 540px"
                 className="object-cover transition-transform duration-[var(--dur-editorial)] ease-[var(--ease-editorial)] group-hover/media:scale-[1.02]"
@@ -240,14 +279,14 @@ export function ProjectCard({
             ) : (
               <div className="surface-grid-subtle flex h-full w-full flex-col justify-between bg-[var(--warm-soft)] p-6">
                 <span className="font-[family-name:var(--font-sans)] text-xs font-medium text-[var(--warm-ink)]">
-                  Mar del Plata · Agroindustria · Equipo de 4
+                  {t.placeholderMeta}
                 </span>
                 <div>
                   <span className="block font-[family-name:var(--font-sans)] text-[1.375rem] font-bold leading-[1.12] tracking-[-0.02em] text-[var(--warm-ink)]">
-                    De problema real a demo funcional
+                    {t.placeholderTitle}
                   </span>
                   <span className="mt-2 block font-[family-name:var(--font-sans)] text-sm font-medium text-[var(--warm-ink)]">
-                    Flujo agéntico Human in the Loop con Cursor
+                    {t.placeholderSub}
                   </span>
                 </div>
               </div>
@@ -258,7 +297,7 @@ export function ProjectCard({
               aria-hidden="true"
               className="pointer-events-none absolute right-3 top-3 z-10 hidden items-center gap-1 rounded-[var(--radius-xs)] bg-[var(--accent-fill)] px-3 py-1 font-[family-name:var(--font-sans)] text-xs font-semibold leading-snug text-[var(--accent-on-fill)] opacity-0 translate-y-1 transition-[opacity,transform] duration-[var(--dur-micro)] ease-[var(--ease-out)] [@media(hover:hover)_and_(pointer:fine)]:inline-flex group-hover/media:translate-y-0 group-hover/media:opacity-100"
             >
-              <span>Ver caso</span>
+              <span>{t.viewCase}</span>
               <ArrowUpRight size={14} strokeWidth={1.75} aria-hidden="true" />
             </span>
           </Link>
@@ -266,7 +305,7 @@ export function ProjectCard({
           {isBondi && freshnessDemo && onFreshnessChange ? (
             <div
               role="radiogroup"
-              aria-label="Simular estado de frescura de BondiMDP"
+              aria-label={t.freshness}
               onClick={(event) => event.stopPropagation()}
               className="absolute bottom-3 left-3 z-20 inline-flex max-w-[calc(100%-24px)] flex-wrap items-center gap-2"
             >
@@ -289,7 +328,7 @@ export function ProjectCard({
                 )}
               >
                 <Radio size={14} strokeWidth={1.75} aria-hidden="true" />
-                <span>En vivo · 4 min</span>
+                <span>{t.live}</span>
               </button>
               <button
                 ref={staleBtnRef}
@@ -310,7 +349,7 @@ export function ProjectCard({
                 )}
               >
                 <AlertTriangle size={14} strokeWidth={1.75} aria-hidden="true" />
-                <span>Aviso · 18 min</span>
+                <span>{t.stale}</span>
               </button>
             </div>
           ) : null}
@@ -369,7 +408,7 @@ export function ProjectCard({
 
           {/* Stack tags + action links */}
           <div className="mt-4 flex flex-wrap items-center justify-between gap-3 border-t border-[var(--hairline)] pt-3">
-            <ul className="flex flex-wrap gap-2" aria-label={`Tecnologías de ${project.name}`}>
+            <ul className="flex flex-wrap gap-2" aria-label={t.tech(project.name)}>
               {project.tech.map((tech) => (
                 <li key={tech}>
                   <Chip variant="neutral" shape="tag">
@@ -387,7 +426,7 @@ export function ProjectCard({
                   size="sm"
                   target="_blank"
                   rel="noopener noreferrer"
-                  aria-label={`Abrir web de ${project.name}`}
+                  aria-label={t.openWeb(project.name)}
                 >
                   <span>Web</span>
                   <ArrowUpRight
@@ -406,7 +445,7 @@ export function ProjectCard({
                   size="sm"
                   target="_blank"
                   rel="noopener noreferrer"
-                  aria-label={`Ver código de ${project.name} en GitHub`}
+                  aria-label={t.openRepo(project.name)}
                   className="text-[var(--ink-secondary)] hover:text-[var(--ink-primary)]"
                 >
                   <GithubIcon size={14} aria-hidden="true" />
@@ -425,9 +464,9 @@ export function ProjectCard({
                   href={caseHref}
                   variant="link"
                   size="sm"
-                  aria-label={`Leer caso de estudio de ${project.name}`}
+                  aria-label={t.readCase(project.name)}
                 >
-                  <span>Ver caso</span>
+                  <span>{t.viewCase}</span>
                   <ArrowRight
                     size={14}
                     strokeWidth={1.75}

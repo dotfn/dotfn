@@ -10,6 +10,7 @@ import { Button } from '@/components/ui/button';
 import { Chip } from '@/components/ui/chip';
 import { StatItem } from '@/components/ui/stat-item';
 import { GSAP_ENTER, GSAP_STAGGER } from '@/lib/motion';
+import { useLocale } from '@/components/i18n/locale-provider';
 import {
   HeroProductDeck,
   HeroProductDeckCaption,
@@ -17,7 +18,35 @@ import {
 
 gsap.registerPlugin(useGSAP);
 
+const COPY = {
+  es: {
+    available: 'Disponible',
+    h1Lead: 'Full Stack Engineer con mentalidad',
+    h1Accent: 'Forward Deployed.',
+    h1Tail: '',
+    subtitle: 'Diseño, código e IA de punta a punta, sin handoff.',
+    linkedin: 'Hablemos por LinkedIn',
+    projects: 'Ver proyectos',
+    xLabel: 'Escribir en X a @dotfn_',
+    statValue: '22,9k',
+    statLabel: 'usuarios en BondiMDP (90 días)',
+  },
+  en: {
+    available: 'Available',
+    h1Lead: 'Full Stack Engineer with a',
+    h1Accent: 'Forward Deployed',
+    h1Tail: ' mindset.',
+    subtitle: 'Design, code and AI, end to end. No handoff.',
+    linkedin: "Let's talk on LinkedIn",
+    projects: 'See projects',
+    xLabel: 'Message @dotfn_ on X',
+    statValue: '22.9k',
+    statLabel: 'BondiMDP users (90 days)',
+  },
+} as const;
+
 export function Hero() {
+  const t = COPY[useLocale()];
   const scopeRef = useRef<HTMLElement>(null);
   const [activeIndex, setActiveIndex] = useState(0);
   const [hoveredIndex, setHoveredIndex] = useState<number | null>(null);
@@ -73,17 +102,18 @@ export function Hero() {
               </span>
             </div>
             <Chip variant="accent" shape="pill" size="sm" className="shrink-0 sm:px-3">
-              Disponible
+              {t.available}
             </Chip>
           </div>
 
           <h1 className="mt-4 text-[clamp(2.5rem,4.5vw,4.125rem)] font-bold leading-[1.02] tracking-[-0.035em] text-[var(--ink-primary)] sm:mt-5 lg:max-w-[15ch]">
-            Full Stack Engineer con mentalidad{' '}
-            <em className="italic text-[var(--accent-ink)]">Forward Deployed.</em>
+            {t.h1Lead}{' '}
+            <em className="italic text-[var(--accent-ink)]">{t.h1Accent}</em>
+            {t.h1Tail}
           </h1>
 
           <p className="mt-3 max-w-[44ch] text-base leading-[1.5] text-[var(--ink-secondary)] sm:mt-5 sm:text-lg">
-            Diseño, código e IA de punta a punta, sin handoff.
+            {t.subtitle}
           </p>
 
           <div data-hero-stagger className="mt-4 flex flex-wrap items-center gap-2 sm:mt-7 sm:gap-3">
@@ -95,7 +125,7 @@ export function Hero() {
               size="lg"
               magnetic
             >
-              <span>Hablemos por LinkedIn</span>
+              <span>{t.linkedin}</span>
               <ArrowUpRight
                 size={16}
                 strokeWidth={1.75}
@@ -104,7 +134,7 @@ export function Hero() {
               />
             </Button>
             <Button href="#trabajo" variant="secondary" size="lg">
-              <span>Ver proyectos</span>
+              <span>{t.projects}</span>
               <ArrowDown
                 size={16}
                 strokeWidth={1.75}
@@ -118,7 +148,7 @@ export function Hero() {
               rel="noopener noreferrer"
               variant="ghost"
               size="lg"
-              aria-label="Escribir en X a @dotfn_"
+              aria-label={t.xLabel}
             >
               <XIcon size={14} aria-hidden="true" />
               <span>@dotfn_</span>
@@ -151,7 +181,7 @@ export function Hero() {
         className="mt-6 grid grid-cols-1 gap-3 border-t border-[var(--hairline)] pt-4 sm:mt-8 sm:gap-4 sm:pt-5 lg:grid-cols-12 lg:items-center lg:gap-6"
       >
         <div className="flex min-h-11 items-center lg:col-span-6 xl:col-span-7">
-          <StatItem variant="hero" value="22,9k" label="usuarios en BondiMDP (90 días)" />
+          <StatItem variant="hero" value={t.statValue} label={t.statLabel} />
         </div>
 
         <div className="lg:col-span-6 xl:col-span-5">

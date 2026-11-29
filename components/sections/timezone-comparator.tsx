@@ -4,6 +4,35 @@ import { useEffect, useMemo, useState } from 'react';
 import { ChevronDown } from 'lucide-react';
 import { cn } from '@/lib/cn';
 import { playTick } from '@/lib/sound';
+import type { Locale } from '@/lib/i18n/config';
+import { useLocale } from '@/components/i18n/locale-provider';
+
+const TZ_COPY = {
+  es: {
+    yourTime: 'Tu hora',
+    range: (a: string, b: string) => `${a} a ${b} h`,
+    same: (tz: string) => `Misma zona horaria (${tz}): compartimos las 9 horas del día laboral, de 09 a 18 h.`,
+    hours: (n: number) => (n === 1 ? '1 hora' : `${n} horas`),
+    shared: (hours: string, range: string, tz: string) => `Compartimos ${hours}: de ${range} en tu hora (${tz}).`,
+    none: (hour: string) => `Sin solapamiento directo: responde desde las ${hour}:00 de tu hora (en menos de 24 h).`,
+    now: (time: string) => `En Mar del Plata son las ${time}`,
+    nowFallback: 'Hora local en Mar del Plata',
+    you: 'Vos',
+    axis: 'Eje en tu hora',
+  },
+  en: {
+    yourTime: 'Your time',
+    range: (a: string, b: string) => `${a} to ${b}h`,
+    same: (tz: string) => `Same time zone (${tz}): we share the full 9-hour workday, 09 to 18h.`,
+    hours: (n: number) => (n === 1 ? '1 hour' : `${n} hours`),
+    shared: (hours: string, range: string, tz: string) => `We overlap ${hours}: ${range} your time (${tz}).`,
+    none: (hour: string) => `No direct overlap: replies start at ${hour}:00 your time (within 24 h).`,
+    now: (time: string) => `It's ${time} in Mar del Plata`,
+    nowFallback: 'Local time in Mar del Plata',
+    you: 'You',
+    axis: 'Axis in your time',
+  },
+};
 
 const MDP_TZ = 'America/Argentina/Buenos_Aires';
 const MDP_UTC_OFFSET_HOURS = -3; // Argentina has no DST (always UTC-3)
@@ -29,12 +58,12 @@ function getHourInTimeZone(date: Date, timeZone: string): number {
   return Number.parseInt(hourPart, 10) % 24;
 }
 
-function formatVisitorZone(timeZone: string): string {
+function formatVisitorZone(timeZone: string, locale: Locale): string {
   const city = timeZone.split('/').pop()?.replace(/_/g, ' ');
-  return city || 'Tu hora';
+  return city || TZ_COPY[locale].yourTime;
 }
 
-function readSnapshot(): ClockSnapshot {
+function readSnapshot(locale: Locale): ClockSnapshot {
   const now = new Date();
   const mdpTime = new Intl.DateTimeFormat('es-AR', {
     timeZone: MDP_TZ,
@@ -53,7 +82,7 @@ function readSnapshot(): ClockSnapshot {
     mdpTime,
     mdpHour,
     visitorHour,
-    visitorTzLabel: formatVisitorZone(visitorTz),
+    visitorTzLabel: formatVisitorZone(visitorTz, locale),
     diffHours,
   };
 }
@@ -66,26 +95,28 @@ function mod24(n: number) {
   return ((n % 24) + 24) % 24;
 }
 
-function formatRange(hours: number[]): string {
+function formatRange(hours: number[], locale: Locale): string {
   if (!hours.length) return '';
   const start = hours[0];
   const end = (hours[hours.length - 1] + 1) % 24;
-  return `${String(start).padStart(2, '0')} a ${String(end).padStart(2, '0')} h`;
+  return TZ_COPY[locale].range(String(start).padStart(2, '0'), String(end).padStart(2, '0'));
 }
 
 export function TimezoneComparator() {
+  const locale = useLocale();
+  const t = TZ_COPY[locale];
   const [open, setOpen] = useState(false);
   const [snapshot, setSnapshot] = useState<ClockSnapshot | null>(null);
 
   useEffect(() => {
-    const update = () => setSnapshot(readSnapshot());
+    const update = () => setSnapshot(readSnapshot(locale));
     const initId = window.setTimeout(update, 0);
     const intervalId = window.setInterval(update, 30_000);
     return () => {
       window.clearTimeout(initId);
       window.clearInterval(intervalId);
     };
-  }, []);
+  }, [locale]);
 
   const slots = useMemo(() => {
     const diff = snapshot?.diffHours ?? 0;
@@ -111,15 +142,14 @@ export function TimezoneComparator() {
   const summary = useMemo(() => {
     if (!snapshot) return '';
     if (snapshot.diffHours === 0) {
-      return `Misma zona horaria (${snapshot.visitorTzLabel}): compartimos las 9 horas del día laboral, de 09 a 18 h.`;
+      return t.same(snapshot.visitorTzLabel);
     }
     if (sharedHours.length > 0) {
-      const hoursLabel = sharedHours.length === 1 ? '1 hora' : `${sharedHours.length} horas`;
-      return `Compartimos ${hoursLabel}: de ${formatRange(sharedHours)} en tu hora (${snapshot.visitorTzLabel}).`;
+      return t.shared(t.hours(sharedHours.length), formatRange(sharedHours, locale), snapshot.visitorTzLabel);
     }
     const nextStartLocal = mod24(WORK_START - snapshot.diffHours);
-    return `Sin solapamiento directo: responde desde las ${String(nextStartLocal).padStart(2, '0')}:00 de tu hora (en menos de 24 h).`;
-  }, [snapshot, sharedHours]);
+    return t.none(String(nextStartLocal).padStart(2, '0'));
+  }, [snapshot, sharedHours, t, locale]);
 
   return (
     <div className="mt-4">
@@ -140,8 +170,8 @@ export function TimezoneComparator() {
           />
           <span className="truncate tabular-nums">
             {snapshot
-              ? `En Mar del Plata son las ${snapshot.mdpTime}`
-              : 'Hora local en Mar del Plata'}
+              ? t.now(snapshot.mdpTime)
+              : t.nowFallback}
           </span>
         </span>
         <ChevronDown
@@ -168,7 +198,7 @@ export function TimezoneComparator() {
               {/* Row 1: Visitor local working hours */}
               <div className="grid grid-cols-[48px_minmax(0,1fr)] items-center gap-2">
                 <span className="truncate font-[family-name:var(--font-mono)] text-xs font-medium text-[var(--ink-muted)]">
-                  Vos
+                  {t.you}
                 </span>
                 <div
                   className="grid h-4 gap-0 overflow-hidden rounded-[var(--radius-xs)]"
@@ -227,7 +257,7 @@ export function TimezoneComparator() {
 
               {/* 24-hour axis ticks in visitor time */}
               <div className="grid grid-cols-[48px_minmax(0,1fr)] items-center gap-2">
-                <span className="sr-only">Eje en tu hora</span>
+                <span className="sr-only">{t.axis}</span>
                 <div
                   aria-hidden="true"
                   className="col-start-2 flex justify-between font-[family-name:var(--font-mono)] text-xs tabular-nums text-[var(--ink-muted)]"

@@ -1,6 +1,9 @@
 import Link from 'next/link';
 import { ArrowUpRight } from 'lucide-react';
-import { FOOTER_PAGE_LINKS, HOME_ANCHORS } from '@/lib/routes';
+import { getFooterPageLinks, getHomeAnchors } from '@/lib/routes';
+import { getLocale } from '@/lib/i18n/server';
+import type { Locale } from '@/lib/i18n/config';
+import { LocaleSwitch } from '@/components/ui/locale-switch';
 import { PUBLIC_CITY } from '@/lib/site';
 import { LocalArgentinaClock } from '@/components/sections/signature';
 import { BrandConstruction } from '@/components/sections/brand-construction';
@@ -16,7 +19,39 @@ const CHANNELS = [
 const FOOTER_LINK_CLASS =
   'inline-flex min-h-11 min-w-11 items-center gap-1 rounded-[var(--radius-xs)] text-sm text-[var(--ink-secondary)] no-underline transition-colors duration-[var(--dur-micro)] ease-[var(--ease-out)] hover:text-[var(--accent-ink)] focus-visible:outline-2 focus-visible:outline-offset-3 focus-visible:outline-[var(--focus-ring)] lg:min-h-8 lg:min-w-6';
 
-export function SiteFooter() {
+const FOOTER_COPY = {
+  es: {
+    sections: 'Secciones',
+    homeSections: 'Secciones de inicio',
+    pages: 'Páginas',
+    sitePages: 'Páginas del sitio',
+    channels: 'Canales',
+    contactChannels: 'Canales de contacto',
+    madeIn: 'Hecho en',
+    language: 'Idioma',
+    sound: 'Sonido',
+    llms: '/llms.txt',
+  },
+  en: {
+    sections: 'Sections',
+    homeSections: 'Home sections',
+    pages: 'Pages',
+    sitePages: 'Site pages',
+    channels: 'Channels',
+    contactChannels: 'Contact channels',
+    madeIn: 'Made in',
+    language: 'Language',
+    sound: 'Sound',
+    llms: '/en/llms.txt',
+  },
+};
+
+/** `locale` is only passed where root params do not exist (app/global-not-found.tsx). */
+export async function SiteFooter({ locale: forced }: { locale?: Locale } = {}) {
+  const locale = forced ?? (await getLocale());
+  const t = FOOTER_COPY[locale];
+  const HOME_ANCHORS = getHomeAnchors(locale);
+  const FOOTER_PAGE_LINKS = getFooterPageLinks(locale);
   return (
     <footer
       id="site-footer"
@@ -29,9 +64,9 @@ export function SiteFooter() {
         <div className="grid grid-cols-2 gap-6 sm:grid-cols-3 sm:gap-8">
           <div>
             <h2 className="font-[family-name:var(--font-sans)] text-xs font-medium uppercase tracking-[0.08em] text-[var(--ink-muted)]">
-              Secciones
+              {t.sections}
             </h2>
-            <nav aria-label="Secciones de inicio" className="mt-2 flex flex-col items-start gap-1 sm:mt-3">
+            <nav aria-label={t.homeSections} className="mt-2 flex flex-col items-start gap-1 sm:mt-3">
               {HOME_ANCHORS.map((anchor) => (
                 <Link key={anchor.id} href={anchor.href} className={FOOTER_LINK_CLASS}>
                   {anchor.label}
@@ -42,9 +77,9 @@ export function SiteFooter() {
 
           <div>
             <h2 className="font-[family-name:var(--font-sans)] text-xs font-medium uppercase tracking-[0.08em] text-[var(--ink-muted)]">
-              Páginas
+              {t.pages}
             </h2>
-            <nav aria-label="Páginas del sitio" className="mt-2 flex flex-col items-start gap-1 sm:mt-3">
+            <nav aria-label={t.sitePages} className="mt-2 flex flex-col items-start gap-1 sm:mt-3">
               {FOOTER_PAGE_LINKS.map((link) => (
                 <Link key={link.href} href={link.href} className={FOOTER_LINK_CLASS}>
                   {link.label}
@@ -55,9 +90,9 @@ export function SiteFooter() {
 
           <div className="col-span-2 sm:col-span-1">
             <h2 className="font-[family-name:var(--font-sans)] text-xs font-medium uppercase tracking-[0.08em] text-[var(--ink-muted)]">
-              Canales
+              {t.channels}
             </h2>
-            <nav aria-label="Canales de contacto" className="mt-2 flex flex-col items-start gap-1 sm:mt-3">
+            <nav aria-label={t.contactChannels} className="mt-2 flex flex-col items-start gap-1 sm:mt-3">
               {CHANNELS.map((channel) => (
                 <a
                   key={channel.label}
@@ -84,20 +119,27 @@ export function SiteFooter() {
               className="inline-block h-2 w-2 shrink-0 rounded-full bg-[var(--accent-fill)]"
               aria-hidden="true"
             />
-            <span>Hecho en {PUBLIC_CITY}</span>
+            <span>
+              {t.madeIn} {PUBLIC_CITY}
+            </span>
             <LocalArgentinaClock />
           </span>
 
           <div className="flex flex-wrap items-center gap-4">
             <span className="inline-flex items-center gap-2">
-              <span>Sonido</span>
+              <span>{t.language}</span>
+              <LocaleSwitch id="footer" />
+            </span>
+
+            <span className="inline-flex items-center gap-2">
+              <span>{t.sound}</span>
               <SoundToggle id="soundToggleFooter" />
             </span>
 
             <span>
               Nicolás Jiménez © {new Date().getFullYear()} ·{'\u00A0'}
               <a
-                href="/llms.txt"
+                href={t.llms}
                 className="inline-flex min-h-11 min-w-11 items-center rounded-[var(--radius-xs)] font-[family-name:var(--font-sans)] text-[var(--ink-secondary)] no-underline transition-colors duration-[var(--dur-micro)] ease-[var(--ease-out)] hover:text-[var(--accent-ink)] focus-visible:outline-2 focus-visible:outline-offset-3 focus-visible:outline-[var(--focus-ring)] lg:min-h-8 lg:min-w-0"
               >
                 llms.txt

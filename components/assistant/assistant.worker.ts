@@ -24,6 +24,7 @@ import {
   type AssistantIndex,
 } from '@/lib/assistant/core';
 import { ASSISTANT_LLM, type WorkerIn, type WorkerOut } from '@/lib/assistant/protocol';
+import type { Lang } from '@/lib/assistant/core';
 
 env.allowLocalModels = false;
 env.useBrowserCache = true;
@@ -80,12 +81,12 @@ async function prepare(withLlm: boolean) {
   }
 }
 
-async function ask(id: number, query: string) {
+async function ask(id: number, query: string, siteLang: Lang) {
   if (!index || !vectors || !embedder) {
     post({ type: 'error', id, message: 'not-ready' });
     return;
   }
-  const lang = detectLang(query);
+  const lang = detectLang(query, siteLang);
   const out = await embedder(query, { pooling: 'mean', normalize: true });
   const hits = semanticSearch(out.data as Float32Array, index, vectors);
   const decision = decide(query, hits, SEMANTIC_THRESHOLD);
@@ -135,7 +136,7 @@ ctx.onmessage = (event: MessageEvent<WorkerIn>) => {
     return;
   }
   if (msg.type === 'ask') {
-    void ask(msg.id, msg.query).catch((error: unknown) =>
+    void ask(msg.id, msg.query, msg.siteLang).catch((error: unknown) =>
       post({ type: 'error', id: msg.id, message: error instanceof Error ? error.message : String(error) }),
     );
   }

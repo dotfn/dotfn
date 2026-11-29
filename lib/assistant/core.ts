@@ -59,11 +59,37 @@ const ES_HINTS = /\b(el|la|los|las|qué|que|quién|quien|dónde|donde|cómo|como
 /** Proper names carry accents and Spanish words in both languages; they never vote. */
 const NAMES = /nicol[aá]s|jim[eé]nez|mar del plata|mardel(plata)?|bondimdp|tecnicatura en programaci[oó]n|dise[ñn]o multimedial/gi;
 
-export function detectLang(text: string): Lang {
+/**
+ * Language of the answer. The site language (`fallback`) wins unless the question is
+ * clearly written in the other one, so "BondiMDP?" on /en gets English and
+ * "¿qué es BondiMDP?" on /en still gets Spanish.
+ */
+export function detectLang(text: string, fallback: Lang = 'es'): Lang {
   const clean = text.replace(NAMES, ' ');
   const en = (clean.match(EN_HINTS) ?? []).length;
   const es = (clean.match(ES_HINTS) ?? []).length;
-  return en > es ? 'en' : 'es';
+  if (en > es) return 'en';
+  if (es > en) return 'es';
+  return fallback;
+}
+
+/** Source chip labels: entries store the Spanish section name; English mirrors the site nav. */
+const SECTION_EN: Record<string, string> = {
+  'Sobre mí': 'About',
+  CV: 'CV',
+  Contacto: 'Contact',
+  Proceso: 'Process',
+  'Quién hace el trabajo': 'Who does the work',
+  Trayectoria: 'Journey',
+  Stack: 'Stack',
+  Proyectos: 'Projects',
+  Privacidad: 'Privacy',
+};
+
+export function sectionLabel(section: string, lang: Lang): string {
+  if (lang === 'es') return section;
+  if (SECTION_EN[section]) return SECTION_EN[section];
+  return section.replace(/^Proyectos · /, 'Projects · ');
 }
 
 const STOP = new Set(

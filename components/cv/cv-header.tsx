@@ -1,10 +1,15 @@
 import { Globe, Mail, MapPin } from 'lucide-react';
-import cvData from '@/data/cv.json';
+import type { CvData } from '@/lib/content';
 import { GithubIcon, LinkedInIcon, XIcon } from '@/components/icons';
+import { LocaleSwitch } from '@/components/ui/locale-switch';
 
-export function CVHeader() {
+export function CVHeader({ cv: cvData }: { cv: CvData }) {
   return (
     <header className="border-b border-[var(--hairline)] pb-6">
+      {/* Mobile only: the toolbar has no room for the language switch under 640px */}
+      <div className="no-print -mt-2 mb-2 flex justify-end sm:hidden">
+        <LocaleSwitch id="cv-mobile" />
+      </div>
       <h1 className="text-[clamp(1.85rem,3.5vw,2.5rem)] font-bold leading-[1.08] tracking-[-0.025em] text-[var(--ink-primary)]">
         {cvData.name}
       </h1>
@@ -65,7 +70,7 @@ export function CVHeader() {
             rel="noopener noreferrer"
             className="inline-flex min-h-11 items-center text-[var(--ink-secondary)] underline decoration-[var(--border-strong)] underline-offset-4 transition-colors duration-[var(--dur-micro)] ease-[var(--ease-out)] hover:text-[var(--accent-ink)] hover:decoration-[var(--accent-ink)] lg:min-h-7"
           >
-            dotfn.dev
+            {cvData.website.replace(/^https?:\/\//, '')}
           </a>
         </li>
       </ul>

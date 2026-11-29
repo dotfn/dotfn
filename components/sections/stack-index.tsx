@@ -7,11 +7,14 @@ import gsap from 'gsap';
 import { ScrollTrigger } from 'gsap/ScrollTrigger';
 import { useGSAP } from '@gsap/react';
 import {
-  STACK_LAYERS,
   STACK_PRODUCTS,
+  getStackLayers,
+  getStackProducts,
   type StackToolEntry,
   type StackToolName,
 } from '@/data/stack';
+import { useLocale } from '@/components/i18n/locale-provider';
+import type { Locale } from '@/lib/i18n/config';
 import { cn } from '@/lib/cn';
 import { GSAP_ENTER } from '@/lib/motion';
 import { playTick } from '@/lib/sound';
@@ -21,9 +24,34 @@ gsap.registerPlugin(ScrollTrigger, useGSAP);
 
 const PRODUCT_COUNT = STACK_PRODUCTS.filter((p) => p.kind === 'product').length;
 const HACKATHON_COUNT = STACK_PRODUCTS.filter((p) => p.kind === 'hackathon').length;
-const DEFAULT_STATUS_LABEL = `${PRODUCT_COUNT} productos y ${HACKATHON_COUNT} hackathon`;
+const COPY = {
+  es: {
+    title: 'Stack en producción',
+    toolbar: 'Herramientas del stack en producción',
+    aside: 'Productos donde corre el stack',
+    clear: 'Limpiar',
+    tools: (n: number) => `${n} herramientas`,
+    products: (n: number) => `${n} ${n === 1 ? 'producto' : 'productos'}`,
+    and: 'y',
+  },
+  en: {
+    title: 'Stack in production',
+    toolbar: 'Production stack tools',
+    aside: 'Products the stack runs on',
+    clear: 'Clear',
+    tools: (n: number) => `${n} tools`,
+    products: (n: number) => `${n} ${n === 1 ? 'product' : 'products'}`,
+    and: 'and',
+  },
+};
 
-function formatToolProjectsSummary(projectIds: string[]): string {
+function defaultStatusLabel(locale: Locale): string {
+  const t = COPY[locale];
+  return `${t.products(PRODUCT_COUNT)} ${t.and} ${HACKATHON_COUNT} hackathon`;
+}
+
+function formatToolProjectsSummary(projectIds: string[], locale: Locale): string {
+  const t = COPY[locale];
   let products = 0;
   let hackathons = 0;
 
@@ -37,12 +65,12 @@ function formatToolProjectsSummary(projectIds: string[]): string {
   }
 
   if (products > 0 && hackathons > 0) {
-    return `${products} ${products === 1 ? 'producto' : 'productos'} y ${hackathons} hackathon`;
+    return `${t.products(products)} ${t.and} ${hackathons} hackathon`;
   }
   if (hackathons > 0) {
     return `${hackathons} hackathon`;
   }
-  return `${products} ${products === 1 ? 'producto' : 'productos'}`;
+  return t.products(products);
 }
 
 function getLayerGridClass(count: number): string {
@@ -75,6 +103,10 @@ function ProductMark({ id, className }: { id: string; className?: string }) {
 }
 
 export function StackIndex() {
+  const locale = useLocale();
+  const t = COPY[locale];
+  const STACK_LAYERS = getStackLayers(locale);
+  const STACK_PRODUCTS = getStackProducts(locale);
   const scopeRef = useRef<HTMLElement>(null);
   const allTools = STACK_LAYERS.flatMap((layer) => layer.tools);
   const buttonRefs = useRef<Array<HTMLButtonElement | null>>([]);
@@ -166,10 +198,10 @@ export function StackIndex() {
   }, []);
 
   const statusLabel = activeProject
-    ? `${activeProject.name} · ${activeProject.tools.length} herramientas`
+    ? `${activeProject.name} · ${t.tools(activeProject.tools.length)}`
     : activeToolEntry
-      ? `${activeToolEntry.name} · ${formatToolProjectsSummary(activeToolEntry.projectIds)}`
-      : DEFAULT_STATUS_LABEL;
+      ? `${activeToolEntry.name} · ${formatToolProjectsSummary(activeToolEntry.projectIds, locale)}`
+      : defaultStatusLabel(locale);
 
   return (
     <section
@@ -180,7 +212,7 @@ export function StackIndex() {
     >
       <SectionHeader
         index="02 / Stack"
-        title="Stack en producción"
+        title={t.title}
         dataAttr={{ 'data-stack-heading': '' }}
       />
 
@@ -188,7 +220,7 @@ export function StackIndex() {
         {/* 4 production layers sharing one WAI-ARIA toolbar roving tabindex (1 Tab stop for all 15 tools) */}
         <div
           role="toolbar"
-          aria-label="Herramientas del stack en producción"
+          aria-label={t.toolbar}
           className="divide-y divide-[var(--hairline)] border-t border-[var(--hairline)] lg:col-span-8"
         >
           {STACK_LAYERS.map((layer, layerIdx) => {
@@ -296,7 +328,7 @@ export function StackIndex() {
 
         {/* Linked products: hairline-separated editorial index, sticky on desktop */}
         <aside
-          aria-label="Productos donde corre el stack"
+          aria-label={t.aside}
           className="lg:sticky lg:top-24 lg:col-span-4 lg:border-l lg:border-[var(--hairline)] lg:pl-8"
         >
           <div className="mb-3 flex min-h-8 items-center justify-between gap-2">
@@ -316,7 +348,7 @@ export function StackIndex() {
                 }}
                 className="inline-flex min-h-11 shrink-0 cursor-pointer items-center px-2 font-[family-name:var(--font-sans)] text-[13px] font-medium text-[var(--accent-ink)] underline-offset-4 transition-colors duration-[var(--dur-micro)] ease-[var(--ease-out)] hover:underline lg:min-h-8"
               >
-                Limpiar
+                {t.clear}
               </button>
             ) : null}
           </div>

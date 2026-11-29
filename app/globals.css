@@ -450,6 +450,33 @@ html.theme-transitioning input {
     border-color 280ms var(--ease-out) !important;
 }
 
+/* ── Language switch (components/ui/locale-switch.tsx + LocaleProvider) ──
+   Header stays put; page content fades out on --dur-micro, the other language
+   fades in on --dur-base with the editorial ease. Skipped under reduced motion. */
+@keyframes dotfn-lang-enter {
+  from {
+    opacity: 0;
+    transform: translateY(4px);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  html.lang-leaving main,
+  html.lang-leaving #site-footer {
+    opacity: 0;
+    transition: opacity var(--dur-micro) var(--ease-out);
+  }
+
+  html.lang-entering main,
+  html.lang-entering #site-footer {
+    animation: dotfn-lang-enter var(--dur-base) var(--ease-editorial) both;
+  }
+}
+
 /* ── Radix Dialog open/close animations (mobile menu) ── */
 @keyframes dotfn-overlay-in {
   from {

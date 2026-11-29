@@ -8,9 +8,46 @@ import { cn } from '@/lib/cn';
 import {
   OFFTOPIC_REPLY,
   SUGGESTIONS,
+  sectionLabel,
   type Lang,
 } from '@/lib/assistant/core';
 import { useAssistant, type AssistantAnswer } from '@/components/assistant/assistant-context';
+import { useLocale } from '@/components/i18n/locale-provider';
+import { localizePath } from '@/lib/i18n/config';
+
+/** Interface copy follows the site language; answers follow the question (see detectLang). */
+const UI_COPY = {
+  es: {
+    name: 'Preguntale a Nico',
+    close: 'Cerrar',
+    description:
+      'Asistente que responde solo sobre Nicolás Jiménez y su trabajo. Corre completo en tu navegador.',
+    yourQuestion: 'Tu pregunta',
+    placeholder: '¿Qué es BondiMDP? · What is his stack?',
+    submit: 'Preguntar',
+    intro: 'Respondo sobre Nicolás, sus proyectos, stack, trayectoria y cómo contactarlo. En español o inglés.',
+    inlineLabel: '¿Algo que no está en la página? Preguntale a Nico',
+    inlinePlaceholder: '¿Trabaja con equipos remotos?',
+    inlineSubmit: 'Preguntar a Nico',
+    answerRegion: 'Respuesta de Preguntale a Nico',
+    closeAnswer: 'Cerrar respuesta',
+  },
+  en: {
+    name: 'Ask Nico',
+    close: 'Close',
+    description:
+      'An assistant that only answers about Nicolás Jiménez and his work. It runs entirely in your browser.',
+    yourQuestion: 'Your question',
+    placeholder: 'What is BondiMDP? · ¿Qué stack usa?',
+    submit: 'Ask',
+    intro: 'I answer about Nicolás, his projects, stack, background and how to reach him. In English or Spanish.',
+    inlineLabel: 'Something not on the page? Ask Nico',
+    inlinePlaceholder: 'Does he work with remote teams?',
+    inlineSubmit: 'Ask Nico',
+    answerRegion: 'Ask Nico answer',
+    closeAnswer: 'Close answer',
+  },
+};
 
 const MONO = 'font-[family-name:var(--font-mono)] text-xs font-medium';
 
@@ -38,6 +75,7 @@ function AnswerBody({
   onHandoff: (q: string) => void;
 }) {
   const lang = answer.lang;
+  const siteLang = useLocale();
   const isOfftopic = answer.decision.status === 'offtopic' && !answer.streaming;
   const isUnknown = !answer.streaming && /no lo s[eé]|don.t know/i.test(answer.text);
 
@@ -92,8 +130,8 @@ function AnswerBody({
           {sourceChips.slice(0, 3).map((h, idx) => (
             <SourceChip
               key={`${h.entry.id}-${idx}`}
-              href={h.entry.href}
-              label={h.entry.section}
+              href={localizePath(h.entry.href, siteLang)}
+              label={sectionLabel(h.entry.section, siteLang)}
               onNavigate={onNavigateSource}
               muted={idx > 0}
             />
@@ -151,6 +189,8 @@ export function AskNico() {
   } = useAssistant();
 
   const shortcut = useShortcutLabel();
+  const locale = useLocale();
+  const t = UI_COPY[locale];
 
   const onSubmit = (event: FormEvent) => {
     event.preventDefault();
@@ -169,13 +209,13 @@ export function AskNico() {
         <Button
           variant="secondary"
           size="sm"
-          aria-label={`Preguntale a Nico (${shortcut})`}
+          aria-label={`${t.name} (${shortcut})`}
           onPointerEnter={prepare}
           onFocus={prepare}
           className="w-11 gap-2 px-0 lg:w-auto lg:px-3"
         >
           <MessageCircleQuestion size={16} strokeWidth={1.75} aria-hidden="true" />
-          <span className="hidden lg:inline">Preguntale a Nico</span>
+          <span className="hidden lg:inline">{t.name}</span>
           <kbd className={cn(MONO, 'hidden text-[var(--ink-muted)] lg:inline')}>{shortcut}</kbd>
         </Button>
       </Dialog.Trigger>
@@ -191,22 +231,21 @@ export function AskNico() {
         >
           <div className="flex items-center justify-between gap-4 border-b border-[var(--hairline)] px-5 py-3">
             <Dialog.Title className="text-base font-semibold text-[var(--ink-primary)]">
-              Preguntale a Nico
+              {t.name}
             </Dialog.Title>
             <Dialog.Close asChild>
-              <Button variant="ghost" size="sm" iconOnly aria-label="Cerrar">
+              <Button variant="ghost" size="sm" iconOnly aria-label={t.close}>
                 <X size={16} strokeWidth={1.75} aria-hidden="true" />
               </Button>
             </Dialog.Close>
           </div>
           <Dialog.Description className="sr-only">
-            Asistente que responde solo sobre Nicolás Jiménez y su trabajo. Corre completo en tu
-            navegador.
+            {t.description}
           </Dialog.Description>
 
           <form onSubmit={onSubmit} className="flex gap-2 px-5 pt-4">
             <label htmlFor="ask-nico-dialog-input" className="sr-only">
-              Tu pregunta
+              {t.yourQuestion}
             </label>
             <input
               id="ask-nico-dialog-input"
@@ -214,10 +253,10 @@ export function AskNico() {
               onChange={(e) => setQuery(e.target.value)}
               onFocus={prepare}
               autoComplete="off"
-              placeholder="¿Qué es BondiMDP? · What is his stack?"
+              placeholder={t.placeholder}
               className="h-11 min-w-0 flex-1 rounded-[var(--radius-sm)] border border-[var(--border-control)] bg-[var(--surface-raised)] px-3 text-[15px] text-[var(--ink-primary)] placeholder:text-[var(--ink-muted)] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--focus-ring)]"
             />
-            <Button type="submit" variant="primary" size="md" iconOnly aria-label="Preguntar">
+            <Button type="submit" variant="primary" size="md" iconOnly aria-label={t.submit}>
               <ArrowRight size={16} strokeWidth={1.75} aria-hidden="true" />
             </Button>
           </form>
@@ -226,11 +265,10 @@ export function AskNico() {
             {!answer ? (
               <div>
                 <p className="text-[15px] text-[var(--ink-secondary)]">
-                  Respondo sobre Nicolás, sus proyectos, stack, trayectoria y cómo contactarlo. En
-                  español o inglés.
+                  {t.intro}
                 </p>
                 <SuggestionRow
-                  lang="es"
+                  lang={locale}
                   onPick={(s) => {
                     void ask(s, 'dialog');
                   }}
@@ -292,6 +330,8 @@ export function AskNicoInline() {
   } = useAssistant();
 
   const containerRef = useRef<HTMLDivElement>(null);
+  const locale = useLocale();
+  const t = UI_COPY[locale];
 
   useEffect(() => {
     if (!inlineOpen) return;
@@ -322,7 +362,7 @@ export function AskNicoInline() {
           htmlFor="ask-nico-inline-input"
           className="block font-[family-name:var(--font-sans)] text-[15px] font-semibold text-[var(--ink-primary)]"
         >
-          ¿Algo que no está en la página? Preguntale a Nico
+          {t.inlineLabel}
         </label>
 
         <div className="relative mt-3 flex gap-2">
@@ -332,7 +372,7 @@ export function AskNicoInline() {
             onChange={(e) => setQuery(e.target.value)}
             onFocus={prepare}
             autoComplete="off"
-            placeholder="¿Trabaja con equipos remotos?"
+            placeholder={t.inlinePlaceholder}
             className="h-11 min-w-0 flex-1 rounded-[var(--radius-sm)] border border-[var(--border-control)] bg-[var(--surface-raised)] px-3 text-[15px] text-[var(--ink-primary)] placeholder:text-[var(--ink-muted)] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--focus-ring)]"
           />
           <Button
@@ -340,7 +380,7 @@ export function AskNicoInline() {
             variant="primary"
             size="md"
             iconOnly
-            aria-label="Preguntar a Nico"
+            aria-label={t.inlineSubmit}
             onFocus={prepare}
           >
             <ArrowRight size={16} strokeWidth={1.75} aria-hidden="true" />
@@ -350,7 +390,7 @@ export function AskNicoInline() {
           {inlineOpen && answer ? (
             <div
               role="region"
-              aria-label="Respuesta de Preguntale a Nico"
+              aria-label={t.answerRegion}
               data-mode={answer.streaming ? 'streaming' : answer.mode}
               aria-live="polite"
               className="popover-in absolute inset-x-0 top-[calc(100%+8px)] z-30 rounded-[var(--radius-md)] border border-[var(--border-subtle)] bg-[var(--surface-raised)] p-4 shadow-[var(--shadow-float)]"
@@ -361,7 +401,7 @@ export function AskNicoInline() {
                   variant="ghost"
                   size="sm"
                   iconOnly
-                  aria-label="Cerrar respuesta"
+                  aria-label={t.closeAnswer}
                   onClick={() => setInlineOpen(false)}
                   className="-mr-2 -mt-2 shrink-0"
                 >
@@ -384,7 +424,7 @@ export function AskNicoInline() {
       </form>
 
       <SuggestionRow
-        lang="es"
+        lang={locale}
         onPick={(s) => {
           void ask(s, 'inline');
         }}

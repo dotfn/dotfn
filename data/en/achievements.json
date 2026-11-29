@@ -1,0 +1,15 @@
+{
+  "achievements": [
+    { "emoji": "🚀", "label": "Shipper: gets products into production" },
+    { "emoji": "🎨", "label": "Design + Code: bridges UX/UI and development" },
+    { "emoji": "🐛", "label": "Bug Hunter: finds bugs and squashes them" },
+    { "emoji": "🌙", "label": "Night Owl: commits after midnight" }
+  ],
+  "organizations": [
+    {
+      "emoji": "🚌",
+      "label": "cuando-llega-mi-bondi",
+      "url": "https://bondimdp.com.ar"
+    }
+  ]
+}

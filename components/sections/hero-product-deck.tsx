@@ -27,14 +27,16 @@ import { Button } from '@/components/ui/button';
 import { cn } from '@/lib/cn';
 import { MOTION_DUR, MOTION_EASE, MOTION_SPRING } from '@/lib/motion';
 import { playClick, playTick } from '@/lib/sound';
+import { useLocale } from '@/components/i18n/locale-provider';
+import type { Copy } from '@/lib/i18n/copy';
 
 export interface DeckProduct {
   id: string;
   name: string;
-  category: string;
+  category: Copy<string>;
   image: string;
   haloImage: string;
-  alt: string;
+  alt: Copy<string>;
   needsExpand?: boolean;
 }
 
@@ -42,45 +44,83 @@ export const DECK_PRODUCTS: DeckProduct[] = [
   {
     id: 'bondimdp',
     name: 'BondiMDP',
-    category: 'PWA',
+    category: { es: 'PWA', en: 'PWA' },
     image: '/assets/bondi-mdp-home.png',
     haloImage: '/assets/halo/bondimdp.webp',
-    alt: 'Interfaz real de BondiMDP con mapa y tiempos de arribo en vivo',
+    alt: {
+      es: 'Interfaz real de BondiMDP con mapa y tiempos de arribo en vivo',
+      en: 'The real BondiMDP interface with a map and live arrival times',
+    },
   },
   {
     id: 'dotfn-macroblank',
     name: 'Macroblank',
-    category: 'Archivo 3D',
+    category: { es: 'Archivo 3D', en: '3D archive' },
     image: '/assets/macroblank-home.png',
     haloImage: '/assets/halo/dotfn-macroblank.webp',
-    alt: 'Archivo editorial 3D de Macroblank con pila de portadas',
+    alt: {
+      es: 'Archivo editorial 3D de Macroblank con pila de portadas',
+      en: 'Macroblank 3D editorial archive with a stack of covers',
+    },
   },
   {
     id: 'dotphin',
     name: 'dotphin',
-    category: 'macOS',
+    category: { es: 'macOS', en: 'macOS' },
     image: '/assets/dotphin-app.png',
     haloImage: '/assets/halo/dotphin.webp',
-    alt: 'Gestor de archivos nativo dotphin para macOS con paneles divididos',
+    alt: {
+      es: 'Gestor de archivos nativo dotphin para macOS con paneles divididos',
+      en: 'dotphin, a native macOS file manager with split panes',
+    },
   },
   {
     id: 'lumus-control',
     name: 'lumus-control',
-    category: 'Desktop 3D',
+    category: { es: 'Desktop 3D', en: 'Desktop 3D' },
     image: '/assets/lumus-control-demo.png',
     haloImage: '/assets/halo/lumus-control.webp',
-    alt: 'Interfaz de escritorio de lumus-control para lámparas WiZ',
+    alt: {
+      es: 'Interfaz de escritorio de lumus-control para lámparas WiZ',
+      en: 'lumus-control desktop interface for WiZ lamps',
+    },
   },
   {
     id: 'brewmenu',
     name: 'brewmenu',
-    category: 'Menu Bar',
+    category: { es: 'Menu Bar', en: 'Menu bar' },
     image: '/assets/brewmenu.png',
     haloImage: '/assets/halo/brewmenu.webp',
-    alt: 'Aplicación brewmenu de monitoreo Homebrew en la barra de menú de macOS',
+    alt: {
+      es: 'Aplicación brewmenu de monitoreo Homebrew en la barra de menú de macOS',
+      en: 'brewmenu watching Homebrew from the macOS menu bar',
+    },
     needsExpand: true,
   },
 ];
+
+const DECK_COPY = {
+  es: {
+    viewInWork: (name: string, category: string) => `${name} (${category}) · ver en Trabajo`,
+    bringFront: (name: string) => `Traer ${name} al frente`,
+    selectFeatured: 'Seleccionar proyecto destacado',
+    show: (name: string) => `Mostrar ${name}`,
+    resume: 'Reanudar rotación automática',
+    pause: 'Pausar rotación automática',
+    play: 'Play',
+    pauseShort: 'Pausa',
+  },
+  en: {
+    viewInWork: (name: string, category: string) => `${name} (${category}) · see it in Work`,
+    bringFront: (name: string) => `Bring ${name} to the front`,
+    selectFeatured: 'Select featured project',
+    show: (name: string) => `Show ${name}`,
+    resume: 'Resume automatic rotation',
+    pause: 'Pause automatic rotation',
+    play: 'Play',
+    pauseShort: 'Pause',
+  },
+};
 
 const AUTOPLAY_INTERVAL_MS = 5200;
 const SWIPE_THRESHOLD_PX = 36;
@@ -147,6 +187,8 @@ export function HeroProductDeck({
   onHoveredIndexChange,
   onFocusWithinChange,
 }: HeroProductDeckProps) {
+  const locale = useLocale();
+  const t = DECK_COPY[locale];
   const stageRef = useRef<HTMLDivElement>(null);
   const reducedMotion = useSyncExternalStore(subscribeReducedMotion, getReducedMotion, () => true);
   const compact = useSyncExternalStore(subscribeCompact, getCompact, () => false);
@@ -444,8 +486,8 @@ export function HeroProductDeck({
                   tabIndex={-1}
                   aria-label={
                     isFront
-                      ? `${product.name} (${product.category}) · ver en Trabajo`
-                      : `Traer ${product.name} al frente`
+                      ? t.viewInWork(product.name, product.category[locale])
+                      : t.bringFront(product.name)
                   }
                   onClick={() => {
                     if (justSwipedRef.current) {
@@ -476,7 +518,7 @@ export function HeroProductDeck({
                   {/* Unobstructed real shipped product UI screenshot */}
                   <Image
                     src={product.image}
-                    alt={product.alt}
+                    alt={product.alt[locale]}
                     fill
                     priority={i === 0}
                     draggable={false}
@@ -534,6 +576,8 @@ export function HeroProductDeckCaption({
   onTogglePause,
   onFocusWithinChange,
 }: HeroProductDeckCaptionProps) {
+  const locale = useLocale();
+  const t = DECK_COPY[locale];
   const reducedMotion = useSyncExternalStore(subscribeReducedMotion, getReducedMotion, () => true);
   const displayIndex = hoveredIndex ?? activeIndex;
   const displayProduct = DECK_PRODUCTS[displayIndex];
@@ -576,7 +620,7 @@ export function HeroProductDeckCaption({
               {displayProduct.name}
             </span>
             <span className="font-[family-name:var(--font-sans)] text-xs font-medium text-[var(--ink-muted)]">
-              · {displayProduct.category}
+              · {displayProduct.category[locale]}
             </span>
           </m.span>
         </AnimatePresence>
@@ -592,7 +636,7 @@ export function HeroProductDeckCaption({
       <div className="flex shrink-0 items-center gap-2">
         <div
           role="tablist"
-          aria-label="Seleccionar proyecto destacado"
+          aria-label={t.selectFeatured}
           className="flex items-center gap-1"
         >
           {DECK_PRODUCTS.map((product, i) => {
@@ -604,7 +648,7 @@ export function HeroProductDeckCaption({
                 role="tab"
                 aria-selected={isActive}
                 tabIndex={isActive ? 0 : -1}
-                aria-label={`Mostrar ${product.name}`}
+                aria-label={t.show(product.name)}
                 onClick={() => {
                   playClick();
                   onSelectIndex(i);
@@ -660,7 +704,7 @@ export function HeroProductDeckCaption({
           variant="ghost"
           size="sm"
           aria-pressed={isPaused}
-          aria-label={isPaused ? 'Reanudar rotación automática' : 'Pausar rotación automática'}
+          aria-label={isPaused ? t.resume : t.pause}
           onClick={onTogglePause}
           className="shrink-0"
         >
@@ -669,7 +713,7 @@ export function HeroProductDeckCaption({
           ) : (
             <Pause size={16} strokeWidth={1.75} aria-hidden="true" />
           )}
-          <span>{isPaused ? 'Play' : 'Pausa'}</span>
+          <span>{isPaused ? t.play : t.pauseShort}</span>
         </Button>
       </div>
     </div>

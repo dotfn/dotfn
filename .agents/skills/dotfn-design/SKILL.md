@@ -24,7 +24,7 @@ The landing (`/`) is the primary user journey containing all essential content w
 | `/cursos/peba` | Unindexed (`noindex`) reception card for PEBa course with `<BrandMark />`, hairline `<dl>`, and unified `<Button>` CTAs | Mar del Plata course students | Client-computed live/next Tuesday status |
 | `*` (`/not-found`) | Friendly 404 with single automatic Next.js `noindex` meta tag, primary "Volver al inicio" CTA first, 4 full-bleed project preview cards, and Spanish route/crawler links | Mistyped links, agents | Static |
 
-All core routes (`/`, `/proyectos`, `/proyectos/[slug]`, `/about`, `/cv`, `/links`, `/contact`, `/privacy`) also serve markdown twins via `proxy.ts` when `Accept: text/markdown` is requested (`scripts/sync-markdown.mjs` → `lib/markdown-docs.ts`). Sitemap routes use real git commit timestamps per route (`scripts/generate-lastmod.mjs` → `lib/lastmod.ts`).
+Every route exists in Spanish (root, default) and English (`/en`, `/en/projects/[slug]`); see §14. All core routes (`/`, `/proyectos`, `/proyectos/[slug]`, `/about`, `/cv`, `/links`, `/contact`, `/privacy` and their `/en` twins) also serve markdown twins via `proxy.ts` when `Accept: text/markdown` is requested (`scripts/sync-markdown.mjs` → `lib/markdown-docs.ts`, sources `content/*.md` and `content/en/*.md`). Sitemap routes use real git commit timestamps per route (`scripts/generate-lastmod.mjs` → `lib/lastmod.ts`).
 
 ## 2. Brand gesture
 
@@ -111,7 +111,8 @@ CSS durations & easings (`app/globals.css` + `lib/motion.ts`):
 
 ## 7. Navigation, Unified Buttons & Iconography
 
-- **Skip link:** `<a href="#main">Saltar al contenido</a>` is the first focusable element inside `<body>` (`app/layout.tsx`).
+- **Skip link:** `<a href="#main">Saltar al contenido</a>` / `Skip to content` is the first focusable element inside `<body>` (`components/document-shell.tsx`).
+- **Language switch (`components/ui/locale-switch.tsx`):** `ES` / `EN` as two crawlable `<Link hrefLang>` items with the same sliding `MOTION_SPRING.snap` pill as the nav (raised surface + `--border-subtle`, `--radius-sm`, no tray around it). Placed in the header right group from `sm`, in the mobile menu sheet (`Idioma` / `Language` row), in the footer signature bar next to `Sonido`, and in the CV toolbar (`sm`+) with a mobile copy at the top of the CV sheet. Each instance passes a unique `id` so pills never share a `layoutId`.
 - **Sticky `SiteHeader`:**
   - Left: `<BrandMark size="md" />` (`● fn`).
   - Center: scroll-spy anchor nav on `/` (`Trabajo`, `Stack`, `Trayectoria`, `Proceso`, `Quién`, `Contacto`); route links on SEO subpages.
@@ -141,6 +142,7 @@ CSS durations & easings (`app/globals.css` + `lib/motion.ts`):
 ## 9. Writing, Imagery, Repetition Caps & Brand Assets
 
 - Río de la Plata Spanish (`vos`: *escribime*, *hablemos*, *podés*, *tenés*, *mirá*).
+- English carries the same voice, not a literal translation: dry, direct, first person, builder verbs (*design, build, ship*), contractions allowed (*I'm*, *Let's talk*). Keep proper names and Spanish-only terms as they are (`Forward Deployed`, `Proyecto Destacado Mar del Dev`, `Tecnicatura Universitaria en Programación` in parentheses after the English degree name).
 - **Zero em-dashes (`—`):** never use `—` in visible copy, strings, markdown twins, or `aria-label`s; use `.`, `:`, `,`, `·`, or `–` for date/day spans.
 - **Concise hierarchy:** card descriptions stay to **1 line** (`<= 68` chars); avoid self-narrating subtitles under headings when the title + UI already explain the section; keep secondary facts (press outlets, full award category names, co-author details) in chips and case studies rather than repeating extra meta lines on cards.
 - **Repetition caps on `/` (tell once, never echo):**
@@ -188,6 +190,19 @@ Items explicitly flagged in code with `TODO(nicolas)` awaiting confirmation from
 6. Grupo Becon logo: vector SVG or 2× PNG replacement for current JPG (`components/logos/journey-logos.tsx`).
 7. Copy confirmation for Trayectoria heading (`"Producto, diseño y código"` in `components/sections/journey.tsx`).
 
-## 14. Before calling it done
+## 14. Languages (i18n)
 
-Run `pnpm typecheck && pnpm lint && pnpm build`, start a production server on a separate port (never killing `localhost:3456`), run `dotfn-audit` across all routes at `390x844`, `1024x768`, and `1440x900` (light & dark, normal & `prefers-reduced-motion: reduce`) verifying 0 hard faults, and visually inspect screenshots in both themes (including hero, project card, footer wordmark, and buttons at `1440x900` dark).
+- **Routing (best SEO for an existing Spanish site):** Spanish stays at the root so every indexed URL keeps its address; English lives under `/en` with localized segments (`/en/projects/bondimdp`). Pages render from `app/[lang]/*`; `proxy.ts` rewrites root paths to `/es/...`, maps `/en/projects` → `/en/proyectos`, and 308s `/es/*` and `/en/proyectos/*` to the one public URL. `localizePath()` / `parseLocalePath()` in `lib/i18n/config.ts` are the only way to build or read a localized href: never hand-write `/en/...`.
+- **Section ids are shared by both languages** (`#trabajo`, `#proceso`, `#contacto`...) so the switch keeps the visitor on the same section; only labels change.
+- **Detection:** on the first HTML visit without the `dotfn-lang` cookie, `Accept-Language` decides; an English reader gets one 307 to the `/en` twin and the cookie is set either way. Bots, RSC/prefetch requests and non-document requests are never redirected. A saved `en` choice redirects only entry visits (`Sec-Fetch-Site` not `same-origin`). The switch writes the cookie before navigating.
+- **Switch transition:** pill slides (`snap` spring), `main` + footer fade out on `--dur-micro` (`html.lang-leaving`), the other language fades/settles in on `--dur-base` `--ease-editorial` (`html.lang-entering`, set by `LocaleProvider`). Nothing animates under reduced motion.
+- **Copy lives next to the component** as `COPY = { es, en }` read with `useLocale()` (client) or `await getLocale()` (server, `next/root-params`). Data lives in `data/*.json` (Spanish source) mirrored field by field in `data/en/*.json`; `lib/content.ts` picks the locale.
+- **Same data, same period, local format:** numbers keep their value and period in both languages and only change separators (`22,9k` / `22.9k`, `22.893` / `22,893`, `1,94 s` / `1.94 s`). `pnpm check:i18n` (run in `prebuild`) fails the build when structure or any number drifts between `data/*.json` ↔ `data/en/*.json`, `content/*.md` ↔ `content/en/*.md`, or the assistant answers.
+- **SEO per language:** `pageMetadata({ locale, ... })` emits canonical per language, `hreflang` `es` / `en` / `x-default` (Spanish), `og:locale` + alternate, its own title and description per language. The sitemap lists each page twice with `xhtml:link` alternates. JSON-LD carries `inLanguage` and localized URLs; `Person` and `WebSite` keep one `@id` across languages. `/llms.txt` (es) and `/en/llms.txt`, `site.webmanifest` and `site.en.webmanifest`, and OG images under `/opengraph-image` and `/en/opengraph-image`.
+- **404:** unmatched URLs render `app/global-not-found.tsx` (same `DocumentShell` + `NotFoundView`, language from the `x-dotfn-locale` header set by the proxy). Next 16 cannot server-render a `not-found.tsx` under a dynamic root layout (it ships an empty `__next_error__` shell), so never rely on in-page `notFound()` for user-facing 404s; keep `dynamicParams = false` and let unmatched paths fall through.
+- **Spanish-only surfaces:** `/cursos/peba` (municipal course taught in Spanish) has no English version; the proxy sends `/en/cursos/*` to the Spanish page and its metadata uses `locales: ['es']`.
+- **Ask Nico / Preguntale a Nico:** UI copy follows the site language; answers follow the question (`detectLang(query, siteLang)`: the site language wins unless the question is clearly in the other one). Source chips use the site language and localized hrefs.
+
+## 15. Before calling it done
+
+Run `pnpm typecheck && pnpm lint && pnpm build`, start a production server on a separate port (never killing `localhost:3456`), run `dotfn-audit` across all routes in both languages (`/` and `/en` twins) at `390x844`, `1024x768`, and `1440x900` (light & dark, normal & `prefers-reduced-motion: reduce`) verifying 0 hard faults, and visually inspect screenshots in both themes (including hero, project card, footer wordmark, and buttons at `1440x900` dark).

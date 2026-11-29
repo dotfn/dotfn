@@ -3,6 +3,7 @@
 import { useEffect, useRef, useState, type CSSProperties, type ReactNode } from 'react';
 import { WORDMARK } from '@/lib/brand-geometry';
 import { cn } from '@/lib/cn';
+import { useLocale } from '@/components/i18n/locale-provider';
 
 /**
  * Footer "Construcción" band: the ● fn wordmark drawn as a technical drawing on
@@ -25,16 +26,47 @@ const HEIGHT_DIM_X = -150;
 const WIDTH_DIM_Y = 130;
 const MARKER = 34;
 
-const SPEC_ROWS: ReadonlyArray<readonly [string, string]> = [
-  ['Tipografía', 'Urbanist'],
-  ['Peso', 'SemiBold 600'],
-  ['Tracking', '0'],
-  ['Caja', 'Minúsculas'],
-  ['Punto', '⌀ 0,533 em'],
-  ['Separación', '0,267 em'],
-  ['Eje del punto', '0,350 em'],
-  ['Unidad', '1/1000 em'],
-];
+const BRAND_COPY = {
+  es: {
+    rows: [
+      ['Tipografía', 'Urbanist'],
+      ['Peso', 'SemiBold 600'],
+      ['Tracking', '0'],
+      ['Caja', 'Minúsculas'],
+      ['Punto', '⌀ 0,533 em'],
+      ['Separación', '0,267 em'],
+      ['Eje del punto', '0,350 em'],
+      ['Unidad', '1/1000 em'],
+    ],
+    drawing:
+      'Construcción del logotipo dotfn: punto de 533 unidades de diámetro, separación de 267 y fn de 762 de alto por 1672 de ancho total',
+    eyebrow: 'Construcción · ● fn',
+    title: 'Un punto, dos letras.',
+    rationale: 'El radio del punto mide lo mismo que el aire hasta la f.',
+    specimen: 'Espécimen',
+    sheet: 'Ficha',
+  },
+  en: {
+    rows: [
+      ['Typeface', 'Urbanist'],
+      ['Weight', 'SemiBold 600'],
+      ['Tracking', '0'],
+      ['Case', 'Lowercase'],
+      ['Dot', '⌀ 0.533 em'],
+      ['Gap', '0.267 em'],
+      ['Dot axis', '0.350 em'],
+      ['Unit', '1/1000 em'],
+    ],
+    drawing:
+      'Construction of the dotfn logotype: a dot 533 units across, a 267 gap and an fn 762 tall, 1672 wide in total',
+    eyebrow: 'Construction · ● fn',
+    title: 'One dot, two letters.',
+    rationale: 'The dot’s radius is exactly the air before the f.',
+    specimen: 'Specimen',
+    sheet: 'Spec sheet',
+  },
+} satisfies Record<string, { rows: ReadonlyArray<readonly [string, string]> } & Record<string, unknown>>;
+
 
 function useDrawOnEnter<T extends HTMLElement>() {
   const ref = useRef<T>(null);
@@ -121,6 +153,7 @@ function DimLabel({
 }
 
 function ConstructionDrawing() {
+  const t = BRAND_COPY[useLocale()];
   const tick = 36;
   return (
     <div className="relative w-full" style={{ aspectRatio: `${VB.w} / ${VB.h}` }}>
@@ -129,7 +162,7 @@ function ConstructionDrawing() {
         className="absolute inset-0 h-full w-full overflow-visible"
         fill="none"
         role="img"
-        aria-label="Construcción del logotipo dotfn: punto de 533 unidades de diámetro, separación de 267 y fn de 762 de alto por 1672 de ancho total"
+        aria-label={t.drawing}
       >
         {/* Guides: baseline, x-height, dot axis, glyph origin */}
         <g stroke="var(--grid-guide)" strokeWidth={1} strokeDasharray="6 6" vectorEffect="non-scaling-stroke">
@@ -251,6 +284,7 @@ function Specimen() {
 }
 
 export function BrandConstruction() {
+  const t = BRAND_COPY[useLocale()];
   const { ref, state } = useDrawOnEnter<HTMLElement>();
 
   return (
@@ -271,20 +305,20 @@ export function BrandConstruction() {
 
           <div className="flex flex-wrap items-start justify-between gap-x-8 gap-y-8">
             <GridPanel className="flex min-h-40 w-[480px] flex-col justify-center">
-              <Eyebrow>Construcción · ● fn</Eyebrow>
+              <Eyebrow>{t.eyebrow}</Eyebrow>
               <h2
                 id="construccion-title"
                 className="mt-3 text-balance font-[family-name:var(--font-sans)] text-[28px] font-semibold leading-[1.15] tracking-[-0.02em] text-[var(--ink-primary)] sm:text-[36px]"
               >
-                Un punto, dos letras.
+                {t.title}
               </h2>
               <p className="mt-2 text-[15px] text-[var(--accent-ink)]">
-                El radio del punto mide lo mismo que el aire hasta la f.
+                {t.rationale}
               </p>
             </GridPanel>
 
             <GridPanel className="h-40 w-[400px]">
-              <Eyebrow>Espécimen</Eyebrow>
+              <Eyebrow>{t.specimen}</Eyebrow>
               <Specimen />
             </GridPanel>
           </div>
@@ -293,9 +327,9 @@ export function BrandConstruction() {
             <ConstructionDrawing />
 
             <GridPanel className="min-h-[400px] w-full">
-              <Eyebrow>Ficha</Eyebrow>
+              <Eyebrow>{t.sheet}</Eyebrow>
               <dl className="mt-4">
-                {SPEC_ROWS.map(([term, value]) => (
+                {t.rows.map(([term, value]) => (
                   <div key={term} className="flex items-baseline gap-3 py-2">
                     <dt className="shrink-0 font-[family-name:var(--font-mono)] text-xs uppercase tracking-[0.08em] text-[var(--accent-ink)]">
                       {term}

@@ -1,5 +1,7 @@
 import projectsData from '@/data/projects.json';
 import { getToolLogo, type ToolLogo } from '@/data/tool-logos';
+import projectsEn from '@/data/en/projects.json';
+import { localizePath, type Locale } from '@/lib/i18n/config';
 
 export type StackLayerId = 'interfaz' | 'nativo' | 'backend-infra' | 'ia-flujo';
 
@@ -201,4 +203,25 @@ export function getProjectsForTool(toolName: StackToolName): string[] {
 export function getToolsForProject(projectId: string): StackToolName[] {
   const found = STACK_PRODUCTS.find((product) => product.id === projectId);
   return found ? found.tools : [];
+}
+
+const LAYER_LABELS: Record<Locale, Record<StackLayerId, string>> = {
+  es: { interfaz: 'Interfaz', nativo: 'Nativo', 'backend-infra': 'Backend e infra', 'ia-flujo': 'IA y flujo' },
+  en: { interfaz: 'Interface', nativo: 'Native', 'backend-infra': 'Backend & infra', 'ia-flujo': 'AI & workflow' },
+};
+
+const CATEGORY_EN = new Map((projectsEn as RawProject[]).map((project) => [project.id, project.category]));
+
+/** Stack products with category and case-study link in the given locale. */
+export function getStackProducts(locale: Locale): StackProduct[] {
+  return STACK_PRODUCTS.map((product) => ({
+    ...product,
+    category: locale === 'en' ? (CATEGORY_EN.get(product.id) ?? product.category) : product.category,
+    href: localizePath(product.href, locale),
+  }));
+}
+
+/** Stack layers with labels in the given locale. */
+export function getStackLayers(locale: Locale): StackLayer[] {
+  return STACK_LAYERS.map((layer) => ({ ...layer, label: LAYER_LABELS[locale][layer.id] }));
 }

@@ -11,6 +11,8 @@ import { JourneyLogoBadge, type JourneyLogoKey } from '@/components/logos/journe
 import { Button } from '@/components/ui/button';
 import { SectionHeader } from '@/components/ui/section-header';
 import { GSAP_ENTER } from '@/lib/motion';
+import { localizePath, type Locale } from '@/lib/i18n/config';
+import { useLocale } from '@/components/i18n/locale-provider';
 
 gsap.registerPlugin(ScrollTrigger, useGSAP);
 
@@ -232,10 +234,126 @@ const ACADEMIC_ITEMS: JourneyMilestone[] = [
   },
 ];
 
-const LANES: { key: LaneKey; label: string; items: JourneyMilestone[] }[] = [
-  { key: 'profesional', label: 'Profesional', items: PROFESSIONAL_ITEMS },
-  { key: 'academico', label: 'Académico', items: ACADEMIC_ITEMS },
-];
+type MilestoneText = Pick<JourneyMilestone, 'barLabel' | 'role' | 'summary' | 'yearRange'> &
+  Partial<Pick<JourneyMilestone, 'title' | 'shortDetail' | 'compactYear'>>;
+
+// English copy per milestone id; dates, tracks and geometry stay in the Spanish source above.
+const MILESTONES_EN: Record<string, MilestoneText> = {
+  'grupo-becon': {
+    barLabel: 'Grupo Becon',
+    role: 'Full Stack Engineer',
+    summary: 'Internal systems and digital product, full-time.',
+    yearRange: 'Sep 2026 – Present',
+  },
+  bondimdp: {
+    barLabel: 'BondiMDP',
+    role: 'Co-founder & Frontend',
+    summary: 'Live bus arrivals PWA.',
+    yearRange: 'Jan 2026 – Present',
+  },
+  'productos-propios': {
+    title: 'Own products',
+    barLabel: 'Own products',
+    role: 'dotfn',
+    summary: 'dotphin, macroblank, lumus-control and brewmenu.',
+    yearRange: '2025 – Present',
+  },
+  freelance: {
+    barLabel: 'Freelance',
+    role: 'Local websites',
+    summary:
+      'Sites for small businesses: Graciela Soria (jewelry and goldsmithing, MdP) and other sites for local shops.',
+    yearRange: '2023 – Present',
+  },
+  'menu-r': {
+    barLabel: 'menu-r (prototype)',
+    role: 'Prototype · private repo',
+    summary: 'Digital table menu with orders to the register (prototype).',
+    yearRange: 'Dec 2024',
+  },
+  gastronomia: {
+    title: 'Hospitality',
+    barLabel: 'Hospitality',
+    role: 'Waiter, register and kitchen',
+    summary: 'Customers, register and kitchen, under pressure.',
+    yearRange: '2023 – 2024',
+  },
+  autoformacion: {
+    title: 'Self-taught',
+    barLabel: 'Self-taught · always learning',
+    role: 'Ongoing',
+    summary: 'Frontend, design systems, AI and agents.',
+    yearRange: '2018 – Present',
+  },
+  utn: {
+    barLabel: 'UTN · MdP',
+    role: 'Associate Degree in Programming',
+    summary: 'Mar del Plata: architecture, algorithms and software engineering.',
+    shortDetail: 'Programming degree · algorithms and engineering',
+    yearRange: '2025 – Present',
+    compactYear: '2025 – Now',
+  },
+  'diseno-multimedial': {
+    barLabel: 'UNLP · Multimedia Design',
+    role: 'B.A. in Multimedia Design',
+    summary:
+      'School of Arts (3 years): interfaces, UX, prototyping and a sensor-mat video game (100+ players).',
+    shortDetail: 'Multimedia Design · UX and a sensor game',
+    yearRange: '2019 – 2022',
+  },
+  'artes-audiovisuales': {
+    barLabel: 'UNLP · Audiovisual Arts',
+    role: 'Audiovisual Arts',
+    summary: 'School of Arts (1 year): visual storytelling, rhythm and digital composition.',
+    shortDetail: 'Audiovisual Arts · rhythm and composition',
+    yearRange: '2018',
+  },
+  informatica: {
+    barLabel: 'UNLP · Computer Science',
+    role: 'B.S. in Computer Science',
+    summary: 'School of Computer Science (1 semester): programming logic and data structures.',
+    shortDetail: 'Computer Science · logic and structures',
+    yearRange: '2018',
+  },
+};
+
+function localizeItems(items: JourneyMilestone[], locale: Locale): JourneyMilestone[] {
+  if (locale === 'es') return items;
+  return items.map((item) => ({ ...item, ...MILESTONES_EN[item.id] }));
+}
+
+const JOURNEY_COPY = {
+  es: {
+    index: '03 / Trayectoria',
+    title: 'Producto, diseño y código',
+    description: 'Del diseño multimedial a ingeniería full stack.',
+    cv: 'Ver CV completo',
+    timeline: 'Línea de tiempo profesional y académica 2018 a 2026',
+    professional: 'Profesional',
+    academic: 'Académico',
+    milestones: 'Hitos profesionales',
+    education: 'Formación académica',
+    freelanceLead: 'Sitios para pequeños negocios:',
+    freelanceTail: 'y otros sitios para comercios locales.',
+    gracielaTitle: 'Graciela Soria, Joyería y Orfebrería en Mar del Plata',
+    gracielaAlt: 'Captura del sitio web de Graciela Soria, Joyería y Orfebrería en Mar del Plata',
+  },
+  en: {
+    index: '03 / Journey',
+    title: 'Product, design and code',
+    description: 'From multimedia design to full stack engineering.',
+    cv: 'See the full CV',
+    timeline: 'Professional and academic timeline, 2018 to 2026',
+    professional: 'Professional',
+    academic: 'Academic',
+    milestones: 'Professional milestones',
+    education: 'Education',
+    freelanceLead: 'Sites for small businesses:',
+    freelanceTail: 'and other sites for local shops.',
+    gracielaTitle: 'Graciela Soria, jewelry and goldsmithing in Mar del Plata',
+    gracielaAlt: 'Screenshot of the Graciela Soria website, a jewelry and goldsmithing studio in Mar del Plata',
+  },
+};
 
 function getYearPercent(year: number): number {
   return ((year - TIMELINE_START) / TIMELINE_SPAN) * 100;
@@ -295,6 +413,14 @@ function getMobileBarClass(tier: MilestoneTier): string {
 }
 
 export function Journey() {
+  const locale = useLocale();
+  const t = JOURNEY_COPY[locale];
+  const PROFESSIONAL = localizeItems(PROFESSIONAL_ITEMS, locale);
+  const ACADEMIC = localizeItems(ACADEMIC_ITEMS, locale);
+  const LANES: { key: LaneKey; label: string; items: JourneyMilestone[] }[] = [
+    { key: 'profesional', label: t.professional, items: PROFESSIONAL },
+    { key: 'academico', label: t.academic, items: ACADEMIC },
+  ];
   const scopeRef = useRef<HTMLElement>(null);
   const [hoveredId, setHoveredId] = useState<string | null>(null);
 
@@ -324,14 +450,14 @@ export function Journey() {
     >
       {/* TODO(nicolas): confirmar copy del título de Trayectoria */}
       <SectionHeader
-        index="03 / Trayectoria"
-        title="Producto, diseño y código"
-        description="Del diseño multimedial a ingeniería full stack."
+        index={t.index}
+        title={t.title}
+        description={t.description}
         className="mb-2"
         dataAttr={{ 'data-journey-heading': '' }}
         action={
-          <Button href="/cv" variant="link" size="md">
-            <span>Ver CV completo</span>
+          <Button href={localizePath('/cv', locale)} variant="link" size="md">
+            <span>{t.cv}</span>
             <ArrowRight
               size={16}
               strokeWidth={1.75}
@@ -345,7 +471,7 @@ export function Journey() {
       {/* Desktop shared-axis 2018 -> 2026 Gantt chart (>= 768px) */}
       <div
         role="region"
-        aria-label="Línea de tiempo profesional y académica 2018 a 2026"
+        aria-label={t.timeline}
         className="hidden md:block"
       >
         {/* Shared year axis */}
@@ -572,8 +698,8 @@ export function Journey() {
       </div>
 
       {/* Compact 7-row hairline list for Profesional directly on canvas paper (0 cards) */}
-      <ol aria-label="Hitos profesionales" className="mt-2">
-        {PROFESSIONAL_ITEMS.map((item) => {
+      <ol aria-label={t.milestones} className="mt-2">
+        {PROFESSIONAL.map((item) => {
           const isHovered = hoveredId === item.id;
           const isSubtle = item.tier === 'field' || item.tier === 'continuous';
           const isFreelance = item.id === 'freelance';
@@ -626,19 +752,19 @@ export function Journey() {
                         {item.role}
                         {': '}
                       </span>
-                      Sitios para pequeños negocios:
+                      {t.freelanceLead}
                     </span>
                     <a
                       href="https://gracielasoria.com"
                       target="_blank"
                       rel="noopener noreferrer"
-                      title="Graciela Soria, Joyería y Orfebrería en Mar del Plata"
+                      title={t.gracielaTitle}
                       className="inline-flex min-h-11 items-center gap-2 rounded-[var(--radius-xs)] font-[family-name:var(--font-sans)] text-sm font-medium text-[var(--accent-ink)] underline decoration-[var(--accent-border)] underline-offset-4 transition-colors duration-[var(--dur-micro)] hover:decoration-[var(--accent-ink)] lg:min-h-6"
                     >
                       <span className="relative inline-block h-6 w-10 shrink-0 overflow-hidden rounded-[4px] border border-[var(--border-subtle)] bg-[var(--logo-tile-bg)]">
                         <Image
                           src="/assets/graciela-soria-thumb.webp"
-                          alt="Captura del sitio web de Graciela Soria, Joyería y Orfebrería en Mar del Plata"
+                          alt={t.gracielaAlt}
                           width={40}
                           height={24}
                           sizes="40px"
@@ -648,7 +774,7 @@ export function Journey() {
                       <span>Graciela Soria</span>
                       <ArrowUpRight size={14} strokeWidth={1.75} aria-hidden="true" />
                     </a>
-                    <span>y otros sitios para comercios locales.</span>
+                    <span>{t.freelanceTail}</span>
                   </div>
                 ) : (
                   <p className="font-[family-name:var(--font-sans)] text-sm leading-snug text-[var(--ink-secondary)]">
@@ -678,10 +804,10 @@ export function Journey() {
 
       {/* Compact 4-column Academic hairline strip (2x2 on mobile, 4-col on desktop) */}
       <ol
-        aria-label="Formación académica"
+        aria-label={t.education}
         className="grid grid-cols-2 border-y border-[var(--hairline)] lg:grid-cols-4"
       >
-        {ACADEMIC_ITEMS.map((item, idx) => {
+        {ACADEMIC.map((item, idx) => {
           const isHovered = hoveredId === item.id;
 
           return (
