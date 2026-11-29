@@ -3,6 +3,7 @@ import { Analytics } from '@vercel/analytics/next';
 import { SpeedInsights } from '@vercel/speed-insights/next';
 import { Caveat, Geist_Mono, Urbanist } from 'next/font/google';
 import { Providers } from '@/components/providers';
+import { AskNicoDock } from '@/components/assistant/ask-nico';
 import { HTML_LANG, type Locale } from '@/lib/i18n/config';
 
 const urbanist = Urbanist({
@@ -47,7 +48,10 @@ export function DocumentShell({ locale, children }: { locale: Locale; children: 
         >
           {t.skip}
         </a>
-        <Providers locale={locale}>{children}</Providers>
+        <Providers locale={locale}>
+          {children}
+          <AskNicoDock />
+        </Providers>
         {process.env.VERCEL ? (
           <>
             <Analytics />

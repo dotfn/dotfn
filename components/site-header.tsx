@@ -16,7 +16,7 @@ import { playTick } from '@/lib/sound';
 import { Button } from '@/components/ui/button';
 import { BrandMark } from '@/components/ui/brand-mark';
 import { ThemeToggle } from './theme-toggle';
-import { AskNico } from '@/components/assistant/ask-nico';
+import { AskNicoHeaderPill } from '@/components/assistant/ask-nico';
 import { useAssistant } from '@/components/assistant/assistant-context';
 
 const LINKEDIN_URL = 'https://www.linkedin.com/in/dotfn/';
@@ -73,7 +73,7 @@ export function SiteHeader() {
   const SUBPAGE_NAV_ITEMS = getSubpageNavItems(locale);
   const [open, setOpen] = useState(false);
   const [activeSection, setActiveSection] = useState<string>('inicio');
-  const { setDialogOpen, prepare } = useAssistant();
+  const { setOpen: setAssistantOpen, prepare } = useAssistant();
 
   useEffect(() => {
     if (!isHome) return;
@@ -139,7 +139,7 @@ export function SiteHeader() {
           onClick={() => playTick()}
           aria-label={t.home}
           className={cn(
-            'inline-flex min-h-11 min-w-11 items-center justify-center rounded-[var(--radius-sm)] px-2 text-[var(--ink-primary)] no-underline transition-colors duration-[var(--dur-micro)] ease-[var(--ease-out)] hover:text-[var(--accent-ink)] lg:min-h-9 lg:min-w-0',
+            'inline-flex min-h-11 min-w-11 shrink-0 items-center justify-center rounded-[var(--radius-sm)] px-2 text-[var(--ink-primary)] no-underline transition-colors duration-[var(--dur-micro)] ease-[var(--ease-out)] hover:text-[var(--accent-ink)] lg:min-h-9 lg:min-w-0',
             FOCUS_LINK_CLASS,
           )}
         >
@@ -211,7 +211,7 @@ export function SiteHeader() {
         {/* Right controls: ThemeToggle + LinkedIn CTA on desktop, ThemeToggle + Menu on mobile (sound lives in footer) */}
         <div className="flex items-center gap-2">
           <LocaleSwitch id="header" className="hidden sm:flex" />
-          <AskNico />
+          <AskNicoHeaderPill className="hidden lg:inline-flex" />
           <ThemeToggle id="themeToggleNav" />
 
           <Button
@@ -346,7 +346,7 @@ export function SiteHeader() {
                   onClick={() => {
                     setOpen(false);
                     prepare();
-                    setDialogOpen(true);
+                    setAssistantOpen(true);
                   }}
                 >
                   <MessageCircleQuestion size={16} strokeWidth={1.75} aria-hidden="true" />

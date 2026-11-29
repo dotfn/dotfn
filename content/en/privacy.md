@@ -18,7 +18,7 @@ A first-party cookie, `dotfn-lang`, remembers whether you read the site in Spani
 
 ## Ask Nico
 
-The assistant runs 100% in your browser: your questions are never sent to a server or stored. On computers with WebGPU, when you reach the "Who does the work" section or open the assistant, your browser downloads the models from Hugging Face (huggingface.co), which sees that request like any other download, and keeps them in the local cache for your next visit.
+The assistant runs 100% in your browser: your questions are never sent to a server or stored. On computers with WebGPU, when you hover "Ask Nico", press ⌘K or open the assistant, your browser downloads the models from Hugging Face (huggingface.co), which sees that request like any other download, and keeps them in the local cache for your next visit.
 
 ## GitHub API
 

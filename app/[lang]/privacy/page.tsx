@@ -124,8 +124,8 @@ export default async function PrivacyPage() {
               <p className="mt-3 max-w-[58ch] text-base leading-relaxed text-[var(--ink-secondary)]">
                 El asistente corre{' '}
                 <strong className="font-semibold text-[var(--ink-primary)]">100% en tu navegador</strong>: tus
-                preguntas no se envían a ningún servidor ni se guardan. En computadoras con WebGPU, cuando llegás a
-                la sección «Quién hace el trabajo» o abrís el asistente, tu navegador descarga los modelos desde Hugging Face (<code className={codeClass}>huggingface.co</code>),
+                preguntas no se envían a ningún servidor ni se guardan. En computadoras con WebGPU, cuando pasás el
+                cursor por «Preguntale a Nico», usás ⌘K o abrís el asistente, tu navegador descarga los modelos desde Hugging Face (<code className={codeClass}>huggingface.co</code>),
                 que recibe esa solicitud como cualquier descarga, y los guarda en la caché local para la próxima
                 visita. Podés borrarlos desde la configuración de tu navegador.
               </p>
@@ -256,7 +256,7 @@ export default async function PrivacyPage() {
                 The assistant runs{' '}
                 <strong className="font-semibold text-[var(--ink-primary)]">100% in your browser</strong>:
                 your questions are never sent to a server or stored. On computers with WebGPU, when you
-                reach the &ldquo;Who does the work&rdquo; section or open the assistant, your browser
+                hover &ldquo;Ask Nico&rdquo;, press ⌘K or open the assistant, your browser
                 downloads the models from Hugging Face (<code className={codeClass}>huggingface.co</code>),
                 which sees that request like any other download, and keeps them in the local cache for
                 your next visit. You can delete them from your browser settings.

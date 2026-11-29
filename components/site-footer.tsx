@@ -112,7 +112,7 @@ export async function SiteFooter({ locale: forced }: { locale?: Locale } = {}) {
         </div>
 
         {/* Bottom signature bar: location + local time, sound preference, copyright + llms.txt */}
-        <div className="mt-6 flex flex-col items-start justify-between gap-4 border-t border-[var(--hairline)] pt-5 text-xs font-medium text-[var(--ink-muted)] sm:mt-10 sm:flex-row sm:items-center sm:pt-6">
+        <div data-dock-avoid className="mt-6 flex flex-col items-start justify-between gap-4 border-t border-[var(--hairline)] pt-5 text-xs font-medium text-[var(--ink-muted)] sm:mt-10 sm:flex-row sm:items-center sm:pt-6">
           {/* TODO(nicolas): confirmar ciudad pública (Mar del Plata vs Buenos Aires) */}
           <span className="inline-flex flex-wrap items-center gap-2">
             <span

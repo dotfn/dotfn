@@ -178,6 +178,7 @@ export function Hero() {
       {/* Unified full-width bottom rail sharing ONE continuous hairline and aligned grid */}
       <div
         data-hero-stagger
+        data-dock-avoid
         className="mt-6 grid grid-cols-1 gap-3 border-t border-[var(--hairline)] pt-4 sm:mt-8 sm:gap-4 sm:pt-5 lg:grid-cols-12 lg:items-center lg:gap-6"
       >
         <div className="flex min-h-11 items-center lg:col-span-6 xl:col-span-7">

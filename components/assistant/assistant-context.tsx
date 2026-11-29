@@ -59,10 +59,9 @@ export interface AssistantAnswer {
 type ProgressState = Record<'embed' | 'llm', { loaded: number; total: number }>;
 
 interface AssistantContextValue {
-  dialogOpen: boolean;
-  setDialogOpen: (open: boolean) => void;
-  inlineOpen: boolean;
-  setInlineOpen: (open: boolean) => void;
+  /** The floating panel (Ask Nico pill, header pill, ⌘K, mobile menu). */
+  open: boolean;
+  setOpen: (open: boolean) => void;
   tier: AssistantTier | null;
   progress: ProgressState;
   ready: { embed: boolean; llm: boolean };
@@ -75,7 +74,7 @@ interface AssistantContextValue {
   isDownloading: boolean;
   statusText: string;
   prepare: () => void;
-  ask: (raw: string, surface: 'inline' | 'dialog') => Promise<void>;
+  ask: (raw: string) => Promise<void>;
   handoffToContact: (question: string) => void;
 }
 
@@ -93,8 +92,7 @@ export function AssistantProvider({ children }: { children: ReactNode }) {
   const locale = useLocale();
   const t = STATUS_COPY[locale];
   const tRef = useRef(t);
-  const [dialogOpen, setDialogOpen] = useState(false);
-  const [inlineOpen, setInlineOpen] = useState(false);
+  const [open, setOpen] = useState(false);
   const [tier, setTier] = useState<AssistantTier | null>(null);
   const [progress, setProgress] = useState<ProgressState>({
     embed: { loaded: 0, total: 0 },
@@ -128,7 +126,7 @@ export function AssistantProvider({ children }: { children: ReactNode }) {
     return indexRef.current;
   }, []);
 
-  /** Intent-driven prefetch: viewport intersection, hover/focus, or ⌘K. */
+  /** Intent-driven prefetch: hover/focus on an Ask Nico door, or ⌘K. Never on page load. */
   const prepare = useCallback(() => {
     if (startedRef.current) return;
     startedRef.current = true;
@@ -215,7 +213,7 @@ export function AssistantProvider({ children }: { children: ReactNode }) {
       if ((event.metaKey || event.ctrlKey) && event.key.toLowerCase() === 'k') {
         event.preventDefault();
         prepare();
-        setDialogOpen((open) => !open);
+        setOpen((value) => !value);
       }
     };
     window.addEventListener('keydown', onKey);
@@ -223,17 +221,13 @@ export function AssistantProvider({ children }: { children: ReactNode }) {
   }, [prepare]);
 
   const ask = useCallback(
-    async (raw: string, surface: 'inline' | 'dialog') => {
+    async (raw: string) => {
       const q = raw.trim();
       if (!q) return;
       prepare();
       setNotice(null);
-      setQuery(q);
-      if (surface === 'inline') {
-        setInlineOpen(true);
-      } else {
-        setDialogOpen(true);
-      }
+      setQuery('');
+      setOpen(true);
 
       const id = nextIdRef.current++;
       const lang = detectLang(q, locale);
@@ -276,14 +270,13 @@ export function AssistantProvider({ children }: { children: ReactNode }) {
     const initial = (params.get('preguntar') ?? params.get('ask'))?.trim();
     if (!initial) return;
     const timer = window.setTimeout(() => {
-      void ask(initial, 'dialog');
+      void ask(initial);
     }, 0);
     return () => window.clearTimeout(timer);
   }, [ask]);
 
   const handoffToContact = useCallback((question: string) => {
-    setDialogOpen(false);
-    setInlineOpen(false);
+    setOpen(false);
     const trimmed = question.trim();
     const contactEl = document.getElementById('contacto');
     if (contactEl) {
@@ -317,10 +310,8 @@ export function AssistantProvider({ children }: { children: ReactNode }) {
   return (
     <AssistantContext.Provider
       value={{
-        dialogOpen,
-        setDialogOpen,
-        inlineOpen,
-        setInlineOpen,
+        open,
+        setOpen,
         tier,
         progress,
         ready,

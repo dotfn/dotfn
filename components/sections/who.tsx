@@ -2,8 +2,7 @@
 
 import { useEffect, useRef, useState } from 'react';
 import { ArrowUpRight, Bike, Users } from 'lucide-react';
-import { AskNicoInline } from '@/components/assistant/ask-nico';
-import { useAssistant } from '@/components/assistant/assistant-context';
+import { AskNicoLink } from '@/components/assistant/ask-nico';
 import { FilmStrip } from '@/components/sections/quien/film-strip';
 import { Button } from '@/components/ui/button';
 import { playTick } from '@/lib/sound';
@@ -47,7 +46,7 @@ const WHO_COPY = {
     lifeTail: 'Con los proyectos me pasa igual: exploro con calma y, cuando veo el camino, acelero.',
     offline: 'Fuera de la compu',
     bike: 'Bici por la costa',
-    aside: 'Ficha y asistente',
+    aside: 'Ficha',
     sheet: 'Ficha',
     rows: [
       { term: 'Base', value: 'Mar del Plata' },
@@ -68,7 +67,7 @@ const WHO_COPY = {
     lifeTail: 'Projects work the same way: I explore calmly, and once I see the path, I speed up.',
     offline: 'Away from the computer',
     bike: 'Biking the coast',
-    aside: 'Fact sheet and assistant',
+    aside: 'Fact sheet',
     sheet: 'Fact sheet',
     rows: [
       { term: 'Base', value: 'Mar del Plata' },
@@ -84,25 +83,8 @@ const WHO_COPY = {
 export function WhoDoesTheWork() {
   const t = WHO_COPY[useLocale()];
   const sectionRef = useRef<HTMLElement>(null);
-  const { prepare } = useAssistant();
   const [stripPinned, setStripPinned] = useState(false);
   const [highlightedFrame, setHighlightedFrame] = useState<string | null>(null);
-
-  // Intent-driven prefetch when "Quién hace el trabajo" enters viewport
-  useEffect(() => {
-    const node = sectionRef.current;
-    if (!node || typeof IntersectionObserver === 'undefined') return;
-    const observer = new IntersectionObserver(
-      ([entry]) => {
-        if (!entry.isIntersecting) return;
-        prepare();
-        observer.disconnect();
-      },
-      { rootMargin: '200px 0px', threshold: 0.05 },
-    );
-    observer.observe(node);
-    return () => observer.disconnect();
-  }, [prepare]);
 
   const handleFocusBike = () => {
     playTick();
@@ -190,8 +172,8 @@ export function WhoDoesTheWork() {
             </nav>
           </div>
 
-          {/* Right 5 columns: Ficha on the drafting grid + inline Preguntale a Nico */}
-          <aside className="min-w-0 space-y-6 lg:col-span-5" aria-label={t.aside}>
+          {/* Right 5 columns: Ficha on the drafting grid + a small door to the Ask Nico panel */}
+          <aside className="min-w-0 space-y-2 lg:col-span-5" aria-label={t.aside}>
             {/* Ficha panel — exact drafting-grid discipline from BrandConstruction */}
             <div className="border-l border-t border-[var(--grid-major)] bg-[var(--surface-canvas)] px-6 py-5">
               <p className={MONO_LABEL}>{t.sheet}</p>
@@ -211,9 +193,8 @@ export function WhoDoesTheWork() {
               </dl>
             </div>
 
-            {/* Inline Preguntale a Nico resting on the drafting grid (sibling panel, zero nesting) */}
-            <div className="border-l border-t border-[var(--grid-major)] bg-[var(--surface-canvas)] px-6 py-5">
-              <AskNicoInline />
+            <div className="px-6">
+              <AskNicoLink />
             </div>
           </aside>
         </div>

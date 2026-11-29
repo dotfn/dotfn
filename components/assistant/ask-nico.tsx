@@ -1,162 +1,74 @@
 'use client';
 
-import { useEffect, useRef, useSyncExternalStore, type FormEvent } from 'react';
-import * as Dialog from '@radix-ui/react-dialog';
-import { ArrowRight, ArrowUpRight, MessageCircleQuestion, X } from 'lucide-react';
-import { Button } from '@/components/ui/button';
-import { cn } from '@/lib/cn';
 import {
-  OFFTOPIC_REPLY,
-  SUGGESTIONS,
-  sectionLabel,
-  type Lang,
-} from '@/lib/assistant/core';
+  useEffect,
+  useId,
+  useRef,
+  useState,
+  useSyncExternalStore,
+  type CSSProperties,
+  type FormEvent,
+} from 'react';
+import Image from 'next/image';
+import { usePathname } from 'next/navigation';
+import { ArrowRight, ArrowUp, ArrowUpRight, ChevronLeft, ChevronRight, X } from 'lucide-react';
+import { Button } from '@/components/ui/button';
+import { Chip } from '@/components/ui/chip';
+import { cn } from '@/lib/cn';
+import { OFFTOPIC_REPLY, SUGGESTIONS, sectionLabel, type Lang } from '@/lib/assistant/core';
 import { useAssistant, type AssistantAnswer } from '@/components/assistant/assistant-context';
 import { useLocale } from '@/components/i18n/locale-provider';
-import { localizePath } from '@/lib/i18n/config';
+import { localizePath, parseLocalePath } from '@/lib/i18n/config';
+import { playTick } from '@/lib/sound';
 
 /** Interface copy follows the site language; answers follow the question (see detectLang). */
 const UI_COPY = {
   es: {
     name: 'Preguntale a Nico',
-    close: 'Cerrar',
-    description:
-      'Asistente que responde solo sobre Nicolás Jiménez y su trabajo. Corre completo en tu navegador.',
+    open: 'Abrir Preguntale a Nico, el asistente del sitio',
+    close: 'Cerrar Preguntale a Nico',
+    beta: 'Beta',
+    source: 'Responde con lo que está en esta página, en tu navegador.',
+    intro: 'Preguntá por proyectos, stack, trayectoria, disponibilidad o cómo trabaja. En español o inglés.',
     yourQuestion: 'Tu pregunta',
-    placeholder: '¿Qué es BondiMDP? · What is his stack?',
-    submit: 'Preguntar',
-    intro: 'Respondo sobre Nicolás, sus proyectos, stack, trayectoria y cómo contactarlo. En español o inglés.',
-    inlineLabel: '¿Algo que no está en la página? Preguntale a Nico',
-    inlinePlaceholder: '¿Trabaja con equipos remotos?',
-    inlineSubmit: 'Preguntar a Nico',
-    answerRegion: 'Respuesta de Preguntale a Nico',
-    closeAnswer: 'Cerrar respuesta',
+    placeholder: 'Preguntá lo que quieras…',
+    send: 'Enviar pregunta',
+    suggestions: 'Preguntas sugeridas',
+    prev: 'Sugerencias anteriores',
+    next: 'Más sugerencias',
+    writing: 'Redactando en tu navegador y verificando con las fuentes',
+    privacy: 'Nada sale de tu dispositivo',
+    handoff: 'Preguntáselo a Nico en persona',
+    link: 'o preguntale a Nico',
   },
   en: {
     name: 'Ask Nico',
-    close: 'Close',
-    description:
-      'An assistant that only answers about Nicolás Jiménez and his work. It runs entirely in your browser.',
+    open: 'Open Ask Nico, the site assistant',
+    close: 'Close Ask Nico',
+    beta: 'Beta',
+    source: 'Answers from what is on this page, in your browser.',
+    intro: 'Ask about projects, stack, background, availability or how he works. In English or Spanish.',
     yourQuestion: 'Your question',
-    placeholder: 'What is BondiMDP? · ¿Qué stack usa?',
-    submit: 'Ask',
-    intro: 'I answer about Nicolás, his projects, stack, background and how to reach him. In English or Spanish.',
-    inlineLabel: 'Something not on the page? Ask Nico',
-    inlinePlaceholder: 'Does he work with remote teams?',
-    inlineSubmit: 'Ask Nico',
-    answerRegion: 'Ask Nico answer',
-    closeAnswer: 'Close answer',
+    placeholder: 'Ask anything…',
+    send: 'Send question',
+    suggestions: 'Suggested questions',
+    prev: 'Previous suggestions',
+    next: 'More suggestions',
+    writing: 'Writing in your browser and checking it against the sources',
+    privacy: 'Nothing leaves your device',
+    handoff: 'Ask Nico in person',
+    link: 'or ask Nico',
   },
 };
 
+/** Extra suggestions for the carousel; the first three are the shared SUGGESTIONS. */
+const MORE_SUGGESTIONS: Record<Lang, string[]> = {
+  es: ['¿Cuántos usuarios tuvo BondiMDP?', '¿Cómo trabaja con IA?', '¿Dónde trabaja hoy?', '¿Qué estudió?'],
+  en: ['How many users did BondiMDP have?', 'How does he work with AI?', 'Where does he work today?', 'What did he study?'],
+};
+
 const MONO = 'font-[family-name:var(--font-mono)] text-xs font-medium';
-
-function privacyLine(lang: Lang) {
-  return lang === 'es'
-    ? 'Respondido en tu navegador · nada sale de tu dispositivo'
-    : 'Answered in your browser · nothing leaves your device';
-}
-
-function handoffLabel(lang: Lang) {
-  return lang === 'es' ? 'Preguntáselo a Nico en persona' : 'Ask Nico directly';
-}
-
-function AnswerBody({
-  answer,
-  notice,
-  onPickSuggestion,
-  onNavigateSource,
-  onHandoff,
-}: {
-  answer: AssistantAnswer;
-  notice: string | null;
-  onPickSuggestion: (s: string) => void;
-  onNavigateSource: () => void;
-  onHandoff: (q: string) => void;
-}) {
-  const lang = answer.lang;
-  const siteLang = useLocale();
-  const isOfftopic = answer.decision.status === 'offtopic' && !answer.streaming;
-  const isUnknown = !answer.streaming && /no lo s[eé]|don.t know/i.test(answer.text);
-
-  if (isOfftopic) {
-    return (
-      <div>
-        <p className="text-[15px] leading-[1.5] text-[var(--ink-primary)]">
-          {OFFTOPIC_REPLY[lang]}
-        </p>
-        <SuggestionRow lang={lang} onPick={onPickSuggestion} />
-        <div className="mt-4 flex flex-wrap items-center gap-3">
-          <Button variant="primary" size="sm" onClick={() => onHandoff(answer.query)}>
-            <span>{handoffLabel(lang)}</span>
-            <ArrowRight size={14} strokeWidth={1.75} aria-hidden="true" />
-          </Button>
-        </div>
-        <p className={cn(MONO, 'mt-3 text-[var(--ink-muted)]')}>{privacyLine(lang)}</p>
-      </div>
-    );
-  }
-
-  // One chip per section: several entries can share "Proyectos · BondiMDP".
-  const sourceChips =
-    answer.decision.status === 'answer'
-      ? [answer.decision.top, ...answer.decision.related].filter(
-          (hit, idx, arr) =>
-            arr.findIndex((other) => other.entry.section === hit.entry.section) === idx,
-        )
-      : [];
-
-  return (
-    <div>
-      {answer.streaming && !answer.text ? (
-        <p className={cn(MONO, 'text-[var(--ink-muted)]')}>
-          {lang === 'es'
-            ? 'Redactando en tu navegador y verificando con las fuentes'
-            : 'Writing in your browser and checking it against the sources'}
-        </p>
-      ) : null}
-      <p className="whitespace-pre-line text-[15px] leading-[1.5] text-[var(--ink-primary)]">
-        {answer.text}
-        {answer.streaming ? (
-          <span
-            className="ml-1 inline-block h-4 w-2 animate-pulse bg-[var(--accent-fill)] align-middle motion-reduce:animate-none"
-            aria-hidden="true"
-          />
-        ) : null}
-      </p>
-
-      {sourceChips.length > 0 && !answer.streaming ? (
-        <div className="mt-3 flex flex-wrap items-center gap-2">
-          {sourceChips.slice(0, 3).map((h, idx) => (
-            <SourceChip
-              key={`${h.entry.id}-${idx}`}
-              href={localizePath(h.entry.href, siteLang)}
-              label={sectionLabel(h.entry.section, siteLang)}
-              onNavigate={onNavigateSource}
-              muted={idx > 0}
-            />
-          ))}
-        </div>
-      ) : null}
-
-      {!answer.streaming ? (
-        <div className="mt-3 flex flex-wrap items-center justify-between gap-2 border-t border-[var(--hairline)] pt-3">
-          <p className={cn(MONO, 'text-[var(--ink-muted)]')}>{privacyLine(lang)}</p>
-          <Button
-            variant={isUnknown ? 'primary' : 'link'}
-            size="sm"
-            onClick={() => onHandoff(answer.query)}
-          >
-            <span>{handoffLabel(lang)}</span>
-            <ArrowRight size={14} strokeWidth={1.75} aria-hidden="true" />
-          </Button>
-        </div>
-      ) : null}
-
-      {notice ? <p className={cn(MONO, 'mt-2 text-[var(--accent-ink)]')}>{notice}</p> : null}
-    </div>
-  );
-}
+const AVATAR = '/contact-profile.jpg';
 
 const noopSubscribe = () => () => {};
 /** ⌘K on Apple devices, Ctrl K everywhere else (the shortcut listens to both). */
@@ -168,314 +80,41 @@ function useShortcutLabel() {
   );
 }
 
-/**
- * Header trigger + global ⌘K modal dialog for "Preguntale a Nico".
- * Text + ⌘K shortcut become visible from `lg` (1024px) up.
- */
-export function AskNico() {
-  const {
-    dialogOpen,
-    setDialogOpen,
-    query,
-    setQuery,
-    answer,
-    notice,
-    pctLoaded,
-    isDownloading,
-    statusText,
-    prepare,
-    ask,
-    handoffToContact,
-  } = useAssistant();
-
-  const shortcut = useShortcutLabel();
-  const locale = useLocale();
-  const t = UI_COPY[locale];
-
-  const onSubmit = (event: FormEvent) => {
-    event.preventDefault();
-    void ask(query, 'dialog');
-  };
-
+function Avatar({ size }: { size: 24 | 28 }) {
   return (
-    <Dialog.Root
-      open={dialogOpen}
-      onOpenChange={(open) => {
-        if (open) prepare();
-        setDialogOpen(open);
-      }}
-    >
-      <Dialog.Trigger asChild>
-        <Button
-          variant="secondary"
-          size="sm"
-          aria-label={`${t.name} (${shortcut})`}
-          onPointerEnter={prepare}
-          onFocus={prepare}
-          className="w-11 gap-2 px-0 lg:w-auto lg:px-3"
-        >
-          <MessageCircleQuestion size={16} strokeWidth={1.75} aria-hidden="true" />
-          <span className="hidden lg:inline">{t.name}</span>
-          <kbd className={cn(MONO, 'hidden text-[var(--ink-muted)] lg:inline')}>{shortcut}</kbd>
-        </Button>
-      </Dialog.Trigger>
-
-      <Dialog.Portal>
-        <Dialog.Overlay className="dialog-overlay fixed inset-0 z-50 bg-[oklch(0.10_0.008_75_/_0.52)] backdrop-blur-xs" />
-        <Dialog.Content
-          className="dialog-sheet fixed left-1/2 top-[10vh] z-50 flex max-h-[80dvh] w-[min(640px,calc(100%-32px))] -translate-x-1/2 flex-col overflow-hidden rounded-[var(--radius-lg)] border border-[var(--border-subtle)] bg-[var(--surface-canvas)] shadow-[var(--shadow-float)]"
-          onOpenAutoFocus={(e) => {
-            e.preventDefault();
-            (document.getElementById('ask-nico-dialog-input') as HTMLInputElement | null)?.focus();
-          }}
-        >
-          <div className="flex items-center justify-between gap-4 border-b border-[var(--hairline)] px-5 py-3">
-            <Dialog.Title className="text-base font-semibold text-[var(--ink-primary)]">
-              {t.name}
-            </Dialog.Title>
-            <Dialog.Close asChild>
-              <Button variant="ghost" size="sm" iconOnly aria-label={t.close}>
-                <X size={16} strokeWidth={1.75} aria-hidden="true" />
-              </Button>
-            </Dialog.Close>
-          </div>
-          <Dialog.Description className="sr-only">
-            {t.description}
-          </Dialog.Description>
-
-          <form onSubmit={onSubmit} className="flex gap-2 px-5 pt-4">
-            <label htmlFor="ask-nico-dialog-input" className="sr-only">
-              {t.yourQuestion}
-            </label>
-            <input
-              id="ask-nico-dialog-input"
-              value={query}
-              onChange={(e) => setQuery(e.target.value)}
-              onFocus={prepare}
-              autoComplete="off"
-              placeholder={t.placeholder}
-              className="h-11 min-w-0 flex-1 rounded-[var(--radius-sm)] border border-[var(--border-control)] bg-[var(--surface-raised)] px-3 text-[15px] text-[var(--ink-primary)] placeholder:text-[var(--ink-muted)] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--focus-ring)]"
-            />
-            <Button type="submit" variant="primary" size="md" iconOnly aria-label={t.submit}>
-              <ArrowRight size={16} strokeWidth={1.75} aria-hidden="true" />
-            </Button>
-          </form>
-
-          <div className="min-h-[144px] flex-1 overflow-y-auto px-5 py-4" aria-live="polite">
-            {!answer ? (
-              <div>
-                <p className="text-[15px] text-[var(--ink-secondary)]">
-                  {t.intro}
-                </p>
-                <SuggestionRow
-                  lang={locale}
-                  onPick={(s) => {
-                    void ask(s, 'dialog');
-                  }}
-                />
-              </div>
-            ) : (
-              <AnswerBody
-                answer={answer}
-                notice={notice}
-                onPickSuggestion={(s) => {
-                  void ask(s, 'dialog');
-                }}
-                onNavigateSource={() => setDialogOpen(false)}
-                onHandoff={handoffToContact}
-              />
-            )}
-          </div>
-
-          <div className="flex items-center justify-between gap-3 border-t border-[var(--hairline)] px-5 py-3">
-            <p className={cn(MONO, 'tabular-nums text-[var(--ink-muted)]')} aria-live="polite">
-              {statusText}
-            </p>
-            {isDownloading ? (
-              <span
-                aria-hidden="true"
-                className="relative h-[2px] w-20 shrink-0 overflow-hidden rounded-[var(--radius-pill)] bg-[var(--hairline)]"
-              >
-                <span
-                  className="absolute inset-y-0 left-0 bg-[var(--accent-fill)] transition-[width] duration-[var(--dur-micro)]"
-                  style={{ width: `${pctLoaded}%` }}
-                />
-              </span>
-            ) : null}
-          </div>
-        </Dialog.Content>
-      </Dialog.Portal>
-    </Dialog.Root>
+    <Image
+      src={AVATAR}
+      alt=""
+      width={size}
+      height={size}
+      className={cn(
+        'shrink-0 rounded-full object-cover',
+        size === 24 ? 'h-6 w-6' : 'h-7 w-7',
+      )}
+    />
   );
 }
 
-/**
- * Inline "Preguntale a Nico" door inside the "Quién hace el trabajo" band.
- * Opens an anchored popover directly below the input so the person and answer stay together.
- */
-export function AskNicoInline() {
-  const {
-    inlineOpen,
-    setInlineOpen,
-    query,
-    setQuery,
-    answer,
-    notice,
-    pctLoaded,
-    isDownloading,
-    statusText,
-    prepare,
-    ask,
-    handoffToContact,
-  } = useAssistant();
-
-  const containerRef = useRef<HTMLDivElement>(null);
-  const locale = useLocale();
-  const t = UI_COPY[locale];
-
-  useEffect(() => {
-    if (!inlineOpen) return;
-    const onKey = (event: KeyboardEvent) => {
-      if (event.key === 'Escape') setInlineOpen(false);
-    };
-    // Popover semantics: a click anywhere outside the door closes the answer.
-    const onPointerDown = (event: PointerEvent) => {
-      if (!containerRef.current?.contains(event.target as Node)) setInlineOpen(false);
-    };
-    window.addEventListener('keydown', onKey);
-    document.addEventListener('pointerdown', onPointerDown);
-    return () => {
-      window.removeEventListener('keydown', onKey);
-      document.removeEventListener('pointerdown', onPointerDown);
-    };
-  }, [inlineOpen, setInlineOpen]);
-
-  const onSubmit = (event: FormEvent) => {
-    event.preventDefault();
-    void ask(query, 'inline');
-  };
-
+/** Answer text revealed word by word: blur 5px → 0, 2px rise, staggered (`.stream-word`). */
+function StreamText({ text, id }: { text: string; id: number }) {
+  const words = text.split(/(\s+)/);
+  let index = 0;
   return (
-    <div ref={containerRef} className="relative" onPointerEnter={prepare}>
-      <form onSubmit={onSubmit}>
-        <label
-          htmlFor="ask-nico-inline-input"
-          className="block font-[family-name:var(--font-sans)] text-[15px] font-semibold text-[var(--ink-primary)]"
-        >
-          {t.inlineLabel}
-        </label>
-
-        <div className="relative mt-3 flex gap-2">
-          <input
-            id="ask-nico-inline-input"
-            value={query}
-            onChange={(e) => setQuery(e.target.value)}
-            onFocus={prepare}
-            autoComplete="off"
-            placeholder={t.inlinePlaceholder}
-            className="h-11 min-w-0 flex-1 rounded-[var(--radius-sm)] border border-[var(--border-control)] bg-[var(--surface-raised)] px-3 text-[15px] text-[var(--ink-primary)] placeholder:text-[var(--ink-muted)] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--focus-ring)]"
-          />
-          <Button
-            type="submit"
-            variant="primary"
-            size="md"
-            iconOnly
-            aria-label={t.inlineSubmit}
-            onFocus={prepare}
-          >
-            <ArrowRight size={16} strokeWidth={1.75} aria-hidden="true" />
-          </Button>
-
-          {/* Anchored response popover directly below the input */}
-          {inlineOpen && answer ? (
-            <div
-              role="region"
-              aria-label={t.answerRegion}
-              data-mode={answer.streaming ? 'streaming' : answer.mode}
-              aria-live="polite"
-              className="popover-in absolute inset-x-0 top-[calc(100%+8px)] z-30 rounded-[var(--radius-md)] border border-[var(--border-subtle)] bg-[var(--surface-raised)] p-4 shadow-[var(--shadow-float)]"
-            >
-              <div className="mb-2 flex items-start justify-between gap-3">
-                <p className="text-xs font-medium text-[var(--ink-muted)]">{answer.query}</p>
-                <Button
-                  variant="ghost"
-                  size="sm"
-                  iconOnly
-                  aria-label={t.closeAnswer}
-                  onClick={() => setInlineOpen(false)}
-                  className="-mr-2 -mt-2 shrink-0"
-                >
-                  <X size={16} strokeWidth={1.75} aria-hidden="true" />
-                </Button>
-              </div>
-
-              <AnswerBody
-                answer={answer}
-                notice={notice}
-                onPickSuggestion={(s) => {
-                  void ask(s, 'inline');
-                }}
-                onNavigateSource={() => setInlineOpen(false)}
-                onHandoff={handoffToContact}
-              />
-            </div>
-          ) : null}
-        </div>
-      </form>
-
-      <SuggestionRow
-        lang={locale}
-        onPick={(s) => {
-          void ask(s, 'inline');
-        }}
-      />
-
-      <div className="mt-3 flex items-center justify-between gap-3">
-        <p className={cn(MONO, 'tabular-nums text-[var(--ink-muted)]')}>{statusText}</p>
-        {isDownloading ? (
-          <span
-            aria-hidden="true"
-            className="relative h-[2px] w-16 shrink-0 overflow-hidden rounded-[var(--radius-pill)] bg-[var(--hairline)]"
-          >
-            <span
-              className="absolute inset-y-0 left-0 bg-[var(--accent-fill)] transition-[width] duration-[var(--dur-micro)]"
-              style={{ width: `${pctLoaded}%` }}
-            />
+    <p key={id} className="text-[15px] leading-[1.5] text-[var(--ink-primary)]">
+      {words.map((part, i) =>
+        /^\s+$/.test(part) || part === '' ? (
+          part
+        ) : (
+          <span key={i} className="stream-word" style={{ '--i': Math.min(index++, 40) } as CSSProperties}>
+            {part}
           </span>
-        ) : null}
-      </div>
-    </div>
+        ),
+      )}
+    </p>
   );
 }
 
-function SuggestionRow({ lang, onPick }: { lang: Lang; onPick: (s: string) => void }) {
-  return (
-    <div className="mt-3 flex flex-wrap gap-2">
-      {SUGGESTIONS[lang].map((s) => (
-        <button
-          key={s}
-          type="button"
-          onClick={() => onPick(s)}
-          className="inline-flex min-h-11 cursor-pointer items-center rounded-[var(--radius-xs)] border border-[var(--border-control)] bg-[var(--surface-raised)] px-3 text-xs font-medium text-[var(--ink-secondary)] transition-colors duration-[var(--dur-micro)] ease-[var(--ease-out)] hover:border-[var(--accent-ink)] hover:text-[var(--ink-primary)] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--focus-ring)] lg:min-h-8"
-        >
-          {s}
-        </button>
-      ))}
-    </div>
-  );
-}
-
-function SourceChip({
-  href,
-  label,
-  onNavigate,
-  muted = false,
-}: {
-  href: string;
-  label: string;
-  onNavigate: () => void;
-  muted?: boolean;
-}) {
+function SourceChip({ href, label, onNavigate, muted }: { href: string; label: string; onNavigate: () => void; muted: boolean }) {
   const external = href.startsWith('http');
   return (
     <a
@@ -492,5 +131,406 @@ function SourceChip({
       <span>{label}</span>
       {external ? <ArrowUpRight size={14} strokeWidth={1.75} aria-hidden="true" /> : null}
     </a>
+  );
+}
+
+function Conversation({
+  answer,
+  notice,
+  onNavigate,
+  onHandoff,
+}: {
+  answer: AssistantAnswer;
+  notice: string | null;
+  onNavigate: () => void;
+  onHandoff: (q: string) => void;
+}) {
+  const siteLang = useLocale();
+  const t = UI_COPY[siteLang];
+  const lang = answer.lang;
+  const offtopic = answer.decision.status === 'offtopic' && !answer.streaming;
+  const unknown = !answer.streaming && /no lo s[eé]|don.t know/i.test(answer.text);
+  const chips =
+    answer.decision.status === 'answer' && !answer.streaming
+      ? [answer.decision.top, ...answer.decision.related]
+          .filter((hit, i, arr) => arr.findIndex((o) => o.entry.section === hit.entry.section) === i)
+          .slice(0, 3)
+      : [];
+
+  return (
+    <div className="flex flex-col gap-3">
+      <p className="ml-auto max-w-[85%] rounded-[var(--radius-sm)] bg-[var(--surface-subtle)] px-3 py-2 text-sm text-[var(--ink-primary)]">
+        {answer.query}
+      </p>
+
+      {answer.streaming && !answer.text ? (
+        <p className={cn(MONO, 'text-[var(--ink-muted)]')}>{t.writing}</p>
+      ) : offtopic ? (
+        <StreamText id={answer.id} text={OFFTOPIC_REPLY[lang]} />
+      ) : (
+        <StreamText id={answer.id} text={answer.text} />
+      )}
+
+      {chips.length > 0 ? (
+        <div className="flex flex-wrap items-center gap-2">
+          {chips.map((hit, i) => (
+            <SourceChip
+              key={`${hit.entry.id}-${i}`}
+              href={localizePath(hit.entry.href, siteLang)}
+              label={sectionLabel(hit.entry.section, siteLang)}
+              onNavigate={onNavigate}
+              muted={i > 0}
+            />
+          ))}
+        </div>
+      ) : null}
+
+      {!answer.streaming ? (
+        <div className="flex flex-wrap items-center justify-between gap-2">
+          <Button
+            variant={offtopic || unknown ? 'primary' : 'link'}
+            size="sm"
+            onClick={() => onHandoff(answer.query)}
+          >
+            <span>{t.handoff}</span>
+            <ArrowRight size={14} strokeWidth={1.75} aria-hidden="true" />
+          </Button>
+          <span className={cn(MONO, 'text-[var(--ink-muted)]')}>{t.privacy}</span>
+        </div>
+      ) : null}
+
+      {notice ? <p className={cn(MONO, 'text-[var(--accent-ink)]')}>{notice}</p> : null}
+    </div>
+  );
+}
+
+function SuggestionCarousel({ onPick }: { onPick: (s: string) => void }) {
+  const locale = useLocale();
+  const t = UI_COPY[locale];
+  const trackRef = useRef<HTMLDivElement>(null);
+  const [edges, setEdges] = useState({ start: true, end: false });
+  const items = [...SUGGESTIONS[locale], ...MORE_SUGGESTIONS[locale]];
+
+  const update = () => {
+    const el = trackRef.current;
+    if (!el) return;
+    setEdges({ start: el.scrollLeft <= 4, end: el.scrollLeft + el.clientWidth >= el.scrollWidth - 4 });
+  };
+
+  const page = (dir: 1 | -1) => {
+    const el = trackRef.current;
+    if (!el) return;
+    const reduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    el.scrollBy({ left: dir * el.clientWidth * 0.8, behavior: reduced ? 'auto' : 'smooth' });
+  };
+
+  return (
+    <div className="flex items-center gap-2">
+      <div
+        ref={trackRef}
+        onScroll={update}
+        role="group"
+        aria-label={t.suggestions}
+        className="ask-suggestions flex min-w-0 flex-1 snap-x gap-2 overflow-x-auto"
+      >
+        {items.map((s) => (
+          <button
+            key={s}
+            type="button"
+            onClick={() => onPick(s)}
+            className="inline-flex min-h-11 shrink-0 snap-start items-center rounded-[var(--radius-sm)] bg-[var(--surface-subtle)] px-3 text-sm font-medium text-[var(--ink-secondary)] transition-colors duration-[var(--dur-micro)] ease-[var(--ease-out)] hover:bg-[var(--accent-soft)] hover:text-[var(--accent-ink)] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--focus-ring)] lg:min-h-9"
+          >
+            {s}
+          </button>
+        ))}
+      </div>
+      <div className="hidden shrink-0 items-center gap-1 sm:flex">
+        <Button variant="ghost" size="sm" iconOnly aria-label={t.prev} disabled={edges.start} onClick={() => page(-1)}>
+          <ChevronLeft size={16} strokeWidth={1.75} aria-hidden="true" />
+        </Button>
+        <Button variant="ghost" size="sm" iconOnly aria-label={t.next} disabled={edges.end} onClick={() => page(1)}>
+          <ChevronRight size={16} strokeWidth={1.75} aria-hidden="true" />
+        </Button>
+      </div>
+    </div>
+  );
+}
+
+/**
+ * Main door: a floating pill bottom right with Nico's photo. The panel grows out of
+ * it (transform-origin bottom right) and the pill turns into its round close button.
+ * Under 640px the panel is a bottom sheet over a dimmed backdrop.
+ * The only floating element on the site; rendered once by DocumentShell.
+ */
+export function AskNicoDock() {
+  const {
+    open,
+    setOpen,
+    query,
+    setQuery,
+    answer,
+    notice,
+    pctLoaded,
+    isDownloading,
+    statusText,
+    prepare,
+    ask,
+    handoffToContact,
+  } = useAssistant();
+  const locale = useLocale();
+  const t = UI_COPY[locale];
+  const pathname = usePathname();
+  const titleId = useId();
+  const pillRef = useRef<HTMLButtonElement>(null);
+  const inputRef = useRef<HTMLInputElement>(null);
+  const panelRef = useRef<HTMLElement>(null);
+  const bodyRef = useRef<HTMLDivElement>(null);
+
+  // Focus the input on open; give focus back to the pill on close (Escape, ×, backdrop).
+  const wasOpen = useRef(false);
+  useEffect(() => {
+    if (open) {
+      const id = window.setTimeout(() => inputRef.current?.focus({ preventScroll: true }), 60);
+      wasOpen.current = true;
+      return () => window.clearTimeout(id);
+    }
+    if (wasOpen.current && panelRef.current?.contains(document.activeElement)) {
+      pillRef.current?.focus({ preventScroll: true });
+    }
+    wasOpen.current = false;
+  }, [open]);
+
+  useEffect(() => {
+    if (!open) return;
+    const onKey = (event: KeyboardEvent) => {
+      if (event.key === 'Escape') {
+        setOpen(false);
+        pillRef.current?.focus({ preventScroll: true });
+      }
+    };
+    window.addEventListener('keydown', onKey);
+    return () => window.removeEventListener('keydown', onKey);
+  }, [open, setOpen]);
+
+  useEffect(() => {
+    bodyRef.current?.scrollTo({ top: bodyRef.current.scrollHeight });
+  }, [answer?.id, answer?.text]);
+
+  // The pill steps aside while a control it would cover (`[data-dock-avoid]`: the hero
+  // rail with its Pause button, the footer signature bar) sits in the bottom band.
+  const [avoid, setAvoid] = useState(false);
+  useEffect(() => {
+    const targets = [...document.querySelectorAll('[data-dock-avoid]')];
+    if (!targets.length || typeof IntersectionObserver === 'undefined') return;
+    const visible = new Set<Element>();
+    let observer: IntersectionObserver | null = null;
+    const observe = () => {
+      observer?.disconnect();
+      visible.clear();
+      const band = 96;
+      observer = new IntersectionObserver(
+        (entries) => {
+          entries.forEach((e) => (e.isIntersecting ? visible.add(e.target) : visible.delete(e.target)));
+          setAvoid(visible.size > 0);
+        },
+        { rootMargin: `-${Math.max(0, window.innerHeight - band)}px 0px 0px 0px` },
+      );
+      targets.forEach((el) => observer?.observe(el));
+    };
+    observe();
+    window.addEventListener('resize', observe);
+    return () => {
+      observer?.disconnect();
+      window.removeEventListener('resize', observe);
+    };
+  }, [pathname]);
+
+  // Spanish-only course card and print never show the assistant.
+  if (parseLocalePath(pathname).path.startsWith('/cursos')) return null;
+
+  const onSubmit = (event: FormEvent) => {
+    event.preventDefault();
+    void ask(query);
+  };
+
+  return (
+    <div className="no-print">
+      <div
+        aria-hidden="true"
+        data-open={open ? 'true' : 'false'}
+        onClick={() => setOpen(false)}
+        className="ask-backdrop fixed inset-0 z-[70] bg-[oklch(0.10_0.008_75_/_0.40)] backdrop-blur-xs sm:hidden"
+      />
+
+      <div className="pointer-events-none fixed right-4 bottom-4 z-[80] flex flex-col items-end gap-3 sm:right-6 sm:bottom-6">
+        <section
+          ref={panelRef}
+          id="ask-nico-panel"
+          role="dialog"
+          aria-modal="false"
+          aria-labelledby={titleId}
+          data-open={open ? 'true' : 'false'}
+          inert={!open ? true : undefined}
+          className="ask-panel pointer-events-auto flex flex-col overflow-hidden border border-[var(--border-subtle)] bg-[var(--surface-canvas)] shadow-[var(--shadow-float)] max-sm:fixed max-sm:inset-x-0 max-sm:bottom-0 max-sm:max-h-[85dvh] max-sm:rounded-t-[var(--radius-lg)] max-sm:border-b-0 sm:h-[min(520px,calc(100dvh-120px))] sm:w-[380px] sm:rounded-[var(--radius-lg)]"
+        >
+          <header className="border-b border-[var(--hairline)] px-4 pt-3 pb-3">
+            <div className="flex items-center gap-3">
+              <Avatar size={28} />
+              <h2 id={titleId} className="truncate text-base font-semibold text-[var(--ink-primary)]">
+                {t.name}
+              </h2>
+              <Chip variant="neutral" shape="tag">
+                {t.beta}
+              </Chip>
+              <Button
+                variant="ghost"
+                size="sm"
+                iconOnly
+                aria-label={t.close}
+                onClick={() => setOpen(false)}
+                className="ml-auto"
+              >
+                <X size={16} strokeWidth={1.75} aria-hidden="true" />
+              </Button>
+            </div>
+            <p className="mt-1 text-xs text-[var(--ink-muted)]">{t.source}</p>
+          </header>
+
+          <div
+            ref={bodyRef}
+            aria-live="polite"
+            className="min-h-[144px] flex-1 overflow-y-auto overscroll-contain px-4 py-4"
+          >
+            {answer ? (
+              <Conversation
+                answer={answer}
+                notice={notice}
+                onNavigate={() => setOpen(false)}
+                onHandoff={handoffToContact}
+              />
+            ) : (
+              <p className="text-[15px] leading-[1.5] text-[var(--ink-secondary)]">{t.intro}</p>
+            )}
+          </div>
+
+          <div className="flex flex-col gap-3 border-t border-[var(--hairline)] px-4 pt-3 pb-4">
+            <SuggestionCarousel onPick={(s) => void ask(s)} />
+
+            <form onSubmit={onSubmit} className="flex items-center gap-2">
+              <label htmlFor="ask-nico-input" className="sr-only">
+                {t.yourQuestion}
+              </label>
+              <input
+                ref={inputRef}
+                id="ask-nico-input"
+                value={query}
+                onChange={(e) => setQuery(e.target.value)}
+                onFocus={prepare}
+                autoComplete="off"
+                enterKeyHint="send"
+                placeholder={t.placeholder}
+                className="h-11 min-w-0 flex-1 rounded-[var(--radius-sm)] border border-[var(--border-control)] bg-[var(--surface-raised)] px-3 text-base text-[var(--ink-primary)] placeholder:text-[var(--ink-muted)] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--focus-ring)] sm:text-[15px]"
+              />
+              <Button type="submit" variant="primary" size="md" iconOnly aria-label={t.send} disabled={!query.trim()}>
+                <ArrowUp size={16} strokeWidth={1.75} aria-hidden="true" />
+              </Button>
+            </form>
+
+            <div className="flex min-h-4 items-center justify-between gap-3">
+              <p className={cn(MONO, 'tabular-nums text-[var(--ink-muted)]')} aria-live="polite">
+                {statusText}
+              </p>
+              {isDownloading ? (
+                <span
+                  aria-hidden="true"
+                  className="relative h-[3px] w-16 shrink-0 overflow-hidden rounded-[var(--radius-pill)] bg-[var(--surface-subtle)]"
+                >
+                  <span
+                    className="absolute inset-y-0 left-0 rounded-[var(--radius-pill)] bg-[var(--accent-fill)] transition-[width] duration-[var(--dur-base)] ease-[var(--ease-out)]"
+                    style={{ width: `${pctLoaded}%` }}
+                  />
+                </span>
+              ) : null}
+            </div>
+          </div>
+        </section>
+
+        <button
+          ref={pillRef}
+          type="button"
+          aria-expanded={open}
+          aria-controls="ask-nico-panel"
+          aria-label={open ? t.close : t.open}
+          data-open={open ? 'true' : 'false'}
+          data-avoid={avoid && !open ? 'true' : 'false'}
+          onPointerEnter={prepare}
+          onFocus={prepare}
+          onClick={() => {
+            playTick();
+            prepare();
+            setOpen(!open);
+          }}
+          className="ask-pill pointer-events-auto inline-flex h-12 items-center gap-2 rounded-full bg-[var(--ink-primary)] font-[family-name:var(--font-sans)] text-[15px] font-semibold tracking-[-0.01em] text-[var(--surface-canvas)] shadow-[0_0_0_4px_var(--hairline),var(--shadow-float)] focus-visible:outline-2 focus-visible:outline-offset-3 focus-visible:outline-[var(--focus-ring)] max-sm:data-[open=true]:hidden"
+        >
+          <span className="ask-pill-icon grid h-7 w-7 shrink-0 place-items-center">
+            <span className="ask-pill-avatar col-start-1 row-start-1">
+              <Avatar size={28} />
+            </span>
+            <X size={20} strokeWidth={1.75} aria-hidden="true" className="ask-pill-close col-start-1 row-start-1" />
+          </span>
+          <span className="ask-pill-label whitespace-nowrap">{t.name}</span>
+        </button>
+      </div>
+    </div>
+  );
+}
+
+/** Header door from `lg`: same panel, labelled with the keyboard shortcut. */
+export function AskNicoHeaderPill({ className }: { className?: string }) {
+  const { open, setOpen, prepare } = useAssistant();
+  const t = UI_COPY[useLocale()];
+  const shortcut = useShortcutLabel();
+  return (
+    <Button
+      variant="secondary"
+      size="sm"
+      aria-label={`${t.name} (${shortcut})`}
+      aria-expanded={open}
+      aria-controls="ask-nico-panel"
+      onPointerEnter={prepare}
+      onFocus={prepare}
+      onClick={() => {
+        prepare();
+        setOpen(!open);
+      }}
+      className={cn('pl-2', className)}
+    >
+      <Avatar size={24} />
+      {/* 1024–1279: avatar + shortcut only, so the header never squeezes the wordmark. */}
+      <span className="hidden xl:inline">{t.name}</span>
+      <kbd className={cn(MONO, 'text-[var(--ink-muted)]')}>{shortcut}</kbd>
+    </Button>
+  );
+}
+
+/** Small text door ("o preguntale a Nico") for the #quien strip. */
+export function AskNicoLink() {
+  const { setOpen, prepare } = useAssistant();
+  const t = UI_COPY[useLocale()];
+  return (
+    <Button
+      variant="link"
+      size="sm"
+      onPointerEnter={prepare}
+      onFocus={prepare}
+      onClick={() => {
+        prepare();
+        setOpen(true);
+      }}
+      aria-controls="ask-nico-panel"
+    >
+      <span>{t.link}</span>
+      <ArrowUpRight size={14} strokeWidth={1.75} aria-hidden="true" />
+    </Button>
   );
 }

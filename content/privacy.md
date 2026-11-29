@@ -18,7 +18,7 @@ Una cookie propia, `dotfn-lang`, guarda si leés el sitio en español o en ingl�
 
 ## Preguntale a Nico
 
-El asistente corre 100% en tu navegador: tus preguntas no se envían a ningún servidor ni se guardan. En computadoras con WebGPU, cuando llegás a la sección «Quién hace el trabajo» o abrís el asistente, tu navegador descarga los modelos desde Hugging Face (huggingface.co), que recibe esa solicitud como cualquier descarga, y los guarda en la caché local para la próxima visita.
+El asistente corre 100% en tu navegador: tus preguntas no se envían a ningún servidor ni se guardan. En computadoras con WebGPU, cuando pasás el cursor por «Preguntale a Nico», usás ⌘K o abrís el asistente, tu navegador descarga los modelos desde Hugging Face (huggingface.co), que recibe esa solicitud como cualquier descarga, y los guarda en la caché local para la próxima visita.
 
 ## API de GitHub
 
