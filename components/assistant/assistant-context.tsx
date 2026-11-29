@@ -102,14 +102,22 @@ function lastTurn(messages: AssistantAnswer[]): PrevTurn | undefined {
   return { query: anchor.query, answer: prev.text, topId: prev.decision.top.entry.id };
 }
 
+/**
+ * Two surfaces, one conversation (akila pattern): the centered ⌘K palette (commands +
+ * ask) and the chat panel that grows from the floating pill. Both read and write the same
+ * `messages`; opening one always closes the other.
+ */
 interface AssistantContextValue {
-  /** The ⌘K palette (header pill, floating pill, ⌘K / Ctrl K, mobile menu). */
+  /** The ⌘K palette (⌘K / Ctrl K, header button, mobile menu). */
   open: boolean;
   setOpen: (open: boolean) => void;
   view: PaletteView;
   setView: (view: PaletteView) => void;
-  /** Opens the palette on a view; the floating pill opens straight into the chat. */
+  /** Opens the palette on a view (closes the panel). */
   openPalette: (view?: PaletteView) => void;
+  /** The corner chat panel (floating pill, #quien link); a bottom sheet under 640px. */
+  panelOpen: boolean;
+  setPanelOpen: (open: boolean) => void;
   tier: AssistantTier | null;
   progress: ProgressState;
   ready: { embed: boolean; llm: boolean };
@@ -142,7 +150,9 @@ export function AssistantProvider({ children }: { children: ReactNode }) {
   const locale = useLocale();
   const t = STATUS_COPY[locale];
   const tRef = useRef(t);
-  const [open, setOpen] = useState(false);
+  const [open, setOpenState] = useState(false);
+  const [panelOpen, setPanelOpenState] = useState(false);
+  const panelOpenRef = useRef(false);
   const [view, setView] = useState<PaletteView>('commands');
   const [tier, setTier] = useState<AssistantTier | null>(null);
   const [progress, setProgress] = useState<ProgressState>({
@@ -269,13 +279,34 @@ export function AssistantProvider({ children }: { children: ReactNode }) {
 
   useEffect(() => () => workerRef.current?.terminate(), []);
 
+  // Never both surfaces at once: opening one closes the other.
+  const setOpen = useCallback((value: boolean) => {
+    if (value) {
+      panelOpenRef.current = false;
+      setPanelOpenState(false);
+    }
+    setOpenState(value);
+  }, []);
+
+  const setPanelOpen = useCallback(
+    (value: boolean) => {
+      if (value) {
+        prepare();
+        setOpenState(false);
+      }
+      panelOpenRef.current = value;
+      setPanelOpenState(value);
+    },
+    [prepare],
+  );
+
   const openPalette = useCallback(
     (next: PaletteView = 'commands') => {
       prepare();
       setView(next);
       setOpen(true);
     },
-    [prepare],
+    [prepare, setOpen],
   );
 
   const clearConversation = useCallback(() => {
@@ -291,7 +322,9 @@ export function AssistantProvider({ children }: { children: ReactNode }) {
         event.preventDefault();
         prepare();
         setView('commands');
-        setOpen((value) => !value);
+        panelOpenRef.current = false;
+        setPanelOpenState(false);
+        setOpenState((value) => !value);
       }
     };
     window.addEventListener('keydown', onKey);
@@ -304,9 +337,13 @@ export function AssistantProvider({ children }: { children: ReactNode }) {
       if (!q) return;
       prepare();
       setNotice(null);
-      setQuery('');
-      setView('chat');
-      setOpen(true);
+      // Answer where the visitor asked: the panel stays the panel; otherwise the
+      // palette switches to its Conversación tab.
+      if (!panelOpenRef.current) {
+        setQuery('');
+        setView('chat');
+        setOpen(true);
+      }
 
       const id = nextIdRef.current++;
       const lang = detectLang(q, locale);
@@ -347,7 +384,7 @@ export function AssistantProvider({ children }: { children: ReactNode }) {
         },
       ]);
     },
-    [loadIndex, prepare, locale],
+    [loadIndex, prepare, locale, setOpen],
   );
 
   // Support shareable ?preguntar=... deep link on first mount
@@ -364,6 +401,7 @@ export function AssistantProvider({ children }: { children: ReactNode }) {
 
   const handoffToContact = useCallback((question: string) => {
     setOpen(false);
+    setPanelOpen(false);
     const trimmed = question.trim();
     const contactEl = document.getElementById('contacto');
     if (contactEl) {
@@ -378,7 +416,7 @@ export function AssistantProvider({ children }: { children: ReactNode }) {
         ? `${home}#contacto?pregunta=${encodeURIComponent(trimmed)}`
         : `${home}#contacto`;
     }
-  }, [locale]);
+  }, [locale, setOpen, setPanelOpen]);
 
   const loadedMb = Math.round((progress.embed.loaded + progress.llm.loaded) / 1e6);
   const totalMb = ASSISTANT_EMBEDDER_MB + ASSISTANT_LLM.mb;
@@ -402,6 +440,8 @@ export function AssistantProvider({ children }: { children: ReactNode }) {
         view,
         setView,
         openPalette,
+        panelOpen,
+        setPanelOpen,
         tier,
         progress,
         ready,

@@ -568,16 +568,116 @@ html.theme-transitioning input {
   animation: dotfn-fade-out var(--dur-micro) var(--ease-out) both;
 }
 
+/* ── Corner chat panel (Ask Feder pattern): grows out of the floating pill, origin bottom
+   right; a bottom sheet under 640px. Same conversation as the palette. ── */
+.ask-panel {
+  transform-origin: bottom right;
+  transition:
+    opacity var(--dur-base) var(--ease-out),
+    transform var(--dur-editorial) var(--ease-out),
+    visibility 0s linear var(--dur-editorial);
+}
+
+.ask-panel[data-open='false'] {
+  opacity: 0;
+  visibility: hidden;
+  pointer-events: none;
+  transform: translateY(8px) scale(0.96);
+}
+
+.ask-panel[data-open='true'] {
+  opacity: 1;
+  visibility: visible;
+  transform: none;
+  transition-delay: 0s;
+}
+
+@media (max-width: 639px) {
+  .ask-panel {
+    transform-origin: bottom center;
+  }
+
+  .ask-panel[data-open='false'] {
+    transform: translateY(24px);
+  }
+}
+
+.ask-backdrop {
+  transition: opacity var(--dur-base) var(--ease-out);
+}
+
+.ask-backdrop[data-open='false'] {
+  opacity: 0;
+  pointer-events: none;
+}
+
 /* Floating door: steps aside (fade + 12px drop) while [data-dock-avoid] sits under it. */
 .ask-pill {
   padding: 0 20px 0 8px;
   transition:
+    padding var(--dur-base) var(--ease-out),
     opacity var(--dur-base) var(--ease-out),
     transform var(--dur-base) var(--ease-out);
 }
 
 .ask-pill:active {
   transform: scale(0.98);
+}
+
+.ask-pill[data-open='true'] {
+  padding: 0 8px;
+}
+
+.ask-pill-icon {
+  width: 32px;
+  height: 32px;
+}
+
+.ask-pill-label {
+  display: inline-block;
+  max-width: 160px;
+  margin-left: 8px;
+  overflow: hidden;
+  transition:
+    max-width var(--dur-base) var(--ease-out),
+    margin var(--dur-base) var(--ease-out),
+    opacity var(--dur-micro) var(--ease-out);
+}
+
+.ask-pill[data-open='true'] .ask-pill-label {
+  max-width: 0;
+  margin-left: 0;
+  opacity: 0;
+}
+
+.ask-pill-avatar,
+.ask-pill-close {
+  transition:
+    opacity var(--dur-micro) var(--ease-out),
+    transform var(--dur-base) var(--ease-out);
+}
+
+.ask-pill-close {
+  opacity: 0;
+  transform: rotate(-45deg) scale(0.6);
+}
+
+.ask-pill[data-open='true'] .ask-pill-avatar {
+  opacity: 0;
+  transform: scale(0.6);
+}
+
+.ask-pill[data-open='true'] .ask-pill-close {
+  opacity: 1;
+  transform: none;
+}
+
+.ask-suggestions {
+  scrollbar-width: none;
+}
+
+.ask-suggestions::-webkit-scrollbar {
+  display: none;
 }
 
 .ask-pill[data-avoid='true'] {
@@ -615,8 +715,18 @@ html.theme-transitioning input {
     animation-name: dotfn-fade-out;
   }
 
-  .ask-pill {
+  .ask-panel,
+  .ask-pill,
+  .ask-pill-label,
+  .ask-pill-avatar,
+  .ask-pill-close,
+  .ask-backdrop {
     transition-duration: 0s;
+  }
+
+  .ask-panel[data-open='false'],
+  .ask-panel[data-open='true'] {
+    transform: none;
   }
 
   .stream-word {
