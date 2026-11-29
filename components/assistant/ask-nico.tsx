@@ -49,7 +49,7 @@ import { BrandMark } from '@/components/ui/brand-mark';
 import { Chip } from '@/components/ui/chip';
 import { LinkedInIcon, XIcon } from '@/components/icons';
 import { cn } from '@/lib/cn';
-import { OFFTOPIC_REPLY, SUGGESTIONS, sectionLabel, type Lang } from '@/lib/assistant/core';
+import { OFFTOPIC_REPLY, SUGGESTIONS, detectSmallTalk, sectionLabel, type Lang } from '@/lib/assistant/core';
 import { useAssistant, type AssistantAnswer } from '@/components/assistant/assistant-context';
 import { useLocale } from '@/components/i18n/locale-provider';
 import { useSwitchLocale } from '@/components/ui/locale-switch';
@@ -87,6 +87,7 @@ const UI_COPY = {
     ask: 'Preguntar',
     you: 'Vos',
     link: 'o preguntale a Nico',
+    clarifyOptions: 'Opciones para aclarar la pregunta',
     closePanel: 'Cerrar Preguntale a Nico',
     beta: 'Beta',
     source: 'Responde con lo que está en esta página, en tu navegador.',
@@ -139,6 +140,7 @@ const UI_COPY = {
     ask: 'Ask',
     you: 'You',
     link: 'or ask Nico',
+    clarifyOptions: 'Options to clarify the question',
     closePanel: 'Close Ask Nico',
     beta: 'Beta',
     source: 'Answers from what is on this page, in your browser.',
@@ -210,10 +212,14 @@ const normalize = (text: string) =>
     .replace(/\s+/g, ' ')
     .trim();
 
-/** A question mark, an interrogative opener or four words or more reads as a question. */
+/**
+ * A question mark, an interrogative opener, small talk ("hola", "hi", "gracias") or four
+ * words or more reads as something to ask, so ↵ asks instead of running a command that
+ * happens to contain the letters ("hi" is inside "hire").
+ */
 function looksLikeQuestion(text: string) {
   const t = text.trim();
-  if (/[?¿]/.test(t)) return true;
+  if (/[?¿]/.test(t) || detectSmallTalk(t)) return true;
   if (/^(que|qué|quien|quién|como|cómo|donde|dónde|cuando|cuándo|cuanto|cuánto|cuantos|cuántos|cual|cuál|por que|por qué|what|who|how|where|when|which|why|is|does|do|can|did|has|tiene|hace|usa|trabaja)\b/i.test(t)) {
     return true;
   }
@@ -301,16 +307,39 @@ function SourceChip({ href, label, onNavigate, muted }: { href: string; label: s
   );
 }
 
+/** Follow-up buttons under small talk and clarifications: each one asks a full question. */
+function AskButtons({ questions, onAsk, label }: { questions: string[]; onAsk: (q: string) => void; label: string }) {
+  return (
+    <div role="group" aria-label={label} className="flex flex-wrap items-center gap-2">
+      {questions.map((q) => (
+        <button
+          key={q}
+          type="button"
+          onClick={() => {
+            playTick();
+            onAsk(q);
+          }}
+          className="inline-flex min-h-11 items-center rounded-[var(--radius-sm)] border border-[var(--border-control)] bg-[var(--surface-raised)] px-3 text-left text-sm font-medium text-[var(--ink-primary)] transition-colors duration-[var(--dur-micro)] ease-[var(--ease-out)] hover:border-[var(--accent-ink)] hover:text-[var(--accent-ink)] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--focus-ring)] lg:min-h-9"
+        >
+          {q}
+        </button>
+      ))}
+    </div>
+  );
+}
+
 function Turn({
   message,
   latest,
   onNavigate,
   onHandoff,
+  onAsk,
 }: {
   message: AssistantAnswer;
   latest: boolean;
   onNavigate: () => void;
   onHandoff: (q: string) => void;
+  onAsk: (q: string) => void;
 }) {
   const siteLang = useLocale();
   const t = UI_COPY[siteLang];
@@ -320,6 +349,17 @@ function Turn({
   useEffect(() => {
     if (!message.streaming) revealed.add(message.id);
   }, [message.id, message.streaming]);
+  const decision = message.decision;
+  // Small talk offers where to go next; a clarification offers its options as full questions.
+  const followUps =
+    message.streaming || !latest
+      ? []
+      : decision.status === 'smalltalk' && decision.intent !== 'bye'
+        ? SUGGESTIONS[message.lang]
+        : decision.status === 'clarify'
+          ? decision.options.map((o) => o.entry.q[message.lang][0])
+          : [];
+  const conversational = decision.status === 'smalltalk' || decision.status === 'clarify';
   const chips =
     message.decision.status === 'answer' && !message.streaming
       ? [message.decision.top, ...message.decision.related]
@@ -355,7 +395,14 @@ function Turn({
               ))}
             </div>
           ) : null}
-          {latest && !message.streaming ? (
+          {followUps.length ? (
+            <AskButtons
+              questions={followUps}
+              onAsk={onAsk}
+              label={decision.status === 'clarify' ? t.clarifyOptions : t.suggestions}
+            />
+          ) : null}
+          {latest && !message.streaming && !conversational ? (
             <Button variant={offtopic || unknown ? 'primary' : 'link'} size="sm" onClick={() => onHandoff(message.query)}>
               <span>{t.handoff}</span>
               <ArrowRight size={14} strokeWidth={1.75} aria-hidden="true" />
@@ -643,6 +690,7 @@ export function AskNicoPalette() {
                     latest={i === messages.length - 1}
                     onNavigate={() => setOpen(false)}
                     onHandoff={handoffToContact}
+                        onAsk={(q) => void ask(q)}
                   />
                 ))}
                 {notice ? <li className={cn(MONO, 'text-[var(--accent-ink)]')}>{notice}</li> : null}
@@ -941,6 +989,7 @@ export function AskNicoDock() {
                         latest={i === messages.length - 1}
                         onNavigate={() => setPanelOpen(false)}
                         onHandoff={handoffToContact}
+                        onAsk={(q) => void ask(q)}
                       />
                     ))}
                     {notice ? <li className={cn(MONO, 'text-[var(--accent-ink)]')}>{notice}</li> : null}

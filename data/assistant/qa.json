@@ -140,14 +140,16 @@
           "¿Cobra por hora o por proyecto?",
           "¿Cuáles son sus tarifas?",
           "¿Cuánto sale un proyecto?",
-          "Presupuesto"
+          "¿Me pasás un presupuesto?",
+          "¿Cuál es el precio de un proyecto?"
         ],
         "en": [
           "How much does he charge?",
           "What is his hourly rate?",
           "What are his rates?",
           "How much does a project cost?",
-          "Pricing"
+          "Can I get a quote?",
+          "What is the price of a project?"
         ]
       },
       "a": {

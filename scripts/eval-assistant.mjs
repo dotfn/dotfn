@@ -9,6 +9,11 @@ import { join } from 'node:path';
 import { pipeline, TextStreamer, InterruptableStoppingCriteria, env } from '@huggingface/transformers';
 import {
   SEMANTIC_THRESHOLD,
+  LEXICAL_THRESHOLD,
+  lexicalSearch,
+  stripSmallTalk,
+  decisionText,
+  rescueWithKeywords,
   MAX_NEW_TOKENS,
   buildMessages,
   clampAnswer,
@@ -37,32 +42,47 @@ const threshold = Number(arg('threshold', SEMANTIC_THRESHOLD));
 const embed = await pipeline('feature-extraction', index.model, { dtype: index.dtype });
 const norm = (s) => s.toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g, '');
 
+// Kinds: 'on' answers from an accepted entry; 'off' is refused; 'talk' is small talk with
+// the expected intent; 'clarify' asks back with options (accept, when given, must be among them).
+const judge = (c, d) => {
+  if (c.kind === 'on') return d.status === 'answer' && c.accept.includes(d.top.entry.id);
+  if (c.kind === 'off') return d.status === 'offtopic';
+  if (c.kind === 'talk') return d.status === 'smalltalk' && d.intent === c.intent;
+  if (c.kind === 'clarify') return d.status === 'clarify' && (!c.accept || d.options.some((o) => c.accept.includes(o.entry.id)));
+  return false;
+};
+
 const retrieval = [];
+const lexical = [];
 for (const c of cases) {
-  const out = await embed(c.q, { pooling: 'mean', normalize: true });
-  const hits = semanticSearch(out.data, index, vectors);
-  const d = decide(c.q, hits, threshold);
-  const ok =
-    c.kind === 'on' ? d.status === 'answer' && c.accept.includes(d.top.entry.id) : d.status === 'offtopic';
-  retrieval.push({ ...c, ok, status: d.status, top: hits[0].entry.id, score: +hits[0].score.toFixed(3), decision: d });
+  const q = stripSmallTalk(c.q);
+  const out = await embed(q, { pooling: 'mean', normalize: true });
+  const hits = rescueWithKeywords(semanticSearch(out.data, index, vectors), lexicalSearch(q, index.entries), threshold);
+  const d = decide(c.q, hits, threshold, 'semantic');
+  retrieval.push({ ...c, ok: judge(c, d), status: d.status, top: hits[0].entry.id, score: +hits[0].score.toFixed(3), decision: d });
+  // Light mode (mobile, no WebGPU): same pipeline on keyword search.
+  const ld = decide(c.q, lexicalSearch(q, index.entries), LEXICAL_THRESHOLD, 'lexical');
+  lexical.push({ ...c, ok: judge(c, ld), status: ld.status, top: ld.status === 'answer' ? ld.top.entry.id : ld.status, decision: ld });
 }
 
 const summarize = (rows, pred) => {
   const r = {};
   for (const lang of ['es', 'en'])
-    for (const kind of ['on', 'off']) {
+    for (const kind of ['on', 'off', 'talk', 'clarify']) {
       const sub = rows.filter((x) => x.lang === lang && x.kind === kind);
       r[`${lang}-${kind}`] = `${sub.filter(pred).length}/${sub.length}`;
     }
   return r;
 };
-console.log('threshold', threshold, 'retrieval+guard', summarize(retrieval, (x) => x.ok));
-for (const x of retrieval.filter((x) => !x.ok)) console.log('  MISS', x.lang, x.kind, JSON.stringify(x.q), '->', x.top, x.score);
-const onScores = retrieval.filter((x) => x.kind === 'on').map((x) => x.score);
+console.log('threshold', threshold, 'semantic retrieval+guard', summarize(retrieval, (x) => x.ok));
+for (const x of retrieval.filter((x) => !x.ok)) console.log('  MISS', x.lang, x.kind, JSON.stringify(x.q), '->', x.status, x.top, x.score);
+console.log('light mode (lexical)', summarize(lexical, (x) => x.ok));
+for (const x of lexical.filter((x) => !x.ok)) console.log('  LIGHT MISS', x.lang, x.kind, JSON.stringify(x.q), '->', x.status, x.top);
+const onScores = retrieval.filter((x) => x.kind === 'on' && x.decision.status === 'answer').map((x) => x.score);
 const offScores = retrieval.filter((x) => x.kind === 'off').map((x) => x.score);
 console.log('  on-topic min score', Math.min(...onScores).toFixed(3), '| off-topic max score', Math.max(...offScores).toFixed(3));
 
-const report = { threshold, retrieval: summarize(retrieval, (x) => x.ok), models: {} };
+const report = { threshold, retrieval: summarize(retrieval, (x) => x.ok), lexical: summarize(lexical, (x) => x.ok), models: {} };
 
 if (!args.includes('--retrieval-only')) {
   const models = arg('models', '').split(',').filter(Boolean);
@@ -89,10 +109,10 @@ if (!args.includes('--retrieval-only')) {
     const rows = [];
     for (const r of retrieval) {
       if (r.decision.status !== 'answer') {
-        rows.push({ ...r, gen: null, pass: r.kind === 'off', systemPass: r.kind === 'off', grounded: null });
+        rows.push({ ...r, gen: decisionText(r.decision, r.lang), pass: r.ok, systemPass: r.ok, grounded: null });
         continue;
       }
-      const lang = detectLang(r.q);
+      const lang = detectLang(r.q, r.lang); // the worker falls back to the site language, as here
       const messages = buildMessages(r.q, lang, r.decision.context);
       let first = null;
       let streamed = '';

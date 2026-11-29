@@ -14,8 +14,10 @@ import {
   decide,
   detectLang,
   lexicalSearch,
+  decisionText,
   isFollowUp,
   searchWithContext,
+  stripSmallTalk,
   type AssistantIndex,
   type PrevTurn,
   type Decision,
@@ -243,8 +245,7 @@ export function AssistantProvider({ children }: { children: ReactNode }) {
             decision: msg.decision,
             mode: msg.generating ? 'llm' : 'curated',
             streaming: msg.generating,
-            text:
-              msg.generating || msg.decision.status !== 'answer' ? '' : msg.decision.top.entry.a[lang],
+            text: msg.generating ? '' : decisionText(msg.decision, lang),
           }));
         } else if (msg.type === 'token') {
           if (!STREAM_UNVERIFIED) return;
@@ -261,14 +262,8 @@ export function AssistantProvider({ children }: { children: ReactNode }) {
           const failedId = msg.id;
           void loadIndex().then((index) =>
             patch(failedId, (a) => {
-              const decision = decide(a.query, lexicalSearch(a.query, index.entries), LEXICAL_THRESHOLD);
-              return {
-                ...a,
-                decision,
-                streaming: false,
-                mode: 'curated',
-                text: decision.status === 'answer' ? decision.top.entry.a[a.lang] : '',
-              };
+              const decision = decide(a.query, lexicalSearch(stripSmallTalk(a.query), index.entries), LEXICAL_THRESHOLD, 'lexical');
+              return { ...a, decision, streaming: false, mode: 'curated', text: decisionText(decision, a.lang) };
             }),
           );
         }
@@ -368,8 +363,9 @@ export function AssistantProvider({ children }: { children: ReactNode }) {
 
       // Light mode (or model still downloading): instant curated answer via lexical search.
       const index = await loadIndex();
-      const hits = searchWithContext(q, prev, (text) => lexicalSearch(text, index.entries), LEXICAL_THRESHOLD);
-      const decision = decide(q, hits, LEXICAL_THRESHOLD);
+      const retrieval = stripSmallTalk(q);
+      const hits = searchWithContext(retrieval, prev, (text) => lexicalSearch(text, index.entries), LEXICAL_THRESHOLD);
+      const decision = decide(q, hits, LEXICAL_THRESHOLD, 'lexical', Boolean(prev) && isFollowUp(retrieval));
       answeredCuratedRef.current = true;
       setMessages((list) => [
         ...list,
@@ -378,7 +374,7 @@ export function AssistantProvider({ children }: { children: ReactNode }) {
           query: q,
           lang,
           decision,
-          text: decision.status === 'answer' ? decision.top.entry.a[lang] : '',
+          text: decisionText(decision, lang),
           mode: 'curated',
           streaming: false,
         },

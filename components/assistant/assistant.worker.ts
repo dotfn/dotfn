@@ -21,6 +21,13 @@ import {
   decodeVectors,
   detectLang,
   searchWithContext,
+  lexicalSearch,
+  rescueWithKeywords,
+  detectSmallTalk,
+  isFollowUp,
+  isInjection,
+  isTaskRequest,
+  stripSmallTalk,
   semanticSearch,
   type AssistantIndex,
   type Lang,
@@ -89,21 +96,32 @@ async function ask(id: number, query: string, siteLang: Lang, prev?: PrevTurn) {
     return;
   }
   const lang = detectLang(query, siteLang);
+  // Small talk and injections are decided on the words alone: no embedding, no model.
+  if (detectSmallTalk(query) || isInjection(query) || isTaskRequest(query)) {
+    post({ type: 'result', id, lang, decision: decide(query, [], SEMANTIC_THRESHOLD), generating: false });
+    return;
+  }
+  const retrieval = stripSmallTalk(query);
   const idx = index;
   const vec = vectors;
   const model = embedder;
   const embedded = new Map<string, Float32Array>();
-  for (const q of prev ? [query, `${prev.query} ${query}`] : [query]) {
+  for (const q of prev ? [retrieval, `${prev.query} ${retrieval}`] : [retrieval]) {
     const out = await model(q, { pooling: 'mean', normalize: true });
     embedded.set(q, out.data as Float32Array);
   }
   const hits = searchWithContext(
-    query,
+    retrieval,
     prev,
-    (q) => semanticSearch(embedded.get(q) as Float32Array, idx, vec),
+    (q) =>
+      rescueWithKeywords(
+        semanticSearch(embedded.get(q) as Float32Array, idx, vec),
+        lexicalSearch(q, idx.entries),
+        SEMANTIC_THRESHOLD,
+      ),
     SEMANTIC_THRESHOLD,
   );
-  const decision = decide(query, hits, SEMANTIC_THRESHOLD);
+  const decision = decide(query, hits, SEMANTIC_THRESHOLD, 'semantic', Boolean(prev) && isFollowUp(retrieval));
   post({ type: 'result', id, lang, decision, generating: decision.status === 'answer' && !!generator });
   if (decision.status !== 'answer' || !generator) return;
 
