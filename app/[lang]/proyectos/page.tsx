@@ -153,7 +153,7 @@ export default async function ProjectsIndexPage() {
               <li>
                 <Link
                   href={home}
-                  className="inline-flex min-h-11 items-center transition-colors duration-[var(--dur-micro)] ease-[var(--ease-out)] hover:text-[var(--ink-primary)] lg:min-h-8"
+                  className="inline-flex min-h-11 min-w-11 items-center transition-colors duration-[var(--dur-micro)] ease-[var(--ease-out)] hover:text-[var(--ink-primary)] lg:min-h-8 lg:min-w-6"
                 >
                   {t.home}
                 </Link>

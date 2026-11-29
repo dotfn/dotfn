@@ -68,7 +68,7 @@ const COPY = {
 
 const H2 =
   'mt-12 font-[family-name:var(--font-mono)] text-xs font-semibold uppercase tracking-[0.12em] text-[var(--ink-primary)]';
-const P = 'max-w-[62ch] text-base leading-relaxed text-[var(--ink-secondary)]';
+const P = 'max-w-[58ch] text-base leading-relaxed text-[var(--ink-secondary)]';
 const INLINE_LINK =
   'text-[var(--accent-ink)] underline decoration-[var(--accent-border)] underline-offset-4 hover:decoration-[var(--accent-ink)]';
 const ROW = 'grouped-row flex flex-col justify-between gap-1 px-4 py-3 sm:flex-row sm:items-center';
@@ -380,7 +380,7 @@ export default async function AboutPage() {
             </div>
           </header>
 
-          <p className="mt-8 max-w-[62ch] text-lg leading-[1.6] text-[var(--ink-secondary)]">
+          <p className="mt-8 max-w-[58ch] text-lg leading-[1.6] text-[var(--ink-secondary)]">
             {es ? <IntroEs /> : <IntroEn />}
           </p>
 

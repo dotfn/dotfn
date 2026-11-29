@@ -73,7 +73,7 @@ export default async function PrivacyPage() {
 
 {locale === 'es' ? (
   <>
-              <p className="mt-6 max-w-[62ch] text-base leading-relaxed text-[var(--ink-secondary)]">
+              <p className="mt-6 max-w-[58ch] text-base leading-relaxed text-[var(--ink-secondary)]">
                 dotfn.dev es el sitio personal de Nicolás Jiménez. Es un sitio simple, sin cuentas de
                 usuario, sin formularios que guarden datos en un servidor propio y sin venta de datos a
                 terceros. Esta página explica, en términos concretos, qué se recolecta y por qué.
@@ -82,7 +82,7 @@ export default async function PrivacyPage() {
               <h2 className="mt-10 font-[family-name:var(--font-mono)] text-xs font-semibold uppercase tracking-[0.12em] text-[var(--ink-primary)]">
                 Qué se recolecta
               </h2>
-              <p className="mt-3 max-w-[62ch] text-base leading-relaxed text-[var(--ink-secondary)]">
+              <p className="mt-3 max-w-[58ch] text-base leading-relaxed text-[var(--ink-secondary)]">
                 Este sitio usa{' '}
                 <strong className="font-semibold text-[var(--ink-primary)]">
                   Vercel Web Analytics
@@ -100,7 +100,7 @@ export default async function PrivacyPage() {
               <h2 className="mt-10 font-[family-name:var(--font-mono)] text-xs font-semibold uppercase tracking-[0.12em] text-[var(--ink-primary)]">
                 Almacenamiento local (localStorage)
               </h2>
-              <p className="mt-3 max-w-[62ch] text-base leading-relaxed text-[var(--ink-secondary)]">
+              <p className="mt-3 max-w-[58ch] text-base leading-relaxed text-[var(--ink-secondary)]">
                 El sitio guarda únicamente preferencias locales en el{' '}
                 <code className={codeClass}>localStorage</code> de tu navegador: el modo de tema (claro u
                 oscuro) y si activaste el sonido opcional de interfaz (apagado por defecto). Esos valores
@@ -111,7 +111,7 @@ export default async function PrivacyPage() {
               <h2 className="mt-10 font-[family-name:var(--font-mono)] text-xs font-semibold uppercase tracking-[0.12em] text-[var(--ink-primary)]">
                 Idioma
               </h2>
-              <p className="mt-3 max-w-[62ch] text-base leading-relaxed text-[var(--ink-secondary)]">
+              <p className="mt-3 max-w-[58ch] text-base leading-relaxed text-[var(--ink-secondary)]">
                 Una cookie propia, <code className={codeClass}>dotfn-lang</code>, guarda si leés el sitio
                 en español o en inglés durante un año. Se crea en tu primera visita a partir del idioma de
                 tu navegador o cuando elegís un idioma en el selector. No identifica a nadie y no se
@@ -121,7 +121,7 @@ export default async function PrivacyPage() {
               <h2 className="mt-10 font-[family-name:var(--font-mono)] text-xs font-semibold uppercase tracking-[0.12em] text-[var(--ink-primary)]">
                 Preguntale a Nico
               </h2>
-              <p className="mt-3 max-w-[62ch] text-base leading-relaxed text-[var(--ink-secondary)]">
+              <p className="mt-3 max-w-[58ch] text-base leading-relaxed text-[var(--ink-secondary)]">
                 El asistente corre{' '}
                 <strong className="font-semibold text-[var(--ink-primary)]">100% en tu navegador</strong>: tus
                 preguntas no se envían a ningún servidor ni se guardan. En computadoras con WebGPU, cuando llegás a
@@ -133,7 +133,7 @@ export default async function PrivacyPage() {
               <h2 className="mt-10 font-[family-name:var(--font-mono)] text-xs font-semibold uppercase tracking-[0.12em] text-[var(--ink-primary)]">
                 API de GitHub
               </h2>
-              <p className="mt-3 max-w-[62ch] text-base leading-relaxed text-[var(--ink-secondary)]">
+              <p className="mt-3 max-w-[58ch] text-base leading-relaxed text-[var(--ink-secondary)]">
                 La sección de actividad de GitHub en la home consulta un endpoint propio (
                 <code className={codeClass}>/api/github</code>) que a su vez lee datos{' '}
                 <strong className="font-semibold text-[var(--ink-primary)]">públicos</strong> de
@@ -146,7 +146,7 @@ export default async function PrivacyPage() {
               <h2 className="mt-10 font-[family-name:var(--font-mono)] text-xs font-semibold uppercase tracking-[0.12em] text-[var(--ink-primary)]">
                 Si me escribís
               </h2>
-              <p className="mt-3 max-w-[62ch] text-base leading-relaxed text-[var(--ink-secondary)]">
+              <p className="mt-3 max-w-[58ch] text-base leading-relaxed text-[var(--ink-secondary)]">
                 Los enlaces de contacto de este sitio te llevan a{' '}
                 <a
                   href="https://www.linkedin.com/in/dotfn"
@@ -179,7 +179,7 @@ export default async function PrivacyPage() {
               <h2 className="mt-10 font-[family-name:var(--font-mono)] text-xs font-semibold uppercase tracking-[0.12em] text-[var(--ink-primary)]">
                 Hosting
               </h2>
-              <p className="mt-3 max-w-[62ch] text-base leading-relaxed text-[var(--ink-secondary)]">
+              <p className="mt-3 max-w-[58ch] text-base leading-relaxed text-[var(--ink-secondary)]">
                 El sitio está alojado en{' '}
                 <strong className="font-semibold text-[var(--ink-primary)]">Vercel</strong>, que procesa
                 las solicitudes HTTP necesarias para servir las páginas (incluyendo la dirección IP de la
@@ -190,7 +190,7 @@ export default async function PrivacyPage() {
               <h2 className="mt-10 font-[family-name:var(--font-mono)] text-xs font-semibold uppercase tracking-[0.12em] text-[var(--ink-primary)]">
                 Cambios a esta política
               </h2>
-              <p className="mt-3 max-w-[62ch] text-base leading-relaxed text-[var(--ink-secondary)]">
+              <p className="mt-3 max-w-[58ch] text-base leading-relaxed text-[var(--ink-secondary)]">
                 Si esta política cambia de forma relevante, se actualizará la fecha de arriba. Para
                 consultas sobre privacidad, escribí a{' '}
                 <a
@@ -204,7 +204,7 @@ export default async function PrivacyPage() {
   </>
 ) : (
   <>
-              <p className="mt-6 max-w-[62ch] text-base leading-relaxed text-[var(--ink-secondary)]">
+              <p className="mt-6 max-w-[58ch] text-base leading-relaxed text-[var(--ink-secondary)]">
                 dotfn.dev is Nicolás Jiménez&apos;s personal site. It is a simple site: no user
                 accounts, no forms that store data on a server of its own, and no selling data to
                 anyone. This page explains, in concrete terms, what gets collected and why.
@@ -213,7 +213,7 @@ export default async function PrivacyPage() {
               <h2 className="mt-10 font-[family-name:var(--font-mono)] text-xs font-semibold uppercase tracking-[0.12em] text-[var(--ink-primary)]">
                 What gets collected
               </h2>
-              <p className="mt-3 max-w-[62ch] text-base leading-relaxed text-[var(--ink-secondary)]">
+              <p className="mt-3 max-w-[58ch] text-base leading-relaxed text-[var(--ink-secondary)]">
                 This site uses{' '}
                 <strong className="font-semibold text-[var(--ink-primary)]">
                   Vercel Web Analytics
@@ -231,7 +231,7 @@ export default async function PrivacyPage() {
               <h2 className="mt-10 font-[family-name:var(--font-mono)] text-xs font-semibold uppercase tracking-[0.12em] text-[var(--ink-primary)]">
                 Local storage (localStorage)
               </h2>
-              <p className="mt-3 max-w-[62ch] text-base leading-relaxed text-[var(--ink-secondary)]">
+              <p className="mt-3 max-w-[58ch] text-base leading-relaxed text-[var(--ink-secondary)]">
                 The site only keeps local preferences in your browser&apos;s{' '}
                 <code className={codeClass}>localStorage</code>: the theme (light or dark) and whether
                 you turned on the optional interface sound (off by default). Those values never leave
@@ -242,7 +242,7 @@ export default async function PrivacyPage() {
               <h2 className="mt-10 font-[family-name:var(--font-mono)] text-xs font-semibold uppercase tracking-[0.12em] text-[var(--ink-primary)]">
                 Language
               </h2>
-              <p className="mt-3 max-w-[62ch] text-base leading-relaxed text-[var(--ink-secondary)]">
+              <p className="mt-3 max-w-[58ch] text-base leading-relaxed text-[var(--ink-secondary)]">
                 A first-party cookie, <code className={codeClass}>dotfn-lang</code>, remembers whether
                 you read the site in Spanish or English for one year. It is set on your first visit from
                 your browser&apos;s language, or when you pick a language in the switcher. It identifies
@@ -252,7 +252,7 @@ export default async function PrivacyPage() {
               <h2 className="mt-10 font-[family-name:var(--font-mono)] text-xs font-semibold uppercase tracking-[0.12em] text-[var(--ink-primary)]">
                 Ask Nico
               </h2>
-              <p className="mt-3 max-w-[62ch] text-base leading-relaxed text-[var(--ink-secondary)]">
+              <p className="mt-3 max-w-[58ch] text-base leading-relaxed text-[var(--ink-secondary)]">
                 The assistant runs{' '}
                 <strong className="font-semibold text-[var(--ink-primary)]">100% in your browser</strong>:
                 your questions are never sent to a server or stored. On computers with WebGPU, when you
@@ -265,7 +265,7 @@ export default async function PrivacyPage() {
               <h2 className="mt-10 font-[family-name:var(--font-mono)] text-xs font-semibold uppercase tracking-[0.12em] text-[var(--ink-primary)]">
                 GitHub API
               </h2>
-              <p className="mt-3 max-w-[62ch] text-base leading-relaxed text-[var(--ink-secondary)]">
+              <p className="mt-3 max-w-[58ch] text-base leading-relaxed text-[var(--ink-secondary)]">
                 The GitHub activity section on the home page calls the site&apos;s own endpoint (
                 <code className={codeClass}>/api/github</code>), which in turn reads{' '}
                 <strong className="font-semibold text-[var(--ink-primary)]">public</strong>{' '}
@@ -277,7 +277,7 @@ export default async function PrivacyPage() {
               <h2 className="mt-10 font-[family-name:var(--font-mono)] text-xs font-semibold uppercase tracking-[0.12em] text-[var(--ink-primary)]">
                 If you write to me
               </h2>
-              <p className="mt-3 max-w-[62ch] text-base leading-relaxed text-[var(--ink-secondary)]">
+              <p className="mt-3 max-w-[58ch] text-base leading-relaxed text-[var(--ink-secondary)]">
                 The contact links on this site take you to{' '}
                 <a
                   href="https://www.linkedin.com/in/dotfn"
@@ -310,7 +310,7 @@ export default async function PrivacyPage() {
               <h2 className="mt-10 font-[family-name:var(--font-mono)] text-xs font-semibold uppercase tracking-[0.12em] text-[var(--ink-primary)]">
                 Hosting
               </h2>
-              <p className="mt-3 max-w-[62ch] text-base leading-relaxed text-[var(--ink-secondary)]">
+              <p className="mt-3 max-w-[58ch] text-base leading-relaxed text-[var(--ink-secondary)]">
                 The site is hosted on{' '}
                 <strong className="font-semibold text-[var(--ink-primary)]">Vercel</strong>, which
                 processes the HTTP requests needed to serve the pages (including the request IP address,
@@ -321,7 +321,7 @@ export default async function PrivacyPage() {
               <h2 className="mt-10 font-[family-name:var(--font-mono)] text-xs font-semibold uppercase tracking-[0.12em] text-[var(--ink-primary)]">
                 Changes to this policy
               </h2>
-              <p className="mt-3 max-w-[62ch] text-base leading-relaxed text-[var(--ink-secondary)]">
+              <p className="mt-3 max-w-[58ch] text-base leading-relaxed text-[var(--ink-secondary)]">
                 If this policy changes in a meaningful way, the date above will be updated. For privacy
                 questions, write to{' '}
                 <a

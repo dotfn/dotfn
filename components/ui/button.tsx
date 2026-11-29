@@ -57,10 +57,11 @@ const ICON_ONLY_SIZE_CLASSES: Record<ButtonSize, string> = {
   lg: 'h-12 w-12 p-0',
 };
 
+// Short labels ("CV", "Home") still get a full hit target: 44px on touch, 24px with a pointer.
 const LINK_SIZE_CLASSES: Record<ButtonSize, string> = {
-  sm: 'min-h-11 lg:min-h-8 px-0 py-1 text-sm',
-  md: 'min-h-11 lg:min-h-9 px-0 py-1 text-sm',
-  lg: 'min-h-11 px-0 py-1 text-base',
+  sm: 'min-h-11 min-w-11 lg:min-h-8 lg:min-w-6 px-0 py-1 text-sm',
+  md: 'min-h-11 min-w-11 lg:min-h-9 lg:min-w-6 px-0 py-1 text-sm',
+  lg: 'min-h-11 min-w-11 px-0 py-1 text-base',
 };
 
 /** Single radius language for every button in dotfn.dev (no pill buttons). */

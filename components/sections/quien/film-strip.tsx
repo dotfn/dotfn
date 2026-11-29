@@ -137,6 +137,7 @@ const STRIP_COPY = {
     hint: 'Pasá el cursor o tocá para abrir',
     fold: 'Plegar rollo',
     pin: 'Fijar abierto',
+    swipe: 'Deslizá para ver el rollo',
   },
   en: {
     strip: 'Film strip: Nico, a bike on the coast, the Mardelplata.dev community and a hackathon',
@@ -144,6 +145,7 @@ const STRIP_COPY = {
     hint: 'Hover or tap to open',
     fold: 'Fold the roll',
     pin: 'Keep open',
+    swipe: 'Swipe to see the roll',
   },
 };
 
@@ -421,7 +423,7 @@ export function FilmStrip({
           ))}
         </div>
         <p className={cn(MONO, 'mt-2 tabular-nums text-[var(--ink-muted)]')}>
-          1A – 4A · Deslizá para ver el rollo
+          1A – 4A · {t.swipe}
         </p>
       </div>
     </div>

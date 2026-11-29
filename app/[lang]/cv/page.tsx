@@ -79,7 +79,7 @@ export default async function CVPage() {
           <CVHeader cv={cvData} />
 
           <SectionTitle>{t.profile}</SectionTitle>
-          <p className="max-w-[64ch] text-sm leading-relaxed text-[var(--ink-secondary)] sm:text-[15px]">
+          <p className="max-w-[60ch] text-sm leading-relaxed text-[var(--ink-secondary)] sm:text-[15px]">
             {cvData.summary}
           </p>
 
@@ -99,7 +99,7 @@ export default async function CVPage() {
                 </div>
                 <p className="mt-1 text-sm italic text-[var(--ink-muted)]">{exp.subtitle}</p>
                 {'description' in exp && exp.description ? (
-                  <p className="mt-3 max-w-[62ch] text-sm leading-relaxed text-[var(--ink-secondary)]">
+                  <p className="mt-3 max-w-[58ch] text-sm leading-relaxed text-[var(--ink-secondary)]">
                     {exp.description}
                   </p>
                 ) : null}
@@ -188,7 +188,7 @@ export default async function CVPage() {
             {cvData.achievements.map((ach) => (
               <li
                 key={ach}
-                className="flex max-w-[62ch] items-start gap-2 text-sm leading-relaxed text-[var(--ink-secondary)]"
+                className="flex max-w-[58ch] items-start gap-2 text-sm leading-relaxed text-[var(--ink-secondary)]"
               >
                 <ChevronRight
                   size={14}

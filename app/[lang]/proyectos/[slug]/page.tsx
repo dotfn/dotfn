@@ -388,7 +388,7 @@ export default async function ProjectCaseStudyPage({ params }: ProjectCaseStudyP
               <li>
                 <Link
                   href={localizePath('/', locale)}
-                  className="inline-flex min-h-11 items-center transition-colors duration-[var(--dur-micro)] ease-[var(--ease-out)] hover:text-[var(--ink-primary)] lg:min-h-8"
+                  className="inline-flex min-h-11 min-w-11 items-center transition-colors duration-[var(--dur-micro)] ease-[var(--ease-out)] hover:text-[var(--ink-primary)] lg:min-h-8 lg:min-w-6"
                 >
                   {t.home}
                 </Link>
@@ -399,7 +399,7 @@ export default async function ProjectCaseStudyPage({ params }: ProjectCaseStudyP
               <li>
                 <Link
                   href={localizePath('/proyectos', locale)}
-                  className="inline-flex min-h-11 items-center transition-colors duration-[var(--dur-micro)] ease-[var(--ease-out)] hover:text-[var(--ink-primary)] lg:min-h-8"
+                  className="inline-flex min-h-11 min-w-11 items-center transition-colors duration-[var(--dur-micro)] ease-[var(--ease-out)] hover:text-[var(--ink-primary)] lg:min-h-8 lg:min-w-6"
                 >
                   {t.projects}
                 </Link>
@@ -483,7 +483,7 @@ export default async function ProjectCaseStudyPage({ params }: ProjectCaseStudyP
                   >
                     {t.problem}
                   </h2>
-                  <p className="mt-4 max-w-[62ch] text-base leading-[1.6] text-[var(--ink-secondary)]">
+                  <p className="mt-4 max-w-[58ch] text-base leading-[1.6] text-[var(--ink-secondary)]">
                     {caseStudy.problem}
                   </p>
                 </section>
@@ -498,7 +498,7 @@ export default async function ProjectCaseStudyPage({ params }: ProjectCaseStudyP
                   >
                     {t.approach}
                   </h2>
-                  <p className="mt-4 max-w-[62ch] text-base leading-[1.6] text-[var(--ink-secondary)]">
+                  <p className="mt-4 max-w-[58ch] text-base leading-[1.6] text-[var(--ink-secondary)]">
                     {caseStudy.approach}
                   </p>
 
@@ -565,7 +565,7 @@ export default async function ProjectCaseStudyPage({ params }: ProjectCaseStudyP
                   >
                     {t.outcome}
                   </h2>
-                  <p className="mt-4 max-w-[62ch] text-base leading-[1.6] text-[var(--ink-secondary)]">
+                  <p className="mt-4 max-w-[58ch] text-base leading-[1.6] text-[var(--ink-secondary)]">
                     {caseStudy.outcome}
                   </p>
 
@@ -627,6 +627,8 @@ export default async function ProjectCaseStudyPage({ params }: ProjectCaseStudyP
                               {entry.url ? (
                                 <a
                                   href={entry.url}
+                                  // Press headlines are quoted in their original language.
+                                  lang={locale === 'en' ? 'es' : undefined}
                                   target="_blank"
                                   rel="noopener noreferrer"
                                   className="text-[var(--accent-ink)] underline decoration-[var(--accent-border)] underline-offset-4 hover:decoration-[var(--accent-ink)]"
