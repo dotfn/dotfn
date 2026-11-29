@@ -12,6 +12,10 @@ Vercel Web Analytics y Vercel Speed Insights, de forma agregada y anónima, sin 
 
 Solo se guardan preferencias locales en el localStorage de tu navegador: el modo de tema (claro/oscuro) y si activaste el sonido opcional de interfaz (apagado por defecto). Nunca salen de tu dispositivo.
 
+## Preguntale a Nico
+
+El asistente corre 100% en tu navegador: tus preguntas no se envían a ningún servidor ni se guardan. En computadoras con WebGPU, cuando llegás a la sección «Quién hace el trabajo» o abrís el asistente, tu navegador descarga los modelos desde Hugging Face (huggingface.co), que recibe esa solicitud como cualquier descarga, y los guarda en la caché local para la próxima visita.
+
 ## API de GitHub
 
 `/api/github` lee datos públicos de contribuciones de la cuenta `dotfn` en GitHub para mostrar el calendario de commits en la home. No recolecta datos del visitante.

@@ -1,17 +1,17 @@
 'use client';
 
 import { useEffect, useRef, useState } from 'react';
-import Image from 'next/image';
 import gsap from 'gsap';
 import { ScrollTrigger } from 'gsap/ScrollTrigger';
 import { useGSAP } from '@gsap/react';
 import { AnimatePresence, m } from 'motion/react';
-import { ArrowUpRight, Check, FileText, Mail, MapPin } from 'lucide-react';
+import { ArrowUpRight, Check, FileText, Mail, MapPin, RotateCcw } from 'lucide-react';
 import { GSAP_ENTER, MOTION_DUR, MOTION_EASE } from '@/lib/motion';
 import { PUBLIC_LOCATION } from '@/lib/site';
 import { CopyEmailButton } from '@/components/copy-email-button';
 import { GithubIcon, LinkedInIcon, XIcon } from '@/components/icons';
 import { SpotlightCard } from '@/components/motion/spotlight-card';
+import { TimezoneComparator } from '@/components/sections/timezone-comparator';
 import { Button } from '@/components/ui/button';
 import { Chip, InteractiveChip } from '@/components/ui/chip';
 import { playSuccess, playTick } from '@/lib/sound';
@@ -79,13 +79,42 @@ export function ContactSection() {
   const scopeRef = useRef<HTMLElement>(null);
   const toastTimerRef = useRef<number | null>(null);
   const [selectedIntentId, setSelectedIntentId] = useState<IntentOption['id']>('project');
+  const [customQuestion, setCustomQuestion] = useState<string | null>(null);
   const [toastMessage, setToastMessage] = useState<string | null>(null);
 
   const selectedIntent =
     INTENT_OPTIONS.find((item) => item.id === selectedIntentId) ?? INTENT_OPTIONS[0];
 
-  const xDmHref = `https://x.com/messages/compose?recipient_id=${X_RECIPIENT_ID}&text=${encodeURIComponent(selectedIntent.message)}`;
-  const mailtoHref = `mailto:${CONTACT_EMAIL}?subject=${encodeURIComponent(selectedIntent.subject)}&body=${encodeURIComponent(selectedIntent.message)}`;
+  const activeSubject = customQuestion ? 'Consulta desde dotfn.dev' : selectedIntent.subject;
+  const activeMessage = customQuestion
+    ? `Hola Nico, quería consultarte algo puntual: ${customQuestion}`
+    : selectedIntent.message;
+
+  const xDmHref = `https://x.com/messages/compose?recipient_id=${X_RECIPIENT_ID}&text=${encodeURIComponent(activeMessage)}`;
+  const mailtoHref = `mailto:${CONTACT_EMAIL}?subject=${encodeURIComponent(activeSubject)}&body=${encodeURIComponent(activeMessage)}`;
+
+  useEffect(() => {
+    const applyFromUrl = () => {
+      const search = new URLSearchParams(window.location.search);
+      const fromSearch = search.get('pregunta');
+      const hashQuery = window.location.hash.includes('?')
+        ? new URLSearchParams(window.location.hash.split('?')[1]).get('pregunta')
+        : null;
+      const q = (fromSearch ?? hashQuery ?? '').trim();
+      if (q) setCustomQuestion(q);
+    };
+    applyFromUrl();
+
+    const onPrefill = (event: Event) => {
+      const detail = (event as CustomEvent<{ question?: string }>).detail;
+      const q = detail?.question?.trim();
+      if (q) {
+        setCustomQuestion(q);
+      }
+    };
+    window.addEventListener('dotfn:prefill-contact', onPrefill);
+    return () => window.removeEventListener('dotfn:prefill-contact', onPrefill);
+  }, []);
 
   useGSAP(
     () => {
@@ -125,7 +154,7 @@ export function ContactSection() {
   };
 
   const handleLinkedInClick = async () => {
-    const copied = await copyToClipboard(selectedIntent.message);
+    const copied = await copyToClipboard(activeMessage);
     playSuccess();
     showToast(copied ? 'Mensaje copiado. Pegalo en LinkedIn' : 'Abriendo LinkedIn…');
   };
@@ -186,6 +215,7 @@ export function ContactSection() {
                         selected={selected}
                         onClick={() => {
                           playTick();
+                          setCustomQuestion(null);
                           setSelectedIntentId(option.id);
                         }}
                         onKeyDown={(event) => {
@@ -199,6 +229,7 @@ export function ContactSection() {
                           if (next !== null) {
                             event.preventDefault();
                             playTick();
+                            setCustomQuestion(null);
                             setSelectedIntentId(INTENT_OPTIONS[next].id);
                             const radios =
                               event.currentTarget.parentElement?.querySelectorAll<HTMLButtonElement>(
@@ -224,16 +255,34 @@ export function ContactSection() {
 
                 {/* Live message preview (clean left-accented quote, zero nested box) */}
                 <div className="mt-5 border-l-2 border-[var(--accent-fill)] py-1 pl-4">
+                  {customQuestion ? (
+                    <div className="mb-2 flex items-center justify-between gap-2">
+                      <span className="font-[family-name:var(--font-mono)] text-xs font-medium uppercase tracking-[0.08em] text-[var(--accent-ink)]">
+                        Pregunta precargada
+                      </span>
+                      <button
+                        type="button"
+                        onClick={() => {
+                          playTick();
+                          setCustomQuestion(null);
+                        }}
+                        className="inline-flex min-h-8 cursor-pointer items-center gap-1 rounded-[var(--radius-xs)] px-2 text-xs font-medium text-[var(--ink-muted)] transition-colors duration-[var(--dur-micro)] hover:text-[var(--ink-primary)] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--focus-ring)]"
+                      >
+                        <RotateCcw size={14} strokeWidth={1.75} aria-hidden="true" />
+                        <span>Restablecer</span>
+                      </button>
+                    </div>
+                  ) : null}
                   <AnimatePresence mode="wait" initial={false}>
                     <m.p
-                      key={selectedIntent.id}
+                      key={customQuestion ? `custom-${customQuestion}` : selectedIntent.id}
                       initial={{ opacity: 0, y: 4 }}
                       animate={{ opacity: 1, y: 0 }}
                       exit={{ opacity: 0, y: -4 }}
                       transition={{ duration: MOTION_DUR.micro, ease: MOTION_EASE.out }}
                       className="text-[15px] leading-[1.5] text-[var(--ink-secondary)]"
                     >
-                      “{selectedIntent.message}”
+                      “{activeMessage}”
                     </m.p>
                   </AnimatePresence>
                 </div>
@@ -315,16 +364,7 @@ export function ContactSection() {
               className="flex flex-col justify-between gap-5 border-t border-[var(--hairline)] pt-6 lg:col-span-5 lg:border-t-0 lg:border-l lg:pt-0 lg:pl-10"
             >
               <div>
-                <Image
-                  src="/contact-profile.jpg"
-                  alt="Retrato de Nicolás Jiménez"
-                  width={480}
-                  height={360}
-                  sizes="(max-width: 1024px) 100vw, 380px"
-                  className="aspect-[16/10] w-full rounded-[var(--radius-xs)] object-cover object-top sm:aspect-[4/3]"
-                />
-
-                <div className="mt-4">
+                <div>
                   <p className="text-base font-bold text-[var(--ink-primary)]">
                     Nicolás Jiménez
                   </p>
@@ -337,6 +377,8 @@ export function ContactSection() {
                     <span>{PUBLIC_LOCATION}</span>
                   </p>
                 </div>
+
+                <TimezoneComparator />
               </div>
 
               <div className="flex flex-col gap-3 border-t border-[var(--hairline)] pt-4">

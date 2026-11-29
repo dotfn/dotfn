@@ -87,6 +87,18 @@ export default function PrivacyPage() {
           </p>
 
           <h2 className="mt-10 font-[family-name:var(--font-mono)] text-xs font-semibold uppercase tracking-[0.12em] text-[var(--ink-primary)]">
+            Preguntale a Nico
+          </h2>
+          <p className="mt-3 max-w-[62ch] text-base leading-relaxed text-[var(--ink-secondary)]">
+            El asistente corre{' '}
+            <strong className="font-semibold text-[var(--ink-primary)]">100% en tu navegador</strong>: tus
+            preguntas no se envían a ningún servidor ni se guardan. En computadoras con WebGPU, cuando llegás a
+            la sección «Quién hace el trabajo» o abrís el asistente, tu navegador descarga los modelos desde Hugging Face (<code className={codeClass}>huggingface.co</code>),
+            que recibe esa solicitud como cualquier descarga, y los guarda en la caché local para la próxima
+            visita. Podés borrarlos desde la configuración de tu navegador.
+          </p>
+
+          <h2 className="mt-10 font-[family-name:var(--font-mono)] text-xs font-semibold uppercase tracking-[0.12em] text-[var(--ink-primary)]">
             API de GitHub
           </h2>
           <p className="mt-3 max-w-[62ch] text-base leading-relaxed text-[var(--ink-secondary)]">

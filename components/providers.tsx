@@ -4,6 +4,7 @@ import type { ReactNode } from 'react';
 import { ThemeProvider } from 'next-themes';
 import { domAnimation, LazyMotion, MotionConfig } from 'motion/react';
 import { SmoothScroll } from '@/components/motion/smooth-scroll';
+import { AssistantProvider } from '@/components/assistant/assistant-context';
 
 export function Providers({ children }: { children: ReactNode }) {
   return (
@@ -14,8 +15,10 @@ export function Providers({ children }: { children: ReactNode }) {
     >
       <MotionConfig reducedMotion="user">
         <LazyMotion features={domAnimation}>
-          <SmoothScroll />
-          {children}
+          <AssistantProvider>
+            <SmoothScroll />
+            {children}
+          </AssistantProvider>
         </LazyMotion>
       </MotionConfig>
     </ThemeProvider>

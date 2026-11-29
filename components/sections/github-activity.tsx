@@ -149,7 +149,7 @@ function getNarrowViewportServerSnapshot() {
 }
 
 export interface GitHubActivityProps {
-  variant?: 'default' | 'tile';
+  variant?: 'default' | 'tile' | 'embedded';
 }
 
 export function GitHubActivity({ variant = 'default' }: GitHubActivityProps = {}) {
@@ -269,8 +269,12 @@ export function GitHubActivity({ variant = 'default' }: GitHubActivityProps = {}
     <div
       ref={cardRef}
       className={cn(
-        'flex flex-col rounded-[var(--radius-md)] border border-[var(--border-subtle)] bg-[var(--surface-raised)] card-material p-4 sm:p-5',
-        variant === 'tile' ? 'h-full' : 'flex-1',
+        'flex flex-col',
+        variant === 'embedded'
+          ? 'pt-2'
+          : 'rounded-[var(--radius-md)] border border-[var(--border-subtle)] bg-[var(--surface-raised)] card-material p-4 sm:p-5',
+        variant === 'tile' && 'h-full',
+        variant === 'default' && 'flex-1',
       )}
     >
       <div className="mb-4 flex items-center justify-between gap-3">
@@ -438,7 +442,7 @@ export function GitHubActivity({ variant = 'default' }: GitHubActivityProps = {}
     </div>
   );
 
-  if (variant === 'tile') {
+  if (variant === 'tile' || variant === 'embedded') {
     return card;
   }
 

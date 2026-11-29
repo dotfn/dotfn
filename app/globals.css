@@ -38,6 +38,7 @@
   --font-display: var(--font-urbanist), ui-sans-serif, system-ui, sans-serif;
   --font-sans: var(--font-urbanist), ui-sans-serif, system-ui, sans-serif;
   --font-mono: var(--font-geist-mono), ui-monospace, 'SF Mono', Menlo, monospace;
+  --font-hand: var(--font-caveat), 'Bradley Hand', 'Segoe Print', cursive;
 
   --radius-xs: var(--radius-xs);
   --radius-sm: var(--radius-sm);
@@ -139,6 +140,11 @@
   --grid-minor: oklch(0.435 0.125 158 / 0.07);
   --grid-major: oklch(0.435 0.125 158 / 0.18);
   --grid-guide: oklch(0.435 0.125 158 / 0.55);
+  /* Film strip (Quién hace el trabajo): always a dark physical object in both themes */
+  --film: oklch(0.13 0.006 75);
+  --film-perf: oklch(0.32 0.01 75);
+  --film-print: oklch(0.80 0.11 75);
+  --marker: oklch(0.80 0.15 155);
 
   color-scheme: light;
 }
@@ -208,6 +214,10 @@
   --grid-minor: oklch(0.785 0.150 155 / 0.06);
   --grid-major: oklch(0.785 0.150 155 / 0.15);
   --grid-guide: oklch(0.785 0.150 155 / 0.5);
+  --film: oklch(0.11 0.006 75);
+  --film-perf: oklch(0.30 0.01 75);
+  --film-print: oklch(0.80 0.11 75);
+  --marker: oklch(0.80 0.15 155);
 
   color-scheme: dark;
 }
@@ -780,6 +790,61 @@ html.lenis body {
 
 .brand-construction[data-state='drawn'] [stroke-dasharray] [data-draw] {
   transition: opacity 600ms var(--ease-out) var(--d, 0ms);
+}
+
+/* ── Film contact strip: sprocket holes on film edges ── */
+.film-perfs {
+  background-image: repeating-linear-gradient(
+    90deg,
+    transparent 0 10px,
+    var(--film-perf) 10px 22px,
+    transparent 22px 32px
+  );
+  background-size: 32px 8px;
+  background-repeat: repeat-x;
+  background-position: 0 center;
+}
+
+/* Grease-pencil notes on the contact strip: a dark halo keeps --marker legible on any photo, no box behind it */
+.marker-note {
+  text-shadow:
+    0 1px 1px var(--film),
+    0 0 4px var(--film),
+    0 0 10px color-mix(in oklch, var(--film) 70%, transparent);
+}
+
+/* non-scaling-stroke measures dashes in screen px (pathLength is ignored), so the dash covers any frame size */
+.selection-mark {
+  stroke-dasharray: 2400;
+  stroke-dashoffset: 2400;
+  transition: stroke-dashoffset 440ms var(--ease-editorial);
+}
+
+.selection-mark[data-active='true'] {
+  stroke-dashoffset: 0;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .selection-mark {
+    transition: none;
+  }
+}
+
+/* ── Anchored popover entrance (Preguntale a Nico inline & timezone comparator) ── */
+@keyframes dotfn-popover-in {
+  from {
+    opacity: 0;
+    transform: translateY(-4px) scale(0.97);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+}
+
+.popover-in {
+  transform-origin: top left;
+  animation: dotfn-popover-in var(--dur-base) var(--ease-out) both;
 }
 
 /* ── Reduced motion ── */

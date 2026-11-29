@@ -89,13 +89,20 @@ Un flujo directo con agentes de IA para ganar velocidad y criterio humano en cad
 3. **03 · Día 7-14 · Build + IA:** React, Next.js, Swift o Tauri con agentes IA; reviso y decido cada línea. (Hackathon <6 h)
 4. **04 · Día 15-21 · Producción:** Deploy, medición con usuarios reales e iteración continua.
 
-## 05 / Vida y constancia
+- **Constancia en código:** Actividad pública de commits del último año en https://github.com/dotfn.
 
-- **Hackathons:** Hackathon Cursor MdP (<6 h, equipo de 4, problema real de agroindustria).
-- **Música y archivo editorial:** Archivo interactivo 3D de Barbercut/Macroblank con 79 releases y Web Audio.
-- **Diseño multimedial y arte:** Formación en Facultad de Artes (UNLP) y proyectos de hardware + software interactivo.
-- **Comunidad Mardelplata.dev (participante):** Participé de la primera Cursor Hackathon de Mar del Plata organizada por MardelDev, y BondiMDP ganó en los ATiCMA Awards 2026 como Proyecto Destacado Mar del Dev (https://mardelplata.dev.ar).
-- **Constancia en GitHub:** Actividad pública de commits del último año en https://github.com/dotfn.
+## 05 / Quién hace el trabajo
+
+Hola, soy Nico. Diseño, programo y llevo a producción desde Mar del Plata. Cuando escribís, te contesta la misma persona que después escribe el código.
+
+Fuera de la compu ando en bici por la costa, escucho de todo y me muevo en la comunidad tech de Mardel. En la bici voy tranqui y de golpe meto un arrancón. Con los proyectos me pasa igual: exploro con calma y, cuando veo el camino, acelero.
+
+- **Base:** Mar del Plata, Argentina
+- **Idiomas:** Español, inglés
+- **Ritmo:** Tranqui y con arrancones
+- **Proyectos:** Varios a la vez
+- **Comunidad:** Mardelplata.dev (https://mardelplata.dev.ar)
+- **Preguntale a Nico:** Asistente en el navegador (también disponible con ⌘K) que responde solo sobre Nicolás y su trabajo sin enviar preguntas a ningún servidor.
 
 ## 06 / Contacto
 

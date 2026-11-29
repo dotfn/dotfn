@@ -26,7 +26,7 @@ export const HOME_ANCHORS: readonly HomeAnchor[] = [
   { id: 'stack', href: '/#stack', label: 'Stack' },
   { id: 'trayectoria', href: '/#trayectoria', label: 'Trayectoria' },
   { id: 'proceso', href: '/#proceso', label: 'Proceso' },
-  { id: 'vida', href: '/#vida', label: 'Vida' },
+  { id: 'quien', href: '/#quien', label: 'Quién' },
   { id: 'contacto', href: '/#contacto', label: 'Contacto' },
 ];
 

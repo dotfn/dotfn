@@ -13,9 +13,9 @@ import { ContactSection } from '@/components/sections/contact';
 import { Focus } from '@/components/sections/focus';
 import { Hero } from '@/components/sections/hero';
 import { Journey } from '@/components/sections/journey';
-import { Life } from '@/components/sections/life';
 import { Projects } from '@/components/sections/projects';
 import { StackIndex } from '@/components/sections/stack-index';
+import { WhoDoesTheWork } from '@/components/sections/who';
 import { SiteFooter } from '@/components/site-footer';
 import { SiteHeader } from '@/components/site-header';
 
@@ -47,7 +47,7 @@ export default function HomePage() {
           <StackIndex />
           <Journey />
           <Focus />
-          <Life />
+          <WhoDoesTheWork />
           <ContactSection />
         </main>
       </PageViewTransition>

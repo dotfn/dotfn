@@ -1,7 +1,7 @@
 import type { Metadata, Viewport } from 'next';
 import { Analytics } from '@vercel/analytics/next';
 import { SpeedInsights } from '@vercel/speed-insights/next';
-import { Geist_Mono, Urbanist } from 'next/font/google';
+import { Caveat, Geist_Mono, Urbanist } from 'next/font/google';
 import { Providers } from '@/components/providers';
 import { SITE_URL } from '@/lib/site';
 import './globals.css';
@@ -16,6 +16,15 @@ const geistMono = Geist_Mono({
   subsets: ['latin'],
   variable: '--font-geist-mono',
   display: 'swap',
+});
+
+// Grease-pencil notes on the #quien contact strip only; not preloaded so it never blocks first paint.
+const caveat = Caveat({
+  subsets: ['latin'],
+  weight: ['600'],
+  variable: '--font-caveat',
+  display: 'swap',
+  preload: false,
 });
 
 export const metadata: Metadata = {
@@ -51,7 +60,7 @@ export default function RootLayout({ children }: Readonly<{ children: React.Reac
     <html
       lang="es"
       suppressHydrationWarning
-      className={`${urbanist.variable} ${geistMono.variable}`}
+      className={`${urbanist.variable} ${geistMono.variable} ${caveat.variable}`}
     >
       <body className="min-h-dvh antialiased">
         <a

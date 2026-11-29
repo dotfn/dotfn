@@ -8,6 +8,7 @@ import { AnimatePresence, m } from 'motion/react';
 import { ArrowRight } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { SectionHeader } from '@/components/ui/section-header';
+import { GitHubActivity } from '@/components/sections/github-activity';
 import { cn } from '@/lib/cn';
 import { GSAP_ENTER, MOTION_DUR, MOTION_EASE } from '@/lib/motion';
 import { playTick } from '@/lib/sound';
@@ -445,6 +446,19 @@ export function Focus() {
             </div>
           </div>
         </div>
+      </div>
+
+      {/* Honest GitHub contribution cadence inside Proceso (open canvas, zero nested box) */}
+      <div className="mt-8 border-b border-[var(--hairline)] pb-6 sm:mt-10 sm:pb-8">
+        <div className="mb-3 flex flex-wrap items-baseline justify-between gap-2">
+          <h3 className="font-[family-name:var(--font-mono)] text-xs font-medium uppercase tracking-[0.08em] text-[var(--ink-muted)]">
+            Constancia en código
+          </h3>
+          <span className="font-[family-name:var(--font-sans)] text-xs font-medium text-[var(--ink-muted)]">
+            Actividad pública en GitHub
+          </span>
+        </div>
+        <GitHubActivity variant="embedded" />
       </div>
     </section>
   );

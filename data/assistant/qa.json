@@ -1,0 +1,864 @@
+{
+  "version": 1,
+  "note": "Curated from data/cv.json, data/projects.json, data/stack.ts, components/sections/focus.tsx and the contact copy. Edit here; regenerate public/assistant/index.json with `node scripts/build-assistant-index.mjs`.",
+  "entries": [
+    {
+      "id": "quien",
+      "section": "Sobre mí",
+      "href": "/about",
+      "q": {
+        "es": [
+          "¿Quién es Nicolás?",
+          "¿Quién es dotfn?",
+          "¿A qué se dedica Nicolás?"
+        ],
+        "en": [
+          "Who is Nicolás?",
+          "Who is dotfn?",
+          "What does Nicolás do?"
+        ]
+      },
+      "a": {
+        "es": "Nicolás Jiménez (dotfn) es Full Stack Engineer con mentalidad Forward Deployed en Mar del Plata: diseño, código e IA de punta a punta, sin handoff.",
+        "en": "Nicolás Jiménez (dotfn) is a Full Stack Engineer with a Forward Deployed mindset based in Mar del Plata: design, code and AI end to end, with no handoff."
+      }
+    },
+    {
+      "id": "trabajo-actual",
+      "section": "CV",
+      "href": "/cv",
+      "q": {
+        "es": [
+          "¿Dónde trabaja Nicolás?",
+          "¿Cuál es su trabajo actual?",
+          "¿Trabaja en alguna empresa?",
+          "¿En qué empresa labura?",
+          "¿Para quién trabaja hoy?"
+        ],
+        "en": [
+          "Where does Nicolás work?",
+          "What is his current job?",
+          "Does he work for a company?",
+          "Who does he work for?",
+          "Which company employs him?"
+        ]
+      },
+      "a": {
+        "es": "Desde septiembre de 2026 es Full Stack Engineer full-time en Grupo Becon, en Mar del Plata.",
+        "en": "Since September 2026 he has been a full-time Full Stack Engineer at Grupo Becon in Mar del Plata."
+      }
+    },
+    {
+      "id": "ubicacion",
+      "section": "Contacto",
+      "href": "/contact",
+      "q": {
+        "es": [
+          "¿Dónde vive Nicolás?",
+          "¿De dónde es?",
+          "¿En qué ciudad está?",
+          "¿Dónde está basado?"
+        ],
+        "en": [
+          "Where does Nicolás live?",
+          "Where is he from?",
+          "Which city is he in?",
+          "Where is he based?",
+          "Which city is he based in?"
+        ]
+      },
+      "a": {
+        "es": "Vive y trabaja en Mar del Plata, Argentina.",
+        "en": "He lives and works in Mar del Plata, Argentina."
+      }
+    },
+    {
+      "id": "disponibilidad",
+      "section": "Contacto",
+      "href": "/contact",
+      "q": {
+        "es": [
+          "¿Está disponible para proyectos?",
+          "¿Toma trabajos freelance?",
+          "¿Puedo contratarlo?",
+          "¿Está tomando proyectos?",
+          "¿Busca clientes o trabajo?",
+          "¿Acepta proyectos?",
+          "¿Está abierto a trabajos nuevos?"
+        ],
+        "en": [
+          "Is he available for projects?",
+          "Does he take freelance work?",
+          "Can I hire him?",
+          "Is he taking on work?",
+          "Is he looking for clients?",
+          "Is he open to new work?",
+          "Does he accept projects?"
+        ]
+      },
+      "a": {
+        "es": "Está disponible para proyectos full stack, UX/UI y flujos con IA. Lo mejor es escribirle por LinkedIn; responde en menos de 24 h.",
+        "en": "He is available for full stack, UX/UI and AI workflow projects. The best way is to message him on LinkedIn; he replies within 24 hours."
+      }
+    },
+    {
+      "id": "contacto",
+      "section": "Contacto",
+      "href": "/contact",
+      "q": {
+        "es": [
+          "¿Cómo lo contacto?",
+          "¿Cómo le escribo a Nicolás?",
+          "¿Por dónde le mando un mensaje?",
+          "¿Cuál es su email?",
+          "¿Tiene LinkedIn o X?",
+          "¿Cómo me comunico con Nicolás?",
+          "Quiero hablar con él",
+          "¿Cómo me pongo en contacto?"
+        ],
+        "en": [
+          "How can I contact him?",
+          "What is his email?",
+          "Is he on LinkedIn or X?",
+          "How do I get in touch?",
+          "I want to talk to him",
+          "How do I reach him?"
+        ]
+      },
+      "a": {
+        "es": "Por LinkedIn (linkedin.com/in/dotfn), por X (@dotfn_) o por email a dotfn.contact@gmail.com. Responde en menos de 24 h.",
+        "en": "On LinkedIn (linkedin.com/in/dotfn), on X (@dotfn_) or by email at dotfn.contact@gmail.com. He replies within 24 hours."
+      }
+    },
+    {
+      "id": "tarifas",
+      "section": "Contacto",
+      "href": "/contact",
+      "q": {
+        "es": [
+          "¿Cuánto cobra?",
+          "¿Cobra por hora o por proyecto?",
+          "¿Cuáles son sus tarifas?",
+          "¿Cuánto sale un proyecto?",
+          "Presupuesto"
+        ],
+        "en": [
+          "How much does he charge?",
+          "What is his hourly rate?",
+          "What are his rates?",
+          "How much does a project cost?",
+          "Pricing"
+        ]
+      },
+      "a": {
+        "es": "El sitio no publica tarifas: depende de cada proyecto. Para un presupuesto, escribile por LinkedIn contando qué necesitás; responde en menos de 24 h.",
+        "en": "The site does not publish rates: it depends on each project. For a quote, message him on LinkedIn with what you need; he replies within 24 hours."
+      }
+    },
+    {
+      "id": "bondimdp",
+      "section": "Proyectos · BondiMDP",
+      "href": "/proyectos/bondimdp",
+      "q": {
+        "es": [
+          "¿Qué es BondiMDP?",
+          "¿De qué se trata BondiMDP?",
+          "¿Qué hizo con los colectivos de Mar del Plata?",
+          "¿Qué es la app de colectivos?",
+          "La app de bondis de Mar del Plata"
+        ],
+        "en": [
+          "What is BondiMDP?",
+          "What is BondiMDP about?",
+          "What did he build for Mar del Plata buses?",
+          "What is the bus arrivals app?",
+          "The Mar del Plata bus app"
+        ]
+      },
+      "a": {
+        "es": "BondiMDP es una PWA gratuita y sin registro para ver arribos de colectivos en tiempo real en Mar del Plata (50 líneas y más de 500 paradas). La cofundó y se lanzó el 29 de abril de 2026, es de código abierto y también está en Google Play.",
+        "en": "BondiMDP is a free, sign-up-free PWA showing real-time bus arrivals in Mar del Plata (50 lines and over 500 stops). He co-founded it; it launched on April 29, 2026, is open source and is also on Google Play."
+      }
+    },
+    {
+      "id": "bondimdp-metricas",
+      "section": "Proyectos · BondiMDP",
+      "href": "/proyectos/bondimdp",
+      "q": {
+        "es": [
+          "¿Cuántos usuarios tiene BondiMDP?",
+          "¿Qué resultados tuvo BondiMDP?",
+          "Métricas de BondiMDP",
+          "¿Cuánta gente usa BondiMDP?",
+          "¿Cuántas personas lo usaron?"
+        ],
+        "en": [
+          "How many users does BondiMDP have?",
+          "What results did BondiMDP get?",
+          "BondiMDP metrics",
+          "How many people use BondiMDP?",
+          "How many people used it?"
+        ]
+      },
+      "a": {
+        "es": "En su primer trimestre (26 de mayo al 23 de agosto de 2026) tuvo 22.893 usuarios activos, 133.694 sesiones y 763k vistas, con crecimiento 100% orgánico, sin pauta paga.",
+        "en": "In its first quarter (May 26 to August 23, 2026) it had 22,893 active users, 133,694 sessions and 763k views, with 100% organic growth and no paid ads."
+      }
+    },
+    {
+      "id": "bondimdp-primer-mes",
+      "section": "Proyectos · BondiMDP",
+      "href": "/proyectos/bondimdp",
+      "q": {
+        "es": [
+          "¿Cómo le fue a BondiMDP el primer mes?",
+          "Usuarios de BondiMDP en el lanzamiento"
+        ],
+        "en": [
+          "How did BondiMDP do in its first month?",
+          "BondiMDP users at launch"
+        ]
+      },
+      "a": {
+        "es": "En el primer mes (29 de abril al 27 de mayo de 2026) tuvo 19.267 usuarios únicos, 87.784 sesiones y unas 300k vistas, con 425 usuarios compartiendo la ubicación del colectivo.",
+        "en": "In its first month (April 29 to May 27, 2026) it had 19,267 unique users, 87,784 sessions and about 300k views, with 425 users sharing the bus location."
+      }
+    },
+    {
+      "id": "bondimdp-premio",
+      "section": "Proyectos · BondiMDP",
+      "href": "/proyectos/bondimdp",
+      "q": {
+        "es": [
+          "¿Ganó algún premio?",
+          "¿Qué es ATiCMA?",
+          "¿BondiMDP ganó algo?"
+        ],
+        "en": [
+          "Did he win any award?",
+          "What is ATiCMA?",
+          "Did BondiMDP win anything?"
+        ]
+      },
+      "a": {
+        "es": "BondiMDP ganó los ATiCMA Awards 2026 en la categoría Proyecto Destacado Mar del Dev y tuvo cobertura en Diario La Capital, Mi8 y Noticias de Bariloche.",
+        "en": "BondiMDP won the ATiCMA Awards 2026 in the Mar del Dev Featured Project category and was covered by Diario La Capital, Mi8 and Noticias de Bariloche."
+      }
+    },
+    {
+      "id": "bondimdp-performance",
+      "section": "Proyectos · BondiMDP",
+      "href": "/proyectos/bondimdp",
+      "q": {
+        "es": [
+          "¿Qué tan rápida es BondiMDP?",
+          "Core Web Vitals de BondiMDP",
+          "¿De dónde viene el tráfico de BondiMDP?",
+          "¿Carga rápido BondiMDP?",
+          "¿Qué tan rápido carga la app de colectivos?"
+        ],
+        "en": [
+          "How fast is BondiMDP?",
+          "BondiMDP Core Web Vitals",
+          "Where does BondiMDP traffic come from?",
+          "How quickly does BondiMDP load?",
+          "How fast does the bus app load?"
+        ]
+      },
+      "a": {
+        "es": "Tiene Core Web Vitals en verde (LCP 1,94 s, CLS 0,001) y el 36% del tráfico es orgánico de Google.",
+        "en": "Its Core Web Vitals are green (LCP 1.94 s, CLS 0.001) and 36% of its traffic is organic from Google."
+      }
+    },
+    {
+      "id": "bondimdp-rol",
+      "section": "Proyectos · BondiMDP",
+      "href": "/proyectos/bondimdp",
+      "q": {
+        "es": [
+          "¿Qué hizo Nicolás en BondiMDP?",
+          "¿Cuál fue su rol en BondiMDP?",
+          "¿Con qué está hecho BondiMDP?"
+        ],
+        "en": [
+          "What did Nicolás do on BondiMDP?",
+          "What was his role in BondiMDP?",
+          "What is BondiMDP built with?"
+        ]
+      },
+      "a": {
+        "es": "Es cofundador y frontend developer: participó en la investigación, la definición de funcionalidades, el diseño de experiencia y el desarrollo frontend con Next.js, React y Tailwind CSS sobre Vercel.",
+        "en": "He is co-founder and frontend developer: he worked on research, feature definition, UX design and frontend development with Next.js, React and Tailwind CSS on Vercel."
+      }
+    },
+    {
+      "id": "macroblank",
+      "section": "Proyectos · dotfn-macroblank",
+      "href": "/proyectos/dotfn-macroblank",
+      "q": {
+        "es": [
+          "¿Qué es dotfn-macroblank?",
+          "¿Qué es el archivo de Macroblank?",
+          "¿Hace algo con música?",
+          "¿Qué es Macroblank?"
+        ],
+        "en": [
+          "What is dotfn-macroblank?",
+          "What is the Macroblank archive?",
+          "Does he do anything with music?",
+          "What is Macroblank?"
+        ]
+      },
+      "a": {
+        "es": "dotfn-macroblank es un archivo editorial 3D no oficial de los 79 releases de Macroblank, con View Transitions y Web Audio, hecho con Next.js y GSAP.",
+        "en": "dotfn-macroblank is an unofficial 3D editorial archive of Macroblank's 79 releases, with View Transitions and Web Audio, built with Next.js and GSAP."
+      }
+    },
+    {
+      "id": "dotphin",
+      "section": "Proyectos · dotphin",
+      "href": "/proyectos/dotphin",
+      "q": {
+        "es": [
+          "¿Qué es dotphin?",
+          "¿Hizo apps para Mac?",
+          "¿Programa en Swift?"
+        ],
+        "en": [
+          "What is dotphin?",
+          "Has he built Mac apps?",
+          "Does he code in Swift?"
+        ]
+      },
+      "a": {
+        "es": "dotphin es un gestor de archivos nativo para macOS hecho en SwiftUI, con split view, terminal integrada y estado de Git en cada archivo.",
+        "en": "dotphin is a native macOS file manager built in SwiftUI, with split view, an embedded terminal and Git status on every file."
+      }
+    },
+    {
+      "id": "lumus",
+      "section": "Proyectos · lumus-control",
+      "href": "/proyectos/lumus-control",
+      "q": {
+        "es": [
+          "¿Qué es lumus-control?",
+          "¿Hizo algo para controlar luces?",
+          "¿Tiene apps de escritorio?"
+        ],
+        "en": [
+          "What is lumus-control?",
+          "Did he build something to control lights?",
+          "Does he have desktop apps?"
+        ]
+      },
+      "a": {
+        "es": "lumus-control es una app de escritorio con Tauri para controlar lámparas WiZ por UDP en la red local, sin nube, con una escena 3D en Three.js. Funciona en Mac, Windows y Linux.",
+        "en": "lumus-control is a Tauri desktop app to control WiZ lamps over UDP on the local network, with no cloud, featuring a 3D scene in Three.js. It runs on Mac, Windows and Linux."
+      }
+    },
+    {
+      "id": "brewmenu",
+      "section": "Proyectos · brewmenu",
+      "href": "/proyectos/brewmenu",
+      "q": {
+        "es": [
+          "¿Qué es brewmenu?",
+          "¿Hizo algo con Homebrew?"
+        ],
+        "en": [
+          "What is brewmenu?",
+          "Did he build something for Homebrew?"
+        ]
+      },
+      "a": {
+        "es": "brewmenu es una app de barra de menú para macOS, hecha en Swift, que supervisa fórmulas y casks de Homebrew, marca lo desactualizado y actualiza con un clic.",
+        "en": "brewmenu is a macOS menu bar app written in Swift that monitors Homebrew formulae and casks, flags outdated packages and updates them in one click."
+      }
+    },
+    {
+      "id": "hackathon",
+      "section": "Proyectos · Hackathon Cursor MdP",
+      "href": "/proyectos/hackathon-cursor-mdp",
+      "q": {
+        "es": [
+          "¿Participó en una hackathon?",
+          "¿Qué hizo en la Hackathon Cursor?",
+          "¿Qué es la Hackathon Cursor MdP?"
+        ],
+        "en": [
+          "Did he take part in a hackathon?",
+          "What did he do at the Cursor Hackathon?",
+          "What is the Cursor MdP Hackathon?"
+        ]
+      },
+      "a": {
+        "es": "En la Hackathon Cursor MdP 2026, con un equipo de 4, construyó en menos de 6 horas una demo funcional para agroindustria: control agronómico de campo a dashboard, sin depender de la señal. Usaron Next.js, Supabase, Python, Claude, Cursor y Gemini.",
+        "en": "At the 2026 Cursor MdP Hackathon, in a team of 4, he built a working agribusiness demo in under 6 hours: agronomic field control to a dashboard without depending on signal. They used Next.js, Supabase, Python, Claude, Cursor and Gemini."
+      }
+    },
+    {
+      "id": "videojuego",
+      "section": "Trayectoria",
+      "href": "/#trayectoria",
+      "q": {
+        "es": [
+          "¿Qué hizo en la facultad?",
+          "¿Hizo un videojuego?",
+          "¿Trabajó con hardware?"
+        ],
+        "en": [
+          "What did he do at university?",
+          "Did he make a video game?",
+          "Has he worked with hardware?"
+        ]
+      },
+      "a": {
+        "es": "En la UNLP fue el único programador de un equipo de 6 que hizo un videojuego controlado con una alfombra sensorizada; lo probaron más de 100 personas en una muestra pública.",
+        "en": "At UNLP he was the only programmer in a team of 6 that built a video game controlled with a sensor mat; more than 100 people played it at a public showcase."
+      }
+    },
+    {
+      "id": "proyectos",
+      "section": "Proyectos",
+      "href": "/proyectos",
+      "q": {
+        "es": [
+          "¿Qué proyectos tiene?",
+          "Mostrame sus proyectos",
+          "¿Cuál es su mejor proyecto?"
+        ],
+        "en": [
+          "What projects does he have?",
+          "Show me his projects",
+          "What is his best project?"
+        ]
+      },
+      "a": {
+        "es": "Sus proyectos principales son BondiMDP (el más grande, con 22.893 usuarios en 90 días y premio ATiCMA 2026), dotfn-macroblank, dotphin, lumus-control, brewmenu y la demo de la Hackathon Cursor MdP.",
+        "en": "His main projects are BondiMDP (the biggest, with 22,893 users in 90 days and an ATiCMA 2026 award), dotfn-macroblank, dotphin, lumus-control, brewmenu and the Cursor MdP Hackathon demo."
+      }
+    },
+    {
+      "id": "stack",
+      "section": "Stack",
+      "href": "/#stack",
+      "q": {
+        "es": [
+          "¿Qué tecnologías usa?",
+          "¿Cuál es su stack?",
+          "¿Sabe React?",
+          "¿Qué tecnologías de frontend y backend maneja?",
+          "¿Qué domina?"
+        ],
+        "en": [
+          "What technologies does he use?",
+          "What is his stack?",
+          "Does he know React?",
+          "Which frontend and backend technologies does he know?",
+          "What does he master?"
+        ]
+      },
+      "a": {
+        "es": "En interfaz usa React, Next.js, Astro, Tailwind CSS, Three.js y GSAP; en nativo, Swift/SwiftUI y Tauri; en backend e infra, Node.js, Supabase, Python y Vercel.",
+        "en": "For interfaces he uses React, Next.js, Astro, Tailwind CSS, Three.js and GSAP; for native, Swift/SwiftUI and Tauri; for backend and infra, Node.js, Supabase, Python and Vercel."
+      }
+    },
+    {
+      "id": "typescript",
+      "section": "Stack",
+      "href": "/#stack",
+      "q": {
+        "es": [
+          "¿Usa TypeScript?",
+          "¿Qué lenguajes programa?"
+        ],
+        "en": [
+          "Does he use TypeScript?",
+          "Which programming languages does he use?"
+        ]
+      },
+      "a": {
+        "es": "Programa en TypeScript y JavaScript para web, Swift para macOS y Python en backend.",
+        "en": "He codes in TypeScript and JavaScript for the web, Swift for macOS and Python on the backend."
+      }
+    },
+    {
+      "id": "ia",
+      "section": "Proceso",
+      "href": "/#proceso",
+      "q": {
+        "es": [
+          "¿Usa IA para programar?",
+          "¿Cómo usa la inteligencia artificial?",
+          "¿Usa Claude o Cursor?"
+        ],
+        "en": [
+          "Does he use AI to code?",
+          "How does he use artificial intelligence?",
+          "Does he use Claude or Cursor?"
+        ]
+      },
+      "a": {
+        "es": "Usa agentes de IA como Claude, Cursor y Gemini para ir rápido, pero cada línea que sale la revisa y la decide él.",
+        "en": "He uses AI agents such as Claude, Cursor and Gemini to move fast, but he reviews and decides every line that ships."
+      }
+    },
+    {
+      "id": "proceso",
+      "section": "Proceso",
+      "href": "/#proceso",
+      "q": {
+        "es": [
+          "¿Cómo trabaja?",
+          "¿Cuál es su proceso?",
+          "¿Cuánto tarda en hacer un producto?"
+        ],
+        "en": [
+          "How does he work?",
+          "What is his process?",
+          "How long does he take to build a product?"
+        ]
+      },
+      "a": {
+        "es": "Va de idea a producción en días: problema (días 1 a 2), diseño en Figma (días 3 a 6), build con IA (días 7 a 14) y producción con métricas desde el día 15.",
+        "en": "He goes from idea to production in days: problem (days 1 to 2), design in Figma (days 3 to 6), build with AI (days 7 to 14) and production with metrics from day 15."
+      }
+    },
+    {
+      "id": "forward-deployed",
+      "section": "Sobre mí",
+      "href": "/about",
+      "q": {
+        "es": [
+          "¿Qué significa Forward Deployed?",
+          "¿Qué es mentalidad Forward Deployed?"
+        ],
+        "en": [
+          "What does Forward Deployed mean?",
+          "What is a Forward Deployed mindset?"
+        ]
+      },
+      "a": {
+        "es": "Que se acerca al problema real, construye la solución de punta a punta con IA en el proceso y la lleva a producción.",
+        "en": "It means he gets close to the real problem, builds the solution end to end with AI in the process and ships it to production."
+      }
+    },
+    {
+      "id": "diseno",
+      "section": "Sobre mí",
+      "href": "/about",
+      "q": {
+        "es": [
+          "¿Sabe diseño?",
+          "¿Hace UX/UI?",
+          "¿Usa Figma?",
+          "¿Diseña interfaces?"
+        ],
+        "en": [
+          "Does he know design?",
+          "Does he do UX/UI?",
+          "Does he use Figma?",
+          "Does he design interfaces?"
+        ]
+      },
+      "a": {
+        "es": "Sí. Su formación en Diseño Multimedial le permite llevar un producto desde la investigación y Figma hasta React y Next.js en producción, sin handoff.",
+        "en": "Yes. His background in Multimedia Design lets him take a product from research and Figma to React and Next.js in production, with no handoff."
+      }
+    },
+    {
+      "id": "estudios",
+      "section": "CV",
+      "href": "/cv",
+      "q": {
+        "es": [
+          "¿Qué estudió?",
+          "¿Tiene título?",
+          "¿Dónde estudió?",
+          "¿Qué carrera estudia?",
+          "¿Está estudiando algo?"
+        ],
+        "en": [
+          "What did he study?",
+          "Does he have a degree?",
+          "Where did he study?",
+          "Is he studying?",
+          "What is he studying?"
+        ]
+      },
+      "a": {
+        "es": "Cursa la Tecnicatura Universitaria en Programación en la UTN (desde 2025). Antes cursó 3 años de Diseño Multimedial en la UNLP (2019 a 2022) y en 2018 Artes Audiovisuales e Informática, también en la UNLP.",
+        "en": "He is studying a University Programming Technician degree at UTN (since 2025). Before that he completed 3 years of Multimedia Design at UNLP (2019 to 2022), and in 2018 Audiovisual Arts and Computer Science, also at UNLP."
+      }
+    },
+    {
+      "id": "idiomas",
+      "section": "CV",
+      "href": "/cv",
+      "q": {
+        "es": [
+          "¿Habla inglés?",
+          "¿Qué idiomas habla?",
+          "¿Sabe otros idiomas?"
+        ],
+        "en": [
+          "Does he speak English?",
+          "Which languages does he speak?",
+          "Can he speak other languages?"
+        ]
+      },
+      "a": {
+        "es": "Español nativo e inglés intermedio, orientado a lectura técnica y documentación.",
+        "en": "Native Spanish and intermediate English, focused on technical reading and documentation."
+      }
+    },
+    {
+      "id": "freelance",
+      "section": "CV",
+      "href": "/cv",
+      "q": {
+        "es": [
+          "¿Hizo trabajos freelance?",
+          "¿Hace sitios web para comercios?"
+        ],
+        "en": [
+          "Has he done freelance work?",
+          "Does he build websites for businesses?"
+        ]
+      },
+      "a": {
+        "es": "Desde 2023 diseña y desarrolla sitios web a medida para comercios de Mar del Plata, como Graciela Soria (joyería y orfebrería), con HTML, CSS, JavaScript y Astro.",
+        "en": "Since 2023 he has designed and built custom websites for local businesses in Mar del Plata, such as Graciela Soria (jewelry), using HTML, CSS, JavaScript and Astro."
+      }
+    },
+    {
+      "id": "gastronomia",
+      "section": "CV",
+      "href": "/cv",
+      "q": {
+        "es": [
+          "¿Trabajó en gastronomía?",
+          "¿Qué es menu-r?"
+        ],
+        "en": [
+          "Did he work in hospitality?",
+          "What is menu-r?"
+        ]
+      },
+      "a": {
+        "es": "Entre 2023 y 2024 trabajó como camarero, en caja y en cocina. De ahí nació menu-r, un prototipo propio de carta digital en mesa con pedidos directos a caja.",
+        "en": "Between 2023 and 2024 he worked as a waiter, cashier and cook. That led to menu-r, his own prototype of an in-table digital menu with orders sent straight to the till."
+      }
+    },
+    {
+      "id": "linux",
+      "section": "CV",
+      "href": "/cv",
+      "q": {
+        "es": [
+          "¿Usa Linux?",
+          "¿Sabe usar la terminal?"
+        ],
+        "en": [
+          "Does he use Linux?",
+          "Is he comfortable with the terminal?"
+        ]
+      },
+      "a": {
+        "es": "Usa Linux hace más de 10 años y automatiza tareas con scripts y herramientas de línea de comandos.",
+        "en": "He has used Linux for over 10 years and automates tasks with scripts and command-line tools."
+      }
+    },
+    {
+      "id": "cv",
+      "section": "CV",
+      "href": "/cv",
+      "q": {
+        "es": [
+          "¿Tiene CV?",
+          "¿Dónde veo su currículum?",
+          "¿Puedo descargar el CV?"
+        ],
+        "en": [
+          "Does he have a CV?",
+          "Where can I see his résumé?",
+          "Can I download the CV?"
+        ]
+      },
+      "a": {
+        "es": "Sí, el CV está en dotfn.dev/cv en versión web interactiva y en PDF.",
+        "en": "Yes, his CV is at dotfn.dev/cv as an interactive web version and a PDF."
+      }
+    },
+    {
+      "id": "github",
+      "section": "Contacto",
+      "href": "https://github.com/dotfn",
+      "q": {
+        "es": [
+          "¿Tiene GitHub?",
+          "¿Hace código abierto?",
+          "¿Dónde veo su código?"
+        ],
+        "en": [
+          "Does he have GitHub?",
+          "Does he do open source?",
+          "Where can I see his code?"
+        ]
+      },
+      "a": {
+        "es": "Su GitHub es github.com/dotfn, con los repos de sus productos. BondiMDP también es de código abierto.",
+        "en": "His GitHub is github.com/dotfn, with the repos of his products. BondiMDP is open source too."
+      }
+    },
+    {
+      "id": "constancia",
+      "section": "Proceso",
+      "href": "/#proceso",
+      "q": {
+        "es": [
+          "¿Cuánto programa?",
+          "¿Cuántas contribuciones tiene en GitHub?",
+          "¿Programa de noche?"
+        ],
+        "en": [
+          "How much does he code?",
+          "How many GitHub contributions does he have?",
+          "Does he code at night?"
+        ]
+      },
+      "a": {
+        "es": "Según el snapshot del sitio tiene 1.779 contribuciones en GitHub en el último año, muchas de noche.",
+        "en": "According to the site's snapshot he has 1,779 GitHub contributions in the last year, many of them at night."
+      }
+    },
+    {
+      "id": "hobbies",
+      "section": "Quién hace el trabajo",
+      "href": "/#quien",
+      "q": {
+        "es": [
+          "¿Qué hace en su tiempo libre?",
+          "¿Qué hobbies tiene?",
+          "¿Qué hace fuera de la compu?",
+          "¿Qué hace cuando no trabaja?",
+          "¿Qué hace cuando no está programando?"
+        ],
+        "en": [
+          "What does he do in his free time?",
+          "What are his hobbies?",
+          "What does he do away from the computer?",
+          "What does he do outside work?",
+          "What does he do when he is not coding?"
+        ]
+      },
+      "a": {
+        "es": "Fuera de la compu anda en bici por la costa, escucha de todo y se mueve en la comunidad tech de Mardel. Como en la bici, va tranqui y de golpe mete un arrancón.",
+        "en": "Away from the computer he rides his bike along the coast, listens to all kinds of music and is active in Mar del Plata's tech community. Just like on the bike, he rides calmly and then accelerates."
+      }
+    },
+    {
+      "id": "ritmo",
+      "section": "Quién hace el trabajo",
+      "href": "/#quien",
+      "q": {
+        "es": [
+          "¿Trabaja remoto?",
+          "¿Trabajás con equipos remotos?",
+          "¿Cuál es su ritmo de trabajo?",
+          "¿Lleva varios proyectos en paralelo?"
+        ],
+        "en": [
+          "Does he work remotely?",
+          "Does he work with remote teams?",
+          "What is his working pace?",
+          "Does he handle multiple projects in parallel?"
+        ]
+      },
+      "a": {
+        "es": "Trabaja remoto desde Mar del Plata y lleva varios proyectos a la vez. Explora con calma y, cuando ve el camino, acelera; siempre te contesta la misma persona que después escribe el código.",
+        "en": "He works remotely from Mar del Plata and handles several projects at once. He explores calmly and accelerates once he sees the path; the same person who replies is the one who writes the code."
+      }
+    },
+    {
+      "id": "comunidad",
+      "section": "Quién hace el trabajo",
+      "href": "/#quien",
+      "q": {
+        "es": [
+          "¿Participa en la comunidad?",
+          "¿Qué es Mardelplata.dev?",
+          "¿Va a meetups?"
+        ],
+        "en": [
+          "Is he involved in the community?",
+          "What is Mardelplata.dev?",
+          "Does he go to meetups?"
+        ]
+      },
+      "a": {
+        "es": "Participa en hackathons y meetups con la comunidad tech de Mar del Plata, Mardelplata.dev.",
+        "en": "He takes part in hackathons and meetups with the Mar del Plata tech community, Mardelplata.dev."
+      }
+    },
+    {
+      "id": "autoformacion",
+      "section": "Trayectoria",
+      "href": "/#trayectoria",
+      "q": {
+        "es": [
+          "¿Cómo aprendió a programar?",
+          "¿Es autodidacta?"
+        ],
+        "en": [
+          "How did he learn to code?",
+          "Is he self-taught?"
+        ]
+      },
+      "a": {
+        "es": "Se forma por su cuenta desde 2018 (Frontend Mentor, Astro, sistemas de diseño, IA y agentes) y en paralelo cursa la carrera de programación en la UTN.",
+        "en": "He has been learning on his own since 2018 (Frontend Mentor, Astro, design systems, AI and agents) and is also studying programming at UTN."
+      }
+    },
+    {
+      "id": "asistente",
+      "section": "Privacidad",
+      "href": "/privacy",
+      "q": {
+        "es": [
+          "¿Cómo funciona este asistente?",
+          "¿Mandás mis preguntas a un servidor?",
+          "¿Esto usa ChatGPT?"
+        ],
+        "en": [
+          "How does this assistant work?",
+          "Do you send my questions to a server?",
+          "Does this use ChatGPT?"
+        ]
+      },
+      "a": {
+        "es": "Este asistente corre 100% en tu navegador: busca en un índice con el contenido del sitio y, si tu dispositivo lo permite, redacta con un modelo chico local. Tus preguntas no salen de tu dispositivo.",
+        "en": "This assistant runs 100% in your browser: it searches an index of the site's content and, if your device allows it, writes with a small local model. Your questions never leave your device."
+      }
+    },
+    {
+      "id": "habilidades",
+      "section": "CV",
+      "href": "/cv",
+      "q": {
+        "es": [
+          "¿Qué habilidades tiene?",
+          "¿En qué es bueno?"
+        ],
+        "en": [
+          "What skills does he have?",
+          "What is he good at?"
+        ]
+      },
+      "a": {
+        "es": "Desarrollo full stack, UX/UI, diseño de producto digital e IA aplicada al desarrollo, con foco en lanzar productos a producción.",
+        "en": "Full stack development, UX/UI, digital product design and AI applied to development, with a focus on shipping products to production."
+      }
+    }
+  ]
+}

@@ -5,7 +5,7 @@ import Link from 'next/link';
 import { usePathname } from 'next/navigation';
 import * as Dialog from '@radix-ui/react-dialog';
 import { m } from 'motion/react';
-import { ArrowUpRight, Menu, X } from 'lucide-react';
+import { ArrowUpRight, Menu, MessageCircleQuestion, X } from 'lucide-react';
 import { cn } from '@/lib/cn';
 import { MOTION_SPRING } from '@/lib/motion';
 import { FOOTER_PAGE_LINKS, HOME_ANCHORS } from '@/lib/routes';
@@ -13,6 +13,8 @@ import { playTick } from '@/lib/sound';
 import { Button } from '@/components/ui/button';
 import { BrandMark } from '@/components/ui/brand-mark';
 import { ThemeToggle } from './theme-toggle';
+import { AskNico } from '@/components/assistant/ask-nico';
+import { useAssistant } from '@/components/assistant/assistant-context';
 
 const LINKEDIN_URL = 'https://www.linkedin.com/in/dotfn/';
 
@@ -31,7 +33,7 @@ const TRACKED_SECTION_IDS = [
   'stack',
   'trayectoria',
   'proceso',
-  'vida',
+  'quien',
   'contacto',
 ] as const;
 
@@ -42,6 +44,7 @@ export function SiteHeader() {
   const isHome = pathname === '/';
   const [open, setOpen] = useState(false);
   const [activeSection, setActiveSection] = useState<string>('inicio');
+  const { setDialogOpen, prepare } = useAssistant();
 
   useEffect(() => {
     if (!isHome) return;
@@ -128,7 +131,7 @@ export function SiteHeader() {
                     }}
                     aria-current={active ? 'location' : undefined}
                     className={cn(
-                      'relative inline-flex min-h-11 items-center rounded-[var(--radius-sm)] px-3 text-sm font-medium no-underline transition-colors duration-[var(--dur-micro)] ease-[var(--ease-out)] lg:min-h-9 lg:px-4',
+                      'relative inline-flex min-h-11 items-center rounded-[var(--radius-sm)] px-3 text-sm font-medium no-underline transition-colors duration-[var(--dur-micro)] ease-[var(--ease-out)] lg:min-h-9 xl:px-4',
                       FOCUS_LINK_CLASS,
                       active
                         ? 'text-[var(--ink-primary)]'
@@ -155,7 +158,7 @@ export function SiteHeader() {
                     onClick={() => playTick()}
                     aria-current={active ? 'page' : undefined}
                     className={cn(
-                      'relative inline-flex min-h-11 items-center rounded-[var(--radius-sm)] px-3 text-sm font-medium no-underline transition-colors duration-[var(--dur-micro)] ease-[var(--ease-out)] lg:min-h-9 lg:px-4',
+                      'relative inline-flex min-h-11 items-center rounded-[var(--radius-sm)] px-3 text-sm font-medium no-underline transition-colors duration-[var(--dur-micro)] ease-[var(--ease-out)] lg:min-h-9 xl:px-4',
                       FOCUS_LINK_CLASS,
                       active
                         ? 'text-[var(--ink-primary)]'
@@ -177,6 +180,7 @@ export function SiteHeader() {
 
         {/* Right controls: ThemeToggle + LinkedIn CTA on desktop, ThemeToggle + Menu on mobile (sound lives in footer) */}
         <div className="flex items-center gap-2">
+          <AskNico />
           <ThemeToggle id="themeToggleNav" />
 
           <Button
@@ -298,12 +302,26 @@ export function SiteHeader() {
                 </nav>
 
                 <Button
+                  variant="secondary"
+                  size="lg"
+                  className="mt-4 w-full"
+                  onClick={() => {
+                    setOpen(false);
+                    prepare();
+                    setDialogOpen(true);
+                  }}
+                >
+                  <MessageCircleQuestion size={16} strokeWidth={1.75} aria-hidden="true" />
+                  <span>Preguntale a Nico</span>
+                </Button>
+
+                <Button
                   href={LINKEDIN_URL}
                   target="_blank"
                   rel="noopener noreferrer"
                   variant="primary"
                   size="lg"
-                  className="mt-4 w-full"
+                  className="mt-2 w-full"
                   onClick={() => setOpen(false)}
                 >
                   <span>Hablemos por LinkedIn</span>
