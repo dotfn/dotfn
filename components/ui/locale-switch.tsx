@@ -33,6 +33,32 @@ function saveLocale(locale: Locale) {
   document.cookie = `${LOCALE_COOKIE}=${locale}; path=/; max-age=${LOCALE_COOKIE_MAX_AGE}; samesite=lax`;
 }
 
+/**
+ * Navigates to the current page (and section) in another language: saves the choice,
+ * fades the page out on --dur-micro and pushes the localized URL. Shared by the ES/EN
+ * switch and the ⌘K palette.
+ */
+export function useSwitchLocale() {
+  const pathname = usePathname();
+  const router = useRouter();
+  return (target: Locale) => {
+    const { path } = parseLocalePath(pathname);
+    saveLocale(target);
+    const href = `${localizePath(path, target)}${window.location.hash}`;
+    if (prefersReducedMotion()) {
+      router.push(href);
+      return;
+    }
+    try {
+      sessionStorage.setItem(LANG_SWITCH_FLAG, '1');
+    } catch {
+      // storage blocked: the switch still works, just without the enter fade
+    }
+    document.documentElement.classList.add('lang-leaving');
+    window.setTimeout(() => router.push(href), MOTION_DUR.micro * 1000);
+  };
+}
+
 export interface LocaleSwitchProps {
   /** Unique per instance so header and footer pills animate independently. */
   id: string;
@@ -47,7 +73,7 @@ export interface LocaleSwitchProps {
 export function LocaleSwitch({ id, className }: LocaleSwitchProps) {
   const locale = useLocale();
   const pathname = usePathname();
-  const router = useRouter();
+  const switchLocale = useSwitchLocale();
   const [pending, setPending] = useState<Locale | null>(null);
   const { path } = parseLocalePath(pathname);
   const shown = pending ?? locale;
@@ -61,21 +87,8 @@ export function LocaleSwitch({ id, className }: LocaleSwitchProps) {
     if (target === locale || pending) return;
 
     playTick();
-    saveLocale(target);
     setPending(target);
-    const href = `${localizePath(path, target)}${window.location.hash}`;
-
-    if (prefersReducedMotion()) {
-      router.push(href);
-      return;
-    }
-    try {
-      sessionStorage.setItem(LANG_SWITCH_FLAG, '1');
-    } catch {
-      // storage blocked: the switch still works, just without the enter fade
-    }
-    document.documentElement.classList.add('lang-leaving');
-    window.setTimeout(() => router.push(href), MOTION_DUR.micro * 1000);
+    switchLocale(target);
   };
 
   return (

@@ -73,7 +73,7 @@ export function SiteHeader() {
   const SUBPAGE_NAV_ITEMS = getSubpageNavItems(locale);
   const [open, setOpen] = useState(false);
   const [activeSection, setActiveSection] = useState<string>('inicio');
-  const { setOpen: setAssistantOpen, prepare } = useAssistant();
+  const { openPalette: openAssistant } = useAssistant();
 
   useEffect(() => {
     if (!isHome) return;
@@ -345,8 +345,7 @@ export function SiteHeader() {
                   className="mt-4 w-full"
                   onClick={() => {
                     setOpen(false);
-                    prepare();
-                    setAssistantOpen(true);
+                    openAssistant('chat');
                   }}
                 >
                   <MessageCircleQuestion size={16} strokeWidth={1.75} aria-hidden="true" />

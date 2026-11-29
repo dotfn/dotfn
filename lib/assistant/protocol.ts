@@ -1,4 +1,4 @@
-import type { Decision, Lang } from './core';
+import type { Decision, Lang, PrevTurn } from './core';
 
 /**
  * Model chosen by `scripts/eval-assistant.mjs` (smallest that passes ES and EN).
@@ -22,7 +22,7 @@ export const ASSISTANT_EMBEDDER_MB = 162;
 
 export type WorkerIn =
   | { type: 'prepare'; llm: boolean }
-  | { type: 'ask'; id: number; query: string; siteLang: Lang };
+  | { type: 'ask'; id: number; query: string; siteLang: Lang; prev?: PrevTurn };
 
 export type WorkerOut =
   | { type: 'progress'; stage: 'embed' | 'llm'; loaded: number; total: number }

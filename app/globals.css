@@ -342,6 +342,12 @@ button:focus-visible,
   outline-offset: 3px;
 }
 
+/* The ⌘K palette field shows focus with its own border in --focus-ring (plus the caret);
+   a second outline 3px outside it would read as a double box. */
+.palette input:focus-visible {
+  outline: none !important;
+}
+
 /* ── Subtle Live Grain (fine pointers + motion allowed only) ── */
 @keyframes dotfn-grain {
   0%,
@@ -477,123 +483,107 @@ html.theme-transitioning input {
   }
 }
 
-/* ── Ask Nico / Preguntale a Nico (components/assistant/ask-nico.tsx) ──
-   The panel grows out of the floating pill (origin bottom right; a bottom sheet
-   under 640px), the pill morphs into its round close button, and answers stream
-   in word by word. Captured from the Ask Feder pattern, mapped to dotfn tokens. */
-.ask-panel {
-  transform-origin: bottom right;
-  transition:
-    opacity var(--dur-base) var(--ease-out),
-    transform var(--dur-editorial) var(--ease-out),
-    visibility 0s linear var(--dur-editorial);
+/* ── Ask Nico / Preguntale a Nico: ⌘K palette (components/assistant/ask-nico.tsx) ──
+   Measured from akilastudio.com's ⌘K: opacity 150ms and transform 250ms, both
+   cubic-bezier(.22,1,.36,1) (= --ease-out), scaling from top center; overlay 45% ink with
+   a 6px blur. Mapped to --dur-micro / --dur-base. Under 640px it rises as a bottom sheet. */
+@keyframes dotfn-fade-in {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
 }
 
-.ask-panel[data-open='false'] {
-  opacity: 0;
-  visibility: hidden;
-  pointer-events: none;
-  transform: translateY(8px) scale(0.96);
+@keyframes dotfn-fade-out {
+  from {
+    opacity: 1;
+  }
+  to {
+    opacity: 0;
+  }
 }
 
-.ask-panel[data-open='true'] {
-  opacity: 1;
-  visibility: visible;
-  transform: none;
-  transition-delay: 0s;
+@keyframes dotfn-palette-rise {
+  from {
+    transform: translateY(-8px) scale(0.96);
+  }
+  to {
+    transform: none;
+  }
+}
+
+@keyframes dotfn-palette-sink {
+  from {
+    transform: none;
+  }
+  to {
+    transform: translateY(-4px) scale(0.98);
+  }
+}
+
+@keyframes dotfn-sheet-rise {
+  from {
+    transform: translateY(24px);
+  }
+  to {
+    transform: none;
+  }
+}
+
+.palette {
+  transform-origin: top center;
+}
+
+.palette[data-state='open'] {
+  animation:
+    dotfn-fade-in var(--dur-micro) var(--ease-out) both,
+    dotfn-palette-rise var(--dur-base) var(--ease-out) both;
+}
+
+.palette[data-state='closed'] {
+  animation:
+    dotfn-fade-out var(--dur-micro) var(--ease-out) both,
+    dotfn-palette-sink var(--dur-micro) var(--ease-out) both;
 }
 
 @media (max-width: 639px) {
-  .ask-panel {
+  .palette {
     transform-origin: bottom center;
   }
 
-  .ask-panel[data-open='false'] {
-    transform: translateY(24px);
+  .palette[data-state='open'] {
+    animation:
+      dotfn-fade-in var(--dur-micro) var(--ease-out) both,
+      dotfn-sheet-rise var(--dur-base) var(--ease-out) both;
   }
 }
 
-.ask-backdrop {
-  transition: opacity var(--dur-base) var(--ease-out);
+.palette-overlay[data-state='open'] {
+  animation: dotfn-fade-in var(--dur-micro) var(--ease-out) both;
 }
 
-.ask-backdrop[data-open='false'] {
-  opacity: 0;
-  pointer-events: none;
+.palette-overlay[data-state='closed'] {
+  animation: dotfn-fade-out var(--dur-micro) var(--ease-out) both;
 }
 
+/* Floating door: steps aside (fade + 12px drop) while [data-dock-avoid] sits under it. */
 .ask-pill {
   padding: 0 20px 0 8px;
   transition:
-    padding var(--dur-base) var(--ease-out),
     opacity var(--dur-base) var(--ease-out),
     transform var(--dur-base) var(--ease-out);
-}
-
-.ask-pill[data-avoid='true'] {
-  opacity: 0;
-  pointer-events: none;
-  transform: translateY(12px);
 }
 
 .ask-pill:active {
   transform: scale(0.98);
 }
 
-.ask-pill[data-open='true'] {
-  padding: 0 8px;
-}
-
-.ask-pill-icon {
-  width: 32px;
-  height: 32px;
-}
-
-.ask-pill-label {
-  display: inline-block;
-  max-width: 160px;
-  margin-left: 8px;
-  overflow: hidden;
-  transition:
-    max-width var(--dur-base) var(--ease-out),
-    margin var(--dur-base) var(--ease-out),
-    opacity var(--dur-micro) var(--ease-out);
-}
-
-.ask-pill[data-open='true'] .ask-pill-label {
-  max-width: 0;
-  margin-left: 0;
+.ask-pill[data-avoid='true'] {
   opacity: 0;
-}
-
-.ask-pill-avatar,
-.ask-pill-close {
-  transition:
-    opacity var(--dur-micro) var(--ease-out),
-    transform var(--dur-base) var(--ease-out);
-}
-
-.ask-pill-close {
-  opacity: 0;
-  transform: rotate(-45deg) scale(0.6);
-}
-
-.ask-pill[data-open='true'] .ask-pill-avatar {
-  opacity: 0;
-  transform: scale(0.6);
-}
-
-.ask-pill[data-open='true'] .ask-pill-close {
-  opacity: 1;
-  transform: none;
-}
-
-.ask-suggestions {
-  scrollbar-width: none;
-}
-
-.ask-suggestions::-webkit-scrollbar {
-  display: none;
+  pointer-events: none;
+  transform: translateY(12px);
 }
 
 @keyframes dotfn-stream-in {
@@ -616,18 +606,17 @@ html.theme-transitioning input {
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .ask-panel,
-  .ask-pill,
-  .ask-pill-label,
-  .ask-pill-avatar,
-  .ask-pill-close,
-  .ask-backdrop {
-    transition-duration: 0s;
+  .palette[data-state='open'],
+  .palette[data-state='closed'] {
+    animation-name: dotfn-fade-in;
   }
 
-  .ask-panel[data-open='false'],
-  .ask-panel[data-open='true'] {
-    transform: none;
+  .palette[data-state='closed'] {
+    animation-name: dotfn-fade-out;
+  }
+
+  .ask-pill {
+    transition-duration: 0s;
   }
 
   .stream-word {

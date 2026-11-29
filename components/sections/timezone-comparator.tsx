@@ -108,6 +108,22 @@ export function TimezoneComparator() {
   const [open, setOpen] = useState(false);
   const [snapshot, setSnapshot] = useState<ClockSnapshot | null>(null);
 
+  // The ⌘K palette's "Comparar horarios" opens this disclosure: same page via an event,
+  // another page via the #horarios hash.
+  useEffect(() => {
+    const openIt = () => setOpen(true);
+    if (window.location.hash === '#horarios') {
+      const id = window.setTimeout(openIt, 0);
+      window.addEventListener('dotfn:open-timezone', openIt);
+      return () => {
+        window.clearTimeout(id);
+        window.removeEventListener('dotfn:open-timezone', openIt);
+      };
+    }
+    window.addEventListener('dotfn:open-timezone', openIt);
+    return () => window.removeEventListener('dotfn:open-timezone', openIt);
+  }, []);
+
   useEffect(() => {
     const update = () => setSnapshot(readSnapshot(locale));
     const initId = window.setTimeout(update, 0);
@@ -152,7 +168,7 @@ export function TimezoneComparator() {
   }, [snapshot, sharedHours, t, locale]);
 
   return (
-    <div className="mt-4">
+    <div id="horarios" className="mt-4 scroll-mt-24">
       <button
         type="button"
         aria-expanded={open}

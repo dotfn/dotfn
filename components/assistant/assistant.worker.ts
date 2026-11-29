@@ -20,11 +20,13 @@ import {
   decide,
   decodeVectors,
   detectLang,
+  searchWithContext,
   semanticSearch,
   type AssistantIndex,
+  type Lang,
+  type PrevTurn,
 } from '@/lib/assistant/core';
 import { ASSISTANT_LLM, type WorkerIn, type WorkerOut } from '@/lib/assistant/protocol';
-import type { Lang } from '@/lib/assistant/core';
 
 env.allowLocalModels = false;
 env.useBrowserCache = true;
@@ -81,14 +83,26 @@ async function prepare(withLlm: boolean) {
   }
 }
 
-async function ask(id: number, query: string, siteLang: Lang) {
+async function ask(id: number, query: string, siteLang: Lang, prev?: PrevTurn) {
   if (!index || !vectors || !embedder) {
     post({ type: 'error', id, message: 'not-ready' });
     return;
   }
   const lang = detectLang(query, siteLang);
-  const out = await embedder(query, { pooling: 'mean', normalize: true });
-  const hits = semanticSearch(out.data as Float32Array, index, vectors);
+  const idx = index;
+  const vec = vectors;
+  const model = embedder;
+  const embedded = new Map<string, Float32Array>();
+  for (const q of prev ? [query, `${prev.query} ${query}`] : [query]) {
+    const out = await model(q, { pooling: 'mean', normalize: true });
+    embedded.set(q, out.data as Float32Array);
+  }
+  const hits = searchWithContext(
+    query,
+    prev,
+    (q) => semanticSearch(embedded.get(q) as Float32Array, idx, vec),
+    SEMANTIC_THRESHOLD,
+  );
   const decision = decide(query, hits, SEMANTIC_THRESHOLD);
   post({ type: 'result', id, lang, decision, generating: decision.status === 'answer' && !!generator });
   if (decision.status !== 'answer' || !generator) return;
@@ -108,7 +122,7 @@ async function ask(id: number, query: string, siteLang: Lang) {
       post({ type: 'token', id, text });
     },
   });
-  await generator(buildMessages(query, lang, decision.context), {
+  await generator(buildMessages(query, lang, decision.context, prev), {
     max_new_tokens: MAX_NEW_TOKENS,
     do_sample: false,
     repetition_penalty: 1.1,
@@ -136,7 +150,7 @@ ctx.onmessage = (event: MessageEvent<WorkerIn>) => {
     return;
   }
   if (msg.type === 'ask') {
-    void ask(msg.id, msg.query, msg.siteLang).catch((error: unknown) =>
+    void ask(msg.id, msg.query, msg.siteLang, msg.prev).catch((error: unknown) =>
       post({ type: 'error', id: msg.id, message: error instanceof Error ? error.message : String(error) }),
     );
   }

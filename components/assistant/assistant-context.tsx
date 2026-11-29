@@ -14,7 +14,10 @@ import {
   decide,
   detectLang,
   lexicalSearch,
+  isFollowUp,
+  searchWithContext,
   type AssistantIndex,
+  type PrevTurn,
   type Decision,
   type Lang,
 } from '@/lib/assistant/core';
@@ -58,14 +61,61 @@ export interface AssistantAnswer {
 
 type ProgressState = Record<'embed' | 'llm', { loaded: number; total: number }>;
 
+/** What the palette shows: the command list, or the conversation with Nico. */
+export type PaletteView = 'commands' | 'chat';
+
+/** sessionStorage key for the conversation: survives closing the palette and navigating, not the tab. */
+const STORAGE_KEY = 'dotfn:ask-nico:v1';
+const MAX_TURNS = 20;
+
+function loadConversation(): AssistantAnswer[] {
+  try {
+    const raw = sessionStorage.getItem(STORAGE_KEY);
+    const parsed = raw ? (JSON.parse(raw) as AssistantAnswer[]) : [];
+    return Array.isArray(parsed) ? parsed.filter((m) => !m.streaming).slice(-MAX_TURNS) : [];
+  } catch {
+    return [];
+  }
+}
+
+function saveConversation(messages: AssistantAnswer[]) {
+  try {
+    const done = messages.filter((m) => !m.streaming).slice(-MAX_TURNS);
+    if (done.length) sessionStorage.setItem(STORAGE_KEY, JSON.stringify(done));
+    else sessionStorage.removeItem(STORAGE_KEY);
+  } catch {
+    // storage blocked or full: the conversation still works for this page view
+  }
+}
+
+/**
+ * The last finished turn, passed to retrieval and the model for follow-ups. The topic is
+ * the latest question that was not itself a follow-up, so a chain ("¿Qué es BondiMDP?" →
+ * "¿y cuántas sesiones?" → "¿y qué stack usa?") stays on BondiMDP; the entry that just
+ * answered is passed so the next follow-up does not get the same answer again.
+ */
+function lastTurn(messages: AssistantAnswer[]): PrevTurn | undefined {
+  const answered = messages.filter((m) => !m.streaming && m.decision.status === 'answer' && m.text);
+  const prev = answered.at(-1);
+  if (!prev || prev.decision.status !== 'answer') return undefined;
+  const anchor = [...answered].reverse().find((m) => !isFollowUp(m.query)) ?? prev;
+  return { query: anchor.query, answer: prev.text, topId: prev.decision.top.entry.id };
+}
+
 interface AssistantContextValue {
-  /** The floating panel (Ask Nico pill, header pill, ⌘K, mobile menu). */
+  /** The ⌘K palette (header pill, floating pill, ⌘K / Ctrl K, mobile menu). */
   open: boolean;
   setOpen: (open: boolean) => void;
+  view: PaletteView;
+  setView: (view: PaletteView) => void;
+  /** Opens the palette on a view; the floating pill opens straight into the chat. */
+  openPalette: (view?: PaletteView) => void;
   tier: AssistantTier | null;
   progress: ProgressState;
   ready: { embed: boolean; llm: boolean };
-  answer: AssistantAnswer | null;
+  /** The conversation, oldest first. */
+  messages: AssistantAnswer[];
+  clearConversation: () => void;
   notice: string | null;
   query: string;
   setQuery: (q: string) => void;
@@ -93,13 +143,16 @@ export function AssistantProvider({ children }: { children: ReactNode }) {
   const t = STATUS_COPY[locale];
   const tRef = useRef(t);
   const [open, setOpen] = useState(false);
+  const [view, setView] = useState<PaletteView>('commands');
   const [tier, setTier] = useState<AssistantTier | null>(null);
   const [progress, setProgress] = useState<ProgressState>({
     embed: { loaded: 0, total: 0 },
     llm: { loaded: 0, total: 0 },
   });
   const [ready, setReady] = useState({ embed: false, llm: false });
-  const [answer, setAnswer] = useState<AssistantAnswer | null>(null);
+  const [messages, setMessages] = useState<AssistantAnswer[]>([]);
+  const messagesRef = useRef<AssistantAnswer[]>([]);
+  const hydratedRef = useRef(false);
   const [notice, setNotice] = useState<string | null>(null);
   const [query, setQuery] = useState('');
 
@@ -117,6 +170,26 @@ export function AssistantProvider({ children }: { children: ReactNode }) {
   useEffect(() => {
     tRef.current = t;
   }, [t]);
+
+  // Restore the conversation after hydration (sessionStorage is client-only).
+  useEffect(() => {
+    const restored = loadConversation();
+    hydratedRef.current = true;
+    if (!restored.length) return;
+    nextIdRef.current = Math.max(...restored.map((m) => m.id)) + 1;
+    const timer = window.setTimeout(() => setMessages(restored), 0);
+    return () => window.clearTimeout(timer);
+  }, []);
+
+  useEffect(() => {
+    messagesRef.current = messages;
+    if (hydratedRef.current) saveConversation(messages);
+  }, [messages]);
+
+  /** Update one message of the conversation by id. */
+  const patch = useCallback((id: number, fn: (m: AssistantAnswer) => AssistantAnswer) => {
+    setMessages((list) => list.map((m) => (m.id === id ? fn(m) : m)));
+  }, []);
 
   const loadIndex = useCallback(async () => {
     if (!indexRef.current) {
@@ -154,30 +227,20 @@ export function AssistantProvider({ children }: { children: ReactNode }) {
           }
         } else if (msg.type === 'result') {
           const lang = msg.lang;
-          setAnswer((a) =>
-            a && a.id === msg.id
-              ? {
-                  ...a,
-                  lang,
-                  decision: msg.decision,
-                  mode: msg.generating ? 'llm' : 'curated',
-                  streaming: msg.generating,
-                  text:
-                    msg.generating || msg.decision.status !== 'answer'
-                      ? ''
-                      : msg.decision.top.entry.a[lang],
-                }
-              : a,
-          );
+          patch(msg.id, (a) => ({
+            ...a,
+            lang,
+            decision: msg.decision,
+            mode: msg.generating ? 'llm' : 'curated',
+            streaming: msg.generating,
+            text:
+              msg.generating || msg.decision.status !== 'answer' ? '' : msg.decision.top.entry.a[lang],
+          }));
         } else if (msg.type === 'token') {
           if (!STREAM_UNVERIFIED) return;
-          setAnswer((a) => (a && a.id === msg.id ? { ...a, text: a.text + msg.text } : a));
+          patch(msg.id, (a) => ({ ...a, text: a.text + msg.text }));
         } else if (msg.type === 'done') {
-          setAnswer((a) =>
-            a && a.id === msg.id
-              ? { ...a, streaming: false, text: msg.text, mode: msg.mode }
-              : a,
-          );
+          patch(msg.id, (a) => ({ ...a, streaming: false, text: msg.text, mode: msg.mode }));
         } else if (msg.type === 'error' && !msg.id) {
           // Loading failed (WebGPU lost, quota, network): stay in light mode instead of a stuck bar.
           setTier('lexical');
@@ -187,8 +250,7 @@ export function AssistantProvider({ children }: { children: ReactNode }) {
           // The model failed mid-answer: fall back to the curated answer for the same question.
           const failedId = msg.id;
           void loadIndex().then((index) =>
-            setAnswer((a) => {
-              if (!a || a.id !== failedId) return a;
+            patch(failedId, (a) => {
               const decision = decide(a.query, lexicalSearch(a.query, index.entries), LEXICAL_THRESHOLD);
               return {
                 ...a,
@@ -203,9 +265,24 @@ export function AssistantProvider({ children }: { children: ReactNode }) {
       };
       worker.postMessage({ type: 'prepare', llm: true });
     });
-  }, [loadIndex]);
+  }, [loadIndex, patch]);
 
   useEffect(() => () => workerRef.current?.terminate(), []);
+
+  const openPalette = useCallback(
+    (next: PaletteView = 'commands') => {
+      prepare();
+      setView(next);
+      setOpen(true);
+    },
+    [prepare],
+  );
+
+  const clearConversation = useCallback(() => {
+    setMessages([]);
+    setNotice(null);
+    setView('chat');
+  }, []);
 
   // Global ⌘K / Ctrl+K shortcut
   useEffect(() => {
@@ -213,6 +290,7 @@ export function AssistantProvider({ children }: { children: ReactNode }) {
       if ((event.metaKey || event.ctrlKey) && event.key.toLowerCase() === 'k') {
         event.preventDefault();
         prepare();
+        setView('commands');
         setOpen((value) => !value);
       }
     };
@@ -227,38 +305,47 @@ export function AssistantProvider({ children }: { children: ReactNode }) {
       prepare();
       setNotice(null);
       setQuery('');
+      setView('chat');
       setOpen(true);
 
       const id = nextIdRef.current++;
       const lang = detectLang(q, locale);
+      const prev = lastTurn(messagesRef.current);
       const worker = workerRef.current;
       if (worker && readyRef.current.embed) {
-        setAnswer({
-          id,
-          query: q,
-          lang,
-          decision: { status: 'offtopic', reason: 'empty' },
-          text: '',
-          mode: 'llm',
-          streaming: true,
-        });
-        worker.postMessage({ type: 'ask', id, query: q, siteLang: locale });
+        setMessages((list) => [
+          ...list,
+          {
+            id,
+            query: q,
+            lang,
+            decision: { status: 'offtopic', reason: 'empty' },
+            text: '',
+            mode: 'llm',
+            streaming: true,
+          },
+        ]);
+        worker.postMessage({ type: 'ask', id, query: q, siteLang: locale, prev });
         return;
       }
 
       // Light mode (or model still downloading): instant curated answer via lexical search.
       const index = await loadIndex();
-      const decision = decide(q, lexicalSearch(q, index.entries), LEXICAL_THRESHOLD);
+      const hits = searchWithContext(q, prev, (text) => lexicalSearch(text, index.entries), LEXICAL_THRESHOLD);
+      const decision = decide(q, hits, LEXICAL_THRESHOLD);
       answeredCuratedRef.current = true;
-      setAnswer({
-        id,
-        query: q,
-        lang,
-        decision,
-        text: decision.status === 'answer' ? decision.top.entry.a[lang] : '',
-        mode: 'curated',
-        streaming: false,
-      });
+      setMessages((list) => [
+        ...list,
+        {
+          id,
+          query: q,
+          lang,
+          decision,
+          text: decision.status === 'answer' ? decision.top.entry.a[lang] : '',
+          mode: 'curated',
+          streaming: false,
+        },
+      ]);
     },
     [loadIndex, prepare, locale],
   );
@@ -312,10 +399,14 @@ export function AssistantProvider({ children }: { children: ReactNode }) {
       value={{
         open,
         setOpen,
+        view,
+        setView,
+        openPalette,
         tier,
         progress,
         ready,
-        answer,
+        messages,
+        clearConversation,
         notice,
         query,
         setQuery,
