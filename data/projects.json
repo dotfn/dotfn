@@ -9,15 +9,37 @@
     "url": "https://bondimdp.com.ar",
     "urlLabel": "bondimdp.com.ar",
     "repoUrl": "https://github.com/cuando-llega-mi-bondi/cuando-llega-mi-bondi",
-    "image": "/assets/bondi-mdp-home.png",
+    "image": "/assets/bondimdp-landing.png",
+    "video": "/assets/bondimdp-preview.mp4",
+    "imageAlt": "Landing de Bondi MDP: panel para consultar arribos por línea junto a una foto de la costa de Mar del Plata",
     "icon": "/assets/bondimdp-icono.jpg",
-    "tech": ["Next.js", "PWA", "GPS"],
-    "stack": ["Next.js", "React", "Tailwind CSS", "Vercel", "Claude", "Cursor"],
+    "tech": [
+      "Next.js",
+      "PWA",
+      "GPS"
+    ],
+    "stack": [
+      "Next.js",
+      "React",
+      "Tailwind CSS",
+      "Vercel",
+      "Claude",
+      "Cursor"
+    ],
     "featured": true,
     "stats": [
-      { "value": "22,9k", "label": "usuarios (90 días)" },
-      { "value": "763k", "label": "vistas (90 días)" },
-      { "value": "1,94 s", "label": "LCP · 100% orgánico" }
+      {
+        "value": "22,9k",
+        "label": "usuarios (90 días)"
+      },
+      {
+        "value": "763k",
+        "label": "vistas (90 días)"
+      },
+      {
+        "value": "1,94 s",
+        "label": "LCP · 100% orgánico"
+      }
     ],
     "caseStudy": {
       "seoTitle": "BondiMDP · Colectivos en tiempo real en Mar del Plata",
@@ -40,32 +62,74 @@
           "title": "Primer trimestre (26 may – 23 ago 2026)",
           "source": "GA4 / Clarity · 90 días",
           "items": [
-            { "value": "22.893", "label": "usuarios activos en 90 días" },
-            { "value": "133.694", "label": "sesiones" },
-            { "value": "763k", "label": "vistas de página" },
-            { "value": "4,2:1", "label": "retorno (últimos 30 días)" },
-            { "value": "36%", "label": "tráfico orgánico de Google" },
-            { "value": "585", "label": "sesiones referidas desde ChatGPT" }
+            {
+              "value": "22.893",
+              "label": "usuarios activos en 90 días"
+            },
+            {
+              "value": "133.694",
+              "label": "sesiones"
+            },
+            {
+              "value": "763k",
+              "label": "vistas de página"
+            },
+            {
+              "value": "4,2:1",
+              "label": "retorno (últimos 30 días)"
+            },
+            {
+              "value": "36%",
+              "label": "tráfico orgánico de Google"
+            },
+            {
+              "value": "585",
+              "label": "sesiones referidas desde ChatGPT"
+            }
           ]
         },
         {
           "title": "Primer mes (29 abr – 27 may 2026)",
           "source": "GA4 / Clarity · Lanzamiento",
           "items": [
-            { "value": "19.267", "label": "usuarios únicos" },
-            { "value": "87.784", "label": "sesiones" },
-            { "value": "~300k", "label": "vistas" },
-            { "value": "425", "label": "usuarios compartieron ubicación del colectivo" }
+            {
+              "value": "19.267",
+              "label": "usuarios únicos"
+            },
+            {
+              "value": "87.784",
+              "label": "sesiones"
+            },
+            {
+              "value": "~300k",
+              "label": "vistas"
+            },
+            {
+              "value": "425",
+              "label": "usuarios compartieron ubicación del colectivo"
+            }
           ]
         },
         {
           "title": "Operación y Core Web Vitals",
           "source": "Últimos 30 días del trimestre · Producción",
           "items": [
-            { "value": "284.576", "label": "consultas de horarios (30 días)" },
-            { "value": "50 / +500", "label": "líneas y paradas cubiertas" },
-            { "value": "1,94 s", "label": "LCP (Core Web Vitals en verde)" },
-            { "value": "0,001", "label": "CLS (estabilidad visual)" }
+            {
+              "value": "284.576",
+              "label": "consultas de horarios (30 días)"
+            },
+            {
+              "value": "50 / +500",
+              "label": "líneas y paradas cubiertas"
+            },
+            {
+              "value": "1,94 s",
+              "label": "LCP (Core Web Vitals en verde)"
+            },
+            {
+              "value": "0,001",
+              "label": "CLS (estabilidad visual)"
+            }
           ]
         }
       ],
@@ -99,8 +163,20 @@
     "repoUrl": "https://github.com/dotfn/dotfn-macroblank",
     "image": "/assets/macroblank-home.png",
     "video": "/assets/macroblank-preview.mp4",
-    "tech": ["Next.js 16", "Motion", "Web Audio"],
-    "stack": ["Next.js", "React", "Tailwind CSS", "Vercel", "GSAP", "Claude", "Cursor"],
+    "tech": [
+      "Next.js 16",
+      "Motion",
+      "Web Audio"
+    ],
+    "stack": [
+      "Next.js",
+      "React",
+      "Tailwind CSS",
+      "Vercel",
+      "GSAP",
+      "Claude",
+      "Cursor"
+    ],
     "featured": true,
     "caseStudy": {
       "seoTitle": "Macroblank · Archivo editorial 3D de Barbercut",
@@ -132,8 +208,16 @@
     "repoUrl": "https://github.com/dotfn/dotphin",
     "image": "/assets/dotphin-home.png",
     "video": "/assets/dotphin-preview.mp4",
-    "tech": ["SwiftUI", "macOS", "SwiftTerm"],
-    "stack": ["Swift / SwiftUI", "Claude", "Cursor"],
+    "tech": [
+      "SwiftUI",
+      "macOS",
+      "SwiftTerm"
+    ],
+    "stack": [
+      "Swift / SwiftUI",
+      "Claude",
+      "Cursor"
+    ],
     "featured": true,
     "caseStudy": {
       "seoTitle": "dotphin · Gestor de archivos nativo para macOS en SwiftUI",
@@ -165,9 +249,21 @@
     "url": "https://lumus-control.vercel.app",
     "urlLabel": "lumus-control.vercel.app",
     "repoUrl": "https://github.com/dotfn/lumus-control",
-    "image": "/assets/lumus-control-home.png",
-    "tech": ["Tauri", "Three.js", "TypeScript"],
-    "stack": ["Tauri", "Three.js", "React", "Tailwind CSS", "Cursor"],
+    "image": "/assets/lumus-control-landing.png",
+    "video": "/assets/lumus-control-preview.mp4",
+    "imageAlt": "Landing de Lumus Control: escena 3D de una habitación con lámparas y la ventana de la app en modo demo",
+    "tech": [
+      "Tauri",
+      "Three.js",
+      "TypeScript"
+    ],
+    "stack": [
+      "Tauri",
+      "Three.js",
+      "React",
+      "Tailwind CSS",
+      "Cursor"
+    ],
     "featured": true,
     "caseStudy": {
       "seoTitle": "lumus-control · Control local de lámparas WiZ",
@@ -199,9 +295,20 @@
     "url": "https://brewmenu.vercel.app",
     "urlLabel": "brewmenu.vercel.app",
     "repoUrl": "https://github.com/dotfn/brewmenu",
-    "image": "/assets/brewmenu-home.png",
-    "tech": ["Swift", "SwiftUI", "Astro"],
-    "stack": ["Swift / SwiftUI", "Astro", "Tailwind CSS", "Vercel"],
+    "image": "/assets/brewmenu-landing.png",
+    "video": "/assets/brewmenu-preview.mp4",
+    "imageAlt": "Landing de BrewMenu con el popover de la barra de menú listando paquetes de Homebrew desactualizados",
+    "tech": [
+      "Swift",
+      "SwiftUI",
+      "Astro"
+    ],
+    "stack": [
+      "Swift / SwiftUI",
+      "Astro",
+      "Tailwind CSS",
+      "Vercel"
+    ],
     "featured": false,
     "caseStudy": {
       "seoTitle": "brewmenu · Homebrew en la barra de menú de macOS",
@@ -232,8 +339,20 @@
     "image": "/assets/hackathon-cursor-mdp-equipo.webp",
     "imageAlt": "Selfie del equipo de cuatro en la mesa de trabajo de la Cursor Hackathon Mar del Plata, con la pantalla del evento detrás; Nicolás Jiménez, de barba, al centro",
     "description": "Demo funcional para agroindustria en menos de 6 horas con IA.",
-    "tech": ["Cursor", "Agentes IA"],
-    "stack": ["Next.js", "React", "Node.js", "Supabase", "Python", "Claude", "Cursor", "Gemini"],
+    "tech": [
+      "Cursor",
+      "Agentes IA"
+    ],
+    "stack": [
+      "Next.js",
+      "React",
+      "Node.js",
+      "Supabase",
+      "Python",
+      "Claude",
+      "Cursor",
+      "Gemini"
+    ],
     "featured": false,
     "caseStudy": {
       "seoTitle": "Hackathon Cursor MdP · De idea a demo en menos de 6h",
@@ -261,7 +380,10 @@
     "year": "2023",
     "highlight": "Muestra pública",
     "description": "Alfombra sensorizada y videojuego interactivo en muestra pública.",
-    "tech": ["Hardware", "JS"],
+    "tech": [
+      "Hardware",
+      "JS"
+    ],
     "featured": false,
     "archive": true
   }

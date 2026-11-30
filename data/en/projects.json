@@ -9,7 +9,9 @@
     "url": "https://bondimdp.com.ar",
     "urlLabel": "bondimdp.com.ar",
     "repoUrl": "https://github.com/cuando-llega-mi-bondi/cuando-llega-mi-bondi",
-    "image": "/assets/bondi-mdp-home.png",
+    "image": "/assets/bondimdp-landing.png",
+    "video": "/assets/bondimdp-preview.mp4",
+    "imageAlt": "Bondi MDP landing: the arrivals panel by line next to a photo of the Mar del Plata coast",
     "icon": "/assets/bondimdp-icono.jpg",
     "tech": [
       "Next.js",
@@ -247,7 +249,9 @@
     "url": "https://lumus-control.vercel.app",
     "urlLabel": "lumus-control.vercel.app",
     "repoUrl": "https://github.com/dotfn/lumus-control",
-    "image": "/assets/lumus-control-home.png",
+    "image": "/assets/lumus-control-landing.png",
+    "video": "/assets/lumus-control-preview.mp4",
+    "imageAlt": "Lumus Control landing: a 3D room with lamps and the app window in demo mode",
     "tech": [
       "Tauri",
       "Three.js",
@@ -291,7 +295,9 @@
     "url": "https://brewmenu.vercel.app",
     "urlLabel": "brewmenu.vercel.app",
     "repoUrl": "https://github.com/dotfn/brewmenu",
-    "image": "/assets/brewmenu-home.png",
+    "image": "/assets/brewmenu-landing.png",
+    "video": "/assets/brewmenu-preview.mp4",
+    "imageAlt": "BrewMenu landing with the menu bar popover listing outdated Homebrew packages",
     "tech": [
       "Swift",
       "SwiftUI",

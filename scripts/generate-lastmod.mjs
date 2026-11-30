@@ -9,8 +9,8 @@ const root = process.cwd();
 
 const SECONDARY_PROJECT_ASSETS = {
   dotphin: ['public/assets/dotphin-app.png'],
-  'lumus-control': ['public/assets/lumus-control-demo.png'],
-  brewmenu: ['public/assets/brewmenu.png'],
+  'lumus-control': ['public/assets/lumus-control-app.webp'],
+  brewmenu: ['public/assets/brewmenu-dashboard.webp'],
 };
 
 function getGitLastmod(files) {

@@ -108,28 +108,28 @@ const IN_USE_GALLERY: Record<string, readonly GalleryShot[]> = {
   ],
   'lumus-control': [
     {
-      src: '/assets/lumus-control-demo.png',
-      alt: 'Vista en uso de lumus-control mostrando la escena 3D de la habitación y controles de lámparas WiZ',
-      caption: 'Escena 3D interactiva en Three.js para controlar cada luminaria WiZ por UDP en red local.',
+      src: '/assets/lumus-control-app.webp',
+      alt: 'Ventana de Lumus Control en modo demo: lista de lámparas, brillo al 75 % y temperatura de blanco en 4000 K',
+      caption: 'La app real en modo demo, con lámparas virtuales: brillo, color, escenas y automatización por lámpara.',
       en: {
-        alt: 'lumus-control in use, showing the 3D room scene and WiZ lamp controls',
-        caption: 'Interactive Three.js 3D scene to control each WiZ light over UDP on the local network.',
+        alt: 'Lumus Control window in demo mode: lamp list, brightness at 75% and white temperature at 4000 K',
+        caption: 'The real app in demo mode, with virtual lamps: brightness, color, scenes and automation per lamp.',
       },
-      width: 3378,
-      height: 1966,
+      width: 1324,
+      height: 1168,
     },
   ],
   brewmenu: [
     {
-      src: '/assets/brewmenu.png',
-      alt: 'Popover nativo de brewmenu en la barra de menú de macOS listando fórmulas y casks de Homebrew',
-      caption: 'Popover nativo en SwiftUI desde la barra de menú con actualizaciones de Homebrew en un clic.',
+      src: '/assets/brewmenu-dashboard.webp',
+      alt: 'Ventana Dashboard de BrewMenu en macOS con colecciones, apps populares y herramientas de línea de comandos de Homebrew',
+      caption: 'El Dashboard nativo en SwiftUI: explorar, instalar y actualizar Homebrew sin la terminal.',
       en: {
-        alt: 'brewmenu’s native popover in the macOS menu bar listing Homebrew formulae and casks',
-        caption: 'Native SwiftUI popover from the menu bar with one-click Homebrew updates.',
+        alt: 'BrewMenu’s Dashboard window on macOS with Homebrew collections, popular apps and command-line tools',
+        caption: 'The native SwiftUI Dashboard: browse, install and update Homebrew without the terminal.',
       },
-      width: 1920,
-      height: 1440,
+      width: 1495,
+      height: 1032,
     },
   ],
 };
