@@ -340,7 +340,7 @@ export function ContactSection() {
                           playTick();
                           setCustomQuestion(null);
                         }}
-                        className="inline-flex min-h-8 cursor-pointer items-center gap-1 rounded-[var(--radius-xs)] px-2 text-xs font-medium text-[var(--ink-muted)] transition-colors duration-[var(--dur-micro)] hover:text-[var(--ink-primary)] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--focus-ring)]"
+                        className="inline-flex min-h-8 cursor-pointer items-center gap-1 rounded-[var(--radius-xs)] px-2 text-xs font-medium text-[var(--ink-muted)] transition-colors duration-[var(--dur-micro)] hover:bg-[var(--surface-subtle)] hover:text-[var(--ink-primary)] focus-visible:bg-[var(--surface-subtle)] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--focus-ring)]"
                       >
                         <RotateCcw size={14} strokeWidth={1.75} aria-hidden="true" />
                         <span>{t.reset}</span>
@@ -382,7 +382,7 @@ export function ContactSection() {
                       size={16}
                       strokeWidth={1.75}
                       aria-hidden="true"
-                      className="shrink-0 transition-transform duration-[var(--dur-micro)] ease-[var(--ease-out)] group-hover:translate-x-0.5 group-hover:-translate-y-0.5"
+                      className="shrink-0 transition-transform duration-[var(--dur-micro)] ease-[var(--ease-out)]"
                     />
                   </Button>
 
@@ -403,7 +403,7 @@ export function ContactSection() {
                       size={16}
                       strokeWidth={1.75}
                       aria-hidden="true"
-                      className="shrink-0 transition-transform duration-[var(--dur-micro)] ease-[var(--ease-out)] group-hover:translate-x-0.5 group-hover:-translate-y-0.5"
+                      className="shrink-0 transition-transform duration-[var(--dur-micro)] ease-[var(--ease-out)]"
                     />
                   </Button>
                 </div>

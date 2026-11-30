@@ -462,7 +462,7 @@ export function Journey() {
               size={16}
               strokeWidth={1.75}
               aria-hidden="true"
-              className="transition-transform duration-[var(--dur-micro)] ease-[var(--ease-out)] group-hover:translate-x-1"
+              className="transition-transform duration-[var(--dur-micro)] ease-[var(--ease-out)]"
             />
           </Button>
         }
@@ -710,9 +710,9 @@ export function Journey() {
               onMouseEnter={() => setHoveredId(item.id)}
               onMouseLeave={() => setHoveredId(null)}
               className={cn(
-                'grid grid-cols-[24px_minmax(0,1fr)] items-start gap-x-3 border-t border-[var(--hairline)] py-2 transition-colors duration-[var(--dur-micro)] ease-[var(--ease-out)] lg:grid-cols-[24px_264px_minmax(0,1fr)_auto] lg:items-center lg:gap-x-4 lg:py-1',
-                isHovered && 'bg-[var(--surface-subtle)]',
+                'hover-row -mx-2 grid grid-cols-[24px_minmax(0,1fr)] items-start gap-x-3 border-t border-[var(--hairline)] px-2 py-2 lg:grid-cols-[24px_264px_minmax(0,1fr)_auto] lg:items-center lg:gap-x-4 lg:py-1',
               )}
+              data-hover={isHovered}
             >
               <JourneyLogoBadge logoKey={item.logoKey} size="sm" decorative />
 

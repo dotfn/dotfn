@@ -136,7 +136,7 @@ export function NotFoundView({ locale }: { locale: Locale }) {
                     <ArrowRight
                       size={16}
                       strokeWidth={1.75}
-                      className="shrink-0 text-[var(--ink-muted)] transition-transform duration-[var(--dur-micro)] group-hover:translate-x-0.5 group-hover:text-[var(--ink-primary)]"
+                      className="shrink-0 text-[var(--ink-muted)] transition-transform duration-[var(--dur-micro)] group-hover:text-[var(--ink-primary)]"
                       aria-hidden="true"
                     />
                   </div>

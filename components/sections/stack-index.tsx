@@ -346,7 +346,7 @@ export function StackIndex() {
                   setPinnedTool(null);
                   setHoveredTool(null);
                 }}
-                className="inline-flex min-h-11 shrink-0 cursor-pointer items-center px-2 font-[family-name:var(--font-sans)] text-[13px] font-medium text-[var(--accent-ink)] underline-offset-4 transition-colors duration-[var(--dur-micro)] ease-[var(--ease-out)] hover:underline lg:min-h-8"
+                className="inline-flex min-h-11 shrink-0 cursor-pointer items-center px-2 font-[family-name:var(--font-sans)] text-[13px] font-medium text-[var(--accent-ink)] underline-offset-4 transition-colors duration-[var(--dur-micro)] ease-[var(--ease-out)] link-underline lg:min-h-8"
               >
                 {t.clear}
               </button>

@@ -253,7 +253,7 @@ export function ProjectCard({
       {...(animateAttr ? { 'data-project-card': '' } : {})}
       className="flex h-full scroll-mt-24"
     >
-      <SpotlightCard className="group/card card-material flex h-full w-full flex-col overflow-hidden rounded-[var(--radius-md)] border border-[var(--border-subtle)] bg-[var(--surface-raised)] transition-[border-color] duration-[var(--dur-micro)] ease-[var(--ease-out)] hover:border-[var(--border-strong)]">
+      <SpotlightCard className="group/card card-material hover-lift flex h-full w-full flex-col overflow-hidden rounded-[var(--radius-md)] border border-[var(--border-subtle)] bg-[var(--surface-raised)]">
         {/* Full-bleed edge-to-edge media stage (zero nested bezel) */}
         <div className="relative overflow-hidden border-b border-[var(--hairline)] bg-[var(--surface-canvas)]">
           <Link
@@ -433,7 +433,7 @@ export function ProjectCard({
                     size={14}
                     strokeWidth={1.75}
                     aria-hidden="true"
-                    className="transition-transform duration-[var(--dur-fast)] ease-[var(--ease-out)] group-hover:translate-x-0.5 group-hover:-translate-y-0.5"
+                    className="transition-transform duration-[var(--dur-fast)] ease-[var(--ease-out)]"
                   />
                 </Button>
               ) : null}
@@ -454,7 +454,7 @@ export function ProjectCard({
                     size={14}
                     strokeWidth={1.75}
                     aria-hidden="true"
-                    className="transition-transform duration-[var(--dur-fast)] ease-[var(--ease-out)] group-hover:translate-x-0.5 group-hover:-translate-y-0.5"
+                    className="transition-transform duration-[var(--dur-fast)] ease-[var(--ease-out)]"
                   />
                 </Button>
               ) : null}
@@ -471,7 +471,7 @@ export function ProjectCard({
                     size={14}
                     strokeWidth={1.75}
                     aria-hidden="true"
-                    className="transition-transform duration-[var(--dur-fast)] ease-[var(--ease-out)] group-hover:translate-x-0.5"
+                    className="transition-transform duration-[var(--dur-fast)] ease-[var(--ease-out)]"
                   />
                 </Button>
               ) : null}

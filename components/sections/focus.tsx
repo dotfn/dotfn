@@ -392,7 +392,7 @@ export function Focus() {
                           phase.openEnded && 'lg:rounded-r-none lg:border-r-0 lg:pr-12',
                           isActive
                             ? 'border-[var(--accent-fill)] bg-[var(--accent-soft)] text-[var(--ink-primary)]'
-                            : 'border-[var(--border-control)] bg-[var(--surface-raised)] text-[var(--ink-secondary)] hover:border-[var(--accent-border)] hover:text-[var(--ink-primary)]',
+                            : 'border-[var(--border-control)] bg-[var(--surface-raised)] text-[var(--ink-secondary)] hover:border-[var(--accent-border)] hover:bg-[color-mix(in_oklch,var(--accent-soft)_50%,var(--surface-raised))] hover:text-[var(--ink-primary)] focus-visible:border-[var(--accent-border)] focus-visible:bg-[color-mix(in_oklch,var(--accent-soft)_50%,var(--surface-raised))]',
                         )}
                       >
                         <span
@@ -573,7 +573,7 @@ function BondiLink({ locale, label }: { locale: Locale; label: string }) {
         size={16}
         strokeWidth={1.75}
         aria-hidden="true"
-        className="transition-transform duration-[var(--dur-micro)] ease-[var(--ease-out)] group-hover:translate-x-1"
+        className="transition-transform duration-[var(--dur-micro)] ease-[var(--ease-out)]"
       />
     </Button>
   );

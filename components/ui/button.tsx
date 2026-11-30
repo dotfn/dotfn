@@ -29,13 +29,13 @@ export type ButtonProps = ButtonAsButtonProps | ButtonAsLinkProps;
 
 const VARIANT_CLASSES: Record<ButtonVariant, string> = {
   primary:
-    'border border-transparent bg-[var(--accent-fill)] text-[var(--accent-on-fill)] hover:bg-[var(--accent-fill-hov)]',
+    'border border-transparent bg-[var(--accent-fill)] text-[var(--accent-on-fill)] hover:bg-[var(--accent-fill-hov)] focus-visible:bg-[var(--accent-fill-hov)]',
   secondary:
-    'border border-[var(--border-control)] bg-[var(--surface-raised)] text-[var(--ink-primary)] hover:border-[var(--accent-ink)] hover:text-[var(--accent-ink)]',
+    'border border-[var(--border-control)] bg-[var(--surface-raised)] text-[var(--ink-primary)] hover:border-[var(--accent-ink)] hover:bg-[var(--surface-subtle)] hover:text-[var(--accent-ink)] focus-visible:bg-[var(--surface-subtle)] focus-visible:text-[var(--accent-ink)]',
   ghost:
-    'border border-transparent bg-transparent text-[var(--ink-secondary)] hover:bg-[var(--surface-subtle)] hover:text-[var(--ink-primary)]',
+    'border border-transparent bg-transparent text-[var(--ink-secondary)] hover:bg-[var(--surface-subtle)] hover:text-[var(--ink-primary)] focus-visible:bg-[var(--surface-subtle)] focus-visible:text-[var(--ink-primary)]',
   link:
-    'border-0 bg-transparent text-[var(--accent-ink)] hover:underline underline-offset-4',
+    'link-underline border-0 bg-transparent text-[var(--accent-ink)]',
 };
 
 const ACTIVE_SECONDARY_CLASSES =

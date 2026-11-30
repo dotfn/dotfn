@@ -628,7 +628,7 @@ export function HeroProductDeckCaption({
           size={16}
           strokeWidth={1.75}
           aria-hidden="true"
-          className="shrink-0 text-[var(--accent-ink)] transition-transform duration-[var(--dur-micro)] ease-[var(--ease-out)] group-hover:translate-y-0.5"
+          className="shrink-0 text-[var(--accent-ink)] transition-transform duration-[var(--dur-micro)] ease-[var(--ease-out)]"
         />
       </button>
 

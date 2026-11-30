@@ -609,7 +609,9 @@ export function AskNicoPalette() {
   const tabClass = (on: boolean) =>
     cn(
       'inline-flex min-h-11 items-center gap-2 rounded-[var(--radius-sm)] px-3 text-sm font-semibold transition-colors duration-[var(--dur-micro)] ease-[var(--ease-out)] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--focus-ring)] lg:min-h-9',
-      on ? 'bg-[var(--surface-subtle)] text-[var(--ink-primary)]' : 'text-[var(--ink-secondary)] hover:text-[var(--ink-primary)]',
+      on
+        ? 'bg-[var(--surface-subtle)] text-[var(--ink-primary)]'
+        : 'text-[var(--ink-secondary)] hover:bg-[color-mix(in_oklch,var(--surface-subtle)_60%,transparent)] hover:text-[var(--ink-primary)]',
     );
 
   const showConversation = view === 'chat' && messages.length > 0;

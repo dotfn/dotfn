@@ -149,7 +149,7 @@ export default function PebaCoursePage() {
           <span>Docente: Nicolás Jiménez</span>
           <Link
             href="/"
-            className="inline-flex min-h-11 items-center text-[var(--accent-ink)] no-underline hover:underline underline-offset-4 lg:min-h-7"
+            className="inline-flex min-h-11 items-center text-[var(--accent-ink)] link-underline lg:min-h-7"
           >
             dotfn.dev
           </Link>

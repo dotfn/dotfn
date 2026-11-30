@@ -327,7 +327,7 @@ export function GitHubActivity({ variant = 'default' }: GitHubActivityProps = {}
           size="sm"
           target="_blank"
           rel="noopener noreferrer"
-          className="font-[family-name:var(--font-mono)] text-xs font-medium text-[var(--ink-primary)] hover:text-[var(--accent-ink)] hover:no-underline"
+          className="font-[family-name:var(--font-mono)] text-xs font-medium text-[var(--ink-primary)] hover:text-[var(--accent-ink)]"
         >
           <GithubIcon size={16} aria-hidden="true" />
           <span>@dotfn</span>

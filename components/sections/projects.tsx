@@ -133,7 +133,7 @@ export function Projects() {
                 size={14}
                 strokeWidth={1.75}
                 aria-hidden="true"
-                className="transition-transform duration-[var(--dur-micro)] ease-[var(--ease-out)] group-hover:translate-x-0.5"
+                className="transition-transform duration-[var(--dur-micro)] ease-[var(--ease-out)]"
               />
             </Button>
           </>

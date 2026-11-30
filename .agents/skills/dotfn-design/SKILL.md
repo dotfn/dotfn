@@ -139,6 +139,13 @@ CSS durations & easings (`app/globals.css` + `lib/motion.ts`):
 ## 8. States, Focus, Keyboard & Touch
 
 - `:focus-visible { outline: 2px solid var(--focus-ring); outline-offset: 3px; }` explicitly enforced on every interactive element including nav and footer links.
+- **Hover vocabulary (`app/globals.css`, "Hover vocabulary"):** Nicolás found the old hovers poor (almost all were `hover:text-…`). Every hover now changes shape, not only color, uses tokens, applies only with a fine pointer (`@media (hover: hover) and (pointer: fine)`, Tailwind's `hover:` already does), and `:focus-visible` gets the same cue on top of the focus ring. One treatment per kind of control:
+  - **Arrows travel where they lead:** any `a`/`button` moves its Lucide `arrow-right` (→ `--hover-nudge` 3px), `arrow-up-right` (↗ 2.25px each axis) or `arrow-down` (↓) on `--dur-micro`. Global rule; never add per-callsite `group-hover:translate-*` again.
+  - **Primary button:** `--accent-fill-hov` + arrow. **Secondary:** `--accent-ink` border and text + `--surface-subtle` fill + arrow. **Ghost / nav items / palette tabs:** `--surface-subtle` fill, a lighter version of the active pill (active keeps `--surface-raised` + border). **Interactive chip:** accent border + subtle fill.
+  - **Text links (`Button variant="link"`, footer, inline):** `.link-underline`, a 1px underline at 4px offset that fades from transparent to `currentColor`.
+  - **Cards (`ProjectCard`):** `.hover-lift`, 2px up (`--hover-lift`) on `--dur-base`, `--border-strong`, `--card-highlight` + `--shadow-hover` (warm, softer than `--shadow-float`; cards lift, chrome floats); also on `:has(:focus-visible)`; no lift under reduced motion. Media keeps its 1.02 zoom and `Ver caso` reveal.
+  - **List rows (Trayectoria, stack products):** `.hover-row`, `--surface-subtle` fill + a 2px `--accent-fill` bar growing from the center at the left edge (`data-hover` when JS links the row to its Gantt bar).
+  - **Process phases:** half-strength tint (`--accent-soft` 50% over `--surface-raised`) + `--accent-border`; the selected phase keeps the full `--accent-soft` + `--accent-fill` border, so hover never looks selected.
 - **Tab stop budget (`<= 70` stops on `/` at 1440):**
   - Hero 3D deck cards carry `tabIndex={-1}` (rail + caption + pause provide full keyboard control).
   - Project cards carry `<= 3` Tab stops each (`tabIndex={-1}` on media link, semantic `<h3><Link>` keyboard target, plus Web/GitHub).

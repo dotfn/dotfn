@@ -80,7 +80,7 @@ export function InteractiveChip({
         SHAPE_CLASSES[shape],
         selected
           ? 'border-[var(--accent-fill)] bg-[var(--accent-soft)] text-[var(--accent-ink)]'
-          : 'border-[var(--border-control)] bg-[var(--surface-raised)] text-[var(--ink-secondary)] hover:border-[var(--accent-ink)] hover:text-[var(--ink-primary)]',
+          : 'border-[var(--border-control)] bg-[var(--surface-raised)] text-[var(--ink-secondary)] hover:border-[var(--accent-ink)] hover:bg-[var(--surface-subtle)] hover:text-[var(--ink-primary)] focus-visible:bg-[var(--surface-subtle)]',
         className,
       )}
       {...rest}

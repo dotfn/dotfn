@@ -165,7 +165,7 @@ export function SiteHeader() {
                       FOCUS_LINK_CLASS,
                       active
                         ? 'text-[var(--ink-primary)]'
-                        : 'text-[var(--ink-secondary)] hover:text-[var(--ink-primary)]',
+                        : 'text-[var(--ink-secondary)] hover:bg-[var(--surface-subtle)] hover:text-[var(--ink-primary)] focus-visible:bg-[var(--surface-subtle)]',
                     )}
                   >
                     {active ? (
@@ -192,7 +192,7 @@ export function SiteHeader() {
                       FOCUS_LINK_CLASS,
                       active
                         ? 'text-[var(--ink-primary)]'
-                        : 'text-[var(--ink-secondary)] hover:text-[var(--ink-primary)]',
+                        : 'text-[var(--ink-secondary)] hover:bg-[var(--surface-subtle)] hover:text-[var(--ink-primary)] focus-visible:bg-[var(--surface-subtle)]',
                     )}
                   >
                     {active ? (
@@ -227,7 +227,7 @@ export function SiteHeader() {
               size={16}
               strokeWidth={1.75}
               aria-hidden="true"
-              className="transition-transform duration-[var(--dur-micro)] ease-[var(--ease-out)] group-hover:translate-x-0.5 group-hover:-translate-y-0.5"
+              className="transition-transform duration-[var(--dur-micro)] ease-[var(--ease-out)]"
             />
           </Button>
 
@@ -366,7 +366,7 @@ export function SiteHeader() {
                     size={16}
                     strokeWidth={1.75}
                     aria-hidden="true"
-                    className="transition-transform duration-[var(--dur-micro)] ease-[var(--ease-out)] group-hover:translate-x-0.5 group-hover:-translate-y-0.5"
+                    className="transition-transform duration-[var(--dur-micro)] ease-[var(--ease-out)]"
                   />
                 </Button>
               </Dialog.Content>

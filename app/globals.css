@@ -96,6 +96,8 @@
 
   /* Elevation (floating chrome only — never static cards) */
   --shadow-float: 0 1px 2px oklch(0.2 0.01 75 / 0.05), 0 12px 32px oklch(0.2 0.01 75 / 0.10);
+  /* Hover elevation for cards: warm, softer than --shadow-float (cards lift, chrome floats) */
+  --shadow-hover: 0 1px 2px oklch(0.2 0.01 75 / 0.05), 0 10px 24px -12px oklch(0.2 0.01 75 / 0.22);
   --card-highlight: inset 0 1px 0 oklch(1 0 0 / 0.65);
 
   /* Institutional logo tile surface (crisp warm-white across light & dark) */
@@ -197,6 +199,7 @@
 
   /* Elevation */
   --shadow-float: 0 1px 2px oklch(0 0 0 / 0.40), 0 16px 40px oklch(0 0 0 / 0.50);
+  --shadow-hover: 0 1px 2px oklch(0 0 0 / 0.35), 0 12px 28px -12px oklch(0 0 0 / 0.65);
   --card-highlight: inset 0 1px 0 oklch(1 0 0 / 0.05);
 
   /* Institutional logo tile surface (crisp warm-white across light & dark) */
@@ -392,6 +395,129 @@ button:focus-visible,
 
 .card-material {
   box-shadow: var(--card-highlight);
+}
+
+/* ── Hover vocabulary (one per kind of control; focus-visible gets the same cue) ──
+   Hover styles apply only with a fine pointer (no sticky hover on touch). Never color
+   alone: every hover also moves, fills, underlines or lifts something. */
+:root {
+  --hover-lift: -2px;
+  --hover-nudge: 3px;
+}
+
+/* Arrows travel where they lead: → right, ↗ out, ↓ down. Any link or button. */
+:is(a, button) :is(.lucide-arrow-right, .lucide-arrow-up-right, .lucide-arrow-down) {
+  transition: translate var(--dur-micro) var(--ease-out);
+}
+
+:is(a, button):focus-visible .lucide-arrow-right {
+  translate: var(--hover-nudge) 0;
+}
+
+:is(a, button):focus-visible .lucide-arrow-up-right {
+  translate: calc(var(--hover-nudge) * 0.75) calc(var(--hover-nudge) * -0.75);
+}
+
+:is(a, button):focus-visible .lucide-arrow-down {
+  translate: 0 var(--hover-nudge);
+}
+
+@media (hover: hover) and (pointer: fine) {
+  :is(a, button):hover .lucide-arrow-right {
+    translate: var(--hover-nudge) 0;
+  }
+
+  :is(a, button):hover .lucide-arrow-up-right {
+    translate: calc(var(--hover-nudge) * 0.75) calc(var(--hover-nudge) * -0.75);
+  }
+
+  :is(a, button):hover .lucide-arrow-down {
+    translate: 0 var(--hover-nudge);
+  }
+}
+
+/* Text links: the underline fades in (shape cue, not only color). */
+.link-underline {
+  text-decoration-line: underline;
+  text-decoration-thickness: 1px;
+  text-underline-offset: 4px;
+  text-decoration-color: transparent;
+  transition:
+    text-decoration-color var(--dur-micro) var(--ease-out),
+    color var(--dur-micro) var(--ease-out);
+}
+
+.link-underline:focus-visible {
+  text-decoration-color: currentColor;
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .link-underline:hover {
+    text-decoration-color: currentColor;
+  }
+}
+
+/* Cards: lift 2px with a warm shadow and a stronger border. (Doubled class so it outranks
+   component transitions such as .spotlight-card's.) */
+.hover-lift.hover-lift {
+  transition:
+    transform var(--dur-base) var(--ease-out),
+    box-shadow var(--dur-base) var(--ease-out),
+    border-color var(--dur-micro) var(--ease-out);
+}
+
+.hover-lift:has(:focus-visible) {
+  transform: translateY(var(--hover-lift));
+  box-shadow: var(--card-highlight), var(--shadow-hover);
+  border-color: var(--border-strong);
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .hover-lift:hover {
+    transform: translateY(var(--hover-lift));
+    box-shadow: var(--card-highlight), var(--shadow-hover);
+    border-color: var(--border-strong);
+  }
+}
+
+/* Rows: fill plus a 2px accent bar that grows from the center (the stack index pattern). */
+.hover-row {
+  position: relative;
+  transition: background-color var(--dur-micro) var(--ease-out);
+}
+
+.hover-row::before {
+  content: '';
+  position: absolute;
+  inset-block: 8px;
+  left: 0;
+  width: 2px;
+  border-radius: var(--radius-pill);
+  background: var(--accent-fill);
+  transform: scaleY(0);
+  opacity: 0;
+  transition:
+    transform var(--dur-micro) var(--ease-out),
+    opacity var(--dur-micro) var(--ease-out);
+  pointer-events: none;
+}
+
+.hover-row[data-hover='true'],
+.hover-row:has(:focus-visible) {
+  background-color: var(--surface-subtle);
+}
+
+.hover-row[data-hover='true']::before,
+.hover-row:has(:focus-visible)::before {
+  transform: scaleY(1);
+  opacity: 1;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .hover-lift:hover,
+  .hover-lift:has(:focus-visible) {
+    transform: none;
+  }
 }
 
 /* Layer 3: Architectural corner registration marks (uses ::before so it never collides with .spotlight-card::after) */

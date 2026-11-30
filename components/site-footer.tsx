@@ -17,7 +17,7 @@ const CHANNELS = [
 ] as const;
 
 const FOOTER_LINK_CLASS =
-  'inline-flex min-h-11 min-w-11 items-center gap-1 rounded-[var(--radius-xs)] text-sm text-[var(--ink-secondary)] no-underline transition-colors duration-[var(--dur-micro)] ease-[var(--ease-out)] hover:text-[var(--accent-ink)] focus-visible:outline-2 focus-visible:outline-offset-3 focus-visible:outline-[var(--focus-ring)] lg:min-h-8 lg:min-w-6';
+  'inline-flex min-h-11 min-w-11 items-center gap-1 rounded-[var(--radius-xs)] link-underline text-sm text-[var(--ink-secondary)] hover:text-[var(--accent-ink)] focus-visible:text-[var(--accent-ink)] focus-visible:outline-2 focus-visible:outline-offset-3 focus-visible:outline-[var(--focus-ring)] lg:min-h-8 lg:min-w-6';
 
 const FOOTER_COPY = {
   es: {
@@ -140,7 +140,7 @@ export async function SiteFooter({ locale: forced }: { locale?: Locale } = {}) {
               Nicolás Jiménez © {new Date().getFullYear()} ·{'\u00A0'}
               <a
                 href={t.llms}
-                className="inline-flex min-h-11 min-w-11 items-center rounded-[var(--radius-xs)] font-[family-name:var(--font-sans)] text-[var(--ink-secondary)] no-underline transition-colors duration-[var(--dur-micro)] ease-[var(--ease-out)] hover:text-[var(--accent-ink)] focus-visible:outline-2 focus-visible:outline-offset-3 focus-visible:outline-[var(--focus-ring)] lg:min-h-8 lg:min-w-0"
+                className="inline-flex min-h-11 min-w-11 items-center rounded-[var(--radius-xs)] link-underline font-[family-name:var(--font-sans)] text-[var(--ink-secondary)] hover:text-[var(--accent-ink)] focus-visible:text-[var(--accent-ink)] focus-visible:outline-2 focus-visible:outline-offset-3 focus-visible:outline-[var(--focus-ring)] lg:min-h-8 lg:min-w-0"
               >
                 llms.txt
               </a>

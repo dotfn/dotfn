@@ -130,7 +130,7 @@ export function Hero() {
                 size={16}
                 strokeWidth={1.75}
                 aria-hidden="true"
-                className="transition-transform duration-[var(--dur-micro)] ease-[var(--ease-out)] group-hover:translate-x-0.5 group-hover:-translate-y-0.5"
+                className="transition-transform duration-[var(--dur-micro)] ease-[var(--ease-out)]"
               />
             </Button>
             <Button href="#trabajo" variant="secondary" size="lg">
@@ -139,7 +139,7 @@ export function Hero() {
                 size={16}
                 strokeWidth={1.75}
                 aria-hidden="true"
-                className="transition-transform duration-[var(--dur-micro)] ease-[var(--ease-out)] group-hover:translate-y-0.5"
+                className="transition-transform duration-[var(--dur-micro)] ease-[var(--ease-out)]"
               />
             </Button>
             <Button
@@ -156,7 +156,7 @@ export function Hero() {
                 size={16}
                 strokeWidth={1.75}
                 aria-hidden="true"
-                className="transition-transform duration-[var(--dur-micro)] ease-[var(--ease-out)] group-hover:translate-x-0.5 group-hover:-translate-y-0.5"
+                className="transition-transform duration-[var(--dur-micro)] ease-[var(--ease-out)]"
               />
             </Button>
           </div>

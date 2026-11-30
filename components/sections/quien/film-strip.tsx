@@ -364,7 +364,7 @@ export function FilmStrip({
             aria-expanded={isOpen}
             className={cn(
               MONO,
-              'min-h-7 cursor-pointer rounded-[var(--radius-xs)] px-2 text-[var(--accent-ink)] underline-offset-4 hover:underline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--focus-ring)]',
+              'min-h-7 cursor-pointer rounded-[var(--radius-xs)] px-2 text-[var(--accent-ink)] link-underline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--focus-ring)]',
             )}
           >
             {pinnedOpen ? t.fold : t.pin}
