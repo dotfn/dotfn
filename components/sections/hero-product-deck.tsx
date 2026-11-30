@@ -45,7 +45,7 @@ export const DECK_PRODUCTS: DeckProduct[] = [
     id: 'bondimdp',
     name: 'BondiMDP',
     category: { es: 'PWA', en: 'PWA' },
-    image: '/assets/bondimdp-landing.png',
+    image: '/assets/bondimdp-poster-60.png',
     haloImage: '/assets/halo/bondimdp.webp',
     alt: {
       es: 'Landing real de Bondi MDP con el panel para consultar arribos por línea',
@@ -56,7 +56,7 @@ export const DECK_PRODUCTS: DeckProduct[] = [
     id: 'dotfn-macroblank',
     name: 'Macroblank',
     category: { es: 'Archivo 3D', en: '3D archive' },
-    image: '/assets/macroblank-home.png',
+    image: '/assets/macroblank-poster-60.png',
     haloImage: '/assets/halo/dotfn-macroblank.webp',
     alt: {
       es: 'Archivo editorial 3D de Macroblank con pila de portadas',
@@ -78,7 +78,7 @@ export const DECK_PRODUCTS: DeckProduct[] = [
     id: 'lumus-control',
     name: 'lumus-control',
     category: { es: 'Desktop 3D', en: 'Desktop 3D' },
-    image: '/assets/lumus-control-landing.png',
+    image: '/assets/lumus-control-poster-60.png',
     haloImage: '/assets/halo/lumus-control.webp',
     alt: {
       es: 'Landing de Lumus Control con la ventana de la app en modo demo y una habitación 3D',
@@ -89,7 +89,7 @@ export const DECK_PRODUCTS: DeckProduct[] = [
     id: 'brewmenu',
     name: 'brewmenu',
     category: { es: 'Menu Bar', en: 'Menu bar' },
-    image: '/assets/brewmenu-landing.png',
+    image: '/assets/brewmenu-poster-60.png',
     haloImage: '/assets/halo/brewmenu.webp',
     alt: {
       es: 'Landing de BrewMenu con el popover de la barra de menú y sus actualizaciones de Homebrew',
