@@ -1,25 +1,26 @@
 'use client';
 
-import { Check, Search } from 'lucide-react';
+import { Bus, Check } from 'lucide-react';
 import type { Locale } from '@/lib/i18n/config';
 
 /**
- * BondiMDP built in miniature, in step with the Proceso playhead. The same five blocks
- * (header, map, search, two arrivals) gain fidelity phase by phase: pencil sketch →
- * wireframe → neutral UI → real components → live. `step` (1–4) reveals each phase's
- * progress inside it; styles and transitions live in `.mini-app` (globals.css).
+ * BondiMDP built in miniature, in step with the Proceso playhead, following the app's
+ * real flow (bondimdp.com.ar, cuando-llega-mi-bondi): pick the line, the street and corner,
+ * then the arrivals sheet. The same six blocks gain fidelity phase by phase: pencil
+ * sketch → wireframe → neutral UI → real components → live. `step` (1–4) reveals each
+ * phase's progress; styles and transitions live in `.mini-app` (globals.css).
  */
 
 export type MiniFidelity = 'off' | 'sketch' | 'wire' | 'ui' | 'real';
 
-/** Block order: header, map, search, arrival 221, arrival 561. */
-const BLOCKS = 5;
+/** Block order: header, line step, street step, arrivals header, arrival 1, arrival 2. */
+const BLOCKS = 6;
 
 /** Which blocks are drawn (sketch, wireframe) or built (real) at each step. */
-const SKETCH_REVEAL = [1, 2, 4, 5];
-const WIRE_REVEAL = [2, 5, 5, 5];
-const UI_REVEAL = [0, 0, 4, 5];
-const BUILT: number[][] = [[0], [0, 2, 3], [0, 1, 2, 3], [0, 1, 2, 3, 4]];
+const SKETCH_REVEAL = [1, 3, 5, 6];
+const WIRE_REVEAL = [3, 6, 6, 6];
+const UI_REVEAL = [0, 0, 4, 6];
+const BUILT: number[][] = [[0], [0, 1, 2], [0, 1, 2, 3, 4], [0, 1, 2, 3, 4, 5]];
 
 export function blockFidelity(phase: number, step: number, block: number): MiniFidelity {
   const s = Math.min(4, Math.max(1, step)) - 1;
@@ -32,57 +33,57 @@ export function blockFidelity(phase: number, step: number, block: number): MiniF
   return 'real';
 }
 
+/** Data shown in the depiction: the real flow (line 541, Av. Juan H. Jara y Beruti, to Camet). */
+const STOP = { line: '541', street: 'Av. Juan H. Jara', corner: 'Beruti', destination: 'A CAMET' };
+
 const COPY = {
   es: {
     label: [
-      'BondiMDP en la fase Problema: boceto a mano de la pantalla de arribos',
+      'BondiMDP en la fase Problema: boceto a mano de la consulta de arribos',
       'BondiMDP en la fase Diseño: el wireframe pasa a interfaz en Figma',
       'BondiMDP en la fase Build + IA: los componentes reales se arman uno por uno',
-      'BondiMDP en producción: la app viva con un colectivo en el mapa',
+      'BondiMDP en producción: la app viva consultando los arribos de la línea 541',
     ],
     tool: ['boceto', 'figma', 'localhost:3000', 'bondimdp.com.ar'],
     status: (phase: number, step: number) =>
-      [
-        'papel',
-        step < 3 ? 'wireframe' : 'ui',
-        step < 4 ? `agentes · ${step}/4` : 'build',
-        'producción',
-      ][phase],
+      ['papel', step < 3 ? 'wireframe' : 'ui', step < 4 ? `agentes · ${step}/4` : 'build', 'producción'][phase],
     hand: {
       header: 'bondi mdp',
-      map: '¿el dato es real?',
-      search: 'buscar línea',
+      line: '1 · línea',
+      street: '2 · calle y esquina',
+      sheet: '541 · parada',
       row1: '¿cuánto falta?',
+      row2: '¿el dato es real?',
     },
-    search: 'Buscar línea…',
     live: 'Vivo',
-    rows: [
-      { line: '221', route: 'Centro · Terminal', eta: '3 min' },
-      { line: '561', route: 'Güemes · Puerto', eta: '9 min' },
-    ],
+    lineLabel: 'Línea',
+    streetLabel: 'Calle y esquina',
+    and: 'y',
+    times: ['4 min', '19 min'],
   },
   en: {
     label: [
-      'BondiMDP in the Problem phase: a hand sketch of the arrivals screen',
+      'BondiMDP in the Problem phase: a hand sketch of the arrivals lookup',
       'BondiMDP in the Design phase: the wireframe becomes a Figma UI',
       'BondiMDP in the Build + AI phase: real components come together one by one',
-      'BondiMDP in production: the live app with a bus on the map',
+      'BondiMDP in production: the live app checking arrivals for line 541',
     ],
     tool: ['sketch', 'figma', 'localhost:3000', 'bondimdp.com.ar'],
     status: (phase: number, step: number) =>
       ['paper', step < 3 ? 'wireframe' : 'ui', step < 4 ? `agents · ${step}/4` : 'build', 'production'][phase],
     hand: {
       header: 'bondi mdp',
-      map: 'is the data real?',
-      search: 'search line',
+      line: '1 · line',
+      street: '2 · street + corner',
+      sheet: '541 · stop',
       row1: 'how long?',
+      row2: 'is the data real?',
     },
-    search: 'Search line…',
     live: 'Live',
-    rows: [
-      { line: '221', route: 'Centro · Terminal', eta: '3 min' },
-      { line: '561', route: 'Güemes · Puerto', eta: '9 min' },
-    ],
+    lineLabel: 'Line',
+    streetLabel: 'Street and corner',
+    and: '&',
+    times: ['4 min', '19 min'],
   },
 } satisfies Record<Locale, unknown>;
 
@@ -101,28 +102,12 @@ function Bar({ w }: { w: string }) {
   return <span className="ma-wire-bar" style={{ width: w }} />;
 }
 
-const ROUTE = 'M8 98 H58 V44 H128 V74 H192';
-
-function MapArt({ live, reduced }: { live: boolean; reduced: boolean }) {
+/** Numbered step that becomes a check once the block is built (the app's StepField). */
+function StepMark({ n, done }: { n: number; done: boolean }) {
   return (
-    <svg aria-hidden="true" viewBox="0 0 200 120" preserveAspectRatio="xMidYMid slice" className="ma-map">
-      <g className="ma-streets">
-        {[20, 52, 84, 116].map((y) => (
-          <line key={`h${y}`} x1="0" x2="200" y1={y} y2={y} />
-        ))}
-        {[30, 76, 112, 156].map((x) => (
-          <line key={`v${x}`} y1="0" y2="120" x1={x} x2={x} />
-        ))}
-      </g>
-      <path d={ROUTE} className="ma-route" />
-      <g className="ma-bus" transform={live && !reduced ? undefined : 'translate(128 58)'}>
-        {live && !reduced ? (
-          <animateMotion dur="7s" repeatCount="indefinite" path={ROUTE} rotate="0" />
-        ) : null}
-        <circle r="7" className="ma-bus-halo" />
-        <circle r="3.5" className="ma-bus-dot" />
-      </g>
-    </svg>
+    <span className="ma-step-mark" data-done={done}>
+      {done ? <Check size={14} strokeWidth={2.5} aria-hidden="true" /> : n}
+    </span>
   );
 }
 
@@ -133,11 +118,12 @@ export interface ProcessMiniAppProps {
   reduced: boolean;
 }
 
-export function ProcessMiniApp({ phase, step, locale, reduced }: ProcessMiniAppProps) {
+export function ProcessMiniApp({ phase, step, locale }: ProcessMiniAppProps) {
   const t = COPY[locale];
   const fi = Array.from({ length: BLOCKS }, (_, b) => blockFidelity(phase, step, b));
   const live = phase === 3;
   const selected = phase === 1 && step >= 3;
+  const done = (b: number) => fi[b] === 'real';
 
   return (
     <figure
@@ -158,17 +144,22 @@ export function ProcessMiniApp({ phase, step, locale, reduced }: ProcessMiniAppP
       </div>
 
       <div className="ma-body">
-        {/* Header */}
+        {/* Header: bus mark, wordmark, live pill */}
         <div className="ma-block ma-header" data-fi={fi[0]}>
           <Rough />
           <span className="ma-layer ma-hand">{t.hand.header}</span>
-          <span className="ma-layer ma-wire">
+          <span className="ma-layer ma-wire justify-between">
             <Bar w="40%" />
             <Bar w="16%" />
           </span>
           <span className="ma-layer ma-ui justify-between">
-            <span className="ma-logo">
-              BONDI<span>MDP</span>
+            <span className="flex items-center gap-2">
+              <span className="ma-busmark">
+                <Bus size={12} strokeWidth={2} aria-hidden="true" />
+              </span>
+              <span className="ma-logo">
+                BONDI<span>MDP</span>
+              </span>
             </span>
             <span className="ma-chip">
               <span className="ma-chip-dot" />
@@ -178,62 +169,88 @@ export function ProcessMiniApp({ phase, step, locale, reduced }: ProcessMiniAppP
         </div>
 
         <div className="ma-grid">
-          {/* Map */}
-          <div className="ma-block ma-map-block" data-fi={fi[1]}>
-            <Rough />
-            <span className="ma-layer ma-hand ma-map-hand">
-              <svg aria-hidden="true" viewBox="0 0 200 120" preserveAspectRatio="none" className="ma-hand-route">
-                <path d="M10 100 C26 98 44 101 59 99 C57 82 60 62 58 46 C82 44 108 48 128 45 C127 56 130 64 129 74 C150 72 170 75 190 73" />
-                <circle cx="129" cy="60" r="5" />
-              </svg>
-              <span className="ma-hand-q">{t.hand.map}</span>
-            </span>
-            <svg aria-hidden="true" viewBox="0 0 100 100" preserveAspectRatio="none" className="ma-layer ma-wire ma-cross">
-              <path d="M0 0 L100 100 M100 0 L0 100" />
-            </svg>
-            <span className="ma-layer ma-ui">
-              <MapArt live={live} reduced={reduced} />
-            </span>
+          {/* Left: the search steps */}
+          <div className="ma-list">
+            <div className="ma-block ma-step" data-fi={fi[1]}>
+              <Rough />
+              <span className="ma-layer ma-hand">{t.hand.line}</span>
+              <span className="ma-layer ma-wire">
+                <span className="ma-wire-dot" />
+                <span className="flex flex-col gap-1">
+                  <Bar w="28px" />
+                  <Bar w="40px" />
+                </span>
+              </span>
+              <span className="ma-layer ma-ui gap-2">
+                <StepMark n={1} done={done(1)} />
+                <span className="flex min-w-0 flex-col">
+                  <span className="ma-step-label">{t.lineLabel}</span>
+                  <span className="ma-step-value tabular-nums">{STOP.line}</span>
+                </span>
+              </span>
+            </div>
+            <div className="ma-block ma-step" data-fi={fi[2]}>
+              <Rough />
+              <span className="ma-layer ma-hand">{t.hand.street}</span>
+              <span className="ma-layer ma-wire">
+                <span className="ma-wire-dot" />
+                <span className="flex flex-col gap-1">
+                  <Bar w="40px" />
+                  <Bar w="72px" />
+                </span>
+              </span>
+              <span className="ma-layer ma-ui gap-2">
+                <StepMark n={2} done={done(2)} />
+                <span className="flex min-w-0 flex-col">
+                  <span className="ma-step-label">{t.streetLabel}</span>
+                  <span className="ma-step-value truncate">
+                    {STOP.street} {t.and} {STOP.corner}
+                  </span>
+                </span>
+              </span>
+            </div>
           </div>
 
+          {/* Right: the arrivals sheet */}
           <div className="ma-list">
-            {/* Search */}
-            <div className="ma-block ma-search" data-fi={fi[2]}>
+            <div className="ma-block ma-sheet" data-fi={fi[3]}>
               <Rough />
-              <span className="ma-layer ma-hand">{t.hand.search}</span>
+              <span className="ma-layer ma-hand">{t.hand.sheet}</span>
               <span className="ma-layer ma-wire">
+                <span className="ma-wire-dot" />
                 <Bar w="60%" />
               </span>
               <span className="ma-layer ma-ui gap-2">
-                <Search size={14} strokeWidth={1.75} aria-hidden="true" />
-                {t.search}
+                <span className="ma-line-badge tabular-nums">{STOP.line}</span>
+                <span className="flex min-w-0 flex-col">
+                  <span className="ma-step-value truncate">{STOP.street}</span>
+                  <span className="ma-step-label normal-case">
+                    {t.and} {STOP.corner}
+                  </span>
+                </span>
               </span>
             </div>
-
-            {t.rows.map((row, i) => (
-              <div key={row.line} className="ma-block ma-row" data-fi={fi[3 + i]} data-first={i === 0}>
+            {[0, 1].map((i) => (
+              <div key={i} className="ma-block ma-row" data-fi={fi[4 + i]} data-first={i === 0}>
                 <Rough />
                 <span className="ma-layer ma-hand">
-                  {row.line} ·{' '}
-                  {i === 0 ? <span className="ma-hand-q">{t.hand.row1}</span> : '…'}
+                  <span className="ma-hand-q">{i === 0 ? t.hand.row1 : t.hand.row2}</span>
                 </span>
-                <span className="ma-layer ma-wire justify-between">
+                <span className="ma-layer ma-wire">
                   <span className="flex flex-col gap-1">
-                    <Bar w="28px" />
-                    <Bar w="72px" />
+                    <Bar w="48px" />
+                    <Bar w="32px" />
                   </span>
-                  <Bar w="32px" />
                 </span>
-                <span className="ma-layer ma-ui justify-between gap-2">
+                <span className="ma-layer ma-ui">
                   <span className="flex min-w-0 flex-col">
-                    <span className="ma-line tabular-nums">{row.line}</span>
-                    <span className="ma-route-name truncate">{row.route}</span>
+                    <span className="ma-step-label">{STOP.destination}</span>
+                    <span className="ma-eta tabular-nums">{t.times[i]}</span>
                   </span>
-                  <span className="ma-eta tabular-nums">{row.eta}</span>
                 </span>
                 {i === 0 ? (
                   <span aria-hidden="true" className="ma-select" data-on={selected}>
-                    <span className="ma-select-label">ArrivalRow</span>
+                    <span className="ma-select-label">ArriboCard</span>
                     <i />
                     <i />
                     <i />
@@ -257,8 +274,8 @@ export const PHASE_LOG: Record<Locale, string[][]> = {
       'App oficial: muchos pasos y arribos que ya pasaron',
       'Dos preguntas: cuánto falta y si el dato es confiable',
     ],
-    ['Wireframe: mapa, buscador y arribos', 'UI en Figma armada con componentes', 'Prototipo navegable para validar el flujo'],
-    ['agente escribe ArrivalRow.tsx', 'agente escribe useGpsFreshness.ts', 'Reviso el diff; typecheck, lint y build en verde'],
+    ['Wireframe: línea, calle y esquina, arribos', 'UI en Figma armada con componentes', 'Prototipo navegable para validar el flujo'],
+    ['agente escribe StepField.tsx', 'agente escribe ArriboCard.tsx', 'Reviso el diff; typecheck, lint y build en verde'],
     ['22.893 usuarios activos en 90 días', '133.694 sesiones', 'LCP 1,94 s · 100% orgánico'],
   ],
   en: [
@@ -267,8 +284,8 @@ export const PHASE_LOG: Record<Locale, string[][]> = {
       'Official app: too many steps, buses that already passed',
       'Two questions: how long, and can I trust it',
     ],
-    ['Wireframe: map, search and arrivals', 'Figma UI built from components', 'Clickable prototype to validate the flow'],
-    ['agent writes ArrivalRow.tsx', 'agent writes useGpsFreshness.ts', 'I review the diff; typecheck, lint and build green'],
+    ['Wireframe: line, street and corner, arrivals', 'Figma UI built from components', 'Clickable prototype to validate the flow'],
+    ['agent writes StepField.tsx', 'agent writes ArriboCard.tsx', 'I review the diff; typecheck, lint and build green'],
     ['22,893 active users in 90 days', '133,694 sessions', 'LCP 1.94 s · 100% organic'],
   ],
 };

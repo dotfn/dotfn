@@ -1375,24 +1375,19 @@ html.lenis body {
 }
 
 /* ── Proceso: BondiMDP mini app built in step with the playhead ──
-   A depiction of another product, so inside the window its own palette applies (fixed in
-   both themes, like the film strip). Blocks carry data-fi = off | sketch | wire | ui | real
+   A depiction of another product, so inside the window its own palette applies: the
+   real light theme of bondimdp.com.ar (cuando-llega-mi-bondi globals.css), fixed in both
+   site themes like the film strip. Blocks carry data-fi = off | sketch | wire | ui | real
    and each shows one of three stacked layers: hand (sketch), wire, ui (ui + real). */
 :root {
-  --bondi-bg: oklch(0.29 0.055 258);
-  --bondi-surface: oklch(0.345 0.055 258);
-  --bondi-line: oklch(0.45 0.05 258);
-  --bondi-ink: oklch(0.97 0.008 258);
-  --bondi-muted: oklch(0.82 0.03 258);
-  --bondi-yellow: oklch(0.87 0.145 90);
-  --bondi-on-yellow: oklch(0.25 0.045 258);
-  --bondi-live: oklch(0.82 0.11 175);
-}
-
-/* Film canister label in the Quién 3D roll: dotfn green, fixed in both themes like the film. */
-:root {
-  --film-label: oklch(0.510 0.135 158);
-  --film-label-ink: oklch(0.990 0.003 82);
+  --bondi-bg: oklch(0.975 0.004 106);
+  --bondi-surface: oklch(1 0 0);
+  --bondi-line: oklch(0.869 0.005 107);
+  --bondi-ink: oklch(0.291 0.064 250);
+  --bondi-muted: oklch(0.477 0.037 240);
+  --bondi-yellow: oklch(0.864 0.151 90);
+  --bondi-teal: oklch(0.511 0.08 189);
+  --bondi-success: oklch(0.516 0.106 160);
 }
 
 .mini-app {
@@ -1454,7 +1449,7 @@ html.lenis body {
   flex: 1;
   min-height: 0;
   display: grid;
-  grid-template-columns: minmax(0, 1.1fr) minmax(0, 1fr);
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
   gap: 8px;
 }
 
@@ -1482,17 +1477,15 @@ html.lenis body {
   height: 32px;
 }
 
-.ma-search {
-  height: 32px;
-}
-
-.ma-row {
+.ma-step,
+.ma-sheet {
   flex: 1;
   min-height: 44px;
 }
 
-.ma-map-block {
-  overflow: hidden;
+.ma-row {
+  flex: 1;
+  min-height: 40px;
 }
 
 .ma-block[data-fi='off'] {
@@ -1511,12 +1504,15 @@ html.lenis body {
   background: var(--surface-raised);
   --c-ink: var(--ink-primary);
   --c-muted: var(--ink-secondary);
-  --c-hi: var(--ink-primary);
-  --c-eta-bg: var(--surface-subtle);
-  --c-eta-ink: var(--ink-primary);
-  --c-route: var(--ink-muted);
-  --c-street: var(--hairline);
+  --c-mark-bg: var(--surface-subtle);
+  --c-mark-ink: var(--ink-primary);
+  --c-done-bg: var(--ink-secondary);
+  --c-badge-bg: var(--surface-subtle);
+  --c-badge-ink: var(--ink-primary);
+  --c-accent: var(--ink-secondary);
+  --c-eta: var(--ink-primary);
   --c-live: var(--ink-muted);
+  --c-busmark-ink: var(--surface-raised);
 }
 
 .ma-block[data-fi='real'] {
@@ -1524,12 +1520,15 @@ html.lenis body {
   background: var(--bondi-surface);
   --c-ink: var(--bondi-ink);
   --c-muted: var(--bondi-muted);
-  --c-hi: var(--bondi-yellow);
-  --c-eta-bg: var(--bondi-yellow);
-  --c-eta-ink: var(--bondi-on-yellow);
-  --c-route: var(--bondi-yellow);
-  --c-street: var(--bondi-line);
-  --c-live: var(--bondi-live);
+  --c-mark-bg: var(--bondi-yellow);
+  --c-mark-ink: var(--bondi-ink);
+  --c-done-bg: var(--bondi-teal);
+  --c-badge-bg: var(--bondi-yellow);
+  --c-badge-ink: var(--bondi-ink);
+  --c-accent: var(--bondi-teal);
+  --c-eta: var(--bondi-ink);
+  --c-live: var(--bondi-success);
+  --c-busmark-ink: var(--bondi-surface);
 }
 
 .ma-header[data-fi='ui'],
@@ -1600,34 +1599,7 @@ html.lenis body {
   color: var(--accent-ink);
 }
 
-.ma-map-hand {
-  position: relative;
-  align-items: flex-start;
-  padding-top: 8px;
-}
-
-.ma-hand-route {
-  position: absolute;
-  inset: 0;
-  width: 100%;
-  height: 100%;
-  fill: none;
-  stroke: var(--ink-secondary);
-  stroke-width: 1.5;
-  stroke-dasharray: 5 4;
-  stroke-linecap: round;
-}
-
-.ma-hand-route path,
-.ma-hand-route circle {
-  vector-effect: non-scaling-stroke;
-}
-
-.ma-hand-route circle {
-  stroke-dasharray: none;
-}
-
-/* Wireframe: grey bars and the classic image cross. */
+/* Wireframe: grey bars and a placeholder dot. */
 .ma-wire {
   gap: 8px;
 }
@@ -1639,36 +1611,44 @@ html.lenis body {
   background: var(--border-strong);
 }
 
-.ma-cross {
-  width: 100%;
-  height: 100%;
-  padding: 0;
-  fill: none;
-  stroke: var(--border-strong);
-  stroke-width: 1;
-  vector-effect: non-scaling-stroke;
+.ma-wire-dot {
+  flex-shrink: 0;
+  width: 20px;
+  height: 20px;
+  border-radius: 9999px;
+  border: 1px dashed var(--border-strong);
 }
 
-.ma-cross path {
-  vector-effect: non-scaling-stroke;
+/* UI and real content (BondiMDP's StepField, line badge and ArriboCard). */
+.ma-busmark {
+  display: inline-grid;
+  place-items: center;
+  width: 20px;
+  height: 20px;
+  border-radius: var(--radius-xs);
+  background: var(--c-ink);
+  color: var(--c-busmark-ink);
 }
 
-/* UI and real content. */
 .ma-logo {
   font-size: 14px;
   font-weight: 700;
   font-style: italic;
   letter-spacing: -0.02em;
+  color: var(--c-ink);
 }
 
 .ma-logo span {
-  color: var(--c-hi);
+  color: var(--c-accent);
 }
 
 .ma-chip {
   display: inline-flex;
   align-items: center;
   gap: 4px;
+  padding: 2px 8px;
+  border: 1px solid var(--bondi-line);
+  border-radius: 9999px;
   font-size: 12px;
   font-weight: 600;
   color: var(--c-muted);
@@ -1681,80 +1661,85 @@ html.lenis body {
   background: var(--c-live);
 }
 
-.ma-search .ma-ui {
+.ma-step-mark {
+  display: inline-grid;
+  place-items: center;
+  flex-shrink: 0;
+  width: 24px;
+  height: 24px;
+  border-radius: 9999px;
+  font-size: 12px;
+  font-weight: 700;
+  background: var(--c-mark-bg);
+  color: var(--c-mark-ink);
+}
+
+.ma-step-mark[data-done='true'] {
+  background: var(--c-done-bg);
+  color: var(--bondi-surface);
+}
+
+.ma-step-label {
+  font-size: 12px;
+  font-weight: 600;
+  line-height: 1.2;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
   color: var(--c-muted);
 }
 
-.ma-line {
-  font-size: 14px;
+.ma-step-value {
+  font-size: 13px;
   font-weight: 700;
-  line-height: 1.2;
+  line-height: 1.25;
   color: var(--c-ink);
 }
 
-.ma-row[data-first='true'] .ma-line {
-  color: var(--c-hi);
-}
-
-.ma-route-name {
+.ma-line-badge {
+  display: inline-grid;
+  place-items: center;
+  flex-shrink: 0;
+  height: 24px;
+  padding: 0 8px;
+  border-radius: 9999px;
   font-size: 12px;
-  line-height: 1.3;
-  color: var(--c-muted);
+  font-weight: 800;
+  background: var(--c-badge-bg);
+  color: var(--c-badge-ink);
 }
 
 .ma-eta {
-  flex-shrink: 0;
-  padding: 4px 8px;
-  border-radius: var(--radius-xs);
-  font-size: 12px;
-  font-weight: 700;
-  line-height: 1;
-  background: var(--c-eta-bg);
-  color: var(--c-eta-ink);
+  font-family: var(--font-mono);
+  font-size: 15px;
+  font-weight: 800;
+  line-height: 1.15;
+  letter-spacing: -0.02em;
+  color: var(--c-eta);
 }
 
-.ma-row:not([data-first='true']) .ma-eta {
-  background: transparent;
-  box-shadow: inset 0 0 0 1px var(--c-street);
-  color: var(--c-ink);
+/* Close arrivals read in success green, as in BondiMDP's ArriboCard. */
+.ma-row[data-first='true'][data-fi='real'] .ma-eta {
+  color: var(--bondi-success);
 }
 
-.ma-map-block .ma-ui {
-  padding: 0;
+/* Production: the live dot breathes (it is a state, not decoration). */
+@media (prefers-reduced-motion: no-preference) {
+  .mini-app[data-live='true'] .ma-chip-dot {
+    animation: dotfn-live-dot 1.6s var(--ease-out) infinite;
+  }
 }
 
-.ma-map {
-  width: 100%;
-  height: 100%;
+@keyframes dotfn-live-dot {
+  0%,
+  100% {
+    opacity: 1;
+  }
+  50% {
+    opacity: 0.35;
+  }
 }
 
-.ma-streets line {
-  stroke: var(--c-street);
-  stroke-width: 1;
-}
-
-.ma-route {
-  fill: none;
-  stroke: var(--c-route);
-  stroke-width: 2;
-  stroke-dasharray: 6 5;
-  stroke-linecap: round;
-}
-
-.ma-bus-dot {
-  fill: var(--c-hi);
-}
-
-.ma-bus-halo {
-  fill: var(--c-hi);
-  opacity: 0.25;
-}
-
-.ma-block[data-fi='ui'] .ma-bus {
-  opacity: 0;
-}
-
-/* Figma selection on the arrival row (Design, steps 3–4). */
+/* Figma selection on the first arrival (Design, steps 3–4). */
 .ma-select {
   position: absolute;
   inset: -3px;
@@ -1836,8 +1821,8 @@ html.lenis body {
 }
 
 @media (max-width: 639px) {
-  .ma-grid {
-    grid-template-columns: minmax(0, 0.8fr) minmax(0, 1.2fr);
+  .ma-step-value {
+    font-size: 12px;
   }
 }
 
