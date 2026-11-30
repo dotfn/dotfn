@@ -110,6 +110,10 @@ export function FilmReel(props: FilmReelProps) {
     setStageHeight(heightFor(width, nextLayout));
     const css = getComputedStyle(document.documentElement);
     const read = (name: string) => css.getPropertyValue(name).trim();
+    // A missing token draws silently in the wrong color (the canister once lost its green
+    // label this way), so say which one is missing.
+    const missing = ['--film', '--film-perf', '--film-print', '--marker', '--film-label', '--film-label-ink'].filter((n) => !read(n));
+    if (missing.length) console.error(`[FilmReel] missing CSS tokens: ${missing.join(', ')}`);
     (async () => {
       try {
         const { createReel } = await import('@/components/sections/quien/reel-engine');
