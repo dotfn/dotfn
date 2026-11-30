@@ -1,14 +1,15 @@
 'use client';
 
-import { useRef, useState, type CSSProperties, type KeyboardEvent } from 'react';
+import { useEffect, useRef, useState, type CSSProperties, type KeyboardEvent } from 'react';
 import gsap from 'gsap';
 import { ScrollTrigger } from 'gsap/ScrollTrigger';
 import { useGSAP } from '@gsap/react';
-import { AnimatePresence, m } from 'motion/react';
+import { AnimatePresence, m, useReducedMotion } from 'motion/react';
 import { ArrowRight } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { SectionHeader } from '@/components/ui/section-header';
 import { GitHubActivity } from '@/components/sections/github-activity';
+import { PhaseLog, ProcessMiniApp } from '@/components/sections/process-mini-app';
 import { cn } from '@/lib/cn';
 import { GSAP_ENTER, MOTION_DUR, MOTION_EASE } from '@/lib/motion';
 import { playTick } from '@/lib/sound';
@@ -134,6 +135,25 @@ const FOCUS_COPY = {
 
 const INITIAL_PLAYHEAD_PCT = PHASES[0].leftPct + PHASES[0].widthPct / 2;
 
+/** Steps inside each phase for the BondiMDP mini app (sketch → … → live). */
+const STEPS = 4;
+/** Delay between steps when a phase is picked by click or keyboard. */
+const STEP_MS = 320;
+
+/**
+ * Scroll progress → playhead. Each phase gets an equal share of the scroll so the short
+ * ones (Problema is 2 days) still have room for their four mini-app steps; inside a share
+ * the playhead moves linearly across that phase's days, so it always sits on the right day.
+ */
+function playheadAt(progress: number) {
+  const scaled = Math.min(0.9999, Math.max(0, progress)) * PHASES.length;
+  const index = Math.floor(scaled);
+  const local = scaled - index;
+  const phase = PHASES[index];
+  const pct = Math.min(99.5, Math.max(0.5, phase.leftPct + local * phase.widthPct));
+  return { index, pct, step: Math.min(STEPS, Math.floor(local * STEPS) + 1) };
+}
+
 export function Focus() {
   const locale = useLocale();
   const t = FOCUS_COPY[locale];
@@ -145,6 +165,22 @@ export function Focus() {
   const tabRefs = useRef<(HTMLButtonElement | null)[]>([]);
 
   const [activeIndex, setActiveIndex] = useState(0);
+  const [step, setStep] = useState(STEPS);
+  const stepRef = useRef(STEPS);
+  const stepTimers = useRef<number[]>([]);
+  const reducedMotion = useReducedMotion() ?? false;
+
+  const clearStepTimers = () => {
+    stepTimers.current.forEach((id) => window.clearTimeout(id));
+    stepTimers.current = [];
+  };
+
+  useEffect(() => () => clearStepTimers(), []);
+
+  const showStep = (next: number) => {
+    stepRef.current = next;
+    setStep(next);
+  };
 
   useGSAP(
     () => {
@@ -166,30 +202,40 @@ export function Focus() {
       mm.add('(min-width: 1024px) and (prefers-reduced-motion: no-preference)', () => {
         if (!stageRef.current) return;
 
+        const apply = (progress: number) => {
+          const { index, pct, step: nextStep } = playheadAt(progress);
+          if (playheadRef.current) {
+            playheadRef.current.style.left = `${pct}%`;
+          }
+          if (index !== activeRef.current) {
+            activeRef.current = index;
+            setActiveIndex(index);
+          }
+          if (nextStep !== stepRef.current) {
+            clearStepTimers();
+            showStep(nextStep);
+          }
+        };
+
+        // Starts when the whole mini app below the Gantt is on screen and ends while the
+        // last Gantt row (Producción) is still visible under the header, so the playhead
+        // and the mini app are always read together, at any viewport height.
         const st = ScrollTrigger.create({
-          trigger: stageRef.current,
-          start: 'top 72%',
-          end: 'bottom 38%',
+          trigger: '#process-mini-app',
+          start: 'bottom bottom-=24',
+          endTrigger: '#process-tracks',
+          end: 'bottom top+=140',
           scrub: 0.4,
           invalidateOnRefresh: true,
-          onUpdate: (self) => {
-            const pct = Math.min(99.5, Math.max(0.5, self.progress * 100));
-            if (playheadRef.current) {
-              playheadRef.current.style.left = `${pct}%`;
-            }
-            const matchedIndex = PHASES.findIndex(
-              (phase) => pct >= phase.leftPct && pct < phase.leftPct + phase.widthPct,
-            );
-            const nextIndex = matchedIndex === -1 ? PHASES.length - 1 : matchedIndex;
-            if (nextIndex !== activeRef.current) {
-              activeRef.current = nextIndex;
-              setActiveIndex(nextIndex);
-            }
-          },
+          onUpdate: (self) => apply(self.progress),
         });
+        // Before the scrub starts the mini app waits on its first step (not the finished
+        // sketch), and a page opened further down starts where the scroll already is.
+        apply(st.progress);
 
         return () => {
           st.kill();
+          showStep(STEPS);
         };
       });
     },
@@ -204,6 +250,17 @@ export function Focus() {
     const phase = PHASES[index];
     if (playheadRef.current && phase) {
       playheadRef.current.style.left = `${phase.leftPct + phase.widthPct / 2}%`;
+    }
+
+    // Play the phase's mini-app steps from the start (all at once under reduced motion).
+    clearStepTimers();
+    if (reducedMotion) {
+      showStep(STEPS);
+      return;
+    }
+    showStep(1);
+    for (let next = 2; next <= STEPS; next++) {
+      stepTimers.current.push(window.setTimeout(() => showStep(next), (next - 1) * STEP_MS));
     }
   };
 
@@ -293,6 +350,7 @@ export function Focus() {
 
               {/* Responsive interactive phase tracks */}
               <div
+                id="process-tracks"
                 role="tablist"
                 aria-label={t.phases}
                 className="relative flex flex-col gap-3"
@@ -430,14 +488,14 @@ export function Focus() {
             </div>
           </div>
 
-          {/* Compact active-phase takeaway bar */}
+          {/* Active phase: takeaway, what the phase produces, and BondiMDP built in miniature */}
           <div
             id={`process-panel-${activePhase.num}`}
             role="tabpanel"
             aria-labelledby={`process-tab-${activePhase.num}`}
-            className="mt-6 flex flex-col gap-4 border-t border-[var(--hairline)] pt-5 lg:flex-row lg:items-center lg:justify-between"
+            className="mt-6 grid gap-6 border-t border-[var(--hairline)] pt-5 lg:grid-cols-[minmax(0,1fr)_520px] lg:gap-x-12"
           >
-            <div className="min-w-0 flex-1">
+            <div className="flex min-w-0 flex-col gap-5">
               <AnimatePresence mode="wait" initial={false}>
                 <m.div
                   key={activePhase.num}
@@ -452,38 +510,40 @@ export function Focus() {
                     y: -6,
                     transition: { duration: MOTION_DUR.micro, ease: MOTION_EASE.out },
                   }}
+                  className="flex flex-col gap-5"
                 >
-                  <p className="flex flex-wrap items-center gap-2 text-xs font-medium leading-none">
-                    <span className="tabular-nums font-[family-name:var(--font-mono)] font-medium text-[var(--accent-ink)]">
-                      {activePhase.num}
-                    </span>
-                    <span className="font-[family-name:var(--font-sans)] font-semibold text-[var(--ink-primary)]">
-                      {activePhase.title}
-                    </span>
-                    <span aria-hidden="true" className="text-[var(--ink-muted)]">
-                      ·
-                    </span>
-                    <span className="tabular-nums font-[family-name:var(--font-sans)] font-medium text-[var(--ink-muted)]">
-                      {activePhase.days}
-                    </span>
-                  </p>
-                  <p className="mt-2 font-[family-name:var(--font-sans)] text-[15px] font-medium leading-snug text-[var(--ink-primary)]">
-                    {activePhase.takeaway}
-                  </p>
+                  <div>
+                    <p className="flex flex-wrap items-center gap-2 text-xs font-medium leading-none">
+                      <span className="tabular-nums font-[family-name:var(--font-mono)] font-medium text-[var(--accent-ink)]">
+                        {activePhase.num}
+                      </span>
+                      <span className="font-[family-name:var(--font-sans)] font-semibold text-[var(--ink-primary)]">
+                        {activePhase.title}
+                      </span>
+                      <span aria-hidden="true" className="text-[var(--ink-muted)]">
+                        ·
+                      </span>
+                      <span className="tabular-nums font-[family-name:var(--font-sans)] font-medium text-[var(--ink-muted)]">
+                        {activePhase.days}
+                      </span>
+                    </p>
+                    <p className="mt-2 font-[family-name:var(--font-sans)] text-[15px] font-medium leading-snug text-[var(--ink-primary)]">
+                      {activePhase.takeaway}
+                    </p>
+                  </div>
+                  <PhaseLog phase={activeIndex} step={step} locale={locale} />
                 </m.div>
               </AnimatePresence>
+
+              <div className="mt-auto hidden lg:block">
+                <BondiLink locale={locale} label={t.bondi} />
+              </div>
             </div>
 
-            <div className="shrink-0">
-              <Button href={localizePath('/proyectos/bondimdp', locale)} variant="link" size="md">
-                <span>{t.bondi}</span>
-                <ArrowRight
-                  size={16}
-                  strokeWidth={1.75}
-                  aria-hidden="true"
-                  className="transition-transform duration-[var(--dur-micro)] ease-[var(--ease-out)] group-hover:translate-x-1"
-                />
-              </Button>
+            <ProcessMiniApp phase={activeIndex} step={step} locale={locale} reduced={reducedMotion} />
+
+            <div className="lg:hidden">
+              <BondiLink locale={locale} label={t.bondi} />
             </div>
           </div>
         </div>
@@ -502,5 +562,19 @@ export function Focus() {
         <GitHubActivity variant="embedded" />
       </div>
     </section>
+  );
+}
+
+function BondiLink({ locale, label }: { locale: Locale; label: string }) {
+  return (
+    <Button href={localizePath('/proyectos/bondimdp', locale)} variant="link" size="md">
+      <span>{label}</span>
+      <ArrowRight
+        size={16}
+        strokeWidth={1.75}
+        aria-hidden="true"
+        className="transition-transform duration-[var(--dur-micro)] ease-[var(--ease-out)] group-hover:translate-x-1"
+      />
+    </Button>
   );
 }
