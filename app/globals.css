@@ -1389,6 +1389,12 @@ html.lenis body {
   --bondi-live: oklch(0.82 0.11 175);
 }
 
+/* Film canister label in the Quién 3D roll: dotfn green, fixed in both themes like the film. */
+:root {
+  --film-label: oklch(0.510 0.135 158);
+  --film-label-ink: oklch(0.990 0.003 82);
+}
+
 .mini-app {
   display: flex;
   flex-direction: column;

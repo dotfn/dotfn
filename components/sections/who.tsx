@@ -3,7 +3,7 @@
 import { useEffect, useRef, useState } from 'react';
 import { ArrowUpRight, Bike, Users } from 'lucide-react';
 import { AskNicoLink } from '@/components/assistant/ask-nico';
-import { FilmStrip } from '@/components/sections/quien/film-strip';
+import { FilmReel } from '@/components/sections/quien/film-reel';
 import { Button } from '@/components/ui/button';
 import { playTick } from '@/lib/sound';
 import { useLocale } from '@/components/i18n/locale-provider';
@@ -117,7 +117,7 @@ export function WhoDoesTheWork() {
         <div className="grid grid-cols-1 items-start gap-10 lg:grid-cols-12 lg:gap-12">
           {/* Left 7 columns: 35mm film strip, human copy & 2 real links */}
           <div className="min-w-0 lg:col-span-7">
-            <FilmStrip
+            <FilmReel
               pinnedOpen={stripPinned}
               highlightedId={highlightedFrame}
               onTogglePinned={() => {

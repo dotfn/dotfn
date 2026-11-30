@@ -35,24 +35,15 @@ export interface FilmFrame {
   note: FrameNote;
 }
 
+/**
+ * Order tells a story as the roll unwinds (Nicolás): where it all comes from (the coast),
+ * building with others (hackathon), what came out of it (ATiCMA with Mardelplata.dev) and,
+ * last out of the canister, who does the work, next to "Hola, soy Nico.".
+ */
 export const QUIEN_FRAMES: readonly FilmFrame[] = [
   {
-    id: 'nico',
-    frame: '1A',
-    caption: 'Nico',
-    src: '/contact-profile.jpg',
-    alt: 'Retrato de Nicolás Jiménez, autor de dotfn.dev',
-    position: '50% 24%',
-    note: {
-      label: 'nico',
-      labelX: 8,
-      labelY: 78,
-      path: 'M8 92 C16 90, 24 93, 34 90',
-    },
-  },
-  {
     id: 'bici',
-    frame: '2A',
+    frame: '1A',
     caption: 'Costa',
     src: '/assets/bici-baranda-costa.webp',
     alt: 'Bicicleta apoyada en la baranda frente al mar en la costa',
@@ -66,22 +57,8 @@ export const QUIEN_FRAMES: readonly FilmFrame[] = [
     },
   },
   {
-    id: 'comunidad',
-    frame: '3A',
-    caption: 'Mardelplata.dev',
-    src: '/assets/aticma-awards-2026-equipo.webp',
-    alt: 'BondiMDP en la recepción del premio ATiCMA Awards 2026',
-    position: '50% 38%',
-    note: {
-      label: 'comunidad',
-      labelX: 8,
-      labelY: 76,
-      path: 'M8 90 C22 87, 40 91, 58 88',
-    },
-  },
-  {
     id: 'hackathon',
-    frame: '4A',
+    frame: '2A',
     caption: 'Hackathon',
     src: '/assets/hackathon-cursor-mdp-trabajando.webp',
     alt: 'Equipo trabajando en notebooks en la Cursor Hackathon Mar del Plata; Nicolás, de barba, al centro',
@@ -92,6 +69,34 @@ export const QUIEN_FRAMES: readonly FilmFrame[] = [
       labelY: 12,
       path: 'M74 20 C70 24, 66 28, 60 34 M60 34 L61 27.5 M60 34 L66 32',
       circle: { cx: 48, cy: 47, rx: 14, ry: 12 },
+    },
+  },
+  {
+    id: 'comunidad',
+    frame: '3A',
+    caption: 'Mardelplata.dev',
+    src: '/assets/aticma-awards-2026-equipo.webp',
+    alt: 'BondiMDP en la recepción del premio ATiCMA Awards 2026',
+    position: '50% 38%',
+    note: {
+      label: 'ganamos',
+      labelX: 8,
+      labelY: 76,
+      path: 'M8 90 C22 87, 40 91, 58 88',
+    },
+  },
+  {
+    id: 'nico',
+    frame: '4A',
+    caption: 'Nico',
+    src: '/contact-profile.jpg',
+    alt: 'Retrato de Nicolás Jiménez, autor de dotfn.dev',
+    position: '50% 24%',
+    note: {
+      label: 'nico',
+      labelX: 8,
+      labelY: 78,
+      path: 'M8 92 C16 90, 24 93, 34 90',
     },
   },
 ];
@@ -107,7 +112,7 @@ const FRAME_TEXT_EN: Record<string, { caption: string; alt: string; credit?: str
   comunidad: {
     caption: 'Mardelplata.dev',
     alt: 'BondiMDP receiving the ATiCMA Awards 2026 award',
-    note: 'community',
+    note: 'we won',
   },
   hackathon: {
     caption: 'Hackathon',
@@ -116,7 +121,7 @@ const FRAME_TEXT_EN: Record<string, { caption: string; alt: string; credit?: str
   },
 };
 
-function localizeFrames(locale: Locale): readonly FilmFrame[] {
+export function localizeFrames(locale: Locale): readonly FilmFrame[] {
   if (locale === 'es') return QUIEN_FRAMES;
   return QUIEN_FRAMES.map((frame) => {
     const text = FRAME_TEXT_EN[frame.id];
@@ -132,7 +137,7 @@ function localizeFrames(locale: Locale): readonly FilmFrame[] {
 
 const STRIP_COPY = {
   es: {
-    strip: 'Tira de rollo de película: Nico, bici en la costa, comunidad Mardelplata.dev y hackathon',
+    strip: 'Tira de rollo de película: bici en la costa, hackathon, premio ATiCMA con Mardelplata.dev y Nico',
     open: 'Tira abierta',
     hint: 'Pasá el cursor o tocá para abrir',
     fold: 'Plegar rollo',
@@ -140,7 +145,7 @@ const STRIP_COPY = {
     swipe: 'Deslizá para ver el rollo',
   },
   en: {
-    strip: 'Film strip: Nico, a bike on the coast, the Mardelplata.dev community and a hackathon',
+    strip: 'Film strip: a bike on the coast, a hackathon, the ATiCMA award with Mardelplata.dev, and Nico',
     open: 'Strip open',
     hint: 'Hover or tap to open',
     fold: 'Fold the roll',
