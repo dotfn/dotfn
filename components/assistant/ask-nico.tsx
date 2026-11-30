@@ -78,8 +78,8 @@ const UI_COPY = {
     answersHere: 'Responde acá',
     empty: 'Nada coincide. Enter para preguntarle a Nico.',
     intro:
-      'Preguntá por proyectos, stack, trayectoria, disponibilidad o cómo trabaja. Responde con lo que está en este sitio, en tu navegador.',
-    writing: 'Redactando en tu navegador y verificando con las fuentes',
+      'Preguntá por proyectos, stack, trayectoria, disponibilidad o cómo trabaja. Responde una IA con lo que está en este sitio.',
+    writing: 'Escribiendo la respuesta',
     handoff: 'Preguntáselo a Nico en persona',
     copied: 'Email copiado',
     move: 'Mover',
@@ -87,10 +87,9 @@ const UI_COPY = {
     ask: 'Preguntar',
     you: 'Vos',
     link: 'o preguntale a Nico',
-    clarifyOptions: 'Opciones para aclarar la pregunta',
     closePanel: 'Cerrar Preguntale a Nico',
     beta: 'Beta',
-    source: 'Responde con lo que está en esta página, en tu navegador.',
+    source: 'Respuestas generadas con IA a partir del brief de Nico.',
     panelIntro: 'Preguntá por proyectos, stack, trayectoria, disponibilidad o cómo trabaja. En español o inglés.',
     yourQuestion: 'Tu pregunta',
     panelPlaceholder: 'Preguntá lo que quieras…',
@@ -131,8 +130,8 @@ const UI_COPY = {
     answersHere: 'Answers here',
     empty: 'Nothing matches. Press Enter to ask Nico.',
     intro:
-      'Ask about projects, stack, background, availability or how he works. Answers come from this site, in your browser.',
-    writing: 'Writing in your browser and checking it against the sources',
+      'Ask about projects, stack, background, availability or how he works. An AI answers with what is on this site.',
+    writing: 'Writing the answer',
     handoff: 'Ask Nico in person',
     copied: 'Email copied',
     move: 'Move',
@@ -140,10 +139,9 @@ const UI_COPY = {
     ask: 'Ask',
     you: 'You',
     link: 'or ask Nico',
-    clarifyOptions: 'Options to clarify the question',
     closePanel: 'Close Ask Nico',
     beta: 'Beta',
-    source: 'Answers from what is on this page, in your browser.',
+    source: "AI-generated answers based on Nico's brief.",
     panelIntro: 'Ask about projects, stack, background, availability or how he works. In English or Spanish.',
     yourQuestion: 'Your question',
     panelPlaceholder: 'Ask anything…',
@@ -268,7 +266,7 @@ function Kbd({ children, label }: { children: ReactNode; label?: string }) {
 const revealed = new Set<number>();
 
 /** Answer text revealed word by word: blur 5px → 0, 2px rise, staggered (`.stream-word`). */
-function StreamText({ text, animate }: { text: string; animate: boolean }) {
+function StreamText({ text, animate, streaming = false }: { text: string; animate: boolean; streaming?: boolean }) {
   if (!animate) return <p className="text-[15px] leading-[1.5] text-[var(--ink-primary)]">{text}</p>;
   const parts = text.split(/(\s+)/);
   let index = 0;
@@ -278,7 +276,7 @@ function StreamText({ text, animate }: { text: string; animate: boolean }) {
         /^\s*$/.test(part) ? (
           part
         ) : (
-          <span key={i} className="stream-word" style={{ '--i': Math.min(index++, 40) } as CSSProperties}>
+          <span key={i} className="stream-word" style={{ '--i': streaming ? 0 : Math.min(index++, 40) } as CSSProperties}>
             {part}
           </span>
         ),
@@ -350,22 +348,14 @@ function Turn({
     if (!message.streaming) revealed.add(message.id);
   }, [message.id, message.streaming]);
   const decision = message.decision;
-  // Small talk offers where to go next; a clarification offers its options as full questions.
+  // Small talk offers where to go next, as full questions.
   const followUps =
-    message.streaming || !latest
-      ? []
-      : decision.status === 'smalltalk' && decision.intent !== 'bye'
-        ? SUGGESTIONS[message.lang]
-        : decision.status === 'clarify'
-          ? decision.options.map((o) => o.entry.q[message.lang][0])
-          : [];
-  const conversational = decision.status === 'smalltalk' || decision.status === 'clarify';
-  const chips =
-    message.decision.status === 'answer' && !message.streaming
-      ? [message.decision.top, ...message.decision.related]
-          .filter((hit, i, arr) => arr.findIndex((o) => o.entry.section === hit.entry.section) === i)
-          .slice(0, 3)
+    !message.streaming && latest && decision.status === 'smalltalk' && decision.intent !== 'bye'
+      ? SUGGESTIONS[message.lang]
       : [];
+  const conversational = decision.status === 'smalltalk';
+  const unavailable = decision.status === 'unavailable';
+  const chips = decision.status === 'answer' && !message.streaming ? decision.sources.slice(0, 1) : [];
 
   return (
     <li className="flex flex-col gap-3">
@@ -380,15 +370,15 @@ function Turn({
           {message.streaming && !message.text ? (
             <p className={cn(MONO, 'pt-1 text-[var(--ink-muted)]')}>{t.writing}</p>
           ) : (
-            <StreamText animate={animate} text={offtopic ? OFFTOPIC_REPLY[message.lang] : message.text} />
+            <StreamText animate={animate} streaming={message.streaming} text={offtopic ? OFFTOPIC_REPLY[message.lang] : message.text} />
           )}
           {chips.length > 0 ? (
             <div className="flex flex-wrap items-center gap-2">
-              {chips.map((hit, i) => (
+              {chips.map((source, i) => (
                 <SourceChip
-                  key={`${hit.entry.id}-${i}`}
-                  href={localizePath(hit.entry.href, siteLang)}
-                  label={sectionLabel(hit.entry.section, siteLang)}
+                  key={`${source.id}-${i}`}
+                  href={localizePath(source.href, siteLang)}
+                  label={sectionLabel(source.section, siteLang)}
                   onNavigate={onNavigate}
                   muted={i > 0}
                 />
@@ -399,11 +389,11 @@ function Turn({
             <AskButtons
               questions={followUps}
               onAsk={onAsk}
-              label={decision.status === 'clarify' ? t.clarifyOptions : t.suggestions}
+              label={t.suggestions}
             />
           ) : null}
           {latest && !message.streaming && !conversational ? (
-            <Button variant={offtopic || unknown ? 'primary' : 'link'} size="sm" onClick={() => onHandoff(message.query)}>
+            <Button variant={offtopic || unknown || unavailable ? 'primary' : 'link'} size="sm" onClick={() => onHandoff(message.query)}>
               <span>{t.handoff}</span>
               <ArrowRight size={14} strokeWidth={1.75} aria-hidden="true" />
             </Button>
@@ -430,10 +420,7 @@ export function AskNicoPalette() {
     setQuery,
     messages,
     clearConversation,
-    notice,
     statusText,
-    isDownloading,
-    pctLoaded,
     ask,
     handoffToContact,
   } = useAssistant();
@@ -695,7 +682,6 @@ export function AskNicoPalette() {
                         onAsk={(q) => void ask(q)}
                   />
                 ))}
-                {notice ? <li className={cn(MONO, 'text-[var(--accent-ink)]')}>{notice}</li> : null}
               </ol>
             ) : (
               <>
@@ -759,11 +745,6 @@ export function AskNicoPalette() {
             </span>
             <span className="inline-flex min-w-0 items-center gap-2">
               <span className={cn(MONO, 'truncate tabular-nums text-[var(--ink-muted)]')}>{statusText}</span>
-              {isDownloading ? (
-                <span aria-hidden="true" className="relative h-[3px] w-12 shrink-0 overflow-hidden rounded-[var(--radius-pill)] bg-[var(--surface-subtle)]">
-                  <span className="absolute inset-y-0 left-0 rounded-[var(--radius-pill)] bg-[var(--accent-fill)]" style={{ width: `${pctLoaded}%` }} />
-                </span>
-              ) : null}
             </span>
             <span className="ml-auto text-[var(--ink-muted)]">
               <BrandMark size="sm" />
@@ -845,11 +826,7 @@ export function AskNicoDock() {
     setPanelOpen,
     messages,
     clearConversation,
-    notice,
-    pctLoaded,
-    isDownloading,
     statusText,
-    prepare,
     ask,
     handoffToContact,
   } = useAssistant();
@@ -994,8 +971,7 @@ export function AskNicoDock() {
                         onAsk={(q) => void ask(q)}
                       />
                     ))}
-                    {notice ? <li className={cn(MONO, 'text-[var(--accent-ink)]')}>{notice}</li> : null}
-                  </ol>
+                      </ol>
                 ) : (
                   <p className="text-[15px] leading-[1.5] text-[var(--ink-secondary)]">{t.panelIntro}</p>
                 )}
@@ -1013,7 +989,6 @@ export function AskNicoDock() {
                     id="ask-nico-input"
                     value={draft}
                     onChange={(e) => setDraft(e.target.value)}
-                    onFocus={prepare}
                     autoComplete="off"
                     enterKeyHint="send"
                     placeholder={t.panelPlaceholder}
@@ -1026,14 +1001,6 @@ export function AskNicoDock() {
 
                 <div className="flex min-h-4 items-center justify-between gap-3">
                   <p className={cn(MONO, 'tabular-nums text-[var(--ink-muted)]')}>{statusText}</p>
-                  {isDownloading ? (
-                    <span aria-hidden="true" className="relative h-[3px] w-16 shrink-0 overflow-hidden rounded-[var(--radius-pill)] bg-[var(--surface-subtle)]">
-                      <span
-                        className="absolute inset-y-0 left-0 rounded-[var(--radius-pill)] bg-[var(--accent-fill)] transition-[width] duration-[var(--dur-base)] ease-[var(--ease-out)]"
-                        style={{ width: `${pctLoaded}%` }}
-                      />
-                    </span>
-                  ) : null}
                 </div>
               </div>
             </section>
@@ -1046,8 +1013,6 @@ export function AskNicoDock() {
               aria-label={panelOpen ? t.closePanel : t.open}
               data-open={panelOpen ? 'true' : 'false'}
               data-avoid={avoid && !panelOpen ? 'true' : 'false'}
-              onPointerEnter={prepare}
-              onFocus={prepare}
               onClick={() => {
                 playTick();
                 setPanelOpen(!panelOpen);
@@ -1071,7 +1036,7 @@ export function AskNicoDock() {
 
 /** Header door from `lg`: opens the palette on the commands, labelled with the shortcut. */
 export function AskNicoHeaderPill({ className }: { className?: string }) {
-  const { open, openPalette, setOpen, prepare } = useAssistant();
+  const { open, openPalette, setOpen } = useAssistant();
   const t = UI_COPY[useLocale()];
   const shortcut = useShortcutLabel();
   return (
@@ -1081,8 +1046,6 @@ export function AskNicoHeaderPill({ className }: { className?: string }) {
       aria-label={`${t.name} (${shortcut})`}
       aria-haspopup="dialog"
       aria-expanded={open}
-      onPointerEnter={prepare}
-      onFocus={prepare}
       onClick={() => (open ? setOpen(false) : openPalette('commands'))}
       className={cn('pl-2', className)}
     >
@@ -1096,10 +1059,10 @@ export function AskNicoHeaderPill({ className }: { className?: string }) {
 
 /** Small text door ("o preguntale a Nico") for the #quien strip: opens the corner panel. */
 export function AskNicoLink() {
-  const { setPanelOpen, prepare } = useAssistant();
+  const { setPanelOpen } = useAssistant();
   const t = UI_COPY[useLocale()];
   return (
-    <Button variant="link" size="sm" aria-haspopup="dialog" onPointerEnter={prepare} onFocus={prepare} onClick={() => setPanelOpen(true)}>
+    <Button variant="link" size="sm" aria-haspopup="dialog" onClick={() => setPanelOpen(true)}>
       <span>{t.link}</span>
       <ArrowUpRight size={14} strokeWidth={1.75} aria-hidden="true" />
     </Button>

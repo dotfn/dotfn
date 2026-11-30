@@ -10,45 +10,27 @@ import {
   type ReactNode,
 } from 'react';
 import {
-  LEXICAL_THRESHOLD,
-  decide,
+  MAX_HISTORY_CHARS,
+  MAX_HISTORY_TURNS,
+  MAX_QUESTION_CHARS,
+  OFFTOPIC_REPLY,
+  UNAVAILABLE_REPLY,
   detectLang,
-  lexicalSearch,
-  decisionText,
-  isFollowUp,
-  searchWithContext,
-  stripSmallTalk,
-  type AssistantIndex,
-  type PrevTurn,
+  isRefusal,
+  localDecision,
+  localText,
   type Decision,
   type Lang,
+  type Source,
 } from '@/lib/assistant/core';
-import {
-  ASSISTANT_EMBEDDER_MB,
-  ASSISTANT_LLM,
-  STREAM_UNVERIFIED,
-  detectTier,
-  type AssistantTier,
-  type WorkerOut,
-} from '@/lib/assistant/protocol';
+import type { AssistantFaq } from '@/lib/assistant/faq';
 import { useLocale } from '@/components/i18n/locale-provider';
 import { localizePath } from '@/lib/i18n/config';
 
+/** Honest status line: questions leave the browser (to Google Gemini, via /api/ask). */
 const STATUS_COPY = {
-  es: {
-    llmReady: 'Listo: las próximas respuestas se redactan en tu navegador.',
-    idle: 'Corre en tu navegador · ⌘K desde cualquier lugar.',
-    lexical: 'Modo liviano: respuestas curadas sin descargas.',
-    ready: (label: string) => `Listo · ${label} en tu navegador (WebGPU).`,
-    loading: (pct: number, mb: number) => `Preparando modelo local · ${pct}% de ${mb} MB`,
-  },
-  en: {
-    llmReady: 'Ready: the next answers are written in your browser.',
-    idle: 'Runs in your browser · ⌘K from anywhere.',
-    lexical: 'Light mode: curated answers, no downloads.',
-    ready: (label: string) => `Ready · ${label} in your browser (WebGPU).`,
-    loading: (pct: number, mb: number) => `Preparing local model · ${pct}% of ${mb} MB`,
-  },
+  es: 'Tus preguntas se envían a Google Gemini para responder.',
+  en: 'Your questions are sent to Google Gemini to answer.',
 };
 
 export interface AssistantAnswer {
@@ -57,21 +39,19 @@ export interface AssistantAnswer {
   lang: Lang;
   decision: Decision;
   text: string;
-  mode: 'llm' | 'curated';
   streaming: boolean;
 }
-
-type ProgressState = Record<'embed' | 'llm', { loaded: number; total: number }>;
 
 /** What the palette shows: the command list, or the conversation with Nico. */
 export type PaletteView = 'commands' | 'chat';
 
 /** sessionStorage key for the conversation: survives closing the palette and navigating, not the tab. */
-const STORAGE_KEY = 'dotfn:ask-nico:v1';
+const STORAGE_KEY = 'dotfn:ask-nico:v2';
 const MAX_TURNS = 20;
 
 function loadConversation(): AssistantAnswer[] {
   try {
+    sessionStorage.removeItem('dotfn:ask-nico:v1');
     const raw = sessionStorage.getItem(STORAGE_KEY);
     const parsed = raw ? (JSON.parse(raw) as AssistantAnswer[]) : [];
     return Array.isArray(parsed) ? parsed.filter((m) => !m.streaming).slice(-MAX_TURNS) : [];
@@ -90,18 +70,23 @@ function saveConversation(messages: AssistantAnswer[]) {
   }
 }
 
-/**
- * The last finished turn, passed to retrieval and the model for follow-ups. The topic is
- * the latest question that was not itself a follow-up, so a chain ("¿Qué es BondiMDP?" →
- * "¿y cuántas sesiones?" → "¿y qué stack usa?") stays on BondiMDP; the entry that just
- * answered is passed so the next follow-up does not get the same answer again.
- */
-function lastTurn(messages: AssistantAnswer[]): PrevTurn | undefined {
-  const answered = messages.filter((m) => !m.streaming && m.decision.status === 'answer' && m.text);
-  const prev = answered.at(-1);
-  if (!prev || prev.decision.status !== 'answer') return undefined;
-  const anchor = [...answered].reverse().find((m) => !isFollowUp(m.query)) ?? prev;
-  return { query: anchor.query, answer: prev.text, topId: prev.decision.top.entry.id };
+/** The last answered turns, sent with the question so follow-ups ("¿y cuántas sesiones?") work. */
+function historyFor(messages: AssistantAnswer[]) {
+  return messages
+    .filter((m) => !m.streaming && m.decision.status === 'answer' && m.text)
+    .slice(-MAX_HISTORY_TURNS)
+    .map((m) => ({ q: m.query.slice(0, MAX_QUESTION_CHARS), a: m.text.slice(0, MAX_HISTORY_CHARS) }));
+}
+
+function readSource(res: Response): Source[] {
+  const raw = res.headers.get('x-ask-source');
+  if (!raw) return [];
+  try {
+    const source = JSON.parse(decodeURIComponent(raw)) as Source;
+    return source?.href && source.section ? [source] : [];
+  } catch {
+    return [];
+  }
 }
 
 /**
@@ -120,68 +105,30 @@ interface AssistantContextValue {
   /** The corner chat panel (floating pill, #quien link); a bottom sheet under 640px. */
   panelOpen: boolean;
   setPanelOpen: (open: boolean) => void;
-  tier: AssistantTier | null;
-  progress: ProgressState;
-  ready: { embed: boolean; llm: boolean };
   /** The conversation, oldest first. */
   messages: AssistantAnswer[];
   clearConversation: () => void;
-  notice: string | null;
   query: string;
   setQuery: (q: string) => void;
-  pctLoaded: number;
-  totalMb: number;
-  isDownloading: boolean;
   statusText: string;
-  prepare: () => void;
   ask: (raw: string) => Promise<void>;
   handoffToContact: (question: string) => void;
 }
 
 const AssistantContext = createContext<AssistantContextValue | null>(null);
 
-function scheduleIdle(fn: () => void) {
-  const w = window as Window & {
-    requestIdleCallback?: (cb: () => void, o?: { timeout: number }) => number;
-  };
-  if (w.requestIdleCallback) w.requestIdleCallback(fn, { timeout: 1500 });
-  else window.setTimeout(fn, 200);
-}
-
-export function AssistantProvider({ children }: { children: ReactNode }) {
+export function AssistantProvider({ children, faq }: { children: ReactNode; faq: AssistantFaq }) {
   const locale = useLocale();
-  const t = STATUS_COPY[locale];
-  const tRef = useRef(t);
   const [open, setOpenState] = useState(false);
   const [panelOpen, setPanelOpenState] = useState(false);
   const panelOpenRef = useRef(false);
   const [view, setView] = useState<PaletteView>('commands');
-  const [tier, setTier] = useState<AssistantTier | null>(null);
-  const [progress, setProgress] = useState<ProgressState>({
-    embed: { loaded: 0, total: 0 },
-    llm: { loaded: 0, total: 0 },
-  });
-  const [ready, setReady] = useState({ embed: false, llm: false });
   const [messages, setMessages] = useState<AssistantAnswer[]>([]);
   const messagesRef = useRef<AssistantAnswer[]>([]);
   const hydratedRef = useRef(false);
-  const [notice, setNotice] = useState<string | null>(null);
   const [query, setQuery] = useState('');
-
-  const startedRef = useRef(false);
-  const workerRef = useRef<Worker | null>(null);
-  const indexRef = useRef<AssistantIndex | null>(null);
   const nextIdRef = useRef(1);
-  const readyRef = useRef(ready);
-  const answeredCuratedRef = useRef(false);
-
-  useEffect(() => {
-    readyRef.current = ready;
-  }, [ready]);
-
-  useEffect(() => {
-    tRef.current = t;
-  }, [t]);
+  const inflightRef = useRef<AbortController | null>(null);
 
   // Restore the conversation after hydration (sessionStorage is client-only).
   useEffect(() => {
@@ -198,81 +145,12 @@ export function AssistantProvider({ children }: { children: ReactNode }) {
     if (hydratedRef.current) saveConversation(messages);
   }, [messages]);
 
+  useEffect(() => () => inflightRef.current?.abort(), []);
+
   /** Update one message of the conversation by id. */
   const patch = useCallback((id: number, fn: (m: AssistantAnswer) => AssistantAnswer) => {
     setMessages((list) => list.map((m) => (m.id === id ? fn(m) : m)));
   }, []);
-
-  const loadIndex = useCallback(async () => {
-    if (!indexRef.current) {
-      const res = await fetch('/assistant/index.json');
-      indexRef.current = (await res.json()) as AssistantIndex;
-    }
-    return indexRef.current;
-  }, []);
-
-  /** Intent-driven prefetch: hover/focus on an Ask Nico door, or ⌘K. Never on page load. */
-  const prepare = useCallback(() => {
-    if (startedRef.current) return;
-    startedRef.current = true;
-    scheduleIdle(async () => {
-      void loadIndex();
-      const detected = await detectTier();
-      setTier(detected);
-      if (detected === 'lexical') return;
-
-      const worker = new Worker(new URL('./assistant.worker.ts', import.meta.url), {
-        type: 'module',
-      });
-      workerRef.current = worker;
-      worker.onmessage = (event: MessageEvent<WorkerOut>) => {
-        const msg = event.data;
-        if (msg.type === 'progress') {
-          setProgress((p) => ({
-            ...p,
-            [msg.stage]: { loaded: msg.loaded, total: msg.total },
-          }));
-        } else if (msg.type === 'ready') {
-          setReady((r) => ({ ...r, [msg.stage]: true }));
-          if (msg.stage === 'llm' && answeredCuratedRef.current) {
-            setNotice(tRef.current.llmReady);
-          }
-        } else if (msg.type === 'result') {
-          const lang = msg.lang;
-          patch(msg.id, (a) => ({
-            ...a,
-            lang,
-            decision: msg.decision,
-            mode: msg.generating ? 'llm' : 'curated',
-            streaming: msg.generating,
-            text: msg.generating ? '' : decisionText(msg.decision, lang),
-          }));
-        } else if (msg.type === 'token') {
-          if (!STREAM_UNVERIFIED) return;
-          patch(msg.id, (a) => ({ ...a, text: a.text + msg.text }));
-        } else if (msg.type === 'done') {
-          patch(msg.id, (a) => ({ ...a, streaming: false, text: msg.text, mode: msg.mode }));
-        } else if (msg.type === 'error' && !msg.id) {
-          // Loading failed (WebGPU lost, quota, network): stay in light mode instead of a stuck bar.
-          setTier('lexical');
-          worker.terminate();
-          workerRef.current = null;
-        } else if (msg.type === 'error' && msg.id) {
-          // The model failed mid-answer: fall back to the curated answer for the same question.
-          const failedId = msg.id;
-          void loadIndex().then((index) =>
-            patch(failedId, (a) => {
-              const decision = decide(a.query, lexicalSearch(stripSmallTalk(a.query), index.entries), LEXICAL_THRESHOLD, 'lexical');
-              return { ...a, decision, streaming: false, mode: 'curated', text: decisionText(decision, a.lang) };
-            }),
-          );
-        }
-      };
-      worker.postMessage({ type: 'prepare', llm: true });
-    });
-  }, [loadIndex, patch]);
-
-  useEffect(() => () => workerRef.current?.terminate(), []);
 
   // Never both surfaces at once: opening one closes the other.
   const setOpen = useCallback((value: boolean) => {
@@ -283,30 +161,23 @@ export function AssistantProvider({ children }: { children: ReactNode }) {
     setOpenState(value);
   }, []);
 
-  const setPanelOpen = useCallback(
-    (value: boolean) => {
-      if (value) {
-        prepare();
-        setOpenState(false);
-      }
-      panelOpenRef.current = value;
-      setPanelOpenState(value);
-    },
-    [prepare],
-  );
+  const setPanelOpen = useCallback((value: boolean) => {
+    if (value) setOpenState(false);
+    panelOpenRef.current = value;
+    setPanelOpenState(value);
+  }, []);
 
   const openPalette = useCallback(
     (next: PaletteView = 'commands') => {
-      prepare();
       setView(next);
       setOpen(true);
     },
-    [prepare, setOpen],
+    [setOpen],
   );
 
   const clearConversation = useCallback(() => {
+    inflightRef.current?.abort();
     setMessages([]);
-    setNotice(null);
     setView('chat');
   }, []);
 
@@ -315,7 +186,6 @@ export function AssistantProvider({ children }: { children: ReactNode }) {
     const onKey = (event: KeyboardEvent) => {
       if ((event.metaKey || event.ctrlKey) && event.key.toLowerCase() === 'k') {
         event.preventDefault();
-        prepare();
         setView('commands');
         panelOpenRef.current = false;
         setPanelOpenState(false);
@@ -324,14 +194,12 @@ export function AssistantProvider({ children }: { children: ReactNode }) {
     };
     window.addEventListener('keydown', onKey);
     return () => window.removeEventListener('keydown', onKey);
-  }, [prepare]);
+  }, []);
 
   const ask = useCallback(
     async (raw: string) => {
-      const q = raw.trim();
+      const q = raw.trim().slice(0, MAX_QUESTION_CHARS);
       if (!q) return;
-      prepare();
-      setNotice(null);
       // Answer where the visitor asked: the panel stays the panel; otherwise the
       // palette switches to its Conversación tab.
       if (!panelOpenRef.current) {
@@ -342,45 +210,83 @@ export function AssistantProvider({ children }: { children: ReactNode }) {
 
       const id = nextIdRef.current++;
       const lang = detectLang(q, locale);
-      const prev = lastTurn(messagesRef.current);
-      const worker = workerRef.current;
-      if (worker && readyRef.current.embed) {
-        setMessages((list) => [
-          ...list,
-          {
-            id,
-            query: q,
-            lang,
-            decision: { status: 'offtopic', reason: 'empty' },
-            text: '',
-            mode: 'llm',
-            streaming: true,
-          },
-        ]);
-        worker.postMessage({ type: 'ask', id, query: q, siteLang: locale, prev });
+      const push = (decision: Decision, text: string, streaming = false) =>
+        setMessages((list) => [...list, { id, query: q, lang, decision, text, streaming }]);
+
+      // In the browser, no request: small talk, injections, generic tasks.
+      const local = localDecision(q);
+      if (local) {
+        push(local, localText(local, lang));
         return;
       }
 
-      // Light mode (or model still downloading): instant curated answer via lexical search.
-      const index = await loadIndex();
-      const retrieval = stripSmallTalk(q);
-      const hits = searchWithContext(retrieval, prev, (text) => lexicalSearch(text, index.entries), LEXICAL_THRESHOLD);
-      const decision = decide(q, hits, LEXICAL_THRESHOLD, 'lexical', Boolean(prev) && isFollowUp(retrieval));
-      answeredCuratedRef.current = true;
-      setMessages((list) => [
-        ...list,
-        {
-          id,
-          query: q,
-          lang,
-          decision,
-          text: decisionText(decision, lang),
-          mode: 'curated',
+      // Suggested questions answer instantly from the preloaded FAQ.
+      const preset = [...faq[lang], ...faq[lang === 'es' ? 'en' : 'es']].find((f) => f.q === q);
+      if (preset) {
+        const answer = faq[lang].find((f) => f.source.id === preset.source.id) ?? preset;
+        push({ status: 'answer', mode: 'curated', sources: [answer.source] }, answer.a);
+        return;
+      }
+
+      // Everything else: Gemini on the server, streamed.
+      const history = historyFor(messagesRef.current);
+      inflightRef.current?.abort();
+      const controller = new AbortController();
+      inflightRef.current = controller;
+      push({ status: 'answer', mode: 'model', sources: [] }, '', true);
+
+      try {
+        const res = await fetch('/api/ask', {
+          method: 'POST',
+          headers: { 'content-type': 'application/json' },
+          body: JSON.stringify({ question: q, history, lang: locale }),
+          signal: controller.signal,
+        });
+        if (!res.ok || !res.body) throw new Error(`ask ${res.status}`);
+        const mode = res.headers.get('x-ask-mode');
+        const sources = readSource(res);
+        if (mode === 'unavailable') {
+          patch(id, (m) => ({ ...m, decision: { status: 'unavailable' }, text: UNAVAILABLE_REPLY[lang], streaming: false }));
+          return;
+        }
+        patch(id, (m) => ({ ...m, decision: { status: 'answer', mode: mode === 'curated' ? 'curated' : 'model', sources } }));
+
+        const reader = res.body.getReader();
+        const decoder = new TextDecoder();
+        let text = '';
+        while (true) {
+          const { value, done } = await reader.read();
+          if (done) break;
+          text += decoder.decode(value, { stream: true });
+          const current = text;
+          patch(id, (m) => ({ ...m, text: current }));
+        }
+        text = text.trim();
+        const refused = text.startsWith(OFFTOPIC_REPLY[lang]) || text.startsWith(OFFTOPIC_REPLY[lang === 'es' ? 'en' : 'es']);
+        patch(id, (m) => ({
+          ...m,
+          text: text || UNAVAILABLE_REPLY[lang],
           streaming: false,
-        },
-      ]);
+          decision: refused
+            ? { status: 'offtopic', reason: 'model' }
+            : !text
+              ? { status: 'unavailable' }
+              : m.decision.status === 'answer'
+                ? { ...m.decision, sources: isRefusal(text) ? [] : m.decision.sources }
+                : m.decision,
+        }));
+      } catch (error) {
+        const aborted = (error as Error).name === 'AbortError';
+        patch(id, (m) =>
+          aborted && m.text
+            ? { ...m, streaming: false }
+            : { ...m, decision: { status: 'unavailable' }, text: UNAVAILABLE_REPLY[lang], streaming: false },
+        );
+      } finally {
+        if (inflightRef.current === controller) inflightRef.current = null;
+      }
     },
-    [loadIndex, prepare, locale, setOpen],
+    [faq, locale, patch, setOpen],
   );
 
   // Support shareable ?preguntar=... deep link on first mount
@@ -414,19 +320,7 @@ export function AssistantProvider({ children }: { children: ReactNode }) {
     }
   }, [locale, setOpen, setPanelOpen]);
 
-  const loadedMb = Math.round((progress.embed.loaded + progress.llm.loaded) / 1e6);
-  const totalMb = ASSISTANT_EMBEDDER_MB + ASSISTANT_LLM.mb;
-  const pctLoaded = Math.min(99, Math.round((loadedMb / totalMb) * 100));
-  const isDownloading = tier === 'full' && !ready.llm;
-
-  const statusText =
-    tier === null
-      ? t.idle
-      : tier === 'lexical'
-        ? t.lexical
-        : ready.llm
-          ? t.ready(ASSISTANT_LLM.label)
-          : t.loading(pctLoaded, totalMb);
+  const statusText = STATUS_COPY[locale];
 
   return (
     <AssistantContext.Provider
@@ -438,19 +332,11 @@ export function AssistantProvider({ children }: { children: ReactNode }) {
         openPalette,
         panelOpen,
         setPanelOpen,
-        tier,
-        progress,
-        ready,
         messages,
         clearConversation,
-        notice,
         query,
         setQuery,
-        pctLoaded,
-        totalMb,
-        isDownloading,
         statusText,
-        prepare,
         ask,
         handoffToContact,
       }}

@@ -18,7 +18,7 @@ Una cookie propia, `dotfn-lang`, guarda si leés el sitio en español o en ingl�
 
 ## Preguntale a Nico
 
-El asistente corre 100% en tu navegador: tus preguntas no se envían a ningún servidor ni se guardan. En computadoras con WebGPU, cuando pasás el cursor por «Preguntale a Nico», usás ⌘K o abrís el asistente, tu navegador descarga los modelos desde Hugging Face (huggingface.co), que recibe esa solicitud como cualquier descarga, y los guarda en la caché local para la próxima visita.
+Los saludos y las preguntas sugeridas se responden en tu navegador. El resto de las preguntas se envía al servidor de este sitio y de ahí a Google Gemini, junto con las últimas preguntas y respuestas de la conversación, para que la IA pueda responder. El sitio no guarda tus preguntas: solo cuenta en memoria cuántas llegan por dirección IP durante una hora, para limitar el uso. La conversación queda en la pestaña (sessionStorage) hasta que la cerrás o tocás «Nueva conversación». Google procesa lo que se envía según los [términos de la API de Gemini](https://ai.google.dev/gemini-api/terms); en el plan gratuito puede usarlo para mejorar sus productos, así que no escribas datos personales.
 
 ## API de GitHub
 

@@ -5,6 +5,7 @@ import { Caveat, Geist_Mono, Urbanist } from 'next/font/google';
 import { Providers } from '@/components/providers';
 import { AskNicoDock } from '@/components/assistant/ask-nico';
 import { HTML_LANG, type Locale } from '@/lib/i18n/config';
+import { getAssistantFaq } from '@/lib/assistant/faq';
 
 const urbanist = Urbanist({
   subsets: ['latin'],
@@ -48,7 +49,7 @@ export function DocumentShell({ locale, children }: { locale: Locale; children: 
         >
           {t.skip}
         </a>
-        <Providers locale={locale}>
+        <Providers locale={locale} faq={getAssistantFaq()}>
           {children}
           <AskNicoDock />
         </Providers>

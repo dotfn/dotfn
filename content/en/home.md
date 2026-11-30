@@ -102,7 +102,7 @@ Away from the computer I ride my bike along the coast, listen to a bit of everyt
 - **Pace:** Easy, with sprints
 - **Projects:** Several at once
 - **Community:** Mardelplata.dev (https://mardelplata.dev.ar)
-- **Ask Nico:** an in-browser assistant (also on ⌘K) that only answers about Nicolás and his work, without sending your questions to any server.
+- **Ask Nico:** an AI assistant (also on ⌘K) that only answers about Nicolás and his work, based on his brief.
 
 ## 06 / Contact
 

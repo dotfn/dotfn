@@ -18,7 +18,7 @@ A first-party cookie, `dotfn-lang`, remembers whether you read the site in Spani
 
 ## Ask Nico
 
-The assistant runs 100% in your browser: your questions are never sent to a server or stored. On computers with WebGPU, when you hover "Ask Nico", press ⌘K or open the assistant, your browser downloads the models from Hugging Face (huggingface.co), which sees that request like any other download, and keeps them in the local cache for your next visit.
+Greetings and the suggested questions are answered in your browser. Every other question is sent to this site's server and from there to Google Gemini, together with the latest questions and answers of the conversation, so the AI can answer. The site does not store your questions: it only counts in memory how many arrive per IP address in an hour, to limit use. The conversation stays in the tab (sessionStorage) until you close it or press "New conversation". Google processes what is sent under the [Gemini API terms](https://ai.google.dev/gemini-api/terms); on the free tier it may use it to improve its products, so do not write personal data.
 
 ## GitHub API
 

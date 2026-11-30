@@ -7,8 +7,9 @@ import { SmoothScroll } from '@/components/motion/smooth-scroll';
 import { AssistantProvider } from '@/components/assistant/assistant-context';
 import { LocaleProvider } from '@/components/i18n/locale-provider';
 import type { Locale } from '@/lib/i18n/config';
+import type { AssistantFaq } from '@/lib/assistant/faq';
 
-export function Providers({ children, locale }: { children: ReactNode; locale: Locale }) {
+export function Providers({ children, locale, faq }: { children: ReactNode; locale: Locale; faq: AssistantFaq }) {
   return (
     <LocaleProvider locale={locale}>
     <ThemeProvider
@@ -18,7 +19,7 @@ export function Providers({ children, locale }: { children: ReactNode; locale: L
     >
       <MotionConfig reducedMotion="user">
         <LazyMotion features={domAnimation}>
-          <AssistantProvider>
+          <AssistantProvider faq={faq}>
             <SmoothScroll />
             {children}
           </AssistantProvider>

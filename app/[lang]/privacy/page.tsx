@@ -122,12 +122,17 @@ export default async function PrivacyPage() {
                 Preguntale a Nico
               </h2>
               <p className="mt-3 max-w-[58ch] text-base leading-relaxed text-[var(--ink-secondary)]">
-                El asistente corre{' '}
-                <strong className="font-semibold text-[var(--ink-primary)]">100% en tu navegador</strong>: tus
-                preguntas no se envían a ningún servidor ni se guardan. En computadoras con WebGPU, cuando pasás el
-                cursor por «Preguntale a Nico», usás ⌘K o abrís el asistente, tu navegador descarga los modelos desde Hugging Face (<code className={codeClass}>huggingface.co</code>),
-                que recibe esa solicitud como cualquier descarga, y los guarda en la caché local para la próxima
-                visita. Podés borrarlos desde la configuración de tu navegador.
+                Los saludos y las preguntas sugeridas se responden en tu navegador. El resto de las
+                preguntas se envía al servidor de este sitio y de ahí a{' '}
+                <strong className="font-semibold text-[var(--ink-primary)]">Google Gemini</strong>, junto con las
+                últimas preguntas y respuestas de la conversación, para que la IA pueda responder. El sitio no
+                guarda tus preguntas: solo cuenta en memoria cuántas llegan por dirección IP durante una hora,
+                para limitar el uso. La conversación queda en la pestaña (<code className={codeClass}>sessionStorage</code>)
+                hasta que la cerrás o tocás «Nueva conversación». Google procesa lo que se envía según los{' '}
+                <a href="https://ai.google.dev/gemini-api/terms" className="link-underline text-[var(--accent-ink)]" target="_blank" rel="noopener noreferrer">
+                  términos de la API de Gemini
+                </a>
+                ; en el plan gratuito puede usarlo para mejorar sus productos, así que no escribas datos personales.
               </p>
 
               <h2 className="mt-10 font-[family-name:var(--font-mono)] text-xs font-semibold uppercase tracking-[0.12em] text-[var(--ink-primary)]">
@@ -253,13 +258,17 @@ export default async function PrivacyPage() {
                 Ask Nico
               </h2>
               <p className="mt-3 max-w-[58ch] text-base leading-relaxed text-[var(--ink-secondary)]">
-                The assistant runs{' '}
-                <strong className="font-semibold text-[var(--ink-primary)]">100% in your browser</strong>:
-                your questions are never sent to a server or stored. On computers with WebGPU, when you
-                hover &ldquo;Ask Nico&rdquo;, press ⌘K or open the assistant, your browser
-                downloads the models from Hugging Face (<code className={codeClass}>huggingface.co</code>),
-                which sees that request like any other download, and keeps them in the local cache for
-                your next visit. You can delete them from your browser settings.
+                Greetings and the suggested questions are answered in your browser. Every other question
+                is sent to this site&apos;s server and from there to{' '}
+                <strong className="font-semibold text-[var(--ink-primary)]">Google Gemini</strong>, together with the
+                latest questions and answers of the conversation, so the AI can answer. The site does not store
+                your questions: it only counts in memory how many arrive per IP address in an hour, to limit
+                use. The conversation stays in the tab (<code className={codeClass}>sessionStorage</code>) until
+                you close it or press &ldquo;New conversation&rdquo;. Google processes what is sent under the{' '}
+                <a href="https://ai.google.dev/gemini-api/terms" className="link-underline text-[var(--accent-ink)]" target="_blank" rel="noopener noreferrer">
+                  Gemini API terms
+                </a>
+                ; on the free tier it may use it to improve its products, so do not write personal data.
               </p>
 
               <h2 className="mt-10 font-[family-name:var(--font-mono)] text-xs font-semibold uppercase tracking-[0.12em] text-[var(--ink-primary)]">

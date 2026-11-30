@@ -102,7 +102,7 @@ Fuera de la compu ando en bici por la costa, escucho de todo y me muevo en la co
 - **Ritmo:** Tranqui y con arrancones
 - **Proyectos:** Varios a la vez
 - **Comunidad:** Mardelplata.dev (https://mardelplata.dev.ar)
-- **Preguntale a Nico:** Asistente en el navegador (también disponible con ⌘K) que responde solo sobre Nicolás y su trabajo sin enviar preguntas a ningún servidor.
+- **Preguntale a Nico:** Asistente con IA (también disponible con ⌘K) que responde solo sobre Nicolás y su trabajo, a partir de su brief.
 
 ## 06 / Contacto
 

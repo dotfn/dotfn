@@ -1,6 +1,6 @@
 {
   "version": 1,
-  "note": "Curated from data/cv.json, data/projects.json, data/stack.ts, components/sections/focus.tsx and the contact copy. Edit here; regenerate public/assistant/index.json with `node scripts/build-assistant-index.mjs`.",
+  "note": "Curated from data/cv.json, data/projects.json, data/stack.ts, components/sections/focus.tsx and the contact copy. Edit here: /api/ask builds the model brief from it (lib/assistant/brief.ts), and its answers are the curated fallback.",
   "entries": [
     {
       "id": "quien",
@@ -830,17 +830,17 @@
         "es": [
           "¿Cómo funciona este asistente?",
           "¿Mandás mis preguntas a un servidor?",
-          "¿Esto usa ChatGPT?"
+          "¿Qué IA usa este asistente?"
         ],
         "en": [
           "How does this assistant work?",
           "Do you send my questions to a server?",
-          "Does this use ChatGPT?"
+          "Which AI does this assistant use?"
         ]
       },
       "a": {
-        "es": "Este asistente corre 100% en tu navegador: busca en un índice con el contenido del sitio y, si tu dispositivo lo permite, redacta con un modelo chico local. Tus preguntas no salen de tu dispositivo.",
-        "en": "This assistant runs 100% in your browser: it searches an index of the site's content and, if your device allows it, writes with a small local model. Your questions never leave your device."
+        "es": "Es una IA (Google Gemini) que responde solo con el brief de Nico: los datos de este sitio. Los saludos y las preguntas sugeridas se responden en tu navegador; el resto se envía a Gemini y el sitio no guarda tus preguntas.",
+        "en": "It is an AI (Google Gemini) that answers only from Nico's brief: the data on this site. Greetings and suggested questions are answered in your browser; everything else is sent to Gemini, and the site does not store your questions."
       }
     },
     {
