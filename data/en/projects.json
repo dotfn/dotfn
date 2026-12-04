@@ -1,0 +1,390 @@
+[
+  {
+    "id": "bondimdp",
+    "name": "BondiMDP",
+    "category": "PWA · Live transit",
+    "year": "2026",
+    "highlight": "Winner · ATiCMA 2026",
+    "description": "Live bus arrivals for Mar del Plata, with honest GPS freshness.",
+    "url": "https://bondimdp.com.ar",
+    "urlLabel": "bondimdp.com.ar",
+    "repoUrl": "https://github.com/cuando-llega-mi-bondi/cuando-llega-mi-bondi",
+    "image": "/assets/bondimdp-poster-60.png",
+    "video": "/assets/bondimdp-preview-60.mp4",
+    "imageAlt": "Bondi MDP landing: the arrivals panel by line next to a photo of the Mar del Plata coast",
+    "icon": "/assets/bondimdp-icono.jpg",
+    "tech": [
+      "Next.js",
+      "PWA",
+      "GPS"
+    ],
+    "stack": [
+      "Next.js",
+      "React",
+      "Tailwind CSS",
+      "Vercel",
+      "Claude",
+      "Cursor"
+    ],
+    "featured": true,
+    "stats": [
+      {
+        "value": "22.9k",
+        "label": "users (90 days)"
+      },
+      {
+        "value": "763k",
+        "label": "views (90 days)"
+      },
+      {
+        "value": "1.94 s",
+        "label": "LCP · 100% organic"
+      }
+    ],
+    "caseStudy": {
+      "seoTitle": "BondiMDP · Live bus arrivals in Mar del Plata",
+      "seoDescription": "BondiMDP case study: a real-time bus arrivals PWA for Mar del Plata with 22,893 active users in 90 days, 100% organic, winner at the ATiCMA Awards 2026.",
+      "h1": "BondiMDP: live arrivals for 22,893 users in 90 days",
+      "role": "Co-founder · UX/UI design and frontend development",
+      "timeline": "Jan 2026 (development) · Apr 29, 2026 (launch)",
+      "award": "ATiCMA Awards 2026 · Proyecto Destacado Mar del Dev (Winner)",
+      "problem": "The official bus app in Mar del Plata failed right at the stop: too many steps to check a route, a confusing interface, and buses marked as arriving that had already gone by, because the GPS stopped reporting and nobody told the rider.",
+      "approach": "We started by listening to people who ride the bus every day and rebuilt the whole flow around two concrete questions: how long until the next bus, and how much can you trust that number. We launched on April 29, 2026: a free PWA with no sign-up (also on Google Play) covering 50 lines and 500+ stops.",
+      "decisions": [
+        "Explicit data freshness: when a bus has gone minutes without a GPS report, the interface shows a clear warning instead of inventing an arrival.",
+        "Immediate feedback while official transit and geolocation data loads, with Core Web Vitals in the green (LCP 1.94 s, CLS 0.001).",
+        "Direct access to routes, 500+ stops, 50 lines, favorites and community reporting to share a bus location, no account required.",
+        "Lightweight PWA architecture on Next.js and Tailwind CSS, open source on GitHub, installable on iOS and Android or available on Google Play."
+      ],
+      "outcome": "100% organic growth with no outside funding or paid ads, measured with GA4 and Clarity: 19,267 unique users in the first month (Apr 29 – May 27, 2026) and 22,893 active users in 90 days during the first quarter (May 26 – Aug 23, 2026), with coverage in Diario La Capital, Mi8 and Noticias de Bariloche, and a win at the ATiCMA Awards 2026.",
+      "metricsPeriods": [
+        {
+          "title": "First quarter (May 26 – Aug 23, 2026)",
+          "source": "GA4 / Clarity · 90 days",
+          "items": [
+            {
+              "value": "22,893",
+              "label": "active users in 90 days"
+            },
+            {
+              "value": "133,694",
+              "label": "sessions"
+            },
+            {
+              "value": "763k",
+              "label": "page views"
+            },
+            {
+              "value": "4.2:1",
+              "label": "return rate (last 30 days)"
+            },
+            {
+              "value": "36%",
+              "label": "organic traffic from Google"
+            },
+            {
+              "value": "585",
+              "label": "sessions referred by ChatGPT"
+            }
+          ]
+        },
+        {
+          "title": "First month (Apr 29 – May 27, 2026)",
+          "source": "GA4 / Clarity · Launch",
+          "items": [
+            {
+              "value": "19,267",
+              "label": "unique users"
+            },
+            {
+              "value": "87,784",
+              "label": "sessions"
+            },
+            {
+              "value": "~300k",
+              "label": "views"
+            },
+            {
+              "value": "425",
+              "label": "users shared a bus location"
+            }
+          ]
+        },
+        {
+          "title": "Operations and Core Web Vitals",
+          "source": "Last 30 days of the quarter · Production",
+          "items": [
+            {
+              "value": "284,576",
+              "label": "schedule lookups (30 days)"
+            },
+            {
+              "value": "50 / 500+",
+              "label": "lines and stops covered"
+            },
+            {
+              "value": "1.94 s",
+              "label": "LCP (Core Web Vitals in the green)"
+            },
+            {
+              "value": "0.001",
+              "label": "CLS (visual stability)"
+            }
+          ]
+        }
+      ],
+      "press": [
+        {
+          "outlet": "Diario La Capital",
+          "date": "Apr 30, 2026",
+          "title": "Lanzaron BondiMDP, la alternativa a la aplicación Cuando Llega para usuarios de colectivos",
+          "url": "https://www.lacapitalmdp.com/lanzaron-bondi-mdp-la-alternativa-a-la-aplicacion-cuando-llega-para-usuarios-de-colectivos/"
+        },
+        {
+          "outlet": "Mi8 y Noticias de Bariloche",
+          "date": "2026",
+          "title": "Local and regional coverage of BondiMDP’s organic adoption."
+        }
+      ],
+      "schemaType": "SoftwareApplication",
+      "applicationCategory": "TravelApplication",
+      "operatingSystem": "Web, Android (Google Play), iOS"
+    }
+  },
+  {
+    "id": "dotfn-macroblank",
+    "name": "dotfn-macroblank",
+    "category": "3D Editorial Archive",
+    "year": "2026",
+    "highlight": "79 releases · 3D Stack",
+    "description": "3D archive of 79 releases with View Transitions and Web Audio.",
+    "url": "https://dotfn-macroblank.vercel.app",
+    "urlLabel": "dotfn-macroblank.vercel.app",
+    "repoUrl": "https://github.com/dotfn/dotfn-macroblank",
+    "image": "/assets/macroblank-poster-60.png",
+    "video": "/assets/macroblank-preview-60.mp4",
+    "tech": [
+      "Next.js 16",
+      "Motion",
+      "Web Audio"
+    ],
+    "stack": [
+      "Next.js",
+      "React",
+      "Tailwind CSS",
+      "Vercel",
+      "GSAP",
+      "Claude",
+      "Cursor"
+    ],
+    "featured": true,
+    "caseStudy": {
+      "seoTitle": "Macroblank · 3D editorial archive for Barbercut",
+      "seoDescription": "dotfn-macroblank case study: an interactive editorial archive of Barbercut’s 79 releases, with a 3D stack in Next.js 16, View Transitions and Web Audio.",
+      "h1": "Macroblank: a 3D editorial archive of 79 releases",
+      "role": "Design, interaction direction and full development",
+      "timeline": "2026 · Live",
+      "problem": "A catalog of 79 music releases usually ends up as a flat list, where the cover art and the editorial character of each record get lost.",
+      "approach": "I designed a browsable archive with an editorial look where the 3D stack of covers is the central gesture, backed by native view transitions and tactile Web Audio feedback.",
+      "decisions": [
+        "An interactive 3D stack as the main object for exploring the 79 releases, keeping the rest of the interface still and readable.",
+        "Smooth navigation between catalog and release pages using Next.js 16 and native View Transitions.",
+        "GSAP and Motion micro-interactions kept to the visual journey, with clean support for reduced motion.",
+        "A built-in Web Audio layer that accompanies browsing without pulling in heavy libraries."
+      ],
+      "outcome": "An editorial archive live in production with all 79 releases cataloged, fast loads on Vercel and open source code on GitHub.",
+      "schemaType": "CreativeWork"
+    }
+  },
+  {
+    "id": "dotphin",
+    "name": "dotphin",
+    "category": "Native macOS app · SwiftUI",
+    "year": "2026",
+    "highlight": "Liquid Glass · Terminal",
+    "description": "Native macOS file manager with split view, terminal and Git.",
+    "url": "https://dotphin.vercel.app",
+    "urlLabel": "dotphin.vercel.app",
+    "repoUrl": "https://github.com/dotfn/dotphin",
+    "image": "/assets/dotphin-poster-60.png",
+    "video": "/assets/dotphin-preview-60.mp4",
+    "tech": [
+      "SwiftUI",
+      "macOS",
+      "SwiftTerm"
+    ],
+    "stack": [
+      "Swift / SwiftUI",
+      "Claude",
+      "Cursor"
+    ],
+    "featured": true,
+    "caseStudy": {
+      "seoTitle": "dotphin · Native macOS file manager in SwiftUI",
+      "seoDescription": "dotphin case study: a native macOS file manager in SwiftUI with split panes, a built-in terminal via SwiftTerm and Git support.",
+      "h1": "dotphin: a native file manager for macOS",
+      "role": "Solo product design and native development",
+      "timeline": "2026 · Open source",
+      "problem": "Working across code folders, scripts and repos on macOS, Finder keeps you jumping between windows and a separate terminal just to check Git status or run a command.",
+      "approach": "I built a native SwiftUI file manager for everyday technical work: split panes to compare and move files fast, an embedded terminal synced to the active folder, and Git information visible in context.",
+      "decisions": [
+        "100% native SwiftUI, so it keeps up with the system and respects macOS conventions and materials.",
+        "A built-in terminal via SwiftTerm, synced to the open folder, so you never copy paths by hand.",
+        "Keyboard-first split panes to move through directories and work with several paths in one window.",
+        "Git status shown right on the projects, so you spot changes without leaving the file browser."
+      ],
+      "outcome": "A native macOS app, released with its documentation site and an open repository on GitHub.",
+      "schemaType": "SoftwareApplication",
+      "applicationCategory": "UtilitiesApplication",
+      "operatingSystem": "macOS"
+    }
+  },
+  {
+    "id": "lumus-control",
+    "name": "lumus-control",
+    "category": "Desktop App · WebGL 3D",
+    "year": "2025",
+    "highlight": "No cloud · LAN",
+    "description": "Local control for WiZ lamps over UDP, with a 3D Three.js scene.",
+    "url": "https://lumus-control.vercel.app",
+    "urlLabel": "lumus-control.vercel.app",
+    "repoUrl": "https://github.com/dotfn/lumus-control",
+    "image": "/assets/lumus-control-poster-60.png",
+    "video": "/assets/lumus-control-preview-60.mp4",
+    "imageAlt": "Lumus Control landing: a 3D room with lamps and the app window in demo mode",
+    "tech": [
+      "Tauri",
+      "Three.js",
+      "TypeScript"
+    ],
+    "stack": [
+      "Tauri",
+      "Three.js",
+      "React",
+      "Tailwind CSS",
+      "Cursor"
+    ],
+    "featured": true,
+    "caseStudy": {
+      "seoTitle": "lumus-control · Local control for WiZ lamps",
+      "seoDescription": "lumus-control case study: a Tauri and Three.js desktop app that controls WiZ lamps over UDP on the local network, no cloud.",
+      "h1": "lumus-control: WiZ lamps, no cloud, in 3D",
+      "role": "Solo design and development",
+      "timeline": "2025 · Cross-platform",
+      "problem": "Controlling WiZ smart lamps from a computer usually means cloud-dependent mobile apps, mandatory accounts and pointless latency to turn on a light in the same room.",
+      "approach": "I designed and built a Tauri desktop app that talks straight to the lamps over UDP on the local network, with an interactive Three.js 3D view to place and tune each light visually.",
+      "decisions": [
+        "Local UDP over the LAN: instant response and zero dependency on outside servers or the cloud.",
+        "Lightweight Tauri packaging that runs the same on macOS, Windows and Linux from one codebase.",
+        "A Three.js 3D scene of the room that reflects brightness, temperature and color changes in real time.",
+        "A React and Tailwind CSS interface with grouped direct controls to set scenes in a few clicks."
+      ],
+      "outcome": "A cross-platform personal product in production for Mac, Windows and Linux, with a public site and open source code on GitHub.",
+      "schemaType": "SoftwareApplication",
+      "applicationCategory": "UtilitiesApplication",
+      "operatingSystem": "macOS, Windows, Linux"
+    }
+  },
+  {
+    "id": "brewmenu",
+    "name": "brewmenu",
+    "category": "Menu Bar · macOS",
+    "year": "2025",
+    "highlight": "Native Swift",
+    "description": "Monitor and update Homebrew from the macOS menu bar.",
+    "url": "https://brewmenu.vercel.app",
+    "urlLabel": "brewmenu.vercel.app",
+    "repoUrl": "https://github.com/dotfn/brewmenu",
+    "image": "/assets/brewmenu-poster-60.png",
+    "video": "/assets/brewmenu-preview-60.mp4",
+    "imageAlt": "BrewMenu landing with the menu bar popover listing outdated Homebrew packages",
+    "tech": [
+      "Swift",
+      "SwiftUI",
+      "Astro"
+    ],
+    "stack": [
+      "Swift / SwiftUI",
+      "Astro",
+      "Tailwind CSS",
+      "Vercel"
+    ],
+    "featured": false,
+    "caseStudy": {
+      "seoTitle": "brewmenu · Homebrew in the macOS menu bar",
+      "seoDescription": "brewmenu case study: a native Swift and SwiftUI menu bar app to monitor and update Homebrew formulae and casks in one click.",
+      "h1": "brewmenu: Homebrew at a glance in your menu bar",
+      "role": "Solo design and development",
+      "timeline": "2025 · In production",
+      "problem": "Keeping Homebrew formulae and casks up to date means remembering to open the terminal, run check commands and read long output to find out which package fell behind.",
+      "approach": "I made a lightweight macOS menu bar utility in Swift and SwiftUI that watches your installed packages, flags what is outdated and updates it in one click.",
+      "decisions": [
+        "A quiet menu bar presence with a native popover: there when you need it, invisible the rest of the day.",
+        "Outdated formulae and casks kept clearly apart, with an instant count of where your setup stands.",
+        "One-click updates, no switching to the terminal for routine chores.",
+        "A lightweight Astro and Tailwind CSS landing page on Vercel that presents the product in the same clean language."
+      ],
+      "outcome": "A native macOS app maintained in production, with its official Astro site and an open repository on GitHub.",
+      "schemaType": "SoftwareApplication",
+      "applicationCategory": "DeveloperApplication",
+      "operatingSystem": "macOS"
+    }
+  },
+  {
+    "id": "hackathon-cursor-mdp",
+    "name": "Hackathon Cursor MdP",
+    "category": "Agribusiness · AI",
+    "year": "2026",
+    "highlight": "Team of 4 · Live demo",
+    "image": "/assets/hackathon-cursor-mdp-equipo.webp",
+    "imageAlt": "Selfie of the four-person team at their table at the Cursor Hackathon Mar del Plata, with the event screen behind them; Nicolás Jiménez, bearded, in the center",
+    "description": "A working agribusiness demo in under 6 hours, built with AI.",
+    "tech": [
+      "Cursor",
+      "AI agents"
+    ],
+    "stack": [
+      "Next.js",
+      "React",
+      "Node.js",
+      "Supabase",
+      "Python",
+      "Claude",
+      "Cursor",
+      "Gemini"
+    ],
+    "featured": false,
+    "caseStudy": {
+      "seoTitle": "Hackathon Cursor MdP · From idea to demo in under 6h",
+      "seoDescription": "Hackathon Cursor MdP case study: a team of 4 building a working agribusiness solution in under 6 hours with AI.",
+      "h1": "Hackathon Cursor MdP: from a real problem to a demo in <6h",
+      "role": "Full Stack & Product in a team of 4",
+      "timeline": "2026 · Mar del Plata · <6 hours",
+      "problem": "With under 6 hours on the clock, we had to turn a concrete agribusiness need into a real working demo, not a slide deck.",
+      "approach": "We ran a disciplined agentic workflow with Cursor, Claude and Gemini to parallelize prototyping, backend and data, with strict human review on every integration, and got to an end-to-end flow that worked.",
+      "decisions": [
+        "Aggressive scope cuts in the first hour, to validate one complete core flow instead of piling up half-built screens.",
+        "A clear split: Next.js/React interface, Node.js/Python services and fast persistence on Supabase.",
+        "AI agents in Cursor to speed up boilerplate and iterations, with every technical decision checked as a team.",
+        "A clickable demo on real data from the halfway mark, leaving time to fix edge cases before the deadline."
+      ],
+      "outcome": "A working solution, ready and demoed live to the judges in under 6 hours, proving how fast a small team moves with a Human in the Loop workflow.",
+      "schemaType": "CreativeWork",
+      "isEvent": true
+    }
+  },
+  {
+    "id": "sensor-game",
+    "name": "Video game with physical sensors",
+    "category": "Hardware + JS",
+    "year": "2023",
+    "highlight": "Public exhibition",
+    "description": "A sensor mat and an interactive video game, shown at a public exhibition.",
+    "tech": [
+      "Hardware",
+      "JS"
+    ],
+    "featured": false,
+    "archive": true
+  }
+]

@@ -1,0 +1,135 @@
+{
+  "name": "Nicolás Jiménez",
+  "title": "Full Stack Engineer · Mentalidad Forward Deployed",
+  "location": "Mar del Plata, Argentina",
+  "email": "dotfn.contact@gmail.com",
+  "linkedin": "https://www.linkedin.com/in/dotfn",
+  "github": "https://github.com/dotfn",
+  "website": "https://dotfn.dev",
+  "x": "https://x.com/dotfn_",
+  "summary": "Full Stack Engineer con mentalidad Forward Deployed: me acerco al problema real, construyo la solución de punta a punta con IA en el proceso y la llevo a producción. Hoy soy Full Stack Engineer en Grupo Becon. Cofundé BondiMDP, una PWA de transporte público en tiempo real para Mar del Plata con 22.893 usuarios activos en 90 días (100% orgánica) y ganadora de los ATiCMA Awards 2026. Mi formación en diseño multimedial me permite llevar un producto desde la investigación y Figma hasta React/Next.js en producción, sin handoff. Uso agentes de IA (Claude, Cursor) para ir rápido, pero cada línea que sale la reviso y la decido yo.",
+  "experience": [
+    {
+      "role": "Grupo Becon · Full Stack Engineer",
+      "period": "Sep 2026 – Actualidad",
+      "subtitle": "Full-time · Mar del Plata, Argentina"
+    },
+    {
+      "role": "BondiMDP · Cofundador & Frontend Developer",
+      "period": "Ene 2026 – Actualidad",
+      "subtitle": "PWA de transporte público · Mar del Plata, Argentina",
+      "description": "PWA gratuita sin registro (también en Google Play) para consultar arribos de colectivos en tiempo real en Mar del Plata (50 líneas y +500 paradas), lanzada el 29 abr 2026 con código abierto.",
+      "highlights": [
+        "Participación en investigación, definición de funcionalidades, diseño de experiencia de usuario y desarrollo frontend.",
+        "Primer mes (29 abr – 27 may 2026): 19.267 usuarios únicos, 87.784 sesiones, ~300k vistas y 425 usuarios compartiendo ubicación del colectivo (GA4/Clarity).",
+        "Primer trimestre (26 may – 23 ago 2026): 22.893 usuarios activos en 90 días, 133.694 sesiones, 763k vistas, retorno 4,2:1 y 284.576 consultas de horarios en los últimos 30 días.",
+        "Crecimiento 100% orgánico sin pauta paga (36% tráfico orgánico de Google) y Core Web Vitals en verde (LCP 1,94 s, CLS 0,001).",
+        "Ganador en ATiCMA Awards 2026 (categoría Proyecto Destacado Mar del Dev) y cobertura en Diario La Capital, Mi8 y Noticias de Bariloche."
+      ],
+      "techs": "React, Next.js, JavaScript, PWA, APIs REST, Geolocalización, Git",
+      "link": "https://bondimdp.com.ar"
+    },
+    {
+      "role": "lumus-control · Producto Personal",
+      "period": "2025 – Actualidad",
+      "subtitle": "Control de lámparas WiZ · Multiplataforma (Mac, Windows, Linux)",
+      "description": "Diseño y desarrollo en solitario de una app de escritorio para controlar lámparas WiZ por UDP, de forma local y sin depender de ningún servicio en la nube.",
+      "techs": "TypeScript, Tauri",
+      "link": "https://lumus-control.vercel.app/"
+    },
+    {
+      "role": "brewmenu · Producto Personal",
+      "period": "2025 – Actualidad",
+      "subtitle": "Gestor de Homebrew para macOS",
+      "description": "Diseño y desarrollo en solitario de una app de menu bar para macOS que supervisa fórmulas y casks de Homebrew, marca paquetes desactualizados y aplica actualizaciones con un clic.",
+      "techs": "Swift",
+      "link": "https://brewmenu.vercel.app/"
+    },
+    {
+      "role": "Desarrollo web freelance · Sitios para comercios locales",
+      "period": "2023 – Actualidad",
+      "subtitle": "Mar del Plata, Argentina",
+      "description": "Diseño y desarrollo continuo de sitios web a medida para pequeños negocios locales, incluyendo Graciela Soria (Joyería y Orfebrería en Mar del Plata) y otros comercios de la ciudad. En paralelo, autoformación constante desde 2018 (Frontend Mentor, Astro, sistemas de diseño, IA y agentes).",
+      "techs": "HTML, CSS, JavaScript, Astro, Diseño responsive",
+      "link": "https://gracielasoria.com"
+    },
+    {
+      "role": "Gastronomía · Camarero, caja y cocina",
+      "period": "2023 – 2024",
+      "subtitle": "Trabajo en el terreno · Mar del Plata, Argentina",
+      "description": "Atención directa a clientes, manejo de caja y operación en cocina bajo presión. De ese trabajo cotidiano nació menu-r (dic 2024), un prototipo propio en repo privado de carta digital en mesa con pedidos directos a caja y control para el local."
+    },
+    {
+      "role": "Videojuego interactivo con sensores físicos",
+      "period": "Proyecto universitario",
+      "subtitle": "Único programador en un equipo interdisciplinario de 6 personas",
+      "highlights": [
+        "Desarrollo de un videojuego interactivo presentado en una muestra pública con más de 100 asistentes.",
+        "Diseño e implementación de la lógica del juego y la integración entre software y hardware.",
+        "Desarrollo de una alfombra sensorizada utilizada como sistema de control físico para la experiencia interactiva.",
+        "Coordinación técnica de la implementación y resolución de problemas durante el desarrollo del proyecto."
+      ]
+    }
+  ],
+  "education": [
+    {
+      "degree": "Tecnicatura Universitaria en Programación",
+      "period": "2025 – 2026",
+      "school": "Universidad Tecnológica Nacional (UTN)",
+      "description": "Algoritmos, estructuras de datos, arquitectura e ingeniería de software."
+    },
+    {
+      "degree": "Licenciatura en Diseño Multimedial",
+      "period": "2019 – 2022",
+      "school": "Universidad Nacional de La Plata (UNLP)",
+      "description": "3 años cursados."
+    },
+    {
+      "degree": "Licenciatura en Artes Audiovisuales",
+      "period": "2018",
+      "school": "Universidad Nacional de La Plata (UNLP)",
+      "description": "1 año cursado."
+    },
+    {
+      "degree": "Licenciatura en Informática",
+      "period": "2018",
+      "school": "Universidad Nacional de La Plata (UNLP)",
+      "description": "1 cuatrimestre cursado."
+    }
+  ],
+  "technologies": [
+    "React",
+    "Next.js",
+    "TypeScript",
+    "JavaScript",
+    "Astro",
+    "Tauri",
+    "Swift",
+    "HTML",
+    "CSS",
+    "Tailwind CSS",
+    "Git",
+    "GitHub",
+    "Figma"
+  ],
+  "skills": [
+    "Desarrollo Full Stack",
+    "UX/UI",
+    "Diseño de Producto Digital",
+    "IA Aplicada al Desarrollo",
+    "Pensamiento Crítico",
+    "Resolución de Problemas",
+    "Comunicación",
+    "Trabajo en Equipo",
+    "Aprendizaje Autónomo"
+  ],
+  "achievements": [
+    "Ganador de los ATiCMA Awards 2026 en categoría Proyecto Destacado Mar del Dev por BondiMDP.",
+    "Cofundador de BondiMDP: 22.893 usuarios activos en 90 días y 763k vistas en su primer trimestre, 100% orgánico y con LCP 1,94 s / CLS 0,001.",
+    "Diseño, desarrollo y mantengo en solitario productos multiplataforma en producción: lumus-control (Mac, Windows, Linux) y brewmenu (macOS).",
+    "Videojuego interactivo probado por más de 100 personas en una muestra pública.",
+    "Más de 10 años utilizando Linux y automatizando tareas mediante scripts y herramientas de línea de comandos.",
+    "Participación en proyectos colaborativos académicos vinculados a diseño, tecnología e interacción."
+  ],
+  "languages": "Español (nativo) · Inglés intermedio (lectura técnica y documentación)"
+}

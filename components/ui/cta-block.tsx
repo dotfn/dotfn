@@ -1,0 +1,59 @@
+'use client';
+
+import type { ReactNode } from 'react';
+import { SpotlightCard } from '@/components/motion/spotlight-card';
+import { Chip } from '@/components/ui/chip';
+
+export interface CtaBlockProps {
+  kicker?: string;
+  kickerIcon?: ReactNode;
+  title: ReactNode;
+  description?: string;
+  actions: ReactNode;
+  className?: string;
+  dataAttr?: Record<string, string>;
+}
+
+export function CtaBlock({
+  kicker,
+  kickerIcon,
+  title,
+  description,
+  actions,
+  className,
+  dataAttr,
+}: CtaBlockProps) {
+  return (
+    <div {...dataAttr} className={className}>
+      <SpotlightCard
+        as="div"
+        className="registration-marks relative overflow-hidden rounded-[var(--radius-md)] bg-[var(--surface-raised)] p-6 sm:p-8 lg:p-10"
+      >
+        <div
+          aria-hidden="true"
+          className="pointer-events-none absolute inset-x-0 top-0 h-[2px] bg-gradient-to-r from-[var(--accent-fill)] via-[var(--accent-border)] to-transparent"
+        />
+        <div className="flex flex-col gap-6 lg:flex-row lg:items-center lg:justify-between lg:gap-10">
+          <div className="min-w-0 max-w-[54ch]">
+            {kicker ? (
+              <Chip variant="accent" shape="pill" className="mb-3">
+                {kickerIcon}
+                <span>{kicker}</span>
+              </Chip>
+            ) : null}
+            <h3 className="font-[family-name:var(--font-display)] text-[clamp(1.5rem,2.4vw,2rem)] font-bold leading-[1.12] tracking-[-0.025em] text-[var(--ink-primary)]">
+              {title}
+            </h3>
+            {description ? (
+              <p className="mt-2 text-sm leading-relaxed text-[var(--ink-secondary)] sm:text-base">
+                {description}
+              </p>
+            ) : null}
+          </div>
+
+          <div className="flex shrink-0 flex-wrap items-center gap-3">{actions}</div>
+        </div>
+      </SpotlightCard>
+    </div>
+  );
+}

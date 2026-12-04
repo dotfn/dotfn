@@ -1,0 +1,135 @@
+{
+  "name": "Nicolás Jiménez",
+  "title": "Full Stack Engineer · Forward Deployed mindset",
+  "location": "Mar del Plata, Argentina",
+  "email": "dotfn.contact@gmail.com",
+  "linkedin": "https://www.linkedin.com/in/dotfn",
+  "github": "https://github.com/dotfn",
+  "website": "https://dotfn.dev",
+  "x": "https://x.com/dotfn_",
+  "summary": "Full Stack Engineer with a Forward Deployed mindset: I get close to the real problem, build the solution end to end with AI in the loop, and ship it to production. Today I'm a Full Stack Engineer at Grupo Becon. I co-founded BondiMDP, a real-time public transit PWA for Mar del Plata with 22,893 active users in 90 days (100% organic) and a winner at the ATiCMA Awards 2026. My multimedia design background lets me take a product from research and Figma to React/Next.js in production, with no handoff. I use AI agents (Claude, Cursor) to move fast, but I review and decide every line that ships.",
+  "experience": [
+    {
+      "role": "Grupo Becon · Full Stack Engineer",
+      "period": "Sep 2026 – Present",
+      "subtitle": "Full-time · Mar del Plata, Argentina"
+    },
+    {
+      "role": "BondiMDP · Co-founder & Frontend Developer",
+      "period": "Jan 2026 – Present",
+      "subtitle": "Public transit PWA · Mar del Plata, Argentina",
+      "description": "Co-founded a free, no-sign-up PWA (also on Google Play) for real-time bus arrivals in Mar del Plata (50 lines and 500+ stops), launched on Apr 29, 2026 as open source.",
+      "highlights": [
+        "Worked on research, feature definition, user experience design and frontend development.",
+        "First month (Apr 29 – May 27, 2026): 19,267 unique users, 87,784 sessions, ~300k views and 425 users sharing a bus location (GA4/Clarity).",
+        "First quarter (May 26 – Aug 23, 2026): 22,893 active users in 90 days, 133,694 sessions, 763k views, a 4.2:1 return rate and 284,576 schedule lookups in the last 30 days.",
+        "100% organic growth with no paid ads (36% organic traffic from Google) and Core Web Vitals in the green (LCP 1.94 s, CLS 0.001).",
+        "Winner at the ATiCMA Awards 2026 (Proyecto Destacado Mar del Dev category), covered by Diario La Capital, Mi8 and Noticias de Bariloche."
+      ],
+      "techs": "React, Next.js, JavaScript, PWA, REST APIs, Geolocation, Git",
+      "link": "https://bondimdp.com.ar"
+    },
+    {
+      "role": "lumus-control · Personal product",
+      "period": "2025 – Present",
+      "subtitle": "WiZ lamp control · Cross-platform (Mac, Windows, Linux)",
+      "description": "Designed and built, solo, a desktop app that controls WiZ lamps over UDP, locally and with no cloud service in between.",
+      "techs": "TypeScript, Tauri",
+      "link": "https://lumus-control.vercel.app/"
+    },
+    {
+      "role": "brewmenu · Personal product",
+      "period": "2025 – Present",
+      "subtitle": "Homebrew manager for macOS",
+      "description": "Designed and built, solo, a macOS menu bar app that watches Homebrew formulae and casks, flags outdated packages and updates them in one click.",
+      "techs": "Swift",
+      "link": "https://brewmenu.vercel.app/"
+    },
+    {
+      "role": "Freelance web development · Sites for local businesses",
+      "period": "2023 – Present",
+      "subtitle": "Mar del Plata, Argentina",
+      "description": "Ongoing design and development of custom websites for small local businesses, including Graciela Soria (jewelry and goldsmithing in Mar del Plata) and other shops in the city. Alongside it, steady self-directed learning since 2018 (Frontend Mentor, Astro, design systems, AI and agents).",
+      "techs": "HTML, CSS, JavaScript, Astro, Responsive design",
+      "link": "https://gracielasoria.com"
+    },
+    {
+      "role": "Hospitality · Waiter, register and kitchen",
+      "period": "2023 – 2024",
+      "subtitle": "Hands-on work · Mar del Plata, Argentina",
+      "description": "Served customers directly, ran the register and worked the kitchen under pressure. That daily work led to menu-r (Dec 2024), my own prototype in a private repo: a digital table menu with orders sent straight to the register and controls for the restaurant."
+    },
+    {
+      "role": "Interactive video game with physical sensors",
+      "period": "University project",
+      "subtitle": "Sole programmer on an interdisciplinary team of 6",
+      "highlights": [
+        "Built an interactive video game shown at a public exhibition with more than 100 attendees.",
+        "Designed and implemented the game logic and the integration between software and hardware.",
+        "Built a sensor mat used as the physical controller for the interactive experience.",
+        "Coordinated the technical implementation and solved problems throughout the project."
+      ]
+    }
+  ],
+  "education": [
+    {
+      "degree": "Associate Degree in Programming (Tecnicatura Universitaria en Programación)",
+      "period": "2025 – 2026",
+      "school": "Universidad Tecnológica Nacional (UTN)",
+      "description": "Algorithms, data structures, architecture and software engineering."
+    },
+    {
+      "degree": "B.A. in Multimedia Design (Licenciatura en Diseño Multimedial)",
+      "period": "2019 – 2022",
+      "school": "Universidad Nacional de La Plata (UNLP)",
+      "description": "3 years completed."
+    },
+    {
+      "degree": "B.A. in Audiovisual Arts (Licenciatura en Artes Audiovisuales)",
+      "period": "2018",
+      "school": "Universidad Nacional de La Plata (UNLP)",
+      "description": "1 year completed."
+    },
+    {
+      "degree": "B.S. in Computer Science (Licenciatura en Informática)",
+      "period": "2018",
+      "school": "Universidad Nacional de La Plata (UNLP)",
+      "description": "1 semester completed."
+    }
+  ],
+  "technologies": [
+    "React",
+    "Next.js",
+    "TypeScript",
+    "JavaScript",
+    "Astro",
+    "Tauri",
+    "Swift",
+    "HTML",
+    "CSS",
+    "Tailwind CSS",
+    "Git",
+    "GitHub",
+    "Figma"
+  ],
+  "skills": [
+    "Full Stack Development",
+    "UX/UI",
+    "Digital Product Design",
+    "AI-Assisted Development",
+    "Critical Thinking",
+    "Problem Solving",
+    "Communication",
+    "Teamwork",
+    "Self-Directed Learning"
+  ],
+  "achievements": [
+    "Winner at the ATiCMA Awards 2026 in the Proyecto Destacado Mar del Dev category for BondiMDP.",
+    "Co-founder of BondiMDP: 22,893 active users in 90 days and 763k views in its first quarter, 100% organic, with LCP 1.94 s / CLS 0.001.",
+    "Design, build and maintain, solo, cross-platform products in production: lumus-control (Mac, Windows, Linux) and brewmenu (macOS).",
+    "Interactive video game tested by more than 100 people at a public exhibition.",
+    "More than 10 years on Linux, automating tasks with scripts and command-line tools.",
+    "Took part in collaborative academic projects around design, technology and interaction."
+  ],
+  "languages": "Spanish (native) · Intermediate English (technical reading and documentation)"
+}

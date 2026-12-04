@@ -1,0 +1,45 @@
+{
+  "username": "@dotfn",
+  "name": "Nicolás Jiménez",
+  "bio": "Full Stack Engineer · Forward Deployed mindset | Design, code and AI with no handoff · Co-founder of BondiMDP (22.9k users in 90 days)",
+  "avatar": "/contact-profile.jpg",
+  "links": [
+    {
+      "label": "LinkedIn",
+      "url": "https://www.linkedin.com/in/dotfn",
+      "icon": "in",
+      "description": "Professional profile and direct contact"
+    },
+    {
+      "label": "Projects",
+      "url": "/proyectos",
+      "icon": "pf",
+      "description": "Case studies and shipped products"
+    },
+    {
+      "label": "GitHub",
+      "url": "https://github.com/dotfn",
+      "icon": "gh",
+      "description": "Repositories and open source"
+    },
+    {
+      "label": "X (Twitter)",
+      "url": "https://x.com/dotfn_",
+      "icon": "x",
+      "description": "Thoughts and tech"
+    },
+    {
+      "label": "Email",
+      "url": "mailto:dotfn.contact@gmail.com",
+      "icon": "em",
+      "description": "Write to me directly"
+    },
+    {
+      "label": "CV",
+      "url": "/cv",
+      "icon": "cv",
+      "description": "Interactive web version and PDF"
+    }
+  ],
+  "footer": "Thanks for stopping by · Talk soon"
+}

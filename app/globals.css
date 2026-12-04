@@ -1,0 +1,2188 @@
+@import 'tailwindcss';
+
+/* ═══════════════════════════════════════════════════════════════════════════
+   dotfn.dev — Product Engineer's Workshop
+   100% OKLCH semantic tokens (Light Pure White ↔ Dark Warm Obsidian)
+   Source of truth: .agents/skills/dotfn-design/SKILL.md
+   ═══════════════════════════════════════════════════════════════════════════ */
+
+@theme inline {
+  --color-canvas: var(--surface-canvas);
+  --color-raised: var(--surface-raised);
+  --color-subtle: var(--surface-subtle);
+  --color-glass: var(--surface-glass);
+
+  --color-ink: var(--ink-primary);
+  --color-ink-soft: var(--ink-secondary);
+  --color-ink-muted: var(--ink-muted);
+
+  --color-line: var(--border-subtle);
+  --color-line-strong: var(--border-strong);
+  --color-line-control: var(--border-control);
+  --color-hairline: var(--hairline);
+
+  --color-accent: var(--accent-fill);
+  --color-accent-hover: var(--accent-fill-hov);
+  --color-accent-on: var(--accent-on-fill);
+  --color-accent-ink: var(--accent-ink);
+  --color-accent-soft: var(--accent-soft);
+  --color-accent-border: var(--accent-border);
+
+  --color-warm-ink: var(--warm-ink);
+  --color-warm-soft: var(--warm-soft);
+  --color-warm-border: var(--warm-border);
+
+  --color-danger-ink: var(--danger-ink);
+  --color-danger-soft: var(--danger-soft);
+
+  --font-display: var(--font-urbanist), ui-sans-serif, system-ui, sans-serif;
+  --font-sans: var(--font-urbanist), ui-sans-serif, system-ui, sans-serif;
+  --font-mono: var(--font-geist-mono), ui-monospace, 'SF Mono', Menlo, monospace;
+  --font-hand: var(--font-caveat), 'Bradley Hand', 'Segoe Print', cursive;
+
+  --radius-xs: var(--radius-xs);
+  --radius-sm: var(--radius-sm);
+  --radius-inner: var(--radius-inner);
+  --radius-md: var(--radius-md);
+  --radius-lg: var(--radius-lg);
+  --radius-pill: var(--radius-pill);
+}
+
+:root,
+[data-theme='light'] {
+  /* Surfaces — Pure White (0 chroma neutral) */
+  --surface-canvas: oklch(0.992 0 0);
+  --surface-raised: oklch(1 0 0);
+  --surface-subtle: oklch(0.955 0 0);
+  --surface-glass: oklch(0.995 0 0 / 0.86);
+
+  /* Ink — Pure Neutral Charcoal (0 chroma) */
+  --ink-primary: oklch(0.145 0 0);
+  --ink-secondary: oklch(0.415 0 0);
+  --ink-muted: oklch(0.505 0 0);
+
+  /* Borders & Hairlines */
+  --border-subtle: oklch(0.895 0 0);
+  --border-strong: oklch(0.760 0 0);
+  --border-control: oklch(0.580 0 0);
+  --hairline: oklch(0.145 0 0 / 0.10);
+
+  /* Primary Accent — Signal Emerald (fill vs ink separated for WCAG AA) */
+  --accent-fill: oklch(0.510 0.140 158);
+  --accent-fill-hov: oklch(0.455 0.140 158);
+  --accent-on-fill: oklch(0.995 0 0);
+  --accent-ink: oklch(0.425 0.130 158);
+  --accent-soft: oklch(0.945 0.028 158);
+  --accent-border: oklch(0.720 0.085 158);
+
+  /* Secondary Semantic Highlight — Warm Amber (badges & highlights only) */
+  --warm-ink: oklch(0.455 0.115 68);
+  --warm-soft: oklch(0.945 0.032 78);
+  --warm-border: oklch(0.750 0.080 74);
+
+  /* Status / Danger */
+  --danger-ink: oklch(0.485 0.175 25);
+  --danger-soft: oklch(0.945 0.028 25);
+
+  /* GitHub Contributions Ramp (5 perceptual OKLCH steps) */
+  --contrib-0: oklch(0.930 0 0);
+  --contrib-1: oklch(0.830 0.055 158);
+  --contrib-2: oklch(0.710 0.105 158);
+  --contrib-3: oklch(0.585 0.130 158);
+  --contrib-4: oklch(0.460 0.130 158);
+
+  /* Skeleton Shimmer */
+  --skeleton-base: oklch(0.935 0 0);
+  --skeleton-highlight: oklch(0.975 0 0);
+
+  /* Elevation (floating chrome only — never static cards) */
+  --shadow-float: 0 1px 2px oklch(0.145 0 0 / 0.05), 0 12px 32px oklch(0.145 0 0 / 0.10);
+  /* Hover elevation for cards: crisp, softer than --shadow-float (cards lift, chrome floats) */
+  --shadow-hover: 0 1px 2px oklch(0.145 0 0 / 0.05), 0 10px 24px -12px oklch(0.145 0 0 / 0.18);
+  --card-highlight: inset 0 1px 0 oklch(1 0 0 / 0.8);
+
+  /* Tactile sculpted pill buttons (Ask Nico outer halo + macOS specular bevel) */
+  --btn-halo: oklch(0.145 0 0 / 0.06);
+  --btn-halo-accent: oklch(0.510 0.140 158 / 0.16);
+  --btn-primary-sheen: linear-gradient(
+    180deg,
+    oklch(1 0 0 / 0.18) 0%,
+    oklch(1 0 0 / 0) 52%,
+    oklch(0 0 0 / 0.10) 100%
+  );
+  --btn-primary-edge: oklch(0.420 0.135 158);
+  --btn-primary-shadow:
+    inset 0 1px 0 oklch(1 0 0 / 0.34),
+    inset 0 -1px 0 oklch(0 0 0 / 0.20),
+    0 0 0 3px var(--btn-halo),
+    0 1px 2px oklch(0.145 0 0 / 0.10);
+  --btn-primary-shadow-hover:
+    inset 0 1px 0 oklch(1 0 0 / 0.42),
+    inset 0 -1px 0 oklch(0 0 0 / 0.22),
+    0 0 0 4px var(--btn-halo-accent),
+    0 4px 12px -2px oklch(0.455 0.140 158 / 0.28);
+  --btn-secondary-sheen: linear-gradient(
+    180deg,
+    oklch(1 0 0 / 0.92) 0%,
+    oklch(0.960 0 0 / 0.38) 100%
+  );
+  --btn-secondary-shadow:
+    inset 0 1px 0 oklch(1 0 0 / 0.95),
+    inset 0 -1px 0 oklch(0.145 0 0 / 0.07),
+    0 0 0 3px var(--btn-halo),
+    0 1px 2px oklch(0.145 0 0 / 0.06);
+  --btn-secondary-shadow-hover:
+    inset 0 1px 0 oklch(1 0 0 / 1),
+    inset 0 -1px 0 oklch(0.145 0 0 / 0.09),
+    0 0 0 4px var(--btn-halo-accent),
+    0 3px 10px -2px oklch(0.145 0 0 / 0.10);
+
+  /* Institutional logo tile surface (crisp pure white across light & dark) */
+  --logo-tile-bg: oklch(1 0 0);
+
+  /* Focus Ring */
+  --focus-ring: var(--accent-ink);
+
+  /* Concentric Radii (Akila Studio scale adapted to dotfn tokens: R_outer = R_inner + pad) */
+  /* xs (6px): inline links, kbd, micro tags, 24px icon tiles, Gantt bars.
+     sm (12px): compact tiles (40–64px), inputs, palette rows, mobile nav rows, process phases.
+     inner (18px): concentric inner surfaces inside 26px sheets (⌘K input well, chat bubbles, previews).
+     md (22px): showcase project cards, hero deck, contact card, case-study figures, CV sheet, grouped lists.
+     lg (26px): floating panels & dialogs (Ask Nico panel, ⌘K palette, mobile menu sheet).
+     pill (999px): all buttons, pills, interactive chips, status badges, switches, avatars. */
+  --radius-xs: 6px;
+  --radius-sm: 12px;
+  --radius-inner: 18px;
+  --radius-md: 22px;
+  --radius-lg: 26px;
+  --radius-pill: 999px;
+
+  /* Motion */
+  --ease-out: cubic-bezier(0.22, 1, 0.36, 1);
+  --ease-editorial: cubic-bezier(0.2, 0.9, 0.3, 1);
+  --ease-tactile: cubic-bezier(0.3, 0.7, 0.3, 1);
+  --ease-spring: cubic-bezier(0.34, 1.32, 0.64, 1);
+  --dur-instant: 100ms;
+  --dur-micro: 160ms;
+  --dur-fast: 160ms;
+  --dur-base: 260ms;
+  --dur-layout: 360ms;
+  --dur-editorial: 440ms;
+
+  /* 4-Layer Signature Textures (zero network requests, monochrome grain + per-theme light) */
+  --bg-grain: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='256' height='256'%3E%3Cfilter id='g'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix type='saturate' values='0'/%3E%3CfeComponentTransfer%3E%3CfeFuncR type='gamma' amplitude='1' exponent='1.2'/%3E%3CfeFuncG type='gamma' amplitude='1' exponent='1.2'/%3E%3CfeFuncB type='gamma' amplitude='1' exponent='1.2'/%3E%3C/feComponentTransfer%3E%3C/filter%3E%3Crect width='256' height='256' filter='url(%23g)'/%3E%3C/svg%3E");
+  --grain-blend: multiply;
+  --grain-opacity: 0.03;
+  --bg-light:
+    radial-gradient(1100px 640px at 12% -8%, oklch(1 0 0 / 0.7), transparent 62%),
+    radial-gradient(140% 100% at 50% 0%, transparent 60%, oklch(0.145 0 0 / 0.025));
+  --surface-grid-line: oklch(0.145 0 0 / 0.04);
+  /* Drafting grid (footer construction band), tinted with the accent hue */
+  --grid-minor: oklch(0.435 0.125 158 / 0.07);
+  --grid-major: oklch(0.435 0.125 158 / 0.18);
+  --grid-guide: oklch(0.435 0.125 158 / 0.55);
+  /* Film strip (Quién hace el trabajo): always a dark physical object in both themes */
+  --film: oklch(0.13 0.006 75);
+  --film-perf: oklch(0.32 0.01 75);
+  --film-print: oklch(0.80 0.11 75);
+  --marker: oklch(0.80 0.15 155);
+
+  color-scheme: light;
+}
+
+[data-theme='dark'] {
+  /* Surfaces — Warm Obsidian (hue 75°) */
+  --surface-canvas: oklch(0.145 0.008 75);
+  --surface-raised: oklch(0.185 0.009 75);
+  --surface-subtle: oklch(0.230 0.010 75);
+  --surface-glass: oklch(0.165 0.008 75 / 0.82);
+
+  /* Ink — Warm Off-White */
+  --ink-primary: oklch(0.955 0.008 82);
+  --ink-secondary: oklch(0.765 0.010 80);
+  --ink-muted: oklch(0.655 0.010 78);
+
+  /* Borders & Hairlines */
+  --border-subtle: oklch(0.285 0.009 75);
+  --border-strong: oklch(0.410 0.012 75);
+  --border-control: oklch(0.495 0.012 76);
+  --hairline: oklch(0.955 0.008 82 / 0.10);
+
+  /* Primary Accent — Luminous Signal Emerald */
+  --accent-fill: oklch(0.760 0.155 155);
+  --accent-fill-hov: oklch(0.810 0.150 155);
+  --accent-on-fill: oklch(0.145 0.012 155);
+  --accent-ink: oklch(0.785 0.150 155);
+  --accent-soft: oklch(0.240 0.045 155);
+  --accent-border: oklch(0.480 0.095 155);
+
+  /* Secondary Semantic Highlight — Warm Amber */
+  --warm-ink: oklch(0.815 0.140 74);
+  --warm-soft: oklch(0.250 0.042 72);
+  --warm-border: oklch(0.480 0.090 74);
+
+  /* Status / Danger */
+  --danger-ink: oklch(0.735 0.175 25);
+  --danger-soft: oklch(0.250 0.050 25);
+
+  /* GitHub Contributions Ramp */
+  --contrib-0: oklch(0.220 0.008 75);
+  --contrib-1: oklch(0.315 0.055 155);
+  --contrib-2: oklch(0.455 0.095 155);
+  --contrib-3: oklch(0.615 0.135 155);
+  --contrib-4: oklch(0.765 0.155 155);
+
+  /* Skeleton Shimmer */
+  --skeleton-base: oklch(0.210 0.009 75);
+  --skeleton-highlight: oklch(0.280 0.010 75);
+
+  /* Elevation */
+  --shadow-float: 0 1px 2px oklch(0 0 0 / 0.40), 0 16px 40px oklch(0 0 0 / 0.50);
+  --shadow-hover: 0 1px 2px oklch(0 0 0 / 0.35), 0 12px 28px -12px oklch(0 0 0 / 0.65);
+  --card-highlight: inset 0 1px 0 oklch(1 0 0 / 0.05);
+
+  /* Tactile sculpted pill buttons (dark obsidian calibration) */
+  --btn-halo: oklch(1 0 0 / 0.06);
+  --btn-halo-accent: oklch(0.760 0.155 155 / 0.20);
+  --btn-primary-sheen: linear-gradient(
+    180deg,
+    oklch(1 0 0 / 0.24) 0%,
+    oklch(1 0 0 / 0) 52%,
+    oklch(0 0 0 / 0.14) 100%
+  );
+  --btn-primary-edge: oklch(0.860 0.115 155 / 0.55);
+  --btn-primary-shadow:
+    inset 0 1px 0 oklch(1 0 0 / 0.46),
+    inset 0 -1px 0 oklch(0 0 0 / 0.24),
+    0 0 0 3px var(--btn-halo),
+    0 2px 8px oklch(0 0 0 / 0.35);
+  --btn-primary-shadow-hover:
+    inset 0 1px 0 oklch(1 0 0 / 0.56),
+    inset 0 -1px 0 oklch(0 0 0 / 0.26),
+    0 0 0 4px var(--btn-halo-accent),
+    0 6px 18px -4px oklch(0.760 0.155 155 / 0.32);
+  --btn-secondary-sheen: linear-gradient(
+    180deg,
+    oklch(1 0 0 / 0.09) 0%,
+    oklch(1 0 0 / 0) 58%,
+    oklch(0 0 0 / 0.18) 100%
+  );
+  --btn-secondary-shadow:
+    inset 0 1px 0 oklch(1 0 0 / 0.16),
+    inset 0 -1px 0 oklch(0 0 0 / 0.36),
+    0 0 0 3px var(--btn-halo),
+    0 2px 6px oklch(0 0 0 / 0.32);
+  --btn-secondary-shadow-hover:
+    inset 0 1px 0 oklch(1 0 0 / 0.22),
+    inset 0 -1px 0 oklch(0 0 0 / 0.40),
+    0 0 0 4px var(--btn-halo-accent),
+    0 4px 14px -2px oklch(0 0 0 / 0.48);
+
+  /* Institutional logo tile surface (crisp warm-white across light & dark) */
+  --logo-tile-bg: oklch(0.99 0.004 82);
+
+  --focus-ring: var(--accent-ink);
+
+  /* 4-Layer Signature Textures — Warm Obsidian monochrome grain + per-theme light */
+  --grain-blend: soft-light;
+  --grain-opacity: 0.10;
+  --bg-light:
+    radial-gradient(900px 520px at 85% -10%, oklch(0.76 0.155 155 / 0.07), transparent 60%),
+    radial-gradient(140% 100% at 50% 0%, transparent 60%, oklch(0 0 0 / 0.18));
+  --surface-grid-line: oklch(0.955 0.008 82 / 0.04);
+  --grid-minor: oklch(0.785 0.150 155 / 0.06);
+  --grid-major: oklch(0.785 0.150 155 / 0.15);
+  --grid-guide: oklch(0.785 0.150 155 / 0.5);
+  --film: oklch(0.11 0.006 75);
+  --film-perf: oklch(0.30 0.01 75);
+  --film-print: oklch(0.80 0.11 75);
+  --marker: oklch(0.80 0.15 155);
+
+  color-scheme: dark;
+}
+
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme='light']) {
+    --surface-canvas: oklch(0.145 0.008 75);
+    --surface-raised: oklch(0.185 0.009 75);
+    --ink-primary: oklch(0.955 0.008 82);
+    --ink-secondary: oklch(0.765 0.010 80);
+    color-scheme: dark;
+  }
+}
+
+/* ── Section Rhythm Tokens (strict 4px grid — 2 distinct values per breakpoint) ── */
+:root {
+  --section-y: 80px;
+  --section-y-tight: 48px;
+}
+
+@media (min-width: 640px) {
+  :root {
+    --section-y: 112px;
+    --section-y-tight: 64px;
+  }
+}
+
+@media (min-width: 1024px) {
+  :root {
+    --section-y: 144px;
+    --section-y-tight: 80px;
+  }
+}
+
+/* ── Base & Typography ── */
+@layer base {
+  html {
+    background-color: var(--surface-canvas);
+    color: var(--ink-primary);
+    font-family: var(--font-urbanist), ui-sans-serif, system-ui, -apple-system, sans-serif;
+    scrollbar-width: thin;
+    scrollbar-color: var(--border-strong) transparent;
+    scroll-behavior: smooth;
+  }
+
+  body {
+    position: relative;
+    isolation: isolate;
+    background-color: var(--surface-canvas);
+    color: var(--ink-primary);
+    line-height: 1.55;
+    overflow-x: clip;
+  }
+
+  /* Layer 1: Monochrome workshop grain on fixed ::before (GPU composite, zero scroll repaint) */
+  body::before {
+    content: '';
+    position: fixed;
+    inset: 0;
+    z-index: -1;
+    pointer-events: none;
+    background-image: var(--bg-grain);
+    background-size: 256px 256px;
+    mix-blend-mode: var(--grain-blend);
+    opacity: var(--grain-opacity);
+  }
+
+  /* Layer 2: Per-theme studio light on fixed ::after */
+  body::after {
+    content: '';
+    position: fixed;
+    inset: 0;
+    z-index: -1;
+    pointer-events: none;
+    background-image: var(--bg-light);
+  }
+
+  .surface-grid-subtle {
+    position: relative;
+    isolation: isolate;
+  }
+
+  .surface-grid-subtle::before {
+    content: '';
+    position: absolute;
+    inset: 0;
+    z-index: 0;
+    pointer-events: none;
+    background-image:
+      linear-gradient(to right, var(--surface-grid-line) 1px, transparent 1px),
+      linear-gradient(to bottom, var(--surface-grid-line) 1px, transparent 1px);
+    background-size: 28px 28px;
+  }
+
+  .surface-grid-subtle > * {
+    position: relative;
+    z-index: 1;
+  }
+
+  h1,
+  h2,
+  h3,
+  h4 {
+    font-family: var(--font-urbanist), ui-sans-serif, system-ui, sans-serif;
+    text-wrap: balance;
+    hanging-punctuation: first;
+    color: var(--ink-primary);
+  }
+
+  p {
+    text-wrap: pretty;
+  }
+
+  ::selection {
+    background-color: var(--accent-soft);
+    color: var(--ink-primary);
+  }
+}
+
+/* Uniform focus ring across every interactive element including nav and footer (N5) */
+a,
+button,
+[tabindex] {
+  outline-color: var(--focus-ring);
+}
+
+:focus-visible,
+a:focus-visible,
+button:focus-visible,
+[tabindex]:focus-visible {
+  outline: 2px solid var(--focus-ring) !important;
+  outline-offset: 3px;
+}
+
+/* The ⌘K palette field shows focus with its own border in --focus-ring (plus the caret);
+   a second outline 3px outside it would read as a double box. */
+.palette input:focus-visible {
+  outline: none !important;
+}
+
+/* ── Subtle Live Grain (fine pointers + motion allowed only) ── */
+@keyframes dotfn-grain {
+  0%,
+  100% {
+    transform: translate3d(0, 0, 0);
+  }
+  16.66% {
+    transform: translate3d(-24px, 16px, 0);
+  }
+  33.33% {
+    transform: translate3d(18px, -22px, 0);
+  }
+  50% {
+    transform: translate3d(-14px, -18px, 0);
+  }
+  66.66% {
+    transform: translate3d(22px, 14px, 0);
+  }
+  83.33% {
+    transform: translate3d(-20px, 6px, 0);
+  }
+}
+
+@media (prefers-reduced-motion: no-preference) and (pointer: fine) {
+  body::before {
+    inset: -64px;
+    animation: dotfn-grain 0.75s steps(1) infinite;
+    will-change: transform;
+  }
+}
+
+/* ── Section Rhythm & Workshop Material Utilities (single-padding rhythm: pt only, pb: 0) ── */
+.section-space {
+  padding-top: var(--section-y);
+  padding-bottom: 0;
+}
+
+.section-space-tight {
+  padding-top: var(--section-y-tight);
+  padding-bottom: 0;
+}
+
+.card-material {
+  box-shadow: var(--card-highlight);
+}
+
+/* ── Tactile Sculpted Pill Buttons (Ask Nico outer halo + macOS specular bevel) ── */
+.btn-tactile-primary {
+  border: 1px solid var(--btn-primary-edge);
+  background-color: var(--accent-fill);
+  background-image: var(--btn-primary-sheen);
+  color: var(--accent-on-fill);
+  box-shadow: var(--btn-primary-shadow);
+}
+
+.btn-tactile-secondary {
+  border: 1px solid var(--border-control);
+  background-color: var(--surface-raised);
+  background-image: var(--btn-secondary-sheen);
+  color: var(--ink-primary);
+  box-shadow: var(--btn-secondary-shadow);
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .btn-tactile-primary:hover {
+    background-color: var(--accent-fill-hov);
+    box-shadow: var(--btn-primary-shadow-hover);
+  }
+
+  .btn-tactile-secondary:hover {
+    border-color: var(--accent-ink);
+    background-color: var(--surface-subtle);
+    color: var(--accent-ink);
+    box-shadow: var(--btn-secondary-shadow-hover);
+  }
+}
+
+.btn-tactile-primary:focus-visible {
+  background-color: var(--accent-fill-hov);
+  box-shadow: var(--btn-primary-shadow-hover);
+}
+
+.btn-tactile-secondary:focus-visible {
+  border-color: var(--accent-ink);
+  background-color: var(--surface-subtle);
+  color: var(--accent-ink);
+  box-shadow: var(--btn-secondary-shadow-hover);
+}
+
+.btn-tactile-primary:active {
+  box-shadow:
+    inset 0 2px 3px oklch(0 0 0 / 0.22),
+    0 0 0 2px var(--btn-halo);
+}
+
+.btn-tactile-secondary:active {
+  box-shadow:
+    inset 0 2px 3px oklch(0 0 0 / 0.12),
+    0 0 0 2px var(--btn-halo);
+}
+
+/* ── Hover vocabulary (one per kind of control; focus-visible gets the same cue) ──
+   Hover styles apply only with a fine pointer (no sticky hover on touch). Never color
+   alone: every hover also moves, fills, underlines or lifts something. */
+:root {
+  --hover-lift: -2px;
+  --hover-nudge: 3px;
+}
+
+/* Arrows travel where they lead: → right, ↗ out, ↓ down. Any link or button. */
+:is(a, button) :is(.lucide-arrow-right, .lucide-arrow-up-right, .lucide-arrow-down) {
+  transition: translate var(--dur-micro) var(--ease-out);
+}
+
+:is(a, button):focus-visible .lucide-arrow-right {
+  translate: var(--hover-nudge) 0;
+}
+
+:is(a, button):focus-visible .lucide-arrow-up-right {
+  translate: calc(var(--hover-nudge) * 0.75) calc(var(--hover-nudge) * -0.75);
+}
+
+:is(a, button):focus-visible .lucide-arrow-down {
+  translate: 0 var(--hover-nudge);
+}
+
+@media (hover: hover) and (pointer: fine) {
+  :is(a, button):hover .lucide-arrow-right {
+    translate: var(--hover-nudge) 0;
+  }
+
+  :is(a, button):hover .lucide-arrow-up-right {
+    translate: calc(var(--hover-nudge) * 0.75) calc(var(--hover-nudge) * -0.75);
+  }
+
+  :is(a, button):hover .lucide-arrow-down {
+    translate: 0 var(--hover-nudge);
+  }
+}
+
+/* Text links: the underline fades in (shape cue, not only color). */
+.link-underline {
+  text-decoration-line: underline;
+  text-decoration-thickness: 1px;
+  text-underline-offset: 4px;
+  text-decoration-color: transparent;
+  transition:
+    text-decoration-color var(--dur-micro) var(--ease-out),
+    color var(--dur-micro) var(--ease-out);
+}
+
+.link-underline:focus-visible {
+  text-decoration-color: currentColor;
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .link-underline:hover {
+    text-decoration-color: currentColor;
+  }
+}
+
+/* Cards: lift 2px with a warm shadow and a stronger border. (Doubled class so it outranks
+   component transitions such as .spotlight-card's.) */
+.hover-lift.hover-lift {
+  transition:
+    transform var(--dur-base) var(--ease-out),
+    box-shadow var(--dur-base) var(--ease-out),
+    border-color var(--dur-micro) var(--ease-out);
+}
+
+.hover-lift:has(:focus-visible) {
+  transform: translateY(var(--hover-lift));
+  box-shadow: var(--card-highlight), var(--shadow-hover);
+  border-color: var(--border-strong);
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .hover-lift:hover {
+    transform: translateY(var(--hover-lift));
+    box-shadow: var(--card-highlight), var(--shadow-hover);
+    border-color: var(--border-strong);
+  }
+}
+
+/* Rows: fill plus a 2px accent bar that grows from the center (the stack index pattern). */
+.hover-row {
+  position: relative;
+  transition: background-color var(--dur-micro) var(--ease-out);
+}
+
+.hover-row::before {
+  content: '';
+  position: absolute;
+  inset-block: 8px;
+  left: 0;
+  width: 2px;
+  border-radius: var(--radius-pill);
+  background: var(--accent-fill);
+  transform: scaleY(0);
+  opacity: 0;
+  transition:
+    transform var(--dur-micro) var(--ease-out),
+    opacity var(--dur-micro) var(--ease-out);
+  pointer-events: none;
+}
+
+.hover-row[data-hover='true'],
+.hover-row:has(:focus-visible) {
+  background-color: var(--surface-subtle);
+}
+
+.hover-row[data-hover='true']::before,
+.hover-row:has(:focus-visible)::before {
+  transform: scaleY(1);
+  opacity: 1;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .hover-lift:hover,
+  .hover-lift:has(:focus-visible) {
+    transform: none;
+  }
+}
+
+/* Layer 3: Architectural corner registration marks (uses ::before so it never collides with .spotlight-card::after) */
+.registration-marks {
+  position: relative;
+}
+
+.registration-marks::before {
+  content: '';
+  position: absolute;
+  inset: 12px;
+  z-index: 1;
+  pointer-events: none;
+  background-repeat: no-repeat;
+  background-image:
+    linear-gradient(var(--border-strong), var(--border-strong)),
+    linear-gradient(var(--border-strong), var(--border-strong)),
+    linear-gradient(var(--border-strong), var(--border-strong)),
+    linear-gradient(var(--border-strong), var(--border-strong)),
+    linear-gradient(var(--border-strong), var(--border-strong)),
+    linear-gradient(var(--border-strong), var(--border-strong)),
+    linear-gradient(var(--border-strong), var(--border-strong)),
+    linear-gradient(var(--border-strong), var(--border-strong));
+  background-size:
+    10px 1px,
+    1px 10px,
+    10px 1px,
+    1px 10px,
+    10px 1px,
+    1px 10px,
+    10px 1px,
+    1px 10px;
+  background-position:
+    top left,
+    top left,
+    top right,
+    top right,
+    bottom left,
+    bottom left,
+    bottom right,
+    bottom right;
+}
+
+.tabular-nums {
+  font-variant-numeric: tabular-nums;
+}
+
+/* ── Theme crossfade (scoped to manual toggle so SSR load never flashes) ── */
+html.theme-transitioning,
+html.theme-transitioning body,
+html.theme-transitioning header,
+html.theme-transitioning footer,
+html.theme-transitioning section,
+html.theme-transitioning article,
+html.theme-transitioning a,
+html.theme-transitioning button,
+html.theme-transitioning span,
+html.theme-transitioning input {
+  transition:
+    background-color 280ms var(--ease-out),
+    color 280ms var(--ease-out),
+    border-color 280ms var(--ease-out) !important;
+}
+
+/* ── Language switch (components/ui/locale-switch.tsx + LocaleProvider) ──
+   Header stays put; page content fades out on --dur-micro, the other language
+   fades in on --dur-base with the editorial ease. Skipped under reduced motion. */
+@keyframes dotfn-lang-enter {
+  from {
+    opacity: 0;
+    transform: translateY(4px);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  html.lang-leaving main,
+  html.lang-leaving #site-footer {
+    opacity: 0;
+    transition: opacity var(--dur-micro) var(--ease-out);
+  }
+
+  html.lang-entering main,
+  html.lang-entering #site-footer {
+    animation: dotfn-lang-enter var(--dur-base) var(--ease-editorial) both;
+  }
+}
+
+/* ── Ask Nico / Preguntale a Nico: ⌘K palette (components/assistant/ask-nico.tsx) ──
+   Measured from akilastudio.com's ⌘K: opacity 150ms and transform 250ms, both
+   cubic-bezier(.22,1,.36,1) (= --ease-out), scaling from top center; overlay 45% ink with
+   a 6px blur. Mapped to --dur-micro / --dur-base. Under 640px it rises as a bottom sheet. */
+@keyframes dotfn-fade-in {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}
+
+@keyframes dotfn-fade-out {
+  from {
+    opacity: 1;
+  }
+  to {
+    opacity: 0;
+  }
+}
+
+@keyframes dotfn-palette-rise {
+  from {
+    transform: translateY(-8px) scale(0.96);
+  }
+  to {
+    transform: none;
+  }
+}
+
+@keyframes dotfn-palette-sink {
+  from {
+    transform: none;
+  }
+  to {
+    transform: translateY(-4px) scale(0.98);
+  }
+}
+
+@keyframes dotfn-sheet-rise {
+  from {
+    transform: translateY(24px);
+  }
+  to {
+    transform: none;
+  }
+}
+
+.palette {
+  transform-origin: top center;
+}
+
+.palette[data-state='open'] {
+  animation:
+    dotfn-fade-in var(--dur-micro) var(--ease-out) both,
+    dotfn-palette-rise var(--dur-base) var(--ease-out) both;
+}
+
+.palette[data-state='closed'] {
+  animation:
+    dotfn-fade-out var(--dur-micro) var(--ease-out) both,
+    dotfn-palette-sink var(--dur-micro) var(--ease-out) both;
+}
+
+@media (max-width: 639px) {
+  .palette {
+    transform-origin: bottom center;
+  }
+
+  .palette[data-state='open'] {
+    animation:
+      dotfn-fade-in var(--dur-micro) var(--ease-out) both,
+      dotfn-sheet-rise var(--dur-base) var(--ease-out) both;
+  }
+}
+
+.palette-overlay[data-state='open'] {
+  animation: dotfn-fade-in var(--dur-micro) var(--ease-out) both;
+}
+
+.palette-overlay[data-state='closed'] {
+  animation: dotfn-fade-out var(--dur-micro) var(--ease-out) both;
+}
+
+/* ── Corner chat panel (Ask Feder pattern): grows out of the floating pill, origin bottom
+   right; a bottom sheet under 640px. Same conversation as the palette. ── */
+.ask-panel {
+  transform-origin: bottom right;
+  transition:
+    opacity var(--dur-base) var(--ease-out),
+    transform var(--dur-editorial) var(--ease-out),
+    visibility 0s linear var(--dur-editorial);
+}
+
+.ask-panel[data-open='false'] {
+  opacity: 0;
+  visibility: hidden;
+  pointer-events: none;
+  transform: translateY(8px) scale(0.96);
+}
+
+.ask-panel[data-open='true'] {
+  opacity: 1;
+  visibility: visible;
+  transform: none;
+  transition-delay: 0s;
+}
+
+@media (max-width: 639px) {
+  .ask-panel {
+    transform-origin: bottom center;
+  }
+
+  .ask-panel[data-open='false'] {
+    transform: translateY(24px);
+  }
+}
+
+.ask-backdrop {
+  transition: opacity var(--dur-base) var(--ease-out);
+}
+
+.ask-backdrop[data-open='false'] {
+  opacity: 0;
+  pointer-events: none;
+}
+
+/* Floating door: steps aside (fade + 12px drop) while [data-dock-avoid] sits under it. */
+.ask-pill {
+  padding: 0 20px 0 8px;
+  transition:
+    padding var(--dur-base) var(--ease-out),
+    opacity var(--dur-base) var(--ease-out),
+    transform var(--dur-base) var(--ease-out);
+}
+
+.ask-pill:active {
+  transform: scale(0.98);
+}
+
+.ask-pill[data-open='true'] {
+  padding: 0 8px;
+}
+
+.ask-pill-icon {
+  width: 32px;
+  height: 32px;
+}
+
+.ask-pill-label {
+  display: inline-block;
+  max-width: 160px;
+  margin-left: 8px;
+  overflow: hidden;
+  transition:
+    max-width var(--dur-base) var(--ease-out),
+    margin var(--dur-base) var(--ease-out),
+    opacity var(--dur-micro) var(--ease-out);
+}
+
+.ask-pill[data-open='true'] .ask-pill-label {
+  max-width: 0;
+  margin-left: 0;
+  opacity: 0;
+}
+
+.ask-pill-avatar,
+.ask-pill-close {
+  transition:
+    opacity var(--dur-micro) var(--ease-out),
+    transform var(--dur-base) var(--ease-out);
+}
+
+.ask-pill-close {
+  opacity: 0;
+  transform: rotate(-45deg) scale(0.6);
+}
+
+.ask-pill[data-open='true'] .ask-pill-avatar {
+  opacity: 0;
+  transform: scale(0.6);
+}
+
+.ask-pill[data-open='true'] .ask-pill-close {
+  opacity: 1;
+  transform: none;
+}
+
+.ask-suggestions {
+  scrollbar-width: none;
+}
+
+.ask-suggestions::-webkit-scrollbar {
+  display: none;
+}
+
+.ask-pill[data-avoid='true'] {
+  opacity: 0;
+  pointer-events: none;
+  transform: translateY(12px);
+}
+
+@keyframes dotfn-stream-in {
+  from {
+    opacity: 0;
+    filter: blur(5px);
+    transform: translateY(2px);
+  }
+  to {
+    opacity: 1;
+    filter: none;
+    transform: none;
+  }
+}
+
+.stream-word {
+  display: inline-block;
+  animation: dotfn-stream-in var(--dur-base) var(--ease-out) both;
+  animation-delay: calc(var(--i, 0) * 18ms);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .palette[data-state='open'],
+  .palette[data-state='closed'] {
+    animation-name: dotfn-fade-in;
+  }
+
+  .palette[data-state='closed'] {
+    animation-name: dotfn-fade-out;
+  }
+
+  .ask-panel,
+  .ask-pill,
+  .ask-pill-label,
+  .ask-pill-avatar,
+  .ask-pill-close,
+  .ask-backdrop {
+    transition-duration: 0s;
+  }
+
+  .ask-panel[data-open='false'],
+  .ask-panel[data-open='true'] {
+    transform: none;
+  }
+
+  .stream-word {
+    animation: none;
+  }
+}
+
+/* ── Radix Dialog open/close animations (mobile menu) ── */
+@keyframes dotfn-overlay-in {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}
+
+@keyframes dotfn-overlay-out {
+  from {
+    opacity: 1;
+  }
+  to {
+    opacity: 0;
+  }
+}
+
+@keyframes dotfn-sheet-in {
+  from {
+    opacity: 0;
+    transform: translateY(-10px) scale(0.98);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+}
+
+@keyframes dotfn-sheet-out {
+  from {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+  to {
+    opacity: 0;
+    transform: translateY(-8px) scale(0.98);
+  }
+}
+
+.dialog-overlay[data-state='open'] {
+  animation: dotfn-overlay-in var(--dur-base) var(--ease-out) both;
+}
+
+.dialog-overlay[data-state='closed'] {
+  animation: dotfn-overlay-out var(--dur-micro) ease-in both;
+}
+
+.dialog-sheet[data-state='open'] {
+  animation: dotfn-sheet-in var(--dur-base) var(--ease-out) both;
+}
+
+.dialog-sheet[data-state='closed'] {
+  animation: dotfn-sheet-out var(--dur-micro) ease-in both;
+}
+
+/* ── Skeleton shimmer (dotwatcher OKLCH pattern) ── */
+@keyframes dotfn-shimmer {
+  0% {
+    background-position: 100% 0;
+  }
+  100% {
+    background-position: -100% 0;
+  }
+}
+
+.skeleton-shimmer {
+  background-image: linear-gradient(
+    105deg,
+    var(--skeleton-base) 25%,
+    var(--skeleton-highlight) 50%,
+    var(--skeleton-base) 75%
+  );
+  background-size: 220% 100%;
+  animation: dotfn-shimmer 1.55s ease-in-out infinite;
+}
+
+/* ── GitHub contribution levels ── */
+.contrib-cell[data-level='0'] { background-color: var(--contrib-0); }
+.contrib-cell[data-level='1'] { background-color: var(--contrib-1); }
+.contrib-cell[data-level='2'] { background-color: var(--contrib-2); }
+.contrib-cell[data-level='3'] { background-color: var(--contrib-3); }
+.contrib-cell[data-level='4'] { background-color: var(--contrib-4); }
+
+/* ── CV search highlights ── */
+mark.search-hit {
+  background-color: var(--warm-soft);
+  color: var(--ink-primary);
+  border-bottom: 2px solid var(--warm-ink);
+  border-radius: 2px;
+  padding-inline: 1px;
+}
+
+mark.search-hit.active {
+  background-color: var(--accent-fill);
+  color: var(--accent-on-fill);
+  border-bottom-color: var(--accent-fill);
+}
+
+/* ── Grouped rows hairline inset (lumus-control pattern) ── */
+.grouped-list {
+  background-color: var(--surface-raised);
+  border: 1px solid var(--border-subtle);
+  border-radius: var(--radius-md);
+  overflow: hidden;
+}
+
+.grouped-row {
+  position: relative;
+}
+
+.grouped-row + .grouped-row::before {
+  content: '';
+  position: absolute;
+  top: 0;
+  left: 16px;
+  right: 16px;
+  height: 1px;
+  background-color: var(--hairline);
+}
+
+/* ── Step-rail disclosure animation (brewmenu pattern) ── */
+@layer components {
+  .disclosure-body {
+    display: grid;
+    grid-template-rows: 0fr;
+    transition: grid-template-rows var(--dur-editorial) var(--ease-editorial);
+  }
+
+  .disclosure-body[data-open='true'] {
+    grid-template-rows: 1fr;
+  }
+
+  .disclosure-inner {
+    overflow: hidden;
+  }
+}
+
+/* ── Lenis smooth scroll integration ── */
+html.lenis,
+html.lenis body {
+  height: auto;
+}
+
+.lenis.lenis-smooth {
+  scroll-behavior: auto !important;
+}
+
+.lenis.lenis-smooth [data-lenis-prevent] {
+  overscroll-behavior: contain;
+}
+
+/* ── Subtle cursor spotlight on interactive workshop cards (fine pointers only) ── */
+.spotlight-card {
+  position: relative;
+  box-shadow: var(--card-highlight);
+  transition: border-color var(--dur-fast) var(--ease-out);
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .spotlight-card::after {
+    content: '';
+    pointer-events: none;
+    position: absolute;
+    inset: 0;
+    border-radius: inherit;
+    opacity: 0;
+    transition: opacity var(--dur-base) var(--ease-out);
+    background: radial-gradient(
+      360px circle at var(--mx, 50%) var(--my, 50%),
+      color-mix(in oklch, var(--accent-fill) 9%, transparent),
+      transparent 72%
+    );
+  }
+
+  .spotlight-card:hover {
+    border-color: var(--border-strong);
+  }
+
+  .spotlight-card:hover::after {
+    opacity: 1;
+  }
+}
+
+/* ── Native CSS & React 19 View Transitions API ── */
+@view-transition {
+  navigation: auto;
+}
+
+@keyframes vt-page-out {
+  from {
+    opacity: 1;
+    transform: translateY(0);
+  }
+  to {
+    opacity: 0;
+    transform: translateY(-6px);
+  }
+}
+
+@keyframes vt-page-in {
+  from {
+    opacity: 0;
+    transform: translateY(8px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+@keyframes vt-slide-out-left {
+  from {
+    opacity: 1;
+    transform: translateX(0);
+  }
+  to {
+    opacity: 0;
+    transform: translateX(-24px);
+  }
+}
+
+@keyframes vt-slide-in-right {
+  from {
+    opacity: 0;
+    transform: translateX(24px);
+  }
+  to {
+    opacity: 1;
+    transform: translateX(0);
+  }
+}
+
+@keyframes vt-slide-out-right {
+  from {
+    opacity: 1;
+    transform: translateX(0);
+  }
+  to {
+    opacity: 0;
+    transform: translateX(24px);
+  }
+}
+
+@keyframes vt-slide-in-left {
+  from {
+    opacity: 0;
+    transform: translateX(-24px);
+  }
+  to {
+    opacity: 1;
+    transform: translateX(0);
+  }
+}
+
+::view-transition-old(root) {
+  animation: vt-page-out 140ms ease-in both;
+}
+
+::view-transition-new(root) {
+  animation: vt-page-in 280ms var(--ease-out) both;
+}
+
+::view-transition-old(.nav-forward) {
+  animation: vt-slide-out-left 150ms ease-in both;
+}
+
+::view-transition-new(.nav-forward) {
+  animation: vt-slide-in-right 280ms var(--ease-out) both;
+}
+
+::view-transition-old(.nav-back) {
+  animation: vt-slide-out-right 150ms ease-in both;
+}
+
+::view-transition-new(.nav-back) {
+  animation: vt-slide-in-left 280ms var(--ease-out) both;
+}
+
+/* ── Footer construction band: drafting grid + draw-in ── */
+.drafting-grid {
+  background-image:
+    linear-gradient(to right, var(--grid-major) 0 1px, transparent 1px),
+    linear-gradient(to bottom, var(--grid-major) 0 1px, transparent 1px),
+    linear-gradient(to right, var(--grid-minor) 0 1px, transparent 1px),
+    linear-gradient(to bottom, var(--grid-minor) 0 1px, transparent 1px);
+  background-size: 80px 80px, 80px 80px, 16px 16px, 16px 16px;
+}
+
+.brand-construction [data-draw] {
+  stroke-dasharray: 1;
+  stroke-dashoffset: 0;
+}
+
+.brand-construction [data-pop] {
+  transform-box: fill-box;
+  transform-origin: center;
+}
+
+.brand-construction[data-state='armed'] [data-draw] {
+  stroke-dashoffset: 1;
+}
+
+.brand-construction[data-state='armed'] [data-pop] {
+  opacity: 0;
+  transform: scale(0.4);
+}
+
+.brand-construction[data-state='armed'] [data-fade] {
+  opacity: 0;
+}
+
+.brand-construction[data-state='drawn'] [data-draw] {
+  transition: stroke-dashoffset 1400ms var(--ease-editorial) var(--d, 0ms);
+}
+
+.brand-construction[data-state='drawn'] [data-pop] {
+  transition:
+    opacity 240ms var(--ease-out) var(--d, 0ms),
+    transform 320ms var(--ease-editorial) var(--d, 0ms);
+}
+
+.brand-construction[data-state='drawn'] [data-fade] {
+  transition: opacity 400ms var(--ease-out) var(--d, 0ms);
+}
+
+/* Dashed guides keep their dash pattern; they fade in instead of drawing. */
+.brand-construction [stroke-dasharray] [data-draw],
+.brand-construction [data-draw][stroke-dasharray] {
+  stroke-dasharray: inherit;
+}
+
+.brand-construction[data-state='armed'] [stroke-dasharray] [data-draw] {
+  stroke-dashoffset: 0;
+  opacity: 0;
+}
+
+.brand-construction[data-state='drawn'] [stroke-dasharray] [data-draw] {
+  transition: opacity 600ms var(--ease-out) var(--d, 0ms);
+}
+
+/* ── Film contact strip: sprocket holes on film edges ── */
+/* Film canister label in the Quién 3D roll: dotfn green, fixed in both themes like the film.
+   Read by components/sections/quien/film-reel.tsx (keep next to the film strip rules). */
+:root {
+  --film-label: oklch(0.510 0.135 158);
+  --film-label-ink: oklch(0.990 0.003 82);
+}
+
+.film-perfs {
+  background-image: repeating-linear-gradient(
+    90deg,
+    transparent 0 10px,
+    var(--film-perf) 10px 22px,
+    transparent 22px 32px
+  );
+  background-size: 32px 8px;
+  background-repeat: repeat-x;
+  background-position: 0 center;
+}
+
+/* Grease-pencil notes on the contact strip: a dark halo keeps --marker legible on any photo, no box behind it */
+.marker-note {
+  text-shadow:
+    0 1px 1px var(--film),
+    0 0 4px var(--film),
+    0 0 10px color-mix(in oklch, var(--film) 70%, transparent);
+}
+
+/* non-scaling-stroke measures dashes in screen px (pathLength is ignored), so the dash covers any frame size */
+.selection-mark {
+  stroke-dasharray: 2400;
+  stroke-dashoffset: 2400;
+  transition: stroke-dashoffset 440ms var(--ease-editorial);
+}
+
+.selection-mark[data-active='true'] {
+  stroke-dashoffset: 0;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .selection-mark {
+    transition: none;
+  }
+}
+
+/* ── Reduced motion ── */
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
+
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+  }
+
+  body::before {
+    animation: none !important;
+    inset: 0;
+    transform: none;
+  }
+
+  .spotlight-card::after {
+    display: none !important;
+  }
+
+  ::view-transition-old(root),
+  ::view-transition-new(root),
+  ::view-transition-old(.nav-forward),
+  ::view-transition-new(.nav-forward),
+  ::view-transition-old(.nav-back),
+  ::view-transition-new(.nav-back) {
+    animation: none !important;
+  }
+}
+
+/* ── Print stylesheet (/cv → A4 PDF, zero Gruvbox leftovers) ── */
+@media print {
+  @page {
+    size: A4;
+    margin: 0;
+  }
+
+  *,
+  *::before,
+  *::after {
+    -webkit-print-color-adjust: exact !important;
+    print-color-adjust: exact !important;
+    box-shadow: none !important;
+    text-shadow: none !important;
+  }
+
+  html,
+  body {
+    background: #ffffff !important;
+    color: #191510 !important;
+    font-size: 10pt !important;
+    line-height: 1.45 !important;
+  }
+
+  body::before,
+  body::after,
+  .surface-grid-subtle::before,
+  .registration-marks::before {
+    display: none !important;
+  }
+
+  body {
+    padding: 15mm 15mm 16mm !important;
+    margin: 0 !important;
+  }
+
+  .no-print {
+    display: none !important;
+  }
+
+  .cv-sheet {
+    max-width: 100% !important;
+    margin: 0 !important;
+    padding: 0 !important;
+    border: none !important;
+    border-radius: 0 !important;
+    background: transparent !important;
+  }
+
+  .cv-sheet h1 {
+    font-size: 22pt !important;
+    color: #191510 !important;
+  }
+
+  .cv-sheet h2 {
+    color: #191510 !important;
+    break-after: avoid-page;
+    page-break-after: avoid;
+  }
+
+  .cv-sheet h3 {
+    font-size: 10.5pt !important;
+    color: #191510 !important;
+  }
+
+  .cv-sheet p,
+  .cv-sheet li {
+    color: #3a3630 !important;
+    font-size: 9.2pt !important;
+  }
+
+  .cv-entry {
+    break-inside: avoid;
+    page-break-inside: avoid;
+  }
+
+  .cv-accent-text,
+  .cv-sheet a {
+    color: #006636 !important;
+  }
+
+  .cv-accent-dot,
+  .cv-accent-rule {
+    background-color: #006636 !important;
+  }
+
+  .cv-tag {
+    border-color: #d4d4d4 !important;
+    background-color: #f5f5f5 !important;
+    color: #171717 !important;
+    font-size: 8pt !important;
+  }
+
+  .cv-tag-accent {
+    border-color: #9ecfb4 !important;
+    background-color: #e6f4ec !important;
+    color: #006636 !important;
+  }
+}
+
+/* ── Proceso: Interactive Playhead + BondiMDP Studio Mini App ──
+   A depiction of another product, so inside the window its own palette applies: the
+   real light theme of bondimdp.com.ar (cuando-llega-mi-bondi globals.css), fixed in both
+   site themes like the film strip. Blocks carry data-fi = off | sketch | wire | ui | real
+   and each shows one of three stacked layers: hand (sketch), wire, ui (ui + real). */
+:root {
+  --bondi-bg: oklch(0.975 0.004 106);
+  --bondi-surface: oklch(1 0 0);
+  --bondi-line: oklch(0.869 0.005 107);
+  --bondi-ink: oklch(0.291 0.064 250);
+  --bondi-muted: oklch(0.477 0.037 240);
+  --bondi-yellow: oklch(0.864 0.151 90);
+  --bondi-teal: oklch(0.511 0.08 189);
+  --bondi-success: oklch(0.516 0.106 160);
+}
+
+/* Interactive DAW-style Gantt playhead */
+.gantt-playhead-pill {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  height: 22px;
+  padding: 0 8px;
+  border-radius: 9999px;
+  background: var(--accent-fill);
+  color: var(--accent-on-fill);
+  font-family: var(--font-mono);
+  font-size: 12px;
+  font-weight: 600;
+  line-height: 1;
+  white-space: nowrap;
+  box-shadow:
+    0 0 0 3px var(--btn-halo-accent),
+    0 4px 12px -4px color-mix(in oklch, var(--accent-fill) 55%, transparent);
+  transition: transform var(--dur-micro) var(--ease-out);
+}
+
+.gantt-playhead-line {
+  display: block;
+  width: 2px;
+  height: 100%;
+  border-radius: 9999px;
+  background: linear-gradient(
+    180deg,
+    var(--accent-fill) 0%,
+    color-mix(in oklch, var(--accent-fill) 78%, transparent) 78%,
+    transparent 100%
+  );
+  box-shadow: 0 0 10px color-mix(in oklch, var(--accent-fill) 40%, transparent);
+}
+
+.mini-app {
+  display: flex;
+  flex-direction: column;
+  height: 276px;
+  overflow: hidden;
+  border: 1px solid var(--border-strong);
+  border-radius: var(--radius-md);
+  background: var(--surface-raised);
+  box-shadow: var(--shadow-hover);
+  transition:
+    border-color var(--dur-base) var(--ease-out),
+    box-shadow var(--dur-base) var(--ease-out);
+}
+
+.mini-app[data-phase='2'],
+.mini-app[data-phase='3'] {
+  border-color: var(--accent-border);
+}
+
+.ma-bar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  height: 36px;
+  padding: 0 12px;
+  border-bottom: 1px solid var(--hairline);
+  background: var(--surface-raised);
+  font-family: var(--font-mono);
+  font-size: 12px;
+  line-height: 1;
+  color: var(--ink-muted);
+}
+
+.ma-tool {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  min-width: 0;
+  color: var(--ink-secondary);
+}
+
+.ma-tool-icon {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  color: var(--accent-ink);
+}
+
+.ma-window-dots {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+}
+
+.ma-window-dots i {
+  display: block;
+  width: 8px;
+  height: 8px;
+  border-radius: 9999px;
+  background: var(--border-strong);
+}
+
+.ma-url-pill {
+  padding: 4px 8px;
+  border-radius: 9999px;
+  background: var(--surface-subtle);
+  color: var(--ink-primary);
+  font-weight: 500;
+}
+
+.ma-status {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  flex-shrink: 0;
+  padding: 4px 8px;
+  border-radius: 9999px;
+  background: var(--surface-subtle);
+  color: var(--ink-secondary);
+  font-weight: 500;
+  transition:
+    background-color var(--dur-base) var(--ease-out),
+    color var(--dur-base) var(--ease-out);
+}
+
+.ma-status[data-accent='true'] {
+  background: var(--accent-soft);
+  color: var(--accent-ink);
+}
+
+.ma-status-dot {
+  width: 6px;
+  height: 6px;
+  border-radius: 9999px;
+  background: var(--accent-fill);
+}
+
+.ma-body {
+  flex: 1;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  padding: 12px;
+  background-color: var(--surface-canvas);
+  background-image: radial-gradient(
+    circle,
+    color-mix(in oklch, var(--border-strong) 45%, transparent) 1px,
+    transparent 1px
+  );
+  background-size: 16px 16px;
+  transition: background-color var(--dur-editorial) var(--ease-out);
+}
+
+.mini-app[data-phase='1'] .ma-body {
+  background-color: var(--surface-subtle);
+  background-image: radial-gradient(
+    circle,
+    color-mix(in oklch, var(--border-strong) 55%, transparent) 1px,
+    transparent 1px
+  );
+  background-size: 12px 12px;
+}
+
+.mini-app[data-phase='2'] .ma-body,
+.mini-app[data-phase='3'] .ma-body {
+  background-color: var(--bondi-bg);
+  background-image: none;
+}
+
+.ma-grid {
+  flex: 1;
+  min-height: 0;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  gap: 8px;
+}
+
+.ma-list {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  min-width: 0;
+}
+
+.ma-block {
+  position: relative;
+  display: grid;
+  min-width: 0;
+  border: 1px solid transparent;
+  border-radius: var(--radius-sm);
+  transition:
+    background-color var(--dur-base) var(--ease-out),
+    border-color var(--dur-base) var(--ease-out),
+    box-shadow var(--dur-base) var(--ease-out),
+    opacity var(--dur-base) var(--ease-out),
+    transform var(--dur-base) var(--ease-out);
+}
+
+.ma-header {
+  height: 36px;
+}
+
+.ma-step,
+.ma-sheet {
+  flex: 1;
+  min-height: 48px;
+}
+
+.ma-row {
+  flex: 1;
+  min-height: 44px;
+}
+
+.ma-block[data-fi='off'] {
+  opacity: 0;
+  transform: translateY(4px);
+}
+
+.ma-block[data-fi='wire'] {
+  border-style: dashed;
+  border-color: var(--border-strong);
+  background: var(--surface-canvas);
+}
+
+.ma-block[data-fi='ui'] {
+  border-color: var(--border-subtle);
+  background: var(--surface-raised);
+  --c-ink: var(--ink-primary);
+  --c-muted: var(--ink-secondary);
+  --c-mark-bg: var(--surface-subtle);
+  --c-mark-ink: var(--ink-primary);
+  --c-done-bg: var(--ink-secondary);
+  --c-badge-bg: var(--surface-subtle);
+  --c-badge-ink: var(--ink-primary);
+  --c-accent: var(--ink-secondary);
+  --c-eta: var(--ink-primary);
+  --c-live: var(--ink-muted);
+  --c-busmark-ink: var(--surface-raised);
+}
+
+.ma-block[data-fi='real'] {
+  border-color: var(--bondi-line);
+  background: var(--bondi-surface);
+  --c-ink: var(--bondi-ink);
+  --c-muted: var(--bondi-muted);
+  --c-mark-bg: var(--bondi-yellow);
+  --c-mark-ink: var(--bondi-ink);
+  --c-done-bg: var(--bondi-teal);
+  --c-badge-bg: var(--bondi-yellow);
+  --c-badge-ink: var(--bondi-ink);
+  --c-accent: var(--bondi-teal);
+  --c-eta: var(--bondi-ink);
+  --c-live: var(--bondi-success);
+  --c-busmark-ink: var(--bondi-surface);
+}
+
+.ma-block[data-compiled='true'] {
+  border-color: var(--accent-fill);
+  box-shadow: 0 0 0 2px color-mix(in oklch, var(--accent-fill) 22%, transparent);
+}
+
+.ma-block[data-interactive='true']:hover {
+  border-color: var(--bondi-teal);
+  box-shadow: 0 2px 10px -4px oklch(0.291 0.064 250 / 0.18);
+}
+
+.ma-header[data-fi='ui'],
+.ma-header[data-fi='real'] {
+  border-color: transparent;
+  background: transparent;
+}
+
+/* Layers stack in one grid cell and cross-fade above the sketch SVG fill. */
+.ma-layer {
+  position: relative;
+  z-index: 1;
+  grid-area: 1 / 1;
+  display: flex;
+  align-items: center;
+  min-width: 0;
+  padding: 0 12px;
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity var(--dur-base) var(--ease-out);
+}
+
+.ma-step-btn {
+  width: 100%;
+  height: 100%;
+  cursor: pointer;
+  pointer-events: auto;
+  border: 0;
+  border-radius: inherit;
+  background: transparent;
+}
+
+.ma-switch-pill {
+  flex-shrink: 0;
+  padding: 2px 8px;
+  border-radius: 9999px;
+  background: color-mix(in oklch, var(--bondi-yellow) 45%, var(--bondi-surface));
+  font-family: var(--font-mono);
+  font-size: 12px;
+  font-weight: 700;
+  color: var(--bondi-ink);
+}
+
+.ma-fresh-tag {
+  flex-shrink: 0;
+  padding: 2px 8px;
+  border-radius: 9999px;
+  background: color-mix(in oklch, var(--bondi-success) 14%, var(--bondi-surface));
+  font-family: var(--font-mono);
+  font-size: 12px;
+  font-weight: 700;
+  color: var(--bondi-success);
+}
+
+.ma-block[data-fi='sketch'] .ma-hand,
+.ma-block[data-fi='wire'] .ma-wire,
+.ma-block[data-fi='ui'] .ma-ui,
+.ma-block[data-fi='real'] .ma-ui {
+  opacity: 1;
+}
+
+.ma-ui {
+  color: var(--c-ink);
+  font-size: 12px;
+  font-weight: 500;
+}
+
+/* Sketch: clean organic graphite outline wiped in, notes in hand. */
+.ma-rough {
+  position: absolute;
+  inset: 0;
+  z-index: 0;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+  overflow: visible;
+  fill: color-mix(in oklch, var(--surface-raised) 88%, transparent);
+  stroke: var(--ink-muted);
+  stroke-width: 1.35;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  vector-effect: non-scaling-stroke;
+  clip-path: inset(-4px 100% -4px -4px);
+  transition: clip-path var(--dur-editorial) var(--ease-editorial);
+}
+
+.ma-rough path {
+  vector-effect: non-scaling-stroke;
+}
+
+.ma-block[data-fi='sketch'] .ma-rough {
+  clip-path: inset(-4px -4px -4px -4px);
+}
+
+.ma-hand {
+  font-family: var(--font-hand);
+  font-size: 19px;
+  font-weight: 600;
+  line-height: 1;
+  color: var(--ink-secondary);
+  white-space: nowrap;
+}
+
+.ma-hand-q {
+  padding: 0 4px;
+  border-radius: 4px;
+  background: color-mix(in oklch, var(--accent-soft) 75%, transparent);
+  color: var(--accent-ink);
+}
+
+/* Wireframe: grey bars and a placeholder dot. */
+.ma-wire {
+  gap: 8px;
+}
+
+.ma-wire-bar {
+  display: block;
+  height: 8px;
+  border-radius: 9999px;
+  background: var(--border-strong);
+}
+
+.ma-wire-dot {
+  flex-shrink: 0;
+  width: 20px;
+  height: 20px;
+  border-radius: 9999px;
+  border: 1px dashed var(--border-strong);
+}
+
+/* UI and real content (BondiMDP's StepField, line badge and ArriboCard). */
+.ma-busmark {
+  display: inline-grid;
+  place-items: center;
+  width: 24px;
+  height: 24px;
+  border-radius: var(--radius-xs);
+  background: var(--c-ink);
+  color: var(--c-busmark-ink);
+}
+
+.ma-logo {
+  font-size: 14px;
+  font-weight: 700;
+  font-style: italic;
+  letter-spacing: -0.02em;
+  color: var(--c-ink);
+}
+
+.ma-logo span {
+  color: var(--c-accent);
+}
+
+.ma-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  padding: 2px 8px;
+  border: 1px solid var(--bondi-line);
+  border-radius: 9999px;
+  background: var(--bondi-surface);
+  font-size: 12px;
+  font-weight: 600;
+  color: var(--c-muted);
+}
+
+.ma-chip-dot {
+  width: 6px;
+  height: 6px;
+  border-radius: 9999px;
+  background: var(--c-live);
+}
+
+.ma-step-mark {
+  display: inline-grid;
+  place-items: center;
+  flex-shrink: 0;
+  width: 24px;
+  height: 24px;
+  border-radius: 9999px;
+  font-size: 12px;
+  font-weight: 700;
+  background: var(--c-mark-bg);
+  color: var(--c-mark-ink);
+}
+
+.ma-step-mark[data-done='true'] {
+  background: var(--c-done-bg);
+  color: var(--bondi-surface);
+}
+
+.ma-step-label {
+  font-size: 12px;
+  font-weight: 600;
+  line-height: 1.2;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  color: var(--c-muted);
+}
+
+.ma-step-value {
+  font-size: 13px;
+  font-weight: 700;
+  line-height: 1.25;
+  color: var(--c-ink);
+}
+
+.ma-line-badge {
+  display: inline-grid;
+  place-items: center;
+  flex-shrink: 0;
+  height: 24px;
+  padding: 0 8px;
+  border-radius: 9999px;
+  font-size: 12px;
+  font-weight: 800;
+  background: var(--c-badge-bg);
+  color: var(--c-badge-ink);
+}
+
+.ma-eta {
+  font-family: var(--font-mono);
+  font-size: 16px;
+  font-weight: 800;
+  line-height: 1.15;
+  letter-spacing: -0.02em;
+  color: var(--c-eta);
+}
+
+/* Close arrivals read in success green, as in BondiMDP's ArriboCard. */
+.ma-row[data-first='true'][data-fi='real'] .ma-eta {
+  color: var(--bondi-success);
+}
+
+/* Production: the live dot breathes (it is a state, not decoration). */
+@media (prefers-reduced-motion: no-preference) {
+  .mini-app[data-live='true'] .ma-chip-dot,
+  .mini-app[data-live='true'] .ma-status-dot {
+    animation: dotfn-live-dot 1.6s var(--ease-out) infinite;
+  }
+}
+
+@keyframes dotfn-live-dot {
+  0%,
+  100% {
+    opacity: 1;
+  }
+  50% {
+    opacity: 0.35;
+  }
+}
+
+/* Figma selection on the first arrival (Design, steps 3–4). */
+.ma-select {
+  position: absolute;
+  inset: -3px;
+  border: 1.5px solid var(--accent-fill);
+  border-radius: var(--radius-sm);
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity var(--dur-base) var(--ease-out);
+}
+
+.ma-select[data-on='true'] {
+  opacity: 1;
+}
+
+.ma-select i {
+  position: absolute;
+  width: 6px;
+  height: 6px;
+  border: 1.5px solid var(--accent-fill);
+  border-radius: 2px;
+  background: var(--surface-raised);
+}
+
+.ma-select i:nth-of-type(1) { top: -3px; left: -3px; }
+.ma-select i:nth-of-type(2) { top: -3px; right: -3px; }
+.ma-select i:nth-of-type(3) { bottom: -3px; left: -3px; }
+.ma-select i:nth-of-type(4) { bottom: -3px; right: -3px; }
+
+.ma-select-label {
+  position: absolute;
+  top: -10px;
+  right: 12px;
+  padding: 0 6px;
+  border-radius: 9999px;
+  font-family: var(--font-mono);
+  font-size: 12px;
+  line-height: 16px;
+  color: var(--accent-on-fill);
+  background: var(--accent-fill);
+}
+
+.ma-figma-cursor {
+  position: absolute;
+  right: -10px;
+  bottom: -12px;
+  color: var(--accent-ink);
+  filter: drop-shadow(0 2px 4px color-mix(in oklch, var(--ink-primary) 24%, transparent));
+}
+
+/* What the phase produces, progressive pending → done checklist. */
+.phase-log {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  font-size: 14px;
+  line-height: 1.45;
+}
+
+.phase-log li {
+  display: flex;
+  align-items: flex-start;
+  gap: 12px;
+  transition:
+    opacity var(--dur-base) var(--ease-out),
+    color var(--dur-base) var(--ease-out),
+    transform var(--dur-base) var(--ease-out);
+}
+
+.phase-log li[data-state='pending'] {
+  opacity: 0.48;
+  color: var(--ink-muted);
+}
+
+.phase-log li[data-state='done'] {
+  opacity: 1;
+  color: var(--ink-secondary);
+}
+
+.phase-log-marker {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+  width: 20px;
+  height: 20px;
+  margin-top: 1px;
+  border-radius: 9999px;
+  transition:
+    background-color var(--dur-base) var(--ease-out),
+    color var(--dur-base) var(--ease-out);
+}
+
+.phase-log li[data-state='done'] .phase-log-marker {
+  background: var(--accent-soft);
+  color: var(--accent-ink);
+}
+
+.phase-log li[data-state='pending'] .phase-log-marker {
+  background: var(--surface-subtle);
+  color: var(--ink-muted);
+}
+
+.phase-log-dot {
+  width: 6px;
+  height: 6px;
+  border-radius: 9999px;
+  background: var(--border-strong);
+}
+
+.phase-log-code {
+  padding: 1px 4px;
+  border-radius: var(--radius-xs);
+  background: var(--surface-subtle);
+  font-family: var(--font-mono);
+  font-size: 13px;
+  color: var(--ink-primary);
+}
+
+.phase-log-num {
+  font-weight: 700;
+  color: var(--ink-primary);
+}
+
+@media (max-width: 639px) {
+  .ma-step-value {
+    font-size: 12px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .ma-rough {
+    transition: none;
+  }
+}
