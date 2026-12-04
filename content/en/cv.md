@@ -38,7 +38,7 @@ Sole programmer on an interdisciplinary team of 6. Built an interactive video ga
 
 ## Education
 
-- Associate Degree in Programming (Tecnicatura Universitaria en Programación), UTN (2025-Present, in progress)
+- Associate Degree in Programming (Tecnicatura Universitaria en Programación), UTN (2025-2026): algorithms, data structures, architecture and software engineering.
 - B.A. in Multimedia Design (Licenciatura en Diseño Multimedial), UNLP (2019-2022, 3 years completed)
 - B.A. in Audiovisual Arts (Licenciatura en Artes Audiovisuales), UNLP (2018, 1 year completed)
 - B.S. in Computer Science (Licenciatura en Informática), UNLP (2018, 1 semester completed)

@@ -11,7 +11,6 @@ import { MOTION_SPRING } from '@/lib/motion';
 import { getFooterPageLinks, getHomeAnchors, getSubpageNavItems } from '@/lib/routes';
 import { localizePath, parseLocalePath } from '@/lib/i18n/config';
 import { useLocale } from '@/components/i18n/locale-provider';
-import { LocaleSwitch } from '@/components/ui/locale-switch';
 import { playTick } from '@/lib/sound';
 import { Button } from '@/components/ui/button';
 import { BrandMark } from '@/components/ui/brand-mark';
@@ -161,7 +160,7 @@ export function SiteHeader() {
                     }}
                     aria-current={active ? 'location' : undefined}
                     className={cn(
-                      'relative inline-flex min-h-11 items-center rounded-[var(--radius-sm)] px-3 text-sm font-medium no-underline transition-colors duration-[var(--dur-micro)] ease-[var(--ease-out)] lg:min-h-9 xl:px-4',
+                      'relative inline-flex min-h-11 items-center rounded-full px-3 text-sm font-medium no-underline transition-colors duration-[var(--dur-micro)] ease-[var(--ease-out)] lg:min-h-9 xl:px-4',
                       FOCUS_LINK_CLASS,
                       active
                         ? 'text-[var(--ink-primary)]'
@@ -172,7 +171,7 @@ export function SiteHeader() {
                       <m.span
                         layoutId="nav-active-pill"
                         transition={MOTION_SPRING.snap}
-                        className="absolute inset-0 -z-10 rounded-[var(--radius-sm)] border border-[var(--border-subtle)] bg-[var(--surface-raised)]"
+                        className="absolute inset-0 -z-10 rounded-full border border-[var(--border-subtle)] bg-[var(--surface-raised)]"
                       />
                     ) : null}
                     <span>{anchor.label}</span>
@@ -188,7 +187,7 @@ export function SiteHeader() {
                     onClick={() => playTick()}
                     aria-current={active ? 'page' : undefined}
                     className={cn(
-                      'relative inline-flex min-h-11 items-center rounded-[var(--radius-sm)] px-3 text-sm font-medium no-underline transition-colors duration-[var(--dur-micro)] ease-[var(--ease-out)] lg:min-h-9 xl:px-4',
+                      'relative inline-flex min-h-11 items-center rounded-full px-3 text-sm font-medium no-underline transition-colors duration-[var(--dur-micro)] ease-[var(--ease-out)] lg:min-h-9 xl:px-4',
                       FOCUS_LINK_CLASS,
                       active
                         ? 'text-[var(--ink-primary)]'
@@ -199,7 +198,7 @@ export function SiteHeader() {
                       <m.span
                         layoutId="nav-active-pill"
                         transition={MOTION_SPRING.snap}
-                        className="absolute inset-0 -z-10 rounded-[var(--radius-sm)] border border-[var(--border-subtle)] bg-[var(--surface-raised)]"
+                        className="absolute inset-0 -z-10 rounded-full border border-[var(--border-subtle)] bg-[var(--surface-raised)]"
                       />
                     ) : null}
                     <span>{item.label}</span>
@@ -208,9 +207,8 @@ export function SiteHeader() {
               })}
         </nav>
 
-        {/* Right controls: ThemeToggle + LinkedIn CTA on desktop, ThemeToggle + Menu on mobile (sound lives in footer) */}
+        {/* Right controls: Ask Nico + ThemeToggle + LinkedIn CTA on desktop, ThemeToggle + Menu on mobile */}
         <div className="flex items-center gap-2">
-          <LocaleSwitch id="header" className="hidden sm:flex" />
           <AskNicoHeaderPill className="hidden lg:inline-flex" />
           <ThemeToggle id="themeToggleNav" />
 
@@ -331,13 +329,6 @@ export function SiteHeader() {
                     );
                   })}
                 </nav>
-
-                <div className="mt-4 flex items-center justify-between gap-4 border-t border-[var(--hairline)] pt-4 sm:hidden">
-                  <span className="font-[family-name:var(--font-mono)] text-xs font-medium uppercase tracking-[0.08em] text-[var(--ink-muted)]">
-                    {t.language}
-                  </span>
-                  <LocaleSwitch id="mobile-menu" />
-                </div>
 
                 <Button
                   variant="secondary"

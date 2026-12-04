@@ -16,7 +16,7 @@ import {
 import Image from 'next/image';
 import { usePathname, useRouter } from 'next/navigation';
 import * as Dialog from '@radix-ui/react-dialog';
-import { useTheme } from 'next-themes';
+import { useTheme } from '@/components/theme-provider';
 import {
   ArrowDown,
   ArrowRight,
@@ -293,7 +293,7 @@ function SourceChip({ href, label, onNavigate, muted }: { href: string; label: s
       onClick={external ? undefined : onNavigate}
       {...(external ? { target: '_blank', rel: 'noopener noreferrer' } : {})}
       className={cn(
-        'inline-flex min-h-11 items-center gap-1 rounded-[var(--radius-xs)] border px-2 py-1 text-xs font-semibold no-underline transition-colors duration-[var(--dur-micro)] ease-[var(--ease-out)] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--focus-ring)] lg:min-h-7',
+        'inline-flex min-h-11 items-center gap-1 rounded-full border px-3 py-1 text-xs font-semibold no-underline transition-colors duration-[var(--dur-micro)] ease-[var(--ease-out)] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--focus-ring)] lg:min-h-7',
         muted
           ? 'border-[var(--border-subtle)] bg-[var(--surface-subtle)] text-[var(--ink-secondary)] hover:border-[var(--border-strong)] hover:text-[var(--ink-primary)]'
           : 'border-[var(--accent-border)] bg-[var(--accent-soft)] text-[var(--accent-ink)] hover:border-[var(--accent-ink)]',
@@ -317,7 +317,7 @@ function AskButtons({ questions, onAsk, label }: { questions: string[]; onAsk: (
             playTick();
             onAsk(q);
           }}
-          className="inline-flex min-h-11 items-center rounded-[var(--radius-sm)] border border-[var(--border-control)] bg-[var(--surface-raised)] px-3 text-left text-sm font-medium text-[var(--ink-primary)] transition-colors duration-[var(--dur-micro)] ease-[var(--ease-out)] hover:border-[var(--accent-ink)] hover:text-[var(--accent-ink)] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--focus-ring)] lg:min-h-9"
+          className="inline-flex min-h-11 items-center rounded-full border border-[var(--border-control)] bg-[var(--surface-raised)] px-4 text-left text-sm font-medium text-[var(--ink-primary)] transition-colors duration-[var(--dur-micro)] ease-[var(--ease-out)] hover:border-[var(--accent-ink)] hover:text-[var(--accent-ink)] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--focus-ring)] lg:min-h-9"
         >
           {q}
         </button>
@@ -359,7 +359,7 @@ function Turn({
 
   return (
     <li className="flex flex-col gap-3">
-      <p className="ml-auto max-w-[85%] rounded-[var(--radius-sm)] bg-[var(--surface-subtle)] px-3 py-2 text-sm text-[var(--ink-primary)]">
+      <p className="ml-auto max-w-[85%] rounded-[var(--radius-inner)] bg-[var(--surface-subtle)] px-4 py-2 text-sm text-[var(--ink-primary)]">
         <span className="sr-only">{t.you}: </span>
         {message.query}
       </p>
@@ -420,7 +420,6 @@ export function AskNicoPalette() {
     setQuery,
     messages,
     clearConversation,
-    statusText,
     ask,
     handoffToContact,
   } = useAssistant();
@@ -595,7 +594,7 @@ export function AskNicoPalette() {
 
   const tabClass = (on: boolean) =>
     cn(
-      'inline-flex min-h-11 items-center gap-2 rounded-[var(--radius-sm)] px-3 text-sm font-semibold transition-colors duration-[var(--dur-micro)] ease-[var(--ease-out)] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--focus-ring)] lg:min-h-9',
+      'inline-flex min-h-11 items-center gap-2 rounded-full px-3 text-sm font-semibold transition-colors duration-[var(--dur-micro)] ease-[var(--ease-out)] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--focus-ring)] lg:min-h-9',
       on
         ? 'bg-[var(--surface-subtle)] text-[var(--ink-primary)]'
         : 'text-[var(--ink-secondary)] hover:bg-[color-mix(in_oklch,var(--surface-subtle)_60%,transparent)] hover:text-[var(--ink-primary)]',
@@ -638,7 +637,7 @@ export function AskNicoPalette() {
               spellCheck={false}
               enterKeyHint={view === 'chat' ? 'send' : 'go'}
               placeholder={t.placeholder}
-              className="h-full w-full rounded-[var(--radius-sm)] border border-[var(--border-control)] bg-[var(--surface-subtle)] pr-16 pl-14 text-base text-[var(--ink-primary)] transition-[border-color] duration-[var(--dur-micro)] ease-[var(--ease-out)] placeholder:text-[var(--ink-muted)] focus:border-[var(--focus-ring)] focus-visible:outline-none"
+              className="h-full w-full rounded-[var(--radius-inner)] border border-[var(--border-control)] bg-[var(--surface-subtle)] pr-16 pl-14 text-base text-[var(--ink-primary)] transition-[border-color] duration-[var(--dur-micro)] ease-[var(--ease-out)] placeholder:text-[var(--ink-muted)] focus:border-[var(--focus-ring)] focus-visible:outline-none"
             />
             <Dialog.Close asChild>
               <button
@@ -743,9 +742,6 @@ export function AskNicoPalette() {
               </Kbd>
               <span className="ml-1">{view === 'chat' ? t.ask : t.run}</span>
             </span>
-            <span className="inline-flex min-w-0 items-center gap-2">
-              <span className={cn(MONO, 'truncate tabular-nums text-[var(--ink-muted)]')}>{statusText}</span>
-            </span>
             <span className="ml-auto text-[var(--ink-muted)]">
               <BrandMark size="sm" />
             </span>
@@ -796,7 +792,7 @@ function SuggestionCarousel({ onPick }: { onPick: (s: string) => void }) {
             key={q}
             type="button"
             onClick={() => onPick(q)}
-            className="inline-flex min-h-11 shrink-0 snap-start items-center rounded-[var(--radius-sm)] bg-[var(--surface-subtle)] px-3 text-sm font-medium text-[var(--ink-secondary)] transition-colors duration-[var(--dur-micro)] ease-[var(--ease-out)] hover:bg-[var(--accent-soft)] hover:text-[var(--accent-ink)] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--focus-ring)] lg:min-h-9"
+            className="inline-flex min-h-11 shrink-0 snap-start items-center rounded-full bg-[var(--surface-subtle)] px-4 text-sm font-medium text-[var(--ink-secondary)] transition-colors duration-[var(--dur-micro)] ease-[var(--ease-out)] hover:bg-[var(--accent-soft)] hover:text-[var(--accent-ink)] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--focus-ring)] lg:min-h-9"
           >
             {q}
           </button>
@@ -826,7 +822,6 @@ export function AskNicoDock() {
     setPanelOpen,
     messages,
     clearConversation,
-    statusText,
     ask,
     handoffToContact,
   } = useAssistant();
@@ -992,16 +987,12 @@ export function AskNicoDock() {
                     autoComplete="off"
                     enterKeyHint="send"
                     placeholder={t.panelPlaceholder}
-                    className="h-11 min-w-0 flex-1 rounded-[var(--radius-sm)] border border-[var(--border-control)] bg-[var(--surface-raised)] px-3 text-base text-[var(--ink-primary)] placeholder:text-[var(--ink-muted)] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--focus-ring)] sm:text-[15px]"
+                    className="h-11 min-w-0 flex-1 rounded-full border border-[var(--border-control)] bg-[var(--surface-raised)] px-4 text-base text-[var(--ink-primary)] placeholder:text-[var(--ink-muted)] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--focus-ring)] sm:text-[15px]"
                   />
                   <Button type="submit" variant="primary" size="md" iconOnly aria-label={t.send} disabled={!draft.trim()}>
                     <ArrowUp size={16} strokeWidth={1.75} aria-hidden="true" />
                   </Button>
                 </form>
-
-                <div className="flex min-h-4 items-center justify-between gap-3">
-                  <p className={cn(MONO, 'tabular-nums text-[var(--ink-muted)]')}>{statusText}</p>
-                </div>
               </div>
             </section>
 
@@ -1017,7 +1008,7 @@ export function AskNicoDock() {
                 playTick();
                 setPanelOpen(!panelOpen);
               }}
-              className="ask-pill pointer-events-auto inline-flex h-12 items-center rounded-full bg-[var(--ink-primary)] font-[family-name:var(--font-sans)] text-[15px] font-semibold tracking-[-0.01em] text-[var(--surface-canvas)] shadow-[0_0_0_4px_var(--hairline),var(--shadow-float)] focus-visible:outline-2 focus-visible:outline-offset-3 focus-visible:outline-[var(--focus-ring)] max-sm:data-[open=true]:hidden"
+              className="ask-pill pointer-events-auto inline-flex h-12 items-center rounded-full border border-[oklch(1_0_0/0.14)] bg-[var(--ink-primary)] font-[family-name:var(--font-sans)] text-[15px] font-semibold tracking-[-0.01em] text-[var(--surface-canvas)] shadow-[inset_0_1px_0_oklch(1_0_0/0.22),inset_0_-1px_0_oklch(0_0_0/0.28),0_0_0_4px_var(--hairline),var(--shadow-float)] focus-visible:outline-2 focus-visible:outline-offset-3 focus-visible:outline-[var(--focus-ring)] max-sm:data-[open=true]:hidden"
             >
               <span className="ask-pill-icon grid shrink-0 place-items-center">
                 <span className="ask-pill-avatar col-start-1 row-start-1">

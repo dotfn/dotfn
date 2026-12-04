@@ -29,7 +29,7 @@ Between 2023 and 2024 I worked in hospitality (waiter, register and kitchen), de
 
 Before that, I was the only programmer on a six-person interdisciplinary university team where we built an interactive video game controlled with a physical sensor mat, tested by more than 100 visitors at a public exhibition.
 
-On the academic side, I studied Computer Science (Licenciatura en Informática) at UNLP's School of Computer Science (2018), Audiovisual Arts (2018) and three years of Multimedia Design at UNLP's School of Arts (2019 to 2022). Since 2025 I've been studying for an Associate Degree in Programming at UTN Mar del Plata.
+On the academic side, I studied Computer Science (Licenciatura en Informática) at UNLP's School of Computer Science (2018), Audiovisual Arts (2018) and three years of Multimedia Design at UNLP's School of Arts (2019 to 2022). Between 2025 and 2026 I studied for an Associate Degree in Programming at UTN Mar del Plata.
 
 ## Contact details (NAP)
 

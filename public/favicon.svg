@@ -2,8 +2,8 @@
   <!-- dotfn wordmark, dotphin proportions: "fn" Urbanist 600 at 30px (outlined),
        dot 0.533em (16px), gap 0.267em (8px), dot centered on the line box. -->
   <style>
-    rect { fill: #f3f0e9; }
-    .mark { fill: #191510; }
+    rect { fill: #ffffff; }
+    .mark { fill: #171717; }
     @media (prefers-color-scheme: dark) {
       rect { fill: #0c0a07; }
       .mark { fill: #f3f1ec; }

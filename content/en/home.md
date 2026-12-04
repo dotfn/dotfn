@@ -6,9 +6,7 @@ Full Stack Engineer with a Forward Deployed mindset, based in Mar del Plata, Arg
 - Available · Reply in <24 h
 - Main contact: LinkedIn (https://www.linkedin.com/in/dotfn) · X (https://x.com/dotfn_)
 
-## 01 / Work
-
-Impact strip: 22.9k users in 90 days · 763k views in the first quarter · 79 releases · <6h hackathon
+## Work
 
 ### BondiMDP
 Real-time bus arrivals for Mar del Plata, with honest freshness warnings. Co-founded and launched on Apr 29, 2026 (a free PWA with no sign-up, also on Google Play). 100% organic growth: 19,267 unique users and 87,784 sessions in its first month (Apr 29 - May 27, 2026), and 22,893 active users, 133,694 sessions and 763k views in its first quarter (May 26 - Aug 23, 2026), with LCP 1.94 s and CLS 0.001. Winner at the ATiCMA Awards 2026 (Proyecto Destacado Mar del Dev), covered by Diario La Capital, Mi8 and Noticias de Bariloche.
@@ -52,7 +50,7 @@ From a real agribusiness problem to a working solution in under 6 hours, with ag
 
 Full project index: https://dotfn.dev/en/projects
 
-## 02 / Stack in production
+## Stack in production
 
 Tools I use in shipped products, by layer:
 
@@ -61,7 +59,7 @@ Tools I use in shipped products, by layer:
 - **Backend & infra:** Node.js, Supabase, Python, Vercel
 - **AI & workflow:** Claude, Cursor, Gemini
 
-## 03 / Professional and academic journey
+## Professional and academic journey
 
 Product, design and code from 2018 to today.
 
@@ -75,36 +73,39 @@ Product, design and code from 2018 to today.
 - 2018 - Present: Ongoing self-directed learning (Frontend Mentor, Astro, design systems, AI and agents in production).
 
 ### Academic
-- 2025 - Present: Associate Degree in Programming (Tecnicatura Universitaria en Programación, UTN Mar del Plata).
+- 2025 - 2026: Associate Degree in Programming (Tecnicatura Universitaria en Programación, UTN Mar del Plata).
 - 2019 - 2022: B.A. in Multimedia Design (UNLP · School of Arts, 3 years completed).
 - 2018: Audiovisual Arts (UNLP · School of Arts, 1 year completed).
 - 2018: Computer Science (UNLP · School of Computer Science, 1 semester completed).
 
-## 04 / Process: from idea to production
+## Process: from idea to production
 
-A direct workflow with AI agents for speed, and human judgment on every line that ships.
+A zero-handoff workflow: AI agents for speed, human judgment on every single line.
 
-1. **01 · Day 1-2 · Problem:** I talk to the people who live with it and validate the real problem before writing code. (BondiMDP · 22.9k)
-2. **02 · Day 3-6 · Design:** An interactive Figma prototype, ready to build, no handoff.
-3. **03 · Day 7-14 · Build + AI:** React, Next.js, Swift or Tauri with AI agents; I review and decide every line. (Hackathon <6 h)
-4. **04 · Day 15-21 · Production:** Deploy, measurement with real users and continuous iteration.
+1. **01 · Day 1-2 · Problem:** I understand the problem on the street first; only then do I open the editor. (BondiMDP · 22.9k)
+2. **02 · Day 3-6 · Design:** I design in Figma for how it will actually be built, with zero handoff.
+3. **03 · Day 7-14 · Build + AI:** AI agents make the first pass; I review, refine and own every diff. (Hackathon <6 h)
+4. **04 · Day 15-21 · Production:** I ship fast, measure with real users and iterate on data, not guesses.
 
 - **Steady in code:** public commit activity from the last year at https://github.com/dotfn.
 
-## 05 / Who does the work
+## Who does the work
 
-Hi, I'm Nico. I design, build and ship from Mar del Plata. When you write, you get the same person who will later write the code.
+Hi, I'm Nico. I design and build digital products from Mar del Plata, with no agency layers and nobody in between. If you reach out to build something, you talk to me end to end: the same person sitting down to understand your business is the one designing the screens and writing the code all the way to production.
 
-Away from the computer I ride my bike along the coast, listen to a bit of everything and hang out with the Mardel tech community. On the bike I cruise, then out of nowhere I sprint. Projects work the same way: I explore calmly, and once I see the path, I speed up.
+I move from Figma into code (web, native apps or AI workflows) picking what actually fits your project, not just what I feel like using. I lean on AI every day to ship in days what used to take months, while making every call myself. And if I see a simpler route that saves you time or money, I will tell you upfront.
+
+Away from the screen I like hiking in the hills, walking in nature, being outdoors and riding my bike along the coast. Connecting with that side slows things down and helps me think clearly. I work the same way, which is why I take on a few projects at once: I would rather go all in on yours and get it right than juggle ten things halfway.
 
 - **Base:** Mar del Plata, Argentina
 - **Languages:** Spanish, English
-- **Pace:** Easy, with sprints
-- **Projects:** Several at once
+- **Setup:** 1-on-1, no middlemen
+- **Capacity:** Few projects at once
+- **Offline:** Hills, nature & bike
 - **Community:** Mardelplata.dev (https://mardelplata.dev.ar)
 - **Ask Nico:** an AI assistant (also on ⌘K) that only answers about Nicolás and his work, based on his brief.
 
-## 06 / Contact
+## Contact
 
 Got a project in mind? Message me directly on LinkedIn or X. I reply in under 24 h.
 

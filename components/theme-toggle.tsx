@@ -1,7 +1,7 @@
 'use client';
 
 import { useSyncExternalStore } from 'react';
-import { useTheme } from 'next-themes';
+import { useTheme } from '@/components/theme-provider';
 import { AnimatePresence, m } from 'motion/react';
 import { Moon, Sun } from 'lucide-react';
 import { MOTION_DUR, MOTION_EASE } from '@/lib/motion';

@@ -52,7 +52,7 @@ export function LogoItem({
     return (
       <span
         className={cn(
-          'inline-flex h-24 w-24 shrink-0 items-center justify-center overflow-hidden rounded-[var(--radius-md)] border border-[var(--border-subtle)] bg-[var(--surface-canvas)] p-3',
+          'inline-flex h-24 w-24 shrink-0 items-center justify-center overflow-hidden rounded-[var(--radius-inner)] border border-[var(--border-subtle)] bg-[var(--surface-canvas)] p-3',
           className,
         )}
       >

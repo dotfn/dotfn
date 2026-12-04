@@ -40,7 +40,6 @@ const GH_COPY = {
     night: 'Commits nocturnos',
     less: 'Menos',
     more: 'Más',
-    index: '03 / Constancia',
     title: 'Ritmo de ejecución diario',
   },
   en: {
@@ -63,7 +62,6 @@ const GH_COPY = {
     night: 'Night commits',
     less: 'Less',
     more: 'More',
-    index: '03 / Cadence',
     title: 'Daily execution rhythm',
   },
 };
@@ -490,7 +488,7 @@ export function GitHubActivity({ variant = 'default' }: GitHubActivityProps = {}
 
   return (
     <div className="flex flex-col">
-      <SectionHeader index={t.index} title={t.title} size="compact" />
+      <SectionHeader title={t.title} size="compact" />
       {card}
     </div>
   );

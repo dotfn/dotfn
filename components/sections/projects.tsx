@@ -11,7 +11,6 @@ import { getProjects } from '@/lib/content';
 import { localizePath } from '@/lib/i18n/config';
 import { useLocale } from '@/components/i18n/locale-provider';
 import { GSAP_ENTER, MOTION_DUR, MOTION_EASE } from '@/lib/motion';
-import { ImpactStrip } from '@/components/sections/impact-strip';
 import { Button } from '@/components/ui/button';
 import { Chip } from '@/components/ui/chip';
 import { ExpandableGrid, ExpandableItem } from '@/components/ui/expandable-grid';
@@ -22,7 +21,6 @@ gsap.registerPlugin(ScrollTrigger, useGSAP);
 
 const COPY = {
   es: {
-    index: '01 / Trabajo',
     title: 'Trabajo seleccionado',
     fullIndex: 'Ver índice completo',
     archive: 'Archivo de experimentos',
@@ -30,7 +28,6 @@ const COPY = {
     all: (n: number) => `Ver todos los proyectos (${n})`,
   },
   en: {
-    index: '01 / Work',
     title: 'Selected work',
     fullIndex: 'See the full index',
     archive: 'Experiments archive',
@@ -119,7 +116,6 @@ export function Projects() {
       className="mx-auto max-w-[1160px] scroll-mt-20 px-4 pt-[var(--section-y)] pb-0 sm:px-6 lg:px-12"
     >
       <SectionHeader
-        index={t.index}
         title={t.title}
         dataAttr={{ 'data-projects-heading': '' }}
         action={
@@ -242,9 +238,6 @@ export function Projects() {
           />
         </Button>
       </div>
-
-      {/* Single typographic proof strip inside #trabajo */}
-      <ImpactStrip className="mt-6 sm:mt-10" />
     </section>
   );
 }

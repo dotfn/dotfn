@@ -27,12 +27,6 @@ import type { AssistantFaq } from '@/lib/assistant/faq';
 import { useLocale } from '@/components/i18n/locale-provider';
 import { localizePath } from '@/lib/i18n/config';
 
-/** Honest status line: questions leave the browser (to Google Gemini, via /api/ask). */
-const STATUS_COPY = {
-  es: 'Tus preguntas se envían a Google Gemini para responder.',
-  en: 'Your questions are sent to Google Gemini to answer.',
-};
-
 export interface AssistantAnswer {
   id: number;
   query: string;
@@ -110,7 +104,6 @@ interface AssistantContextValue {
   clearConversation: () => void;
   query: string;
   setQuery: (q: string) => void;
-  statusText: string;
   ask: (raw: string) => Promise<void>;
   handoffToContact: (question: string) => void;
 }
@@ -320,8 +313,6 @@ export function AssistantProvider({ children, faq }: { children: ReactNode; faq:
     }
   }, [locale, setOpen, setPanelOpen]);
 
-  const statusText = STATUS_COPY[locale];
-
   return (
     <AssistantContext.Provider
       value={{
@@ -336,7 +327,6 @@ export function AssistantProvider({ children, faq }: { children: ReactNode; faq:
         clearConversation,
         query,
         setQuery,
-        statusText,
         ask,
         handoffToContact,
       }}

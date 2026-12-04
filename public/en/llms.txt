@@ -42,7 +42,7 @@ This site is bilingual. Spanish is the default at https://dotfn.dev and English 
 - **Professional**: Full stack development, UX/UI design, digital product design, problem solving, teamwork.
 
 ## Education
-- **Associate Degree in Programming** (Tecnicatura Universitaria en Programación, UTN Mar del Plata), 2025 - Present (in progress).
+- **Associate Degree in Programming** (Tecnicatura Universitaria en Programación, UTN Mar del Plata), 2025 - 2026.
 - **B.A. in Multimedia Design** (UNLP, School of Arts), 2019 - 2022 (3 years completed).
 - **Audiovisual Arts** (UNLP, School of Arts), 2018 (1 year completed).
 - **Computer Science** (UNLP, School of Computer Science), 2018 (1 semester completed).

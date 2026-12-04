@@ -35,13 +35,11 @@ const COPY = {
     collectionDescription:
       'Índice de productos web, apps nativas para macOS, software de escritorio y prototipos construidos por Nicolás Jiménez (dotfn).',
     list: 'Proyectos de Nicolás Jiménez (dotfn)',
-    eyebrow: '01 / Índice de casos',
     h1: 'Proyectos publicados',
     lead: 'Seis productos y casos reales llevados de la idea a producción: web, apps nativas para macOS, escritorio multiplataforma y prototipos con IA.',
     count: (n: number) => `0${n} casos publicados`,
     back: 'Volver a inicio',
     listLabel: 'Listado de proyectos publicados',
-    archiveEyebrow: '02 / Archivo',
     archiveTitle: 'Experimentos y proyectos académicos',
     archiveLabel: 'Archivo de experimentos',
     related: 'Navegación relacionada',
@@ -60,13 +58,11 @@ const COPY = {
     collectionDescription:
       'Index of web products, native macOS apps, desktop software and prototypes built by Nicolás Jiménez (dotfn).',
     list: 'Projects by Nicolás Jiménez (dotfn)',
-    eyebrow: '01 / Case index',
     h1: 'Shipped projects',
     lead: 'Six real products and cases taken from idea to production: web, native macOS apps, cross-platform desktop and AI prototypes.',
     count: (n: number) => `0${n} published cases`,
     back: 'Back to home',
     listLabel: 'List of shipped projects',
-    archiveEyebrow: '02 / Archive',
     archiveTitle: 'Experiments and academic projects',
     archiveLabel: 'Experiments archive',
     related: 'Related navigation',
@@ -170,10 +166,7 @@ export default async function ProjectsIndexPage() {
           {/* Editorial Header */}
           <header className="mb-10 flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between">
             <div className="min-w-0">
-              <span className="block font-[family-name:var(--font-mono)] text-xs font-semibold uppercase tracking-[0.08em] text-[var(--ink-muted)]">
-                {t.eyebrow}
-              </span>
-              <h1 className="mt-2 text-[clamp(2.25rem,4.6vw,3.5rem)] font-bold leading-[1.04] tracking-[-0.03em] text-[var(--ink-primary)]">
+              <h1 className="text-[clamp(2.25rem,4.6vw,3.5rem)] font-bold leading-[1.04] tracking-[-0.03em] text-[var(--ink-primary)]">
                 {t.h1}
               </h1>
               <p className="mt-4 max-w-[60ch] text-base leading-relaxed text-[var(--ink-secondary)]">
@@ -204,12 +197,9 @@ export default async function ProjectsIndexPage() {
           {/* Archive Section */}
           {ARCHIVE_PROJECTS.length > 0 ? (
             <section aria-labelledby="archivo-heading" className="mt-14">
-              <span className="block font-[family-name:var(--font-mono)] text-xs font-semibold uppercase tracking-[0.08em] text-[var(--ink-muted)]">
-                {t.archiveEyebrow}
-              </span>
               <h2
                 id="archivo-heading"
-                className="mt-2 text-[clamp(1.5rem,2.2vw,2rem)] font-bold leading-[1.12] tracking-[-0.025em] text-[var(--ink-primary)]"
+                className="text-[clamp(1.5rem,2.2vw,2rem)] font-bold leading-[1.12] tracking-[-0.025em] text-[var(--ink-primary)]"
               >
                 {t.archiveTitle}
               </h2>

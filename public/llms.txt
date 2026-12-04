@@ -42,7 +42,7 @@ Este sitio es bilingüe. El español es el idioma por defecto en https://dotfn.d
 - **Profesionales**: Desarrollo full stack, diseño UX/UI, diseño de producto digital, resolución de problemas, trabajo en equipo.
 
 ## Formación
-- **Tecnicatura Universitaria en Programación** (UTN Mar del Plata), 2025 - actualidad (en curso).
+- **Tecnicatura Universitaria en Programación** (UTN Mar del Plata), 2025 - 2026.
 - **Licenciatura en Diseño Multimedial** (UNLP, Facultad de Artes), 2019 - 2022 (3 años cursados).
 - **Licenciatura en Artes Audiovisuales** (UNLP, Facultad de Artes), 2018 (1 año cursado).
 - **Licenciatura en Informática** (UNLP, Facultad de Informática), 2018 (1 cuatrimestre cursado).

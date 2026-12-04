@@ -2,7 +2,7 @@
 
 /* ═══════════════════════════════════════════════════════════════════════════
    dotfn.dev — Product Engineer's Workshop
-   100% OKLCH semantic tokens (Light Warm Stone Paper ↔ Dark Warm Obsidian)
+   100% OKLCH semantic tokens (Light Pure White ↔ Dark Warm Obsidian)
    Source of truth: .agents/skills/dotfn-design/SKILL.md
    ═══════════════════════════════════════════════════════════════════════════ */
 
@@ -42,6 +42,7 @@
 
   --radius-xs: var(--radius-xs);
   --radius-sm: var(--radius-sm);
+  --radius-inner: var(--radius-inner);
   --radius-md: var(--radius-md);
   --radius-lg: var(--radius-lg);
   --radius-pill: var(--radius-pill);
@@ -49,73 +50,111 @@
 
 :root,
 [data-theme='light'] {
-  /* Surfaces — Warm Stone Paper (hue 82°) */
-  --surface-canvas: oklch(0.955 0.010 82);
-  --surface-raised: oklch(0.992 0.004 82);
-  --surface-subtle: oklch(0.925 0.012 82);
-  --surface-glass: oklch(0.965 0.008 82 / 0.84);
+  /* Surfaces — Pure White (0 chroma neutral) */
+  --surface-canvas: oklch(0.992 0 0);
+  --surface-raised: oklch(1 0 0);
+  --surface-subtle: oklch(0.955 0 0);
+  --surface-glass: oklch(0.995 0 0 / 0.86);
 
-  /* Ink — Warm Deep Charcoal (hue 75°) */
-  --ink-primary: oklch(0.200 0.012 75);
-  --ink-secondary: oklch(0.410 0.012 75);
-  --ink-muted: oklch(0.490 0.010 75);
+  /* Ink — Pure Neutral Charcoal (0 chroma) */
+  --ink-primary: oklch(0.145 0 0);
+  --ink-secondary: oklch(0.415 0 0);
+  --ink-muted: oklch(0.505 0 0);
 
   /* Borders & Hairlines */
-  --border-subtle: oklch(0.865 0.012 82);
-  --border-strong: oklch(0.740 0.014 80);
-  --border-control: oklch(0.560 0.012 78);
-  --hairline: oklch(0.200 0.012 75 / 0.11);
+  --border-subtle: oklch(0.895 0 0);
+  --border-strong: oklch(0.760 0 0);
+  --border-control: oklch(0.580 0 0);
+  --hairline: oklch(0.145 0 0 / 0.10);
 
   /* Primary Accent — Signal Emerald (fill vs ink separated for WCAG AA) */
-  --accent-fill: oklch(0.510 0.135 158);
-  --accent-fill-hov: oklch(0.455 0.135 158);
-  --accent-on-fill: oklch(0.990 0.003 82);
-  --accent-ink: oklch(0.435 0.125 158);
-  --accent-soft: oklch(0.925 0.032 158);
-  --accent-border: oklch(0.680 0.085 158);
+  --accent-fill: oklch(0.510 0.140 158);
+  --accent-fill-hov: oklch(0.455 0.140 158);
+  --accent-on-fill: oklch(0.995 0 0);
+  --accent-ink: oklch(0.425 0.130 158);
+  --accent-soft: oklch(0.945 0.028 158);
+  --accent-border: oklch(0.720 0.085 158);
 
   /* Secondary Semantic Highlight — Warm Amber (badges & highlights only) */
   --warm-ink: oklch(0.455 0.115 68);
-  --warm-soft: oklch(0.935 0.035 78);
-  --warm-border: oklch(0.740 0.080 74);
+  --warm-soft: oklch(0.945 0.032 78);
+  --warm-border: oklch(0.750 0.080 74);
 
   /* Status / Danger */
   --danger-ink: oklch(0.485 0.175 25);
-  --danger-soft: oklch(0.935 0.030 25);
+  --danger-soft: oklch(0.945 0.028 25);
 
   /* GitHub Contributions Ramp (5 perceptual OKLCH steps) */
-  --contrib-0: oklch(0.905 0.012 82);
+  --contrib-0: oklch(0.930 0 0);
   --contrib-1: oklch(0.830 0.055 158);
   --contrib-2: oklch(0.710 0.105 158);
   --contrib-3: oklch(0.585 0.130 158);
   --contrib-4: oklch(0.460 0.130 158);
 
   /* Skeleton Shimmer */
-  --skeleton-base: oklch(0.905 0.010 82);
-  --skeleton-highlight: oklch(0.955 0.008 82);
+  --skeleton-base: oklch(0.935 0 0);
+  --skeleton-highlight: oklch(0.975 0 0);
 
   /* Elevation (floating chrome only — never static cards) */
-  --shadow-float: 0 1px 2px oklch(0.2 0.01 75 / 0.05), 0 12px 32px oklch(0.2 0.01 75 / 0.10);
-  /* Hover elevation for cards: warm, softer than --shadow-float (cards lift, chrome floats) */
-  --shadow-hover: 0 1px 2px oklch(0.2 0.01 75 / 0.05), 0 10px 24px -12px oklch(0.2 0.01 75 / 0.22);
-  --card-highlight: inset 0 1px 0 oklch(1 0 0 / 0.65);
+  --shadow-float: 0 1px 2px oklch(0.145 0 0 / 0.05), 0 12px 32px oklch(0.145 0 0 / 0.10);
+  /* Hover elevation for cards: crisp, softer than --shadow-float (cards lift, chrome floats) */
+  --shadow-hover: 0 1px 2px oklch(0.145 0 0 / 0.05), 0 10px 24px -12px oklch(0.145 0 0 / 0.18);
+  --card-highlight: inset 0 1px 0 oklch(1 0 0 / 0.8);
 
-  /* Institutional logo tile surface (crisp warm-white across light & dark) */
-  --logo-tile-bg: oklch(0.99 0.004 82);
+  /* Tactile sculpted pill buttons (Ask Nico outer halo + macOS specular bevel) */
+  --btn-halo: oklch(0.145 0 0 / 0.06);
+  --btn-halo-accent: oklch(0.510 0.140 158 / 0.16);
+  --btn-primary-sheen: linear-gradient(
+    180deg,
+    oklch(1 0 0 / 0.18) 0%,
+    oklch(1 0 0 / 0) 52%,
+    oklch(0 0 0 / 0.10) 100%
+  );
+  --btn-primary-edge: oklch(0.420 0.135 158);
+  --btn-primary-shadow:
+    inset 0 1px 0 oklch(1 0 0 / 0.34),
+    inset 0 -1px 0 oklch(0 0 0 / 0.20),
+    0 0 0 3px var(--btn-halo),
+    0 1px 2px oklch(0.145 0 0 / 0.10);
+  --btn-primary-shadow-hover:
+    inset 0 1px 0 oklch(1 0 0 / 0.42),
+    inset 0 -1px 0 oklch(0 0 0 / 0.22),
+    0 0 0 4px var(--btn-halo-accent),
+    0 4px 12px -2px oklch(0.455 0.140 158 / 0.28);
+  --btn-secondary-sheen: linear-gradient(
+    180deg,
+    oklch(1 0 0 / 0.92) 0%,
+    oklch(0.960 0 0 / 0.38) 100%
+  );
+  --btn-secondary-shadow:
+    inset 0 1px 0 oklch(1 0 0 / 0.95),
+    inset 0 -1px 0 oklch(0.145 0 0 / 0.07),
+    0 0 0 3px var(--btn-halo),
+    0 1px 2px oklch(0.145 0 0 / 0.06);
+  --btn-secondary-shadow-hover:
+    inset 0 1px 0 oklch(1 0 0 / 1),
+    inset 0 -1px 0 oklch(0.145 0 0 / 0.09),
+    0 0 0 4px var(--btn-halo-accent),
+    0 3px 10px -2px oklch(0.145 0 0 / 0.10);
+
+  /* Institutional logo tile surface (crisp pure white across light & dark) */
+  --logo-tile-bg: oklch(1 0 0);
 
   /* Focus Ring */
   --focus-ring: var(--accent-ink);
 
-  /* Concentric Radii */
-  /* Radius scale (tight, concentric). xs: chips, tags, small tiles and media
-     inset inside a padded card. sm: buttons, inputs, segmented controls, nav
-     items. md: cards and card-like surfaces. lg: sheets and dialogs only.
-     pill: 2px indicator bars only (never buttons or chips). Full-bleed media
-     inherits the card radius through overflow-hidden. */
+  /* Concentric Radii (Akila Studio scale adapted to dotfn tokens: R_outer = R_inner + pad) */
+  /* xs (6px): inline links, kbd, micro tags, 24px icon tiles, Gantt bars.
+     sm (12px): compact tiles (40–64px), inputs, palette rows, mobile nav rows, process phases.
+     inner (18px): concentric inner surfaces inside 26px sheets (⌘K input well, chat bubbles, previews).
+     md (22px): showcase project cards, hero deck, contact card, case-study figures, CV sheet, grouped lists.
+     lg (26px): floating panels & dialogs (Ask Nico panel, ⌘K palette, mobile menu sheet).
+     pill (999px): all buttons, pills, interactive chips, status badges, switches, avatars. */
   --radius-xs: 6px;
-  --radius-sm: 8px;
-  --radius-md: 10px;
-  --radius-lg: 12px;
+  --radius-sm: 12px;
+  --radius-inner: 18px;
+  --radius-md: 22px;
+  --radius-lg: 26px;
   --radius-pill: 999px;
 
   /* Motion */
@@ -133,11 +172,11 @@
   /* 4-Layer Signature Textures (zero network requests, monochrome grain + per-theme light) */
   --bg-grain: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='256' height='256'%3E%3Cfilter id='g'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix type='saturate' values='0'/%3E%3CfeComponentTransfer%3E%3CfeFuncR type='gamma' amplitude='1' exponent='1.2'/%3E%3CfeFuncG type='gamma' amplitude='1' exponent='1.2'/%3E%3CfeFuncB type='gamma' amplitude='1' exponent='1.2'/%3E%3C/feComponentTransfer%3E%3C/filter%3E%3Crect width='256' height='256' filter='url(%23g)'/%3E%3C/svg%3E");
   --grain-blend: multiply;
-  --grain-opacity: 0.07;
+  --grain-opacity: 0.03;
   --bg-light:
-    radial-gradient(1100px 640px at 12% -8%, oklch(1 0 0 / 0.55), transparent 62%),
-    radial-gradient(140% 100% at 50% 0%, transparent 60%, oklch(0.2 0.012 75 / 0.05));
-  --surface-grid-line: oklch(0.200 0.012 75 / 0.045);
+    radial-gradient(1100px 640px at 12% -8%, oklch(1 0 0 / 0.7), transparent 62%),
+    radial-gradient(140% 100% at 50% 0%, transparent 60%, oklch(0.145 0 0 / 0.025));
+  --surface-grid-line: oklch(0.145 0 0 / 0.04);
   /* Drafting grid (footer construction band), tinted with the accent hue */
   --grid-minor: oklch(0.435 0.125 158 / 0.07);
   --grid-major: oklch(0.435 0.125 158 / 0.18);
@@ -202,6 +241,43 @@
   --shadow-hover: 0 1px 2px oklch(0 0 0 / 0.35), 0 12px 28px -12px oklch(0 0 0 / 0.65);
   --card-highlight: inset 0 1px 0 oklch(1 0 0 / 0.05);
 
+  /* Tactile sculpted pill buttons (dark obsidian calibration) */
+  --btn-halo: oklch(1 0 0 / 0.06);
+  --btn-halo-accent: oklch(0.760 0.155 155 / 0.20);
+  --btn-primary-sheen: linear-gradient(
+    180deg,
+    oklch(1 0 0 / 0.24) 0%,
+    oklch(1 0 0 / 0) 52%,
+    oklch(0 0 0 / 0.14) 100%
+  );
+  --btn-primary-edge: oklch(0.860 0.115 155 / 0.55);
+  --btn-primary-shadow:
+    inset 0 1px 0 oklch(1 0 0 / 0.46),
+    inset 0 -1px 0 oklch(0 0 0 / 0.24),
+    0 0 0 3px var(--btn-halo),
+    0 2px 8px oklch(0 0 0 / 0.35);
+  --btn-primary-shadow-hover:
+    inset 0 1px 0 oklch(1 0 0 / 0.56),
+    inset 0 -1px 0 oklch(0 0 0 / 0.26),
+    0 0 0 4px var(--btn-halo-accent),
+    0 6px 18px -4px oklch(0.760 0.155 155 / 0.32);
+  --btn-secondary-sheen: linear-gradient(
+    180deg,
+    oklch(1 0 0 / 0.09) 0%,
+    oklch(1 0 0 / 0) 58%,
+    oklch(0 0 0 / 0.18) 100%
+  );
+  --btn-secondary-shadow:
+    inset 0 1px 0 oklch(1 0 0 / 0.16),
+    inset 0 -1px 0 oklch(0 0 0 / 0.36),
+    0 0 0 3px var(--btn-halo),
+    0 2px 6px oklch(0 0 0 / 0.32);
+  --btn-secondary-shadow-hover:
+    inset 0 1px 0 oklch(1 0 0 / 0.22),
+    inset 0 -1px 0 oklch(0 0 0 / 0.40),
+    0 0 0 4px var(--btn-halo-accent),
+    0 4px 14px -2px oklch(0 0 0 / 0.48);
+
   /* Institutional logo tile surface (crisp warm-white across light & dark) */
   --logo-tile-bg: oklch(0.99 0.004 82);
 
@@ -223,6 +299,16 @@
   --marker: oklch(0.80 0.15 155);
 
   color-scheme: dark;
+}
+
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme='light']) {
+    --surface-canvas: oklch(0.145 0.008 75);
+    --surface-raised: oklch(0.185 0.009 75);
+    --ink-primary: oklch(0.955 0.008 82);
+    --ink-secondary: oklch(0.765 0.010 80);
+    color-scheme: dark;
+  }
 }
 
 /* ── Section Rhythm Tokens (strict 4px grid — 2 distinct values per breakpoint) ── */
@@ -395,6 +481,61 @@ button:focus-visible,
 
 .card-material {
   box-shadow: var(--card-highlight);
+}
+
+/* ── Tactile Sculpted Pill Buttons (Ask Nico outer halo + macOS specular bevel) ── */
+.btn-tactile-primary {
+  border: 1px solid var(--btn-primary-edge);
+  background-color: var(--accent-fill);
+  background-image: var(--btn-primary-sheen);
+  color: var(--accent-on-fill);
+  box-shadow: var(--btn-primary-shadow);
+}
+
+.btn-tactile-secondary {
+  border: 1px solid var(--border-control);
+  background-color: var(--surface-raised);
+  background-image: var(--btn-secondary-sheen);
+  color: var(--ink-primary);
+  box-shadow: var(--btn-secondary-shadow);
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .btn-tactile-primary:hover {
+    background-color: var(--accent-fill-hov);
+    box-shadow: var(--btn-primary-shadow-hover);
+  }
+
+  .btn-tactile-secondary:hover {
+    border-color: var(--accent-ink);
+    background-color: var(--surface-subtle);
+    color: var(--accent-ink);
+    box-shadow: var(--btn-secondary-shadow-hover);
+  }
+}
+
+.btn-tactile-primary:focus-visible {
+  background-color: var(--accent-fill-hov);
+  box-shadow: var(--btn-primary-shadow-hover);
+}
+
+.btn-tactile-secondary:focus-visible {
+  border-color: var(--accent-ink);
+  background-color: var(--surface-subtle);
+  color: var(--accent-ink);
+  box-shadow: var(--btn-secondary-shadow-hover);
+}
+
+.btn-tactile-primary:active {
+  box-shadow:
+    inset 0 2px 3px oklch(0 0 0 / 0.22),
+    0 0 0 2px var(--btn-halo);
+}
+
+.btn-tactile-secondary:active {
+  box-shadow:
+    inset 0 2px 3px oklch(0 0 0 / 0.12),
+    0 0 0 2px var(--btn-halo);
 }
 
 /* ── Hover vocabulary (one per kind of control; focus-visible gets the same cue) ──
@@ -1368,9 +1509,9 @@ html.lenis body {
   }
 
   .cv-tag {
-    border-color: #d6d2ca !important;
-    background-color: #f7f5f0 !important;
-    color: #191510 !important;
+    border-color: #d4d4d4 !important;
+    background-color: #f5f5f5 !important;
+    color: #171717 !important;
     font-size: 8pt !important;
   }
 
@@ -1381,7 +1522,7 @@ html.lenis body {
   }
 }
 
-/* ── Proceso: BondiMDP mini app built in step with the playhead ──
+/* ── Proceso: Interactive Playhead + BondiMDP Studio Mini App ──
    A depiction of another product, so inside the window its own palette applies: the
    real light theme of bondimdp.com.ar (cuando-llega-mi-bondi globals.css), fixed in both
    site themes like the film strip. Blocks carry data-fi = off | sketch | wire | ui | real
@@ -1397,14 +1538,58 @@ html.lenis body {
   --bondi-success: oklch(0.516 0.106 160);
 }
 
+/* Interactive DAW-style Gantt playhead */
+.gantt-playhead-pill {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  height: 22px;
+  padding: 0 8px;
+  border-radius: 9999px;
+  background: var(--accent-fill);
+  color: var(--accent-on-fill);
+  font-family: var(--font-mono);
+  font-size: 12px;
+  font-weight: 600;
+  line-height: 1;
+  white-space: nowrap;
+  box-shadow:
+    0 0 0 3px var(--btn-halo-accent),
+    0 4px 12px -4px color-mix(in oklch, var(--accent-fill) 55%, transparent);
+  transition: transform var(--dur-micro) var(--ease-out);
+}
+
+.gantt-playhead-line {
+  display: block;
+  width: 2px;
+  height: 100%;
+  border-radius: 9999px;
+  background: linear-gradient(
+    180deg,
+    var(--accent-fill) 0%,
+    color-mix(in oklch, var(--accent-fill) 78%, transparent) 78%,
+    transparent 100%
+  );
+  box-shadow: 0 0 10px color-mix(in oklch, var(--accent-fill) 40%, transparent);
+}
+
 .mini-app {
   display: flex;
   flex-direction: column;
-  height: 236px;
+  height: 276px;
   overflow: hidden;
-  border: 1px solid var(--border-subtle);
+  border: 1px solid var(--border-strong);
   border-radius: var(--radius-md);
   background: var(--surface-raised);
+  box-shadow: var(--shadow-hover);
+  transition:
+    border-color var(--dur-base) var(--ease-out),
+    box-shadow var(--dur-base) var(--ease-out);
+}
+
+.mini-app[data-phase='2'],
+.mini-app[data-phase='3'] {
+  border-color: var(--accent-border);
 }
 
 .ma-bar {
@@ -1412,24 +1597,78 @@ html.lenis body {
   align-items: center;
   justify-content: space-between;
   gap: 12px;
-  height: 32px;
+  height: 36px;
   padding: 0 12px;
   border-bottom: 1px solid var(--hairline);
+  background: var(--surface-raised);
   font-family: var(--font-mono);
   font-size: 12px;
   line-height: 1;
   color: var(--ink-muted);
 }
 
+.ma-tool {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  min-width: 0;
+  color: var(--ink-secondary);
+}
+
+.ma-tool-icon {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  color: var(--accent-ink);
+}
+
+.ma-window-dots {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+}
+
+.ma-window-dots i {
+  display: block;
+  width: 8px;
+  height: 8px;
+  border-radius: 9999px;
+  background: var(--border-strong);
+}
+
+.ma-url-pill {
+  padding: 4px 8px;
+  border-radius: 9999px;
+  background: var(--surface-subtle);
+  color: var(--ink-primary);
+  font-weight: 500;
+}
+
 .ma-status {
   display: inline-flex;
   align-items: center;
   gap: 4px;
+  flex-shrink: 0;
+  padding: 4px 8px;
+  border-radius: 9999px;
+  background: var(--surface-subtle);
   color: var(--ink-secondary);
+  font-weight: 500;
+  transition:
+    background-color var(--dur-base) var(--ease-out),
+    color var(--dur-base) var(--ease-out);
 }
 
-.mini-app[data-phase='2'] .ma-status svg {
+.ma-status[data-accent='true'] {
+  background: var(--accent-soft);
   color: var(--accent-ink);
+}
+
+.ma-status-dot {
+  width: 6px;
+  height: 6px;
+  border-radius: 9999px;
+  background: var(--accent-fill);
 }
 
 .ma-body {
@@ -1439,17 +1678,30 @@ html.lenis body {
   flex-direction: column;
   gap: 8px;
   padding: 12px;
-  background: var(--surface-canvas);
+  background-color: var(--surface-canvas);
+  background-image: radial-gradient(
+    circle,
+    color-mix(in oklch, var(--border-strong) 45%, transparent) 1px,
+    transparent 1px
+  );
+  background-size: 16px 16px;
   transition: background-color var(--dur-editorial) var(--ease-out);
 }
 
 .mini-app[data-phase='1'] .ma-body {
-  background: var(--surface-subtle);
+  background-color: var(--surface-subtle);
+  background-image: radial-gradient(
+    circle,
+    color-mix(in oklch, var(--border-strong) 55%, transparent) 1px,
+    transparent 1px
+  );
+  background-size: 12px 12px;
 }
 
 .mini-app[data-phase='2'] .ma-body,
 .mini-app[data-phase='3'] .ma-body {
-  background: var(--bondi-bg);
+  background-color: var(--bondi-bg);
+  background-image: none;
 }
 
 .ma-grid {
@@ -1472,27 +1724,28 @@ html.lenis body {
   display: grid;
   min-width: 0;
   border: 1px solid transparent;
-  border-radius: var(--radius-xs);
+  border-radius: var(--radius-sm);
   transition:
     background-color var(--dur-base) var(--ease-out),
     border-color var(--dur-base) var(--ease-out),
+    box-shadow var(--dur-base) var(--ease-out),
     opacity var(--dur-base) var(--ease-out),
     transform var(--dur-base) var(--ease-out);
 }
 
 .ma-header {
-  height: 32px;
+  height: 36px;
 }
 
 .ma-step,
 .ma-sheet {
   flex: 1;
-  min-height: 44px;
+  min-height: 48px;
 }
 
 .ma-row {
   flex: 1;
-  min-height: 40px;
+  min-height: 44px;
 }
 
 .ma-block[data-fi='off'] {
@@ -1538,21 +1791,66 @@ html.lenis body {
   --c-busmark-ink: var(--bondi-surface);
 }
 
+.ma-block[data-compiled='true'] {
+  border-color: var(--accent-fill);
+  box-shadow: 0 0 0 2px color-mix(in oklch, var(--accent-fill) 22%, transparent);
+}
+
+.ma-block[data-interactive='true']:hover {
+  border-color: var(--bondi-teal);
+  box-shadow: 0 2px 10px -4px oklch(0.291 0.064 250 / 0.18);
+}
+
 .ma-header[data-fi='ui'],
 .ma-header[data-fi='real'] {
   border-color: transparent;
   background: transparent;
 }
 
-/* Layers stack in one grid cell and cross-fade. */
+/* Layers stack in one grid cell and cross-fade above the sketch SVG fill. */
 .ma-layer {
+  position: relative;
+  z-index: 1;
   grid-area: 1 / 1;
   display: flex;
   align-items: center;
   min-width: 0;
-  padding: 0 8px;
+  padding: 0 12px;
   opacity: 0;
+  pointer-events: none;
   transition: opacity var(--dur-base) var(--ease-out);
+}
+
+.ma-step-btn {
+  width: 100%;
+  height: 100%;
+  cursor: pointer;
+  pointer-events: auto;
+  border: 0;
+  border-radius: inherit;
+  background: transparent;
+}
+
+.ma-switch-pill {
+  flex-shrink: 0;
+  padding: 2px 8px;
+  border-radius: 9999px;
+  background: color-mix(in oklch, var(--bondi-yellow) 45%, var(--bondi-surface));
+  font-family: var(--font-mono);
+  font-size: 12px;
+  font-weight: 700;
+  color: var(--bondi-ink);
+}
+
+.ma-fresh-tag {
+  flex-shrink: 0;
+  padding: 2px 8px;
+  border-radius: 9999px;
+  background: color-mix(in oklch, var(--bondi-success) 14%, var(--bondi-surface));
+  font-family: var(--font-mono);
+  font-size: 12px;
+  font-weight: 700;
+  color: var(--bondi-success);
 }
 
 .ma-block[data-fi='sketch'] .ma-hand,
@@ -1568,16 +1866,18 @@ html.lenis body {
   font-weight: 500;
 }
 
-/* Sketch: graphite outline wiped in, notes in hand. */
+/* Sketch: clean organic graphite outline wiped in, notes in hand. */
 .ma-rough {
   position: absolute;
   inset: 0;
+  z-index: 0;
   width: 100%;
   height: 100%;
+  pointer-events: none;
   overflow: visible;
-  fill: none;
-  stroke: var(--ink-secondary);
-  stroke-width: 1.25;
+  fill: color-mix(in oklch, var(--surface-raised) 88%, transparent);
+  stroke: var(--ink-muted);
+  stroke-width: 1.35;
   stroke-linecap: round;
   stroke-linejoin: round;
   vector-effect: non-scaling-stroke;
@@ -1595,7 +1895,7 @@ html.lenis body {
 
 .ma-hand {
   font-family: var(--font-hand);
-  font-size: 18px;
+  font-size: 19px;
   font-weight: 600;
   line-height: 1;
   color: var(--ink-secondary);
@@ -1603,6 +1903,9 @@ html.lenis body {
 }
 
 .ma-hand-q {
+  padding: 0 4px;
+  border-radius: 4px;
+  background: color-mix(in oklch, var(--accent-soft) 75%, transparent);
   color: var(--accent-ink);
 }
 
@@ -1614,7 +1917,7 @@ html.lenis body {
 .ma-wire-bar {
   display: block;
   height: 8px;
-  border-radius: var(--radius-xs);
+  border-radius: 9999px;
   background: var(--border-strong);
 }
 
@@ -1630,8 +1933,8 @@ html.lenis body {
 .ma-busmark {
   display: inline-grid;
   place-items: center;
-  width: 20px;
-  height: 20px;
+  width: 24px;
+  height: 24px;
   border-radius: var(--radius-xs);
   background: var(--c-ink);
   color: var(--c-busmark-ink);
@@ -1656,6 +1959,7 @@ html.lenis body {
   padding: 2px 8px;
   border: 1px solid var(--bondi-line);
   border-radius: 9999px;
+  background: var(--bondi-surface);
   font-size: 12px;
   font-weight: 600;
   color: var(--c-muted);
@@ -1717,7 +2021,7 @@ html.lenis body {
 
 .ma-eta {
   font-family: var(--font-mono);
-  font-size: 15px;
+  font-size: 16px;
   font-weight: 800;
   line-height: 1.15;
   letter-spacing: -0.02em;
@@ -1731,7 +2035,8 @@ html.lenis body {
 
 /* Production: the live dot breathes (it is a state, not decoration). */
 @media (prefers-reduced-motion: no-preference) {
-  .mini-app[data-live='true'] .ma-chip-dot {
+  .mini-app[data-live='true'] .ma-chip-dot,
+  .mini-app[data-live='true'] .ma-status-dot {
     animation: dotfn-live-dot 1.6s var(--ease-out) infinite;
   }
 }
@@ -1750,8 +2055,8 @@ html.lenis body {
 .ma-select {
   position: absolute;
   inset: -3px;
-  border: 1px solid var(--accent-ink);
-  border-radius: var(--radius-xs);
+  border: 1.5px solid var(--accent-fill);
+  border-radius: var(--radius-sm);
   opacity: 0;
   pointer-events: none;
   transition: opacity var(--dur-base) var(--ease-out);
@@ -1765,8 +2070,9 @@ html.lenis body {
   position: absolute;
   width: 6px;
   height: 6px;
-  border: 1px solid var(--accent-ink);
-  background: var(--surface-canvas);
+  border: 1.5px solid var(--accent-fill);
+  border-radius: 2px;
+  background: var(--surface-raised);
 }
 
 .ma-select i:nth-of-type(1) { top: -3px; left: -3px; }
@@ -1776,47 +2082,89 @@ html.lenis body {
 
 .ma-select-label {
   position: absolute;
-  top: -8px;
+  top: -10px;
   right: 12px;
-  padding: 0 4px;
+  padding: 0 6px;
+  border-radius: 9999px;
   font-family: var(--font-mono);
   font-size: 12px;
-  line-height: 14px;
-  color: var(--accent-ink);
-  background: var(--surface-subtle);
+  line-height: 16px;
+  color: var(--accent-on-fill);
+  background: var(--accent-fill);
 }
 
-/* What the phase produces, line by line. */
+.ma-figma-cursor {
+  position: absolute;
+  right: -10px;
+  bottom: -12px;
+  color: var(--accent-ink);
+  filter: drop-shadow(0 2px 4px color-mix(in oklch, var(--ink-primary) 24%, transparent));
+}
+
+/* What the phase produces, progressive pending → done checklist. */
 .phase-log {
   display: flex;
   flex-direction: column;
-  gap: 8px;
+  gap: 12px;
   font-size: 14px;
-  line-height: 1.4;
-  color: var(--ink-secondary);
+  line-height: 1.45;
 }
 
 .phase-log li {
   display: flex;
   align-items: flex-start;
-  gap: 8px;
+  gap: 12px;
   transition:
     opacity var(--dur-base) var(--ease-out),
+    color var(--dur-base) var(--ease-out),
     transform var(--dur-base) var(--ease-out);
 }
 
-.phase-log li[data-on='false'] {
-  opacity: 0;
-  transform: translateY(4px);
+.phase-log li[data-state='pending'] {
+  opacity: 0.48;
+  color: var(--ink-muted);
 }
 
-.phase-log-check {
+.phase-log li[data-state='done'] {
+  opacity: 1;
+  color: var(--ink-secondary);
+}
+
+.phase-log-marker {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
   flex-shrink: 0;
-  margin-top: 2px;
+  width: 20px;
+  height: 20px;
+  margin-top: 1px;
+  border-radius: 9999px;
+  transition:
+    background-color var(--dur-base) var(--ease-out),
+    color var(--dur-base) var(--ease-out);
+}
+
+.phase-log li[data-state='done'] .phase-log-marker {
+  background: var(--accent-soft);
   color: var(--accent-ink);
 }
 
+.phase-log li[data-state='pending'] .phase-log-marker {
+  background: var(--surface-subtle);
+  color: var(--ink-muted);
+}
+
+.phase-log-dot {
+  width: 6px;
+  height: 6px;
+  border-radius: 9999px;
+  background: var(--border-strong);
+}
+
 .phase-log-code {
+  padding: 1px 4px;
+  border-radius: var(--radius-xs);
+  background: var(--surface-subtle);
   font-family: var(--font-mono);
   font-size: 13px;
   color: var(--ink-primary);

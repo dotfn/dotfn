@@ -123,16 +123,12 @@ export default async function PrivacyPage() {
               </h2>
               <p className="mt-3 max-w-[58ch] text-base leading-relaxed text-[var(--ink-secondary)]">
                 Los saludos y las preguntas sugeridas se responden en tu navegador. El resto de las
-                preguntas se envía al servidor de este sitio y de ahí a{' '}
-                <strong className="font-semibold text-[var(--ink-primary)]">Google Gemini</strong>, junto con las
-                últimas preguntas y respuestas de la conversación, para que la IA pueda responder. El sitio no
-                guarda tus preguntas: solo cuenta en memoria cuántas llegan por dirección IP durante una hora,
-                para limitar el uso. La conversación queda en la pestaña (<code className={codeClass}>sessionStorage</code>)
-                hasta que la cerrás o tocás «Nueva conversación». Google procesa lo que se envía según los{' '}
-                <a href="https://ai.google.dev/gemini-api/terms" className="link-underline text-[var(--accent-ink)]" target="_blank" rel="noopener noreferrer">
-                  términos de la API de Gemini
-                </a>
-                ; en el plan gratuito puede usarlo para mejorar sus productos, así que no escribas datos personales.
+                preguntas se envía al servidor de este sitio y de ahí a un proveedor externo de IA,
+                junto con las últimas preguntas y respuestas de la conversación, únicamente para generar
+                la respuesta. El sitio no guarda tus preguntas: solo cuenta en memoria cuántas llegan por
+                dirección IP durante una hora, para limitar el uso. La conversación queda en la pestaña (
+                <code className={codeClass}>sessionStorage</code>) hasta que la cerrás o tocás «Nueva
+                conversación». Evitá escribir datos personales o sensibles en el chat.
               </p>
 
               <h2 className="mt-10 font-[family-name:var(--font-mono)] text-xs font-semibold uppercase tracking-[0.12em] text-[var(--ink-primary)]">
@@ -259,16 +255,12 @@ export default async function PrivacyPage() {
               </h2>
               <p className="mt-3 max-w-[58ch] text-base leading-relaxed text-[var(--ink-secondary)]">
                 Greetings and the suggested questions are answered in your browser. Every other question
-                is sent to this site&apos;s server and from there to{' '}
-                <strong className="font-semibold text-[var(--ink-primary)]">Google Gemini</strong>, together with the
-                latest questions and answers of the conversation, so the AI can answer. The site does not store
-                your questions: it only counts in memory how many arrive per IP address in an hour, to limit
-                use. The conversation stays in the tab (<code className={codeClass}>sessionStorage</code>) until
-                you close it or press &ldquo;New conversation&rdquo;. Google processes what is sent under the{' '}
-                <a href="https://ai.google.dev/gemini-api/terms" className="link-underline text-[var(--accent-ink)]" target="_blank" rel="noopener noreferrer">
-                  Gemini API terms
-                </a>
-                ; on the free tier it may use it to improve its products, so do not write personal data.
+                is sent to this site&apos;s server and from there to an external AI provider, together
+                with the latest questions and answers of the conversation, solely to generate a reply.
+                The site does not store your questions: it only counts in memory how many arrive per IP
+                address in an hour, to limit use. The conversation stays in the tab (
+                <code className={codeClass}>sessionStorage</code>) until you close it or press &ldquo;New
+                conversation&rdquo;. Avoid entering personal or sensitive data in the chat.
               </p>
 
               <h2 className="mt-10 font-[family-name:var(--font-mono)] text-xs font-semibold uppercase tracking-[0.12em] text-[var(--ink-primary)]">

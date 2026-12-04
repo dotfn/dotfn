@@ -142,16 +142,11 @@ const COPY = {
     mainView: (name: string) => `Vista principal de ${name}`,
     placeholderMeta: 'Mar del Plata · Agroindustria · Equipo de 4',
     placeholderLine: 'De problema real a solución funcional navegable con agentes IA.',
-    context: '01 / Contexto',
     problem: 'El problema',
-    solution: '02 / Solución',
     approach: 'Enfoque y decisiones',
     decisions: 'Decisiones de diseño e ingeniería',
-    galleryEyebrow: (id: string) =>
-      id === 'bondimdp' ? '03 / Premio' : id === 'hackathon-cursor-mdp' ? '03 / Evento' : '03 / Producto',
     galleryTitle: (id: string) =>
       id === 'bondimdp' ? 'ATiCMA Awards 2026' : id === 'hackathon-cursor-mdp' ? 'En el evento' : 'En uso',
-    impact: (n: number) => `0${n} / Impacto`,
     outcome: 'Resultado',
     press: 'Prensa y reconocimiento',
     openSiteNamed: (label: string) => `Abrir sitio (${label})`,
@@ -183,16 +178,11 @@ const COPY = {
     mainView: (name: string) => `Main view of ${name}`,
     placeholderMeta: 'Mar del Plata · Agribusiness · Team of 4',
     placeholderLine: 'From a real problem to a clickable working solution, built with AI agents.',
-    context: '01 / Context',
     problem: 'The problem',
-    solution: '02 / Solution',
     approach: 'Approach and decisions',
     decisions: 'Design and engineering decisions',
-    galleryEyebrow: (id: string) =>
-      id === 'bondimdp' ? '03 / Award' : id === 'hackathon-cursor-mdp' ? '03 / Event' : '03 / Product',
     galleryTitle: (id: string) =>
       id === 'bondimdp' ? 'ATiCMA Awards 2026' : id === 'hackathon-cursor-mdp' ? 'At the event' : 'In use',
-    impact: (n: number) => `0${n} / Impact`,
     outcome: 'Outcome',
     press: 'Press and recognition',
     openSiteNamed: (label: string) => `Open site (${label})`,
@@ -474,12 +464,9 @@ export default async function ProjectCaseStudyPage({ params }: ProjectCaseStudyP
               {/* Structured Case Study Narrative */}
               <article className="mt-12 space-y-12">
                 <section aria-labelledby="problema-heading">
-                  <span className="block font-[family-name:var(--font-mono)] text-xs font-semibold uppercase tracking-[0.08em] text-[var(--ink-muted)]">
-                    {t.context}
-                  </span>
                   <h2
                     id="problema-heading"
-                    className="mt-2 text-[clamp(1.5rem,2.2vw,2rem)] font-bold leading-[1.12] tracking-[-0.025em] text-[var(--ink-primary)]"
+                    className="text-[clamp(1.5rem,2.2vw,2rem)] font-bold leading-[1.12] tracking-[-0.025em] text-[var(--ink-primary)]"
                   >
                     {t.problem}
                   </h2>
@@ -489,12 +476,9 @@ export default async function ProjectCaseStudyPage({ params }: ProjectCaseStudyP
                 </section>
 
                 <section aria-labelledby="enfoque-heading">
-                  <span className="block font-[family-name:var(--font-mono)] text-xs font-semibold uppercase tracking-[0.08em] text-[var(--ink-muted)]">
-                    {t.solution}
-                  </span>
                   <h2
                     id="enfoque-heading"
-                    className="mt-2 text-[clamp(1.5rem,2.2vw,2rem)] font-bold leading-[1.12] tracking-[-0.025em] text-[var(--ink-primary)]"
+                    className="text-[clamp(1.5rem,2.2vw,2rem)] font-bold leading-[1.12] tracking-[-0.025em] text-[var(--ink-primary)]"
                   >
                     {t.approach}
                   </h2>
@@ -521,12 +505,9 @@ export default async function ProjectCaseStudyPage({ params }: ProjectCaseStudyP
 
                 {galleryShots.length > 0 ? (
                   <section aria-labelledby="en-uso-heading">
-                    <span className="block font-[family-name:var(--font-mono)] text-xs font-semibold uppercase tracking-[0.08em] text-[var(--ink-muted)]">
-                      {t.galleryEyebrow(project.id)}
-                    </span>
                     <h2
                       id="en-uso-heading"
-                      className="mt-2 text-[clamp(1.5rem,2.2vw,2rem)] font-bold leading-[1.12] tracking-[-0.025em] text-[var(--ink-primary)]"
+                      className="text-[clamp(1.5rem,2.2vw,2rem)] font-bold leading-[1.12] tracking-[-0.025em] text-[var(--ink-primary)]"
                     >
                       {t.galleryTitle(project.id)}
                     </h2>
@@ -556,12 +537,9 @@ export default async function ProjectCaseStudyPage({ params }: ProjectCaseStudyP
                 ) : null}
 
                 <section aria-labelledby="resultado-heading">
-                  <span className="block font-[family-name:var(--font-mono)] text-xs font-semibold uppercase tracking-[0.08em] text-[var(--ink-muted)]">
-                    {t.impact(galleryShots.length > 0 ? 4 : 3)}
-                  </span>
                   <h2
                     id="resultado-heading"
-                    className="mt-2 text-[clamp(1.5rem,2.2vw,2rem)] font-bold leading-[1.12] tracking-[-0.025em] text-[var(--ink-primary)]"
+                    className="text-[clamp(1.5rem,2.2vw,2rem)] font-bold leading-[1.12] tracking-[-0.025em] text-[var(--ink-primary)]"
                   >
                     {t.outcome}
                   </h2>

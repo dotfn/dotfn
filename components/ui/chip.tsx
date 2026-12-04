@@ -27,7 +27,7 @@ const VARIANT_CLASSES: Record<ChipVariant, string> = {
 
 const SHAPE_CLASSES: Record<ChipShape, string> = {
   tag: 'rounded-[var(--radius-xs)]',
-  pill: 'rounded-[var(--radius-xs)]',
+  pill: 'rounded-full',
 };
 
 const SIZE_CLASSES: Record<ChipSize, string> = {

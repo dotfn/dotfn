@@ -38,7 +38,7 @@ Atención directa a clientes, manejo de caja y operación en cocina bajo presió
 
 ## Educación
 
-- Tecnicatura Universitaria en Programación, UTN (2025-Actualidad, en curso)
+- Tecnicatura Universitaria en Programación, UTN (2025-2026): algoritmos, estructuras de datos, arquitectura e ingeniería de software.
 - Licenciatura en Diseño Multimedial, UNLP (2019-2022, 3 años cursados)
 - Licenciatura en Artes Audiovisuales, UNLP (2018, 1 año cursado)
 - Licenciatura en Informática, UNLP (2018, 1 cuatrimestre cursado)

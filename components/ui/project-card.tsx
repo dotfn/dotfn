@@ -295,7 +295,7 @@ export function ProjectCard({
             {/* Fine-pointer hover pill */}
             <span
               aria-hidden="true"
-              className="pointer-events-none absolute right-3 top-3 z-10 hidden items-center gap-1 rounded-[var(--radius-xs)] bg-[var(--accent-fill)] px-3 py-1 font-[family-name:var(--font-sans)] text-xs font-semibold leading-snug text-[var(--accent-on-fill)] opacity-0 translate-y-1 transition-[opacity,transform] duration-[var(--dur-micro)] ease-[var(--ease-out)] [@media(hover:hover)_and_(pointer:fine)]:inline-flex group-hover/media:translate-y-0 group-hover/media:opacity-100"
+              className="pointer-events-none absolute right-3 top-3 z-10 hidden items-center gap-1 rounded-full bg-[var(--accent-fill)] px-3 py-1 font-[family-name:var(--font-sans)] text-xs font-semibold leading-snug text-[var(--accent-on-fill)] opacity-0 translate-y-1 transition-[opacity,transform] duration-[var(--dur-micro)] ease-[var(--ease-out)] [@media(hover:hover)_and_(pointer:fine)]:inline-flex group-hover/media:translate-y-0 group-hover/media:opacity-100"
             >
               <span>{t.viewCase}</span>
               <ArrowUpRight size={14} strokeWidth={1.75} aria-hidden="true" />
@@ -321,7 +321,7 @@ export function ProjectCard({
                   onFreshnessChange('live');
                 }}
                 className={cn(
-                  'tabular-nums inline-flex min-h-11 cursor-pointer items-center justify-center gap-1 rounded-[var(--radius-sm)] border px-3 py-1 font-[family-name:var(--font-sans)] text-xs font-semibold leading-none shadow-[var(--shadow-float)] transition-[background-color,color,border-color,transform] duration-[var(--dur-micro)] ease-[var(--ease-out)] active:scale-[0.98] sm:px-3 lg:min-h-8',
+                  'tabular-nums inline-flex min-h-11 cursor-pointer items-center justify-center gap-1 rounded-full border px-3 py-1 font-[family-name:var(--font-sans)] text-xs font-semibold leading-none shadow-[var(--shadow-float)] transition-[background-color,color,border-color,transform] duration-[var(--dur-micro)] ease-[var(--ease-out)] active:scale-[0.98] sm:px-3 lg:min-h-8',
                   freshnessDemo === 'live'
                     ? 'border-transparent bg-[var(--accent-fill)] text-[var(--accent-on-fill)]'
                     : 'border-[var(--border-control)] bg-[var(--surface-raised)] text-[var(--ink-secondary)] hover:text-[var(--ink-primary)]',
@@ -342,7 +342,7 @@ export function ProjectCard({
                   onFreshnessChange('stale');
                 }}
                 className={cn(
-                  'tabular-nums inline-flex min-h-11 cursor-pointer items-center justify-center gap-1 rounded-[var(--radius-sm)] border px-3 py-1 font-[family-name:var(--font-sans)] text-xs font-semibold leading-none shadow-[var(--shadow-float)] transition-[background-color,color,border-color,transform] duration-[var(--dur-micro)] ease-[var(--ease-out)] active:scale-[0.98] sm:px-3 lg:min-h-8',
+                  'tabular-nums inline-flex min-h-11 cursor-pointer items-center justify-center gap-1 rounded-full border px-3 py-1 font-[family-name:var(--font-sans)] text-xs font-semibold leading-none shadow-[var(--shadow-float)] transition-[background-color,color,border-color,transform] duration-[var(--dur-micro)] ease-[var(--ease-out)] active:scale-[0.98] sm:px-3 lg:min-h-8',
                   freshnessDemo === 'stale'
                     ? 'border-[var(--warm-border)] bg-[var(--warm-soft)] text-[var(--warm-ink)]'
                     : 'border-[var(--border-control)] bg-[var(--surface-raised)] text-[var(--ink-secondary)] hover:text-[var(--ink-primary)]',

@@ -589,8 +589,8 @@
         ]
       },
       "a": {
-        "es": "Cursa la Tecnicatura Universitaria en Programación en la UTN (desde 2025). Antes cursó 3 años de Diseño Multimedial en la UNLP (2019 a 2022) y en 2018 Artes Audiovisuales e Informática, también en la UNLP.",
-        "en": "He is studying for an Associate Degree in Programming (Tecnicatura Universitaria en Programación) at UTN, since 2025. Before that he completed 3 years of Multimedia Design at UNLP (2019 to 2022), and in 2018 Audiovisual Arts and Computer Science, also at UNLP."
+        "es": "Estudió la Tecnicatura Universitaria en Programación en la UTN (2025 a 2026). Antes cursó 3 años de Diseño Multimedial en la UNLP (2019 a 2022) y en 2018 Artes Audiovisuales e Informática, también en la UNLP.",
+        "en": "He studied for an Associate Degree in Programming (Tecnicatura Universitaria en Programación) at UTN (2025 to 2026). Before that he completed 3 years of Multimedia Design at UNLP (2019 to 2022), and in 2018 Audiovisual Arts and Computer Science, also at UNLP."
       }
     },
     {
@@ -755,8 +755,8 @@
         ]
       },
       "a": {
-        "es": "Fuera de la compu anda en bici por la costa, escucha de todo y se mueve en la comunidad tech de Mardel. Como en la bici, va tranqui y de golpe mete un arrancón.",
-        "en": "Away from the computer he rides his bike along the coast, listens to all kinds of music and is active in Mar del Plata's tech community. On the bike he cruises and then sprints; projects go the same way."
+        "es": "Fuera de la pantalla le gusta ir a hacer trekking a la sierra, caminar por la naturaleza, disfrutar del aire libre y salir en bici por la costa, además de moverse en Mardelplata.dev. Agarra pocos proyectos a la vez para meterse de lleno en cada uno.",
+        "en": "Away from the screen he likes hiking in the hills, walking in nature, being outdoors and riding his bike along the coast, plus staying active in Mardelplata.dev. He takes on a few projects at once so he can go all in on each one."
       }
     },
     {
@@ -768,18 +768,18 @@
           "¿Trabaja remoto?",
           "¿Trabajás con equipos remotos?",
           "¿Cuál es su ritmo de trabajo?",
-          "¿Lleva varios proyectos en paralelo?"
+          "¿Cómo trabaja en proyectos?"
         ],
         "en": [
           "Does he work remotely?",
           "Does he work with remote teams?",
           "What is his working pace?",
-          "Does he handle multiple projects in parallel?"
+          "How does he run projects?"
         ]
       },
       "a": {
-        "es": "Trabaja remoto desde Mar del Plata y lleva varios proyectos a la vez. Explora con calma y, cuando ve el camino, acelera; siempre te contesta la misma persona que después escribe el código.",
-        "en": "He works remotely from Mar del Plata and handles several projects at once. He explores calmly and accelerates once he sees the path; the same person who replies is the one who writes the code."
+        "es": "Trabaja 1 a 1 desde Mar del Plata, sin agencias ni gente en el medio: hablás de punta a punta con quien entiende tu negocio, diseña las pantallas y escribe el código. Agarra pocos proyectos a la vez y, si ve una vuelta más simple que te ahorra tiempo o plata, te lo dice de entrada.",
+        "en": "He works 1-on-1 from Mar del Plata with no agency layers or nobody in between: you talk end to end with the person who understands your business, designs the screens and writes the code. He takes on a few projects at once and tells you upfront if a simpler route saves you time or money."
       }
     },
     {
@@ -818,8 +818,8 @@
         ]
       },
       "a": {
-        "es": "Se forma por su cuenta desde 2018 (Frontend Mentor, Astro, sistemas de diseño, IA y agentes) y en paralelo cursa la carrera de programación en la UTN.",
-        "en": "He has been learning on his own since 2018 (Frontend Mentor, Astro, design systems, AI and agents) and is also studying programming at UTN."
+        "es": "Se forma por su cuenta desde 2018 (Frontend Mentor, Astro, sistemas de diseño, IA y agentes) y estudió programación en la UTN entre 2025 y 2026.",
+        "en": "He has been learning on his own since 2018 (Frontend Mentor, Astro, design systems, AI and agents) and studied programming at UTN between 2025 and 2026."
       }
     },
     {
@@ -839,8 +839,8 @@
         ]
       },
       "a": {
-        "es": "Es una IA (Google Gemini) que responde solo con el brief de Nico: los datos de este sitio. Los saludos y las preguntas sugeridas se responden en tu navegador; el resto se envía a Gemini y el sitio no guarda tus preguntas.",
-        "en": "It is an AI (Google Gemini) that answers only from Nico's brief: the data on this site. Greetings and suggested questions are answered in your browser; everything else is sent to Gemini, and the site does not store your questions."
+        "es": "Es un asistente con IA que responde solo con el brief de Nico: los datos publicados en este sitio. Los saludos y las preguntas sugeridas se responden en tu navegador, y el sitio no guarda tus preguntas.",
+        "en": "It is an AI assistant that answers only from Nico's brief: the data published on this site. Greetings and suggested questions are answered in your browser, and the site does not store your questions."
       }
     },
     {

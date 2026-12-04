@@ -2,7 +2,6 @@ import type { ReactNode } from 'react';
 import { cn } from '@/lib/cn';
 
 export interface SectionHeaderProps {
-  index?: string;
   title: ReactNode;
   description?: string;
   action?: ReactNode;
@@ -13,7 +12,6 @@ export interface SectionHeaderProps {
 }
 
 export function SectionHeader({
-  index,
   title,
   description,
   action,
@@ -32,14 +30,9 @@ export function SectionHeader({
       )}
     >
       <div className="min-w-0">
-        {index ? (
-          <span className="block font-[family-name:var(--font-mono)] text-xs font-medium uppercase tracking-[0.08em] text-[var(--ink-muted)]">
-            {index}
-          </span>
-        ) : null}
         <h2
           className={cn(
-            'mt-2 font-bold text-[var(--ink-primary)]',
+            'font-bold text-[var(--ink-primary)]',
             size === 'compact'
               ? 'text-[clamp(1.5rem,2.4vw,2rem)] leading-[1.12] tracking-[-0.025em]'
               : 'text-[clamp(2rem,3.6vw,3rem)] leading-[1.06] tracking-[-0.03em]',

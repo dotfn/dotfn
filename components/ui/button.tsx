@@ -28,10 +28,8 @@ export type ButtonAsLinkProps = CommonProps &
 export type ButtonProps = ButtonAsButtonProps | ButtonAsLinkProps;
 
 const VARIANT_CLASSES: Record<ButtonVariant, string> = {
-  primary:
-    'border border-transparent bg-[var(--accent-fill)] text-[var(--accent-on-fill)] hover:bg-[var(--accent-fill-hov)] focus-visible:bg-[var(--accent-fill-hov)]',
-  secondary:
-    'border border-[var(--border-control)] bg-[var(--surface-raised)] text-[var(--ink-primary)] hover:border-[var(--accent-ink)] hover:bg-[var(--surface-subtle)] hover:text-[var(--accent-ink)] focus-visible:bg-[var(--surface-subtle)] focus-visible:text-[var(--accent-ink)]',
+  primary: 'btn-tactile-primary',
+  secondary: 'btn-tactile-secondary',
   ghost:
     'border border-transparent bg-transparent text-[var(--ink-secondary)] hover:bg-[var(--surface-subtle)] hover:text-[var(--ink-primary)] focus-visible:bg-[var(--surface-subtle)] focus-visible:text-[var(--ink-primary)]',
   link:
@@ -39,16 +37,16 @@ const VARIANT_CLASSES: Record<ButtonVariant, string> = {
 };
 
 const ACTIVE_SECONDARY_CLASSES =
-  'border-[var(--accent-fill)] bg-[var(--accent-soft)] text-[var(--accent-ink)] hover:border-[var(--accent-ink)]';
+  '!border-[var(--accent-fill)] !bg-[var(--accent-soft)] !text-[var(--accent-ink)] hover:!border-[var(--accent-ink)]';
 
 /**
  * Unified height & padding ladder across the entire site.
  * Touch (< 1024px) always meets >= 44px hit-target floor.
  */
 const SIZE_CLASSES: Record<ButtonSize, string> = {
-  sm: 'h-11 lg:h-9 px-3 text-sm',
-  md: 'h-11 px-4 text-sm',
-  lg: 'h-12 px-5 text-[15px]',
+  sm: 'h-11 lg:h-9 px-4 text-sm',
+  md: 'h-11 px-5 text-sm',
+  lg: 'h-12 px-6 text-[15px]',
 };
 
 const ICON_ONLY_SIZE_CLASSES: Record<ButtonSize, string> = {
@@ -64,10 +62,10 @@ const LINK_SIZE_CLASSES: Record<ButtonSize, string> = {
   lg: 'min-h-11 min-w-11 px-0 py-1 text-base',
 };
 
-/** Single radius language for every button in dotfn.dev (no pill buttons). */
+/** Unified sculpted pill language across primary, secondary, ghost and icon-only buttons. */
 function getRadiusClass(variant: ButtonVariant): string {
   if (variant === 'link') return 'rounded-[var(--radius-xs)]';
-  return 'rounded-[var(--radius-sm)]';
+  return 'rounded-full';
 }
 
 const BASE_CLASSES =

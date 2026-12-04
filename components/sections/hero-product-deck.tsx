@@ -22,8 +22,7 @@ import {
   useTransform,
   useVelocity,
 } from 'motion/react';
-import { ArrowDown, Pause, Play } from 'lucide-react';
-import { Button } from '@/components/ui/button';
+import { ArrowDown } from 'lucide-react';
 import { cn } from '@/lib/cn';
 import { MOTION_DUR, MOTION_EASE, MOTION_SPRING } from '@/lib/motion';
 import { playClick, playTick } from '@/lib/sound';
@@ -105,20 +104,12 @@ const DECK_COPY = {
     bringFront: (name: string) => `Traer ${name} al frente`,
     selectFeatured: 'Seleccionar proyecto destacado',
     show: (name: string) => `Mostrar ${name}`,
-    resume: 'Reanudar rotación automática',
-    pause: 'Pausar rotación automática',
-    play: 'Play',
-    pauseShort: 'Pausa',
   },
   en: {
     viewInWork: (name: string, category: string) => `${name} (${category}) · see it in Work`,
     bringFront: (name: string) => `Bring ${name} to the front`,
     selectFeatured: 'Select featured project',
     show: (name: string) => `Show ${name}`,
-    resume: 'Resume automatic rotation',
-    pause: 'Pause automatic rotation',
-    play: 'Play',
-    pauseShort: 'Pause',
   },
 };
 
@@ -171,7 +162,6 @@ export function navigateToProject(product: DeckProduct) {
 export interface HeroProductDeckProps {
   activeIndex: number;
   hoveredIndex: number | null;
-  isPaused: boolean;
   focusWithin: boolean;
   onActiveIndexChange: Dispatch<SetStateAction<number>>;
   onHoveredIndexChange: Dispatch<SetStateAction<number | null>>;
@@ -181,7 +171,6 @@ export interface HeroProductDeckProps {
 export function HeroProductDeck({
   activeIndex,
   hoveredIndex,
-  isPaused,
   focusWithin,
   onActiveIndexChange,
   onHoveredIndexChange,
@@ -250,8 +239,7 @@ export function HeroProductDeck({
     return () => observer.disconnect();
   }, []);
 
-  const autoplayStopped =
-    reducedMotion || !inView || hoveredIndex !== null || isPaused || focusWithin;
+  const autoplayStopped = reducedMotion || !inView || hoveredIndex !== null || focusWithin;
 
   useEffect(() => {
     if (autoplayStopped) return;
@@ -560,20 +548,18 @@ export function HeroProductDeck({
 export interface HeroProductDeckCaptionProps {
   activeIndex: number;
   hoveredIndex: number | null;
-  isPaused: boolean;
   focusWithin: boolean;
   onSelectIndex: (index: number) => void;
-  onTogglePause: () => void;
+  onHoveredIndexChange: Dispatch<SetStateAction<number | null>>;
   onFocusWithinChange?: Dispatch<SetStateAction<boolean>>;
 }
 
 export function HeroProductDeckCaption({
   activeIndex,
   hoveredIndex,
-  isPaused,
   focusWithin,
   onSelectIndex,
-  onTogglePause,
+  onHoveredIndexChange,
   onFocusWithinChange,
 }: HeroProductDeckCaptionProps) {
   const locale = useLocale();
@@ -581,7 +567,9 @@ export function HeroProductDeckCaption({
   const reducedMotion = useSyncExternalStore(subscribeReducedMotion, getReducedMotion, () => true);
   const displayIndex = hoveredIndex ?? activeIndex;
   const displayProduct = DECK_PRODUCTS[displayIndex];
-  const isStaticProgress = reducedMotion || isPaused || hoveredIndex !== null || focusWithin;
+  const isStaticProgress = reducedMotion || hoveredIndex !== null || focusWithin;
+  const displayNumber = String(displayIndex + 1).padStart(2, '0');
+  const totalNumber = String(DECK_PRODUCTS.length).padStart(2, '0');
 
   const handleFocusCapture = useCallback(() => {
     onFocusWithinChange?.(true);
@@ -600,13 +588,17 @@ export function HeroProductDeckCaption({
     <div
       onFocusCapture={handleFocusCapture}
       onBlurCapture={handleBlurCapture}
-      className="flex min-h-11 flex-col items-stretch gap-2 sm:flex-row sm:flex-nowrap sm:items-center sm:justify-between sm:gap-3"
+      className="flex min-h-11 flex-col items-start gap-2 sm:flex-row sm:flex-nowrap sm:items-center sm:justify-between sm:gap-4"
     >
       <button
         type="button"
         onClick={() => navigateToProject(displayProduct)}
-        className="group inline-flex min-h-11 min-w-0 cursor-pointer items-center gap-2 rounded-[var(--radius-xs)] text-left transition-colors duration-[var(--dur-micro)] ease-[var(--ease-out)] lg:min-h-9"
+        className="group -ml-3 inline-flex min-h-11 min-w-0 cursor-pointer items-center gap-2 rounded-full px-3 text-left transition-colors duration-[var(--dur-micro)] ease-[var(--ease-out)] hover:bg-[var(--surface-subtle)] lg:min-h-9"
       >
+        <span className="font-mono text-xs font-medium tabular-nums text-[var(--ink-muted)]">
+          {displayNumber}/{totalNumber}
+        </span>
+        <span aria-hidden="true" className="h-3 w-px shrink-0 bg-[var(--border-strong)]" />
         <AnimatePresence mode="wait" initial={false}>
           <m.span
             key={displayProduct.id}
@@ -625,96 +617,107 @@ export function HeroProductDeckCaption({
           </m.span>
         </AnimatePresence>
         <ArrowDown
-          size={16}
+          size={14}
           strokeWidth={1.75}
           aria-hidden="true"
           className="shrink-0 text-[var(--accent-ink)] transition-transform duration-[var(--dur-micro)] ease-[var(--ease-out)]"
         />
       </button>
 
-      {/* Interactive 5-segment progress rail (WAI-ARIA roving tabindex, borderless 3px bottom bars >= 3:1 WCAG 1.4.11) + WCAG 2.2.2 Pause/Play control */}
-      <div className="flex shrink-0 items-center gap-2">
-        <div
-          role="tablist"
-          aria-label={t.selectFeatured}
-          className="flex items-center gap-1"
-        >
-          {DECK_PRODUCTS.map((product, i) => {
-            const isActive = i === displayIndex;
-            return (
-              <button
-                key={product.id}
-                type="button"
-                role="tab"
-                aria-selected={isActive}
-                tabIndex={isActive ? 0 : -1}
-                aria-label={t.show(product.name)}
-                onClick={() => {
+      {/* Morphing pill progress rail (WAI-ARIA roving tabindex, hover-to-peek, >= 3:1 WCAG 1.4.11) */}
+      <div
+        role="tablist"
+        aria-label={t.selectFeatured}
+        className="-ml-2 flex shrink-0 items-center gap-0 sm:ml-0"
+      >
+        {DECK_PRODUCTS.map((product, i) => {
+          const isActive = i === activeIndex;
+          const isHovered = hoveredIndex === i;
+          return (
+            <button
+              key={product.id}
+              type="button"
+              role="tab"
+              aria-selected={isActive}
+              tabIndex={isActive ? 0 : -1}
+              aria-label={t.show(product.name)}
+              onMouseEnter={() => {
+                if (!reducedMotion && !isActive) playTick();
+                onHoveredIndexChange(i);
+              }}
+              onMouseLeave={() => {
+                onHoveredIndexChange((curr) => (curr === i ? null : curr));
+              }}
+              onClick={() => {
+                playClick();
+                onSelectIndex(i);
+              }}
+              onKeyDown={(event) => {
+                const total = DECK_PRODUCTS.length;
+                let next: number | null = null;
+                if (event.key === 'ArrowRight') next = (i + 1) % total;
+                else if (event.key === 'ArrowLeft') next = (i - 1 + total) % total;
+                else if (event.key === 'Home') next = 0;
+                else if (event.key === 'End') next = total - 1;
+                if (next !== null) {
+                  event.preventDefault();
                   playClick();
-                  onSelectIndex(i);
+                  onSelectIndex(next);
+                  const tabs =
+                    event.currentTarget.parentElement?.querySelectorAll<HTMLButtonElement>(
+                      '[role="tab"]',
+                    );
+                  tabs?.[next]?.focus();
+                }
+              }}
+              className={cn(
+                'group relative inline-flex min-h-11 min-w-11 cursor-pointer items-center justify-center rounded-full bg-transparent p-0 lg:h-9 lg:min-h-9 lg:min-w-6',
+                isActive && 'lg:px-1',
+              )}
+            >
+              <m.span
+                aria-hidden="true"
+                initial={false}
+                animate={{
+                  width: isActive ? 32 : 6,
+                  scale: !isActive && isHovered ? 1.35 : 1,
                 }}
-                onKeyDown={(event) => {
-                  const total = DECK_PRODUCTS.length;
-                  let next: number | null = null;
-                  if (event.key === 'ArrowRight') next = (i + 1) % total;
-                  else if (event.key === 'ArrowLeft') next = (i - 1 + total) % total;
-                  else if (event.key === 'Home') next = 0;
-                  else if (event.key === 'End') next = total - 1;
-                  if (next !== null) {
-                    event.preventDefault();
-                    playClick();
-                    onSelectIndex(next);
-                    const tabs = event.currentTarget.parentElement?.querySelectorAll<HTMLButtonElement>('[role="tab"]');
-                    tabs?.[next]?.focus();
-                  }
-                }}
-                className="group relative inline-flex min-h-11 min-w-11 cursor-pointer items-end justify-center border-0 border-b-[3px] border-b-[var(--border-control)] bg-transparent p-0 transition-[border-color,background-color] duration-[var(--dur-micro)] ease-[var(--ease-out)] hover:border-b-[var(--ink-primary)] lg:h-6 lg:min-h-6 lg:w-6 lg:min-w-6"
+                transition={reducedMotion ? { duration: 0 } : MOTION_SPRING.snap}
+                className={cn(
+                  'relative block h-1.5 overflow-hidden rounded-full transition-colors duration-[var(--dur-micro)] ease-[var(--ease-out)]',
+                  isActive
+                    ? 'bg-[color-mix(in_oklch,var(--border-control)_38%,transparent)] ring-1 ring-inset ring-[var(--border-control)]'
+                    : isHovered
+                      ? 'bg-[var(--accent-ink)]'
+                      : 'bg-[var(--border-control)] group-hover:bg-[var(--ink-secondary)]',
+                )}
               >
-                <span
-                  aria-hidden="true"
-                  className="pointer-events-none absolute inset-x-0 -bottom-[3px] block h-[3px] overflow-hidden"
-                >
-                  {isActive && !isStaticProgress ? (
+                {isActive ? (
+                  isStaticProgress ? (
+                    <m.span
+                      key={`rest-${product.id}`}
+                      initial={false}
+                      animate={{ scaleX: 1 }}
+                      transition={{
+                        duration: reducedMotion ? 0 : MOTION_DUR.micro,
+                        ease: MOTION_EASE.out,
+                      }}
+                      className="block h-full w-full origin-left rounded-full bg-[var(--accent-fill)]"
+                    />
+                  ) : (
                     <m.span
                       key={`run-${product.id}-${activeIndex}`}
                       initial={{ scaleX: 0 }}
                       animate={{ scaleX: 1 }}
                       transition={{ duration: AUTOPLAY_INTERVAL_MS / 1000, ease: 'linear' }}
-                      className="block h-full w-full origin-left bg-[var(--accent-fill)]"
+                      className="block h-full w-full origin-left rounded-full bg-[var(--accent-fill)]"
                     />
-                  ) : (
-                    <m.span
-                      key={`rest-${product.id}`}
-                      initial={false}
-                      animate={{ scaleX: isActive ? 1 : 0 }}
-                      transition={{
-                        duration: reducedMotion ? 0 : MOTION_DUR.micro,
-                        ease: MOTION_EASE.out,
-                      }}
-                      className="block h-full w-full origin-left bg-[var(--accent-fill)]"
-                    />
-                  )}
-                </span>
-              </button>
-            );
-          })}
-        </div>
-
-        <Button
-          variant="ghost"
-          size="sm"
-          aria-pressed={isPaused}
-          aria-label={isPaused ? t.resume : t.pause}
-          onClick={onTogglePause}
-          className="shrink-0"
-        >
-          {isPaused ? (
-            <Play size={16} strokeWidth={1.75} aria-hidden="true" />
-          ) : (
-            <Pause size={16} strokeWidth={1.75} aria-hidden="true" />
-          )}
-          <span>{isPaused ? t.play : t.pauseShort}</span>
-        </Button>
+                  )
+                ) : null}
+              </m.span>
+            </button>
+          );
+        })}
       </div>
     </div>
   );

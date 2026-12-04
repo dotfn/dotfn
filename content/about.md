@@ -29,7 +29,7 @@ Entre 2023 y 2024 trabajé en gastronomía (camarero, caja y cocina), con trato 
 
 Anteriormente fui el único programador en un equipo interdisciplinario universitario de seis personas donde desarrollamos un videojuego interactivo controlado con una alfombra sensorizada física, probado por más de 100 asistentes en muestra pública.
 
-En lo académico, cursé Licenciatura en Informática en la Facultad de Informática de la UNLP (2018), Licenciatura en Artes Audiovisuales (2018) y tres años de la Licenciatura en Diseño Multimedial en la Facultad de Artes de la UNLP (2019 a 2022). Desde 2025 curso la Tecnicatura Universitaria en Programación en la UTN Mar del Plata.
+En lo académico, cursé Licenciatura en Informática en la Facultad de Informática de la UNLP (2018), Licenciatura en Artes Audiovisuales (2018) y tres años de la Licenciatura en Diseño Multimedial en la Facultad de Artes de la UNLP (2019 a 2022). Entre 2025 y 2026 estudié la Tecnicatura Universitaria en Programación en la UTN Mar del Plata.
 
 ## Datos de contacto (NAP)
 

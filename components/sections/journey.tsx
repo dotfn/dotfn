@@ -5,12 +5,13 @@ import Image from 'next/image';
 import gsap from 'gsap';
 import { ScrollTrigger } from 'gsap/ScrollTrigger';
 import { useGSAP } from '@gsap/react';
+import { AnimatePresence, m } from 'motion/react';
 import { ArrowRight, ArrowUpRight } from 'lucide-react';
 import { cn } from '@/lib/cn';
 import { JourneyLogoBadge, type JourneyLogoKey } from '@/components/logos/journey-logos';
 import { Button } from '@/components/ui/button';
 import { SectionHeader } from '@/components/ui/section-header';
-import { GSAP_ENTER } from '@/lib/motion';
+import { GSAP_ENTER, MOTION_DUR, MOTION_EASE, MOTION_SPRING } from '@/lib/motion';
 import { localizePath, type Locale } from '@/lib/i18n/config';
 import { useLocale } from '@/components/i18n/locale-provider';
 
@@ -174,11 +175,10 @@ const ACADEMIC_ITEMS: JourneyMilestone[] = [
     role: 'Tecnicatura en Programación',
     summary: 'Mar del Plata: arquitectura, algoritmos e ingeniería de software.',
     shortDetail: 'Tec. en Programación · algoritmos e ingeniería',
-    yearRange: '2025 – Actualidad',
-    compactYear: '2025 – Act.',
+    yearRange: '2025 – 2026',
+    compactYear: '2025 – 2026',
     startYear: 2025.0,
-    endYear: 2027,
-    current: true,
+    endYear: 2026.5,
   },
   {
     id: 'diseno-multimedial',
@@ -290,8 +290,8 @@ const MILESTONES_EN: Record<string, MilestoneText> = {
     role: 'Associate Degree in Programming',
     summary: 'Mar del Plata: architecture, algorithms and software engineering.',
     shortDetail: 'Programming degree · algorithms and engineering',
-    yearRange: '2025 – Present',
-    compactYear: '2025 – Now',
+    yearRange: '2025 – 2026',
+    compactYear: '2025 – 2026',
   },
   'diseno-multimedial': {
     barLabel: 'UNLP · Multimedia Design',
@@ -324,7 +324,6 @@ function localizeItems(items: JourneyMilestone[], locale: Locale): JourneyMilest
 
 const JOURNEY_COPY = {
   es: {
-    index: '03 / Trayectoria',
     title: 'Producto, diseño y código',
     description: 'Del diseño multimedial a ingeniería full stack.',
     cv: 'Ver CV completo',
@@ -339,7 +338,6 @@ const JOURNEY_COPY = {
     gracielaAlt: 'Captura del sitio web de Graciela Soria, Joyería y Orfebrería en Mar del Plata',
   },
   en: {
-    index: '03 / Journey',
     title: 'Product, design and code',
     description: 'From multimedia design to full stack engineering.',
     cv: 'See the full CV',
@@ -412,6 +410,52 @@ function getMobileBarClass(tier: MilestoneTier): string {
   }
 }
 
+function JourneyLogoLoupe({
+  logoKey,
+  align = 'left',
+}: {
+  logoKey: JourneyLogoKey;
+  align?: 'left' | 'right';
+}) {
+  return (
+    <m.div
+      aria-hidden="true"
+      initial={{ opacity: 0, scale: 0.38, y: 10, rotate: align === 'right' ? 6 : -6, filter: 'blur(3px)' }}
+      animate={{
+        opacity: 1,
+        scale: 1,
+        y: 0,
+        rotate: 0,
+        filter: 'blur(0px)',
+        transition: {
+          scale: MOTION_SPRING.lift,
+          y: MOTION_SPRING.lift,
+          rotate: MOTION_SPRING.lift,
+          opacity: { duration: MOTION_DUR.micro, ease: MOTION_EASE.out },
+          filter: { duration: MOTION_DUR.micro, ease: MOTION_EASE.out },
+        },
+      }}
+      exit={{
+        opacity: 0,
+        scale: 0.38,
+        y: 8,
+        rotate: align === 'right' ? -4 : 4,
+        filter: 'blur(3px)',
+        transition: { duration: MOTION_DUR.micro, ease: MOTION_EASE.out },
+      }}
+      style={{
+        transformOrigin: align === 'right' ? 'calc(100% - 12px) calc(100% + 12px)' : '12px calc(100% + 12px)',
+      }}
+      className={cn(
+        'pointer-events-none absolute bottom-full z-30 mb-2 hidden will-change-transform md:block',
+        align === 'left' ? 'left-0' : 'right-0',
+      )}
+    >
+      <JourneyLogoBadge logoKey={logoKey} size="preview" highlighted decorative />
+    </m.div>
+  );
+}
+
 export function Journey() {
   const locale = useLocale();
   const t = JOURNEY_COPY[locale];
@@ -423,6 +467,11 @@ export function Journey() {
   ];
   const scopeRef = useRef<HTMLElement>(null);
   const [hoveredId, setHoveredId] = useState<string | null>(null);
+  const [gracielaPreviewOpen, setGracielaPreviewOpen] = useState(false);
+  const [previewTarget, setPreviewTarget] = useState<{
+    id: string;
+    surface: 'bar' | 'pro-icon' | 'academic';
+  } | null>(null);
 
   useGSAP(
     () => {
@@ -450,7 +499,6 @@ export function Journey() {
     >
       {/* TODO(nicolas): confirmar copy del título de Trayectoria */}
       <SectionHeader
-        index={t.index}
         title={t.title}
         description={t.description}
         className="mb-2"
@@ -495,13 +543,17 @@ export function Journey() {
         <div className="border-b border-[var(--hairline)]">
           {LANES.map((lane, laneIdx) => {
             const tracks = groupByTrack(lane.items);
+            const laneHasPreview =
+              previewTarget?.surface === 'bar' &&
+              lane.items.some((item) => item.id === previewTarget.id);
 
             return (
               <div
                 key={lane.key}
                 className={cn(
-                  'flex flex-col lg:flex-row lg:items-stretch',
+                  'relative flex flex-col lg:flex-row lg:items-stretch',
                   laneIdx > 0 && 'border-t border-[var(--hairline)]',
+                  laneHasPreview && 'z-20',
                 )}
               >
                 <div className="pt-2 lg:flex lg:w-24 lg:shrink-0 lg:items-center lg:py-1 lg:pr-4">
@@ -528,6 +580,9 @@ export function Journey() {
                     {tracks.map((trackItems, trackIdx) => {
                       const isContinuousTrack =
                         trackItems.length === 1 && trackItems[0]?.tier === 'continuous';
+                      const trackHasPreview =
+                        previewTarget?.surface === 'bar' &&
+                        trackItems.some((item) => item.id === previewTarget.id);
 
                       return (
                         <div
@@ -535,6 +590,7 @@ export function Journey() {
                           className={cn(
                             'relative w-full',
                             isContinuousTrack ? 'h-5' : 'h-6',
+                            trackHasPreview && 'z-20',
                           )}
                         >
                           {trackItems.map((item) => {
@@ -543,7 +599,10 @@ export function Journey() {
                               item.endYear,
                             );
                             const isHovered = hoveredId === item.id;
+                            const showBarPreview =
+                              previewTarget?.surface === 'bar' && previewTarget.id === item.id;
                             const isContinuous = item.tier === 'continuous';
+                            const loupeAlign: 'left' | 'right' = leftPct > 85 ? 'right' : 'left';
                             const labelTone =
                               item.tier === 'field' || isContinuous
                                 ? 'text-[var(--ink-secondary)]'
@@ -553,27 +612,51 @@ export function Journey() {
                               <div
                                 key={item.id}
                                 data-journey-bar={item.id}
-                                onMouseEnter={() => setHoveredId(item.id)}
-                                onMouseLeave={() => setHoveredId(null)}
+                                onMouseEnter={() => {
+                                  setHoveredId(item.id);
+                                  setPreviewTarget({ id: item.id, surface: 'bar' });
+                                }}
+                                onMouseLeave={() => {
+                                  setHoveredId(null);
+                                  setPreviewTarget(null);
+                                }}
                                 style={{ left: `${leftPct}%`, width: `${widthPct}%` }}
                                 className={cn(
                                   'absolute inset-y-0 flex items-center rounded-[var(--radius-xs)] transition-[background-color,box-shadow,border-color] duration-[var(--dur-micro)] ease-[var(--ease-out)]',
                                   item.pointMilestone && 'min-w-8',
+                                  showBarPreview && 'z-20',
                                   getDesktopBarClasses(item.tier, isHovered),
                                 )}
                               >
+                                <AnimatePresence>
+                                  {showBarPreview ? (
+                                    <JourneyLogoLoupe
+                                      key={item.id}
+                                      logoKey={item.logoKey}
+                                      align={loupeAlign}
+                                    />
+                                  ) : null}
+                                </AnimatePresence>
+
                                 {isContinuous ? (
                                   <span
                                     aria-hidden="true"
                                     className="ml-2 inline-block h-1.5 w-1.5 shrink-0 rounded-full bg-[var(--accent-fill)]"
                                   />
                                 ) : (
-                                  <JourneyLogoBadge
-                                    logoKey={item.logoKey}
-                                    size="sm"
-                                    framed={false}
-                                    decorative
-                                  />
+                                  <span
+                                    className={cn(
+                                      'inline-flex shrink-0 transition-transform duration-[var(--dur-micro)] ease-[var(--ease-out)]',
+                                      showBarPreview && 'scale-95',
+                                    )}
+                                  >
+                                    <JourneyLogoBadge
+                                      logoKey={item.logoKey}
+                                      size="sm"
+                                      highlighted={isHovered}
+                                      decorative
+                                    />
+                                  </span>
                                 )}
 
                                 {item.labelPlacement === 'inside' ? (
@@ -701,6 +784,8 @@ export function Journey() {
       <ol aria-label={t.milestones} className="mt-2">
         {PROFESSIONAL.map((item) => {
           const isHovered = hoveredId === item.id;
+          const showIconPreview =
+            previewTarget?.surface === 'pro-icon' && previewTarget.id === item.id;
           const isSubtle = item.tier === 'field' || item.tier === 'continuous';
           const isFreelance = item.id === 'freelance';
 
@@ -708,13 +793,46 @@ export function Journey() {
             <li
               key={item.id}
               onMouseEnter={() => setHoveredId(item.id)}
-              onMouseLeave={() => setHoveredId(null)}
+              onMouseLeave={() => {
+                setHoveredId(null);
+                setPreviewTarget((prev) =>
+                  prev?.surface === 'pro-icon' && prev.id === item.id ? null : prev,
+                );
+              }}
               className={cn(
-                'hover-row -mx-2 grid grid-cols-[24px_minmax(0,1fr)] items-start gap-x-3 border-t border-[var(--hairline)] px-2 py-2 lg:grid-cols-[24px_264px_minmax(0,1fr)_auto] lg:items-center lg:gap-x-4 lg:py-1',
+                'hover-row relative -mx-2 grid grid-cols-[24px_minmax(0,1fr)] items-start gap-x-3 border-t border-[var(--hairline)] px-2 py-2 lg:grid-cols-[24px_264px_minmax(0,1fr)_auto] lg:items-center lg:gap-x-4 lg:py-1',
+                (showIconPreview || (isFreelance && gracielaPreviewOpen)) && 'z-20',
               )}
               data-hover={isHovered}
             >
-              <JourneyLogoBadge logoKey={item.logoKey} size="sm" decorative />
+              <span
+                onMouseEnter={() => setPreviewTarget({ id: item.id, surface: 'pro-icon' })}
+                onMouseLeave={() =>
+                  setPreviewTarget((prev) =>
+                    prev?.surface === 'pro-icon' && prev.id === item.id ? null : prev,
+                  )
+                }
+                className="relative inline-flex shrink-0"
+              >
+                <AnimatePresence>
+                  {showIconPreview ? (
+                    <JourneyLogoLoupe key={item.id} logoKey={item.logoKey} align="left" />
+                  ) : null}
+                </AnimatePresence>
+                <span
+                  className={cn(
+                    'inline-flex shrink-0 transition-transform duration-[var(--dur-micro)] ease-[var(--ease-out)]',
+                    showIconPreview && 'scale-95',
+                  )}
+                >
+                  <JourneyLogoBadge
+                    logoKey={item.logoKey}
+                    size="sm"
+                    highlighted={isHovered}
+                    decorative
+                  />
+                </span>
+              </span>
 
               {/* Mobile top line: Title + Date; Desktop col 2: Title · Role */}
               <div className="min-w-0 lg:contents">
@@ -759,9 +877,60 @@ export function Journey() {
                       target="_blank"
                       rel="noopener noreferrer"
                       title={t.gracielaTitle}
-                      className="inline-flex min-h-11 items-center gap-2 rounded-[var(--radius-xs)] font-[family-name:var(--font-sans)] text-sm font-medium text-[var(--accent-ink)] underline decoration-[var(--accent-border)] underline-offset-4 transition-colors duration-[var(--dur-micro)] hover:decoration-[var(--accent-ink)] lg:min-h-6"
+                      onMouseEnter={() => setGracielaPreviewOpen(true)}
+                      onMouseLeave={() => setGracielaPreviewOpen(false)}
+                      onFocus={() => setGracielaPreviewOpen(true)}
+                      onBlur={() => setGracielaPreviewOpen(false)}
+                      className="relative inline-flex min-h-11 items-center gap-2 rounded-[var(--radius-xs)] font-[family-name:var(--font-sans)] text-sm font-medium text-[var(--accent-ink)] underline decoration-[var(--accent-border)] underline-offset-4 transition-colors duration-[var(--dur-micro)] hover:decoration-[var(--accent-ink)] lg:min-h-6"
                     >
-                      <span className="relative inline-block h-6 w-10 shrink-0 overflow-hidden rounded-[4px] border border-[var(--border-subtle)] bg-[var(--logo-tile-bg)]">
+                      <AnimatePresence>
+                        {gracielaPreviewOpen ? (
+                          <m.span
+                            aria-hidden="true"
+                            initial={{ opacity: 0, scale: 0.24, y: 12, rotate: -3, filter: 'blur(3px)' }}
+                            animate={{
+                              opacity: 1,
+                              scale: 1,
+                              y: 0,
+                              rotate: 0,
+                              filter: 'blur(0px)',
+                              transition: {
+                                scale: MOTION_SPRING.lift,
+                                y: MOTION_SPRING.lift,
+                                rotate: MOTION_SPRING.lift,
+                                opacity: { duration: MOTION_DUR.micro, ease: MOTION_EASE.out },
+                                filter: { duration: MOTION_DUR.micro, ease: MOTION_EASE.out },
+                              },
+                            }}
+                            exit={{
+                              opacity: 0,
+                              scale: 0.24,
+                              y: 10,
+                              rotate: 2,
+                              filter: 'blur(3px)',
+                              transition: { duration: MOTION_DUR.micro, ease: MOTION_EASE.out },
+                            }}
+                            style={{ transformOrigin: '20px calc(100% + 12px)' }}
+                            className="pointer-events-none absolute bottom-full left-0 z-30 mb-2 hidden aspect-[16/10] w-72 overflow-hidden rounded-[var(--radius-inner)] border border-[var(--border-strong)] bg-[var(--logo-tile-bg)] shadow-[var(--shadow-float)] will-change-transform md:block"
+                          >
+                            <Image
+                              src="/assets/graciela-soria-preview.webp"
+                              alt=""
+                              fill
+                              sizes="288px"
+                              className="object-cover object-top"
+                            />
+                          </m.span>
+                        ) : null}
+                      </AnimatePresence>
+                      <span
+                        className={cn(
+                          'relative inline-block h-6 w-10 shrink-0 overflow-hidden rounded-[var(--radius-xs)] border bg-[var(--logo-tile-bg)] transition-[border-color,transform] duration-[var(--dur-micro)] ease-[var(--ease-out)]',
+                          gracielaPreviewOpen
+                            ? 'scale-95 border-[var(--accent-ink)]'
+                            : 'border-[var(--border-strong)]',
+                        )}
+                      >
                         <Image
                           src="/assets/graciela-soria-thumb.webp"
                           alt={t.gracielaAlt}
@@ -809,22 +978,54 @@ export function Journey() {
       >
         {ACADEMIC.map((item, idx) => {
           const isHovered = hoveredId === item.id;
+          const showAcademicPreview =
+            previewTarget?.surface === 'academic' && previewTarget.id === item.id;
 
           return (
             <li
               key={item.id}
-              onMouseEnter={() => setHoveredId(item.id)}
-              onMouseLeave={() => setHoveredId(null)}
+              onMouseEnter={() => {
+                setHoveredId(item.id);
+                setPreviewTarget({ id: item.id, surface: 'academic' });
+              }}
+              onMouseLeave={() => {
+                setHoveredId(null);
+                setPreviewTarget(null);
+              }}
               className={cn(
-                'flex items-start gap-2 py-2 transition-colors duration-[var(--dur-micro)] ease-[var(--ease-out)] lg:items-center lg:py-1',
+                'relative flex items-start gap-2 py-2 transition-colors duration-[var(--dur-micro)] ease-[var(--ease-out)] lg:items-center lg:py-1',
                 idx % 2 === 1 && 'border-l border-[var(--hairline)] pl-3 lg:pl-4',
                 idx % 2 === 0 && 'pr-3 lg:pr-4',
                 idx >= 2 && 'border-t border-[var(--hairline)] lg:border-t-0',
                 idx > 0 && 'lg:border-l lg:border-[var(--hairline)] lg:pl-4',
                 isHovered && 'bg-[var(--surface-subtle)]',
+                showAcademicPreview && 'z-20',
               )}
             >
-              <JourneyLogoBadge logoKey={item.logoKey} size="sm" decorative />
+              <span className="relative inline-flex shrink-0">
+                <AnimatePresence>
+                  {showAcademicPreview ? (
+                    <JourneyLogoLoupe
+                      key={item.id}
+                      logoKey={item.logoKey}
+                      align="left"
+                    />
+                  ) : null}
+                </AnimatePresence>
+                <span
+                  className={cn(
+                    'inline-flex shrink-0 transition-transform duration-[var(--dur-micro)] ease-[var(--ease-out)]',
+                    showAcademicPreview && 'scale-95',
+                  )}
+                >
+                  <JourneyLogoBadge
+                    logoKey={item.logoKey}
+                    size="sm"
+                    highlighted={isHovered}
+                    decorative
+                  />
+                </span>
+              </span>
               <div className="min-w-0 flex-1">
                 <div className="flex items-baseline justify-between gap-2">
                   <span className="font-[family-name:var(--font-sans)] text-sm font-semibold leading-snug text-[var(--ink-primary)]">

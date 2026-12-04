@@ -18,7 +18,7 @@ A first-party cookie, `dotfn-lang`, remembers whether you read the site in Spani
 
 ## Ask Nico
 
-Greetings and the suggested questions are answered in your browser. Every other question is sent to this site's server and from there to Google Gemini, together with the latest questions and answers of the conversation, so the AI can answer. The site does not store your questions: it only counts in memory how many arrive per IP address in an hour, to limit use. The conversation stays in the tab (sessionStorage) until you close it or press "New conversation". Google processes what is sent under the [Gemini API terms](https://ai.google.dev/gemini-api/terms); on the free tier it may use it to improve its products, so do not write personal data.
+Greetings and the suggested questions are answered in your browser. Every other question is sent to this site's server and from there to an external AI provider, together with the latest questions and answers of the conversation, solely to generate a reply. The site does not store your questions: it only counts in memory how many arrive per IP address in an hour, to limit use. The conversation stays in the tab (sessionStorage) until you close it or press "New conversation". Avoid entering personal or sensitive data in the chat.
 
 ## GitHub API
 

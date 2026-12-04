@@ -18,7 +18,7 @@ Una cookie propia, `dotfn-lang`, guarda si leés el sitio en español o en ingl�
 
 ## Preguntale a Nico
 
-Los saludos y las preguntas sugeridas se responden en tu navegador. El resto de las preguntas se envía al servidor de este sitio y de ahí a Google Gemini, junto con las últimas preguntas y respuestas de la conversación, para que la IA pueda responder. El sitio no guarda tus preguntas: solo cuenta en memoria cuántas llegan por dirección IP durante una hora, para limitar el uso. La conversación queda en la pestaña (sessionStorage) hasta que la cerrás o tocás «Nueva conversación». Google procesa lo que se envía según los [términos de la API de Gemini](https://ai.google.dev/gemini-api/terms); en el plan gratuito puede usarlo para mejorar sus productos, así que no escribas datos personales.
+Los saludos y las preguntas sugeridas se responden en tu navegador. El resto de las preguntas se envía al servidor de este sitio y de ahí a un proveedor externo de IA, junto con las últimas preguntas y respuestas de la conversación, únicamente para generar la respuesta. El sitio no guarda tus preguntas: solo cuenta en memoria cuántas llegan por dirección IP durante una hora, para limitar el uso. La conversación queda en la pestaña (sessionStorage) hasta que la cerrás o tocás «Nueva conversación». Evitá escribir datos personales o sensibles en el chat.
 
 ## API de GitHub
 

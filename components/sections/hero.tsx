@@ -1,6 +1,6 @@
 'use client';
 
-import { useCallback, useRef, useState } from 'react';
+import { useRef, useState } from 'react';
 import Image from 'next/image';
 import gsap from 'gsap';
 import { useGSAP } from '@gsap/react';
@@ -50,12 +50,7 @@ export function Hero() {
   const scopeRef = useRef<HTMLElement>(null);
   const [activeIndex, setActiveIndex] = useState(0);
   const [hoveredIndex, setHoveredIndex] = useState<number | null>(null);
-  const [isPaused, setIsPaused] = useState(false);
   const [focusWithin, setFocusWithin] = useState(false);
-
-  const handleTogglePause = useCallback(() => {
-    setIsPaused((prev) => !prev);
-  }, []);
 
   useGSAP(
     () => {
@@ -166,7 +161,6 @@ export function Hero() {
           <HeroProductDeck
             activeIndex={activeIndex}
             hoveredIndex={hoveredIndex}
-            isPaused={isPaused}
             focusWithin={focusWithin}
             onActiveIndexChange={setActiveIndex}
             onHoveredIndexChange={setHoveredIndex}
@@ -189,10 +183,9 @@ export function Hero() {
           <HeroProductDeckCaption
             activeIndex={activeIndex}
             hoveredIndex={hoveredIndex}
-            isPaused={isPaused}
             focusWithin={focusWithin}
             onSelectIndex={setActiveIndex}
-            onTogglePause={handleTogglePause}
+            onHoveredIndexChange={setHoveredIndex}
             onFocusWithinChange={setFocusWithin}
           />
         </div>

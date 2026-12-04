@@ -36,14 +36,22 @@ function LiveMdpClockValue() {
 
 const WHO_COPY = {
   es: {
-    index: '05 / Quién hace el trabajo',
     hello: 'Hola, soy Nico.',
-    leadStrong: 'Diseño, programo y llevo a producción desde Mar del Plata.',
-    leadRest: 'Cuando escribís, te contesta la misma persona que después escribe el código.',
+    leadStrong:
+      'Diseño y programo productos digitales desde Mar del Plata, sin agencias ni gente en el medio.',
+    leadRest:
+      'Si me escribís para armar algo, hablás conmigo de punta a punta: la misma persona que se sienta a entender tu negocio es la que después diseña las pantallas y escribe el código hasta dejarlo en producción.',
+    craftLead:
+      'Paso de Figma al código (web, apps o flujos con IA) eligiendo lo que de verdad le sirve a tu proyecto, no lo que a mí me quede más cómodo.',
+    craftStrong:
+      'Me apoyo en IA todos los días para sacar en días cosas que antes llevaban meses, pero las decisiones las tomo yo.',
+    craftTail:
+      'Y si veo que hay una vuelta más simple que te ahorra tiempo o plata, te lo voy a decir de entrada.',
     lifeLead:
-      'Fuera de la compu ando en bici por la costa, escucho de todo y me muevo en la comunidad tech de Mardel.',
-    lifeStrong: 'En la bici voy tranqui y de golpe meto un arrancón.',
-    lifeTail: 'Con los proyectos me pasa igual: exploro con calma y, cuando veo el camino, acelero.',
+      'Fuera de la pantalla me gusta ir a hacer trekking a la sierra, caminar por la naturaleza, disfrutar del aire libre y salir a andar en bici por la costa.',
+    lifeStrong: 'Conectar con esa parte me baja un cambio y me deja pensar con claridad.',
+    lifeTail:
+      'En el trabajo busco lo mismo, por eso agarro pocos proyectos a la vez: prefiero meterme de lleno en el tuyo y hacerlo bien antes que taparme de cosas a medias.',
     offline: 'Fuera de la compu',
     bike: 'Bici por la costa',
     aside: 'Ficha',
@@ -52,19 +60,28 @@ const WHO_COPY = {
       { term: 'Base', value: 'Mar del Plata' },
       { term: 'Hora local', value: 'clock' },
       { term: 'Idiomas', value: 'Español, inglés' },
-      { term: 'Ritmo', value: 'Tranqui y con arrancones' },
-      { term: 'Proyectos', value: 'Varios a la vez' },
+      { term: 'Trato', value: '1 a 1, sin intermediarios' },
+      { term: 'Capacidad', value: 'Pocos proyectos a la vez' },
+      { term: 'Afuera', value: 'Sierra, naturaleza y bici' },
     ],
   },
   en: {
-    index: '05 / Who does the work',
     hello: "Hi, I'm Nico.",
-    leadStrong: 'I design, build and ship from Mar del Plata.',
-    leadRest: 'When you write, you get the same person who will later write the code.',
+    leadStrong:
+      'I design and build digital products from Mar del Plata, with no agency layers and nobody in between.',
+    leadRest:
+      'If you reach out to build something, you talk to me end to end: the same person sitting down to understand your business is the one designing the screens and writing the code all the way to production.',
+    craftLead:
+      'I move from Figma into code (web, native apps or AI workflows) picking what actually fits your project, not just what I feel like using.',
+    craftStrong:
+      'I lean on AI every day to ship in days what used to take months, while making every call myself.',
+    craftTail:
+      'And if I see a simpler route that saves you time or money, I will tell you upfront.',
     lifeLead:
-      'Away from the computer I ride my bike along the coast, listen to a bit of everything and hang out with the Mardel tech community.',
-    lifeStrong: 'On the bike I cruise, then out of nowhere I sprint.',
-    lifeTail: 'Projects work the same way: I explore calmly, and once I see the path, I speed up.',
+      'Away from the screen I like hiking in the hills, walking in nature, being outdoors and riding my bike along the coast.',
+    lifeStrong: 'Connecting with that side slows things down and helps me think clearly.',
+    lifeTail:
+      'I work the same way, which is why I take on a few projects at once: I would rather go all in on yours and get it right than juggle ten things halfway.',
     offline: 'Away from the computer',
     bike: 'Biking the coast',
     aside: 'Fact sheet',
@@ -73,8 +90,9 @@ const WHO_COPY = {
       { term: 'Base', value: 'Mar del Plata' },
       { term: 'Local time', value: 'clock' },
       { term: 'Languages', value: 'Spanish, English' },
-      { term: 'Pace', value: 'Easy, with sprints' },
-      { term: 'Projects', value: 'Several at once' },
+      { term: 'Setup', value: '1-on-1, no middlemen' },
+      { term: 'Capacity', value: 'Few projects at once' },
+      { term: 'Offline', value: 'Hills, nature & bike' },
     ],
   },
 } satisfies Record<string, { rows: ReadonlyArray<{ term: string; value: string | 'clock' }> } & Record<string, unknown>>;
@@ -110,10 +128,6 @@ export function WhoDoesTheWork() {
       />
 
       <div className="mx-auto max-w-[1160px] px-4 sm:px-6 lg:px-12">
-        <p className="mb-6 font-[family-name:var(--font-mono)] text-xs font-medium uppercase tracking-[0.08em] text-[var(--accent-ink)]">
-          {t.index}
-        </p>
-
         <div className="grid grid-cols-1 items-start gap-10 lg:grid-cols-12 lg:gap-12">
           {/* Left 7 columns: 35mm film strip, human copy & 2 real links */}
           <div className="min-w-0 lg:col-span-7">
@@ -142,6 +156,14 @@ export function WhoDoesTheWork() {
                 {t.leadStrong}
               </strong>{' '}
               {t.leadRest}
+            </p>
+
+            <p className="mt-4 max-w-[58ch] text-base leading-[1.55] text-[var(--ink-secondary)] sm:text-[17px]">
+              {t.craftLead}{' '}
+              <strong className="font-semibold text-[var(--ink-primary)]">
+                {t.craftStrong}
+              </strong>{' '}
+              {t.craftTail}
             </p>
 
             <p className="mt-4 max-w-[58ch] text-base leading-[1.55] text-[var(--ink-secondary)] sm:text-[17px]">

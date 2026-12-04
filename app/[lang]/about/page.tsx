@@ -272,7 +272,7 @@ function BackgroundEs() {
         En lo académico, mi recorrido cruza ingeniería y arte visual desde el inicio: cursé
         Licenciatura en Informática en la Facultad de Informática de la UNLP (2018), Licenciatura en
         Artes Audiovisuales (2018) y tres años de la Licenciatura en Diseño Multimedial en la Facultad
-        de Artes de la UNLP (2019 a 2022). Desde 2025 curso la Tecnicatura Universitaria en
+        de Artes de la UNLP (2019 a 2022). Entre 2025 y 2026 estudié la Tecnicatura Universitaria en
         Programación en la Universidad Tecnológica Nacional (UTN) de Mar del Plata. Ese cruce es el que
         me permite unir negocio, experiencia de usuario y código en un mismo proceso.
       </p>
@@ -310,7 +310,7 @@ function BackgroundEn() {
         On the academic side, my path has crossed engineering and visual arts from the start: I studied
         Computer Science (Licenciatura en Informática) at UNLP&apos;s School of Computer Science (2018),
         Audiovisual Arts (2018) and three years of Multimedia Design at UNLP&apos;s School of Arts (2019
-        to 2022). Since 2025 I&apos;ve been studying for an Associate Degree in Programming at the
+        to 2022). Between 2025 and 2026 I studied for an Associate Degree in Programming at the
         Universidad Tecnológica Nacional (UTN) in Mar del Plata. That mix is what lets me join business,
         user experience and code in a single process.
       </p>

@@ -211,7 +211,6 @@ export function StackIndex() {
       className="mx-auto max-w-[1160px] scroll-mt-20 px-4 pt-[var(--section-y)] pb-0 sm:px-6 lg:px-12"
     >
       <SectionHeader
-        index="02 / Stack"
         title={t.title}
         dataAttr={{ 'data-stack-heading': '' }}
       />
