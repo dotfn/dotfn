@@ -75,12 +75,6 @@ export function proxy(request: NextRequest) {
   const canonicalPublic = localizePath(path, locale);
 
   // One public URL per page: /es/* and /en/proyectos/* (or trailing slashes) redirect.
-  // The PEBa course card is Spanish only (taught in Spanish to Mar del Plata students).
-  if (locale === 'en' && path.startsWith('/cursos/')) {
-    const url = request.nextUrl.clone();
-    url.pathname = path;
-    return NextResponse.redirect(url, 308);
-  }
   if (canonicalPublic !== publicPath) {
     const url = request.nextUrl.clone();
     url.pathname = canonicalPublic;

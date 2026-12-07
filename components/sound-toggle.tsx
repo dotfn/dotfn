@@ -18,7 +18,7 @@ function getReducedMotion() {
 }
 
 export function SoundToggle({ id, className }: { id?: string; className?: string }) {
-  const enabled = useSyncExternalStore(subscribeSound, isSoundEnabled, () => false);
+  const enabled = useSyncExternalStore(subscribeSound, isSoundEnabled, () => true);
   const reducedMotion = useSyncExternalStore(subscribeReducedMotion, getReducedMotion, () => true);
   const label = enabled ? 'Silenciar sonido de interfaz' : 'Activar sonido de interfaz';
 

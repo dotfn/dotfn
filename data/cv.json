@@ -15,6 +15,13 @@
       "subtitle": "Full-time · Mar del Plata, Argentina"
     },
     {
+      "role": "PEBa · Docente de IA para Emprendedores",
+      "period": "Sep – Oct 2026",
+      "subtitle": "Programa Educativo Barrial · Municipalidad de General Pueyrredon · Virtual",
+      "description": "Curso virtual de 8 clases para 20 emprendedores, coorganizado con Mar del Plata Dev. Cada participante armó con IA su cliente ideal, sus respuestas a las consultas frecuentes y su plan de contenido y web, todo a partir de los datos reales de su negocio.",
+      "link": "https://mardelplata.gob.ar/Educacion"
+    },
+    {
       "role": "BondiMDP · Cofundador & Frontend Developer",
       "period": "Ene 2026 – Actualidad",
       "subtitle": "PWA de transporte público · Mar del Plata, Argentina",
@@ -55,7 +62,7 @@
     },
     {
       "role": "Gastronomía · Camarero, caja y cocina",
-      "period": "2023 – 2024",
+      "period": "Med. 2021 – 2024",
       "subtitle": "Trabajo en el terreno · Mar del Plata, Argentina",
       "description": "Atención directa a clientes, manejo de caja y operación en cocina bajo presión. De ese trabajo cotidiano nació menu-r (dic 2024), un prototipo propio en repo privado de carta digital en mesa con pedidos directos a caja y control para el local."
     },

@@ -208,7 +208,7 @@ export function StackIndex() {
       ref={scopeRef}
       id="stack"
       onKeyDown={handleSectionKeyDown}
-      className="mx-auto max-w-[1160px] scroll-mt-20 px-4 pt-[var(--section-y)] pb-0 sm:px-6 lg:px-12"
+      className="mx-auto mt-[var(--section-y)] max-w-[1160px] scroll-mt-24 px-4 pb-0 sm:px-6 lg:px-12"
     >
       <SectionHeader
         title={t.title}

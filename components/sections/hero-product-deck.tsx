@@ -508,7 +508,7 @@ export function HeroProductDeck({
                     src={product.image}
                     alt={product.alt[locale]}
                     fill
-                    priority={i === 0}
+                    preload={i === 0}
                     draggable={false}
                     sizes="(max-width: 640px) 80vw, (max-width: 1024px) 400px, 420px"
                     className="object-cover object-top"

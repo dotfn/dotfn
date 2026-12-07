@@ -1,0 +1,163 @@
+{
+  "url": "https://lumus-control.vercel.app",
+  "note": "Never scrolled. Turn the desk lamp on from the app, ride the brightness down and up, turn it off, leave.",
+  "duration": 7,
+  "colorScheme": "dark",
+  "loop": {
+    "crossfade": 0.5
+  },
+  "current": {
+    "video": "/assets/lumus-control-preview-60.mp4",
+    "poster": "/assets/lumus-control-poster-60.png"
+  },
+  "publish": {
+    "root": "../../..",
+    "public": "public",
+    "dir": "assets",
+    "name": "lumus-control",
+    "halo": "assets/halo/lumus-control.webp",
+    "replaceIn": [
+      "app",
+      "components",
+      "data",
+      "lib",
+      "content"
+    ]
+  },
+  "prepare": {
+    "waitFor": "canvas",
+    "settle": 2500
+  },
+  "cursor": {
+    "style": {
+      "ripple": "rgba(255,255,255,.14)",
+      "ring": "rgba(255,255,255,.30)"
+    },
+    "keys": [
+      {
+        "t": 0,
+        "at": [
+          1330,
+          860
+        ]
+      },
+      {
+        "t": 0.3
+      },
+      {
+        "t": 1.2,
+        "at": [
+          1185,
+          273
+        ]
+      },
+      {
+        "t": 1.7
+      },
+      {
+        "t": 2.4,
+        "at": [
+          1060,
+          383
+        ]
+      },
+      {
+        "t": 3.3,
+        "at": [
+          915,
+          383
+        ],
+        "ease": "inOutCubic",
+        "arc": 0
+      },
+      {
+        "t": 4.2,
+        "at": [
+          1112,
+          383
+        ],
+        "ease": "inOutCubic",
+        "arc": 0
+      },
+      {
+        "t": 4.7,
+        "at": [
+          1060,
+          383
+        ],
+        "ease": "inOutCubic",
+        "arc": 0
+      },
+      {
+        "t": 5.4,
+        "at": [
+          1185,
+          273
+        ]
+      },
+      {
+        "t": 5.8
+      },
+      {
+        "t": 6.3,
+        "at": [
+          1330,
+          860
+        ]
+      }
+    ]
+  },
+  "actions": [
+    {
+      "t": 1.35,
+      "do": "click"
+    },
+    {
+      "t": 2.5,
+      "do": "down"
+    },
+    {
+      "t": 4.75,
+      "do": "up"
+    },
+    {
+      "t": 5.55,
+      "do": "click"
+    }
+  ],
+  "camera": [
+    {
+      "t": 0,
+      "zoom": 1,
+      "focus": [
+        640,
+        400
+      ]
+    },
+    {
+      "t": 1.2,
+      "zoom": 1.05,
+      "focus": [
+        660,
+        400
+      ]
+    },
+    {
+      "t": 5.6,
+      "zoom": 1.05,
+      "focus": [
+        660,
+        400
+      ]
+    },
+    {
+      "t": 6.4,
+      "zoom": 1,
+      "focus": [
+        640,
+        400
+      ]
+    }
+  ],
+  "viewport": "desktop"
+}

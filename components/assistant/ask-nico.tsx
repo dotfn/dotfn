@@ -3,6 +3,7 @@
 import {
   useEffect,
   useId,
+  useLayoutEffect,
   useMemo,
   useRef,
   useState,
@@ -14,8 +15,10 @@ import {
   type ReactNode,
 } from 'react';
 import Image from 'next/image';
+import Link from 'next/link';
 import { usePathname, useRouter } from 'next/navigation';
 import * as Dialog from '@radix-ui/react-dialog';
+import { AnimatePresence, m, type Variants } from 'motion/react';
 import { useTheme } from '@/components/theme-provider';
 import {
   ArrowDown,
@@ -24,8 +27,6 @@ import {
   ArrowUpRight,
   Boxes,
   Check,
-  ChevronLeft,
-  ChevronRight,
   Clock,
   Copy,
   CornerDownLeft,
@@ -37,6 +38,7 @@ import {
   MessageCircleQuestion,
   Milestone,
   Moon,
+  Search,
   SquarePen,
   Sun,
   User,
@@ -55,6 +57,7 @@ import { useLocale } from '@/components/i18n/locale-provider';
 import { useSwitchLocale } from '@/components/ui/locale-switch';
 import { LOCALE_NAME, localizePath, otherLocale, parseLocalePath } from '@/lib/i18n/config';
 import { playTick } from '@/lib/sound';
+import { MOTION_DUR, MOTION_EASE } from '@/lib/motion';
 
 const LINKEDIN_URL = 'https://www.linkedin.com/in/dotfn/';
 const X_URL = 'https://x.com/dotfn_';
@@ -95,8 +98,6 @@ const UI_COPY = {
     panelPlaceholder: 'Preguntá lo que quieras…',
     send: 'Enviar pregunta',
     suggestions: 'Preguntas sugeridas',
-    prevSuggestions: 'Sugerencias anteriores',
-    nextSuggestions: 'Más sugerencias',
     cmd: {
       linkedin: 'Hablemos por LinkedIn',
       x: 'Mandame un DM en X',
@@ -147,8 +148,6 @@ const UI_COPY = {
     panelPlaceholder: 'Ask anything…',
     send: 'Send question',
     suggestions: 'Suggested questions',
-    prevSuggestions: 'Previous suggestions',
-    nextSuggestions: 'More suggestions',
     cmd: {
       linkedin: "Let's talk on LinkedIn",
       x: 'DM me on X',
@@ -239,14 +238,17 @@ function useShortcutLabel() {
   );
 }
 
-function Avatar({ size }: { size: 24 | 28 }) {
+function Avatar({ size }: { size: 20 | 24 | 28 }) {
   return (
     <Image
       src={AVATAR}
       alt=""
       width={size}
       height={size}
-      className={cn('shrink-0 rounded-full object-cover', size === 24 ? 'h-6 w-6' : 'h-7 w-7')}
+      className={cn(
+        'shrink-0 rounded-full object-cover',
+        size === 20 ? 'h-5 w-5' : size === 24 ? 'h-6 w-6' : 'h-7 w-7',
+      )}
     />
   );
 }
@@ -255,7 +257,7 @@ function Kbd({ children, label }: { children: ReactNode; label?: string }) {
   return (
     <kbd
       aria-label={label}
-      className="inline-flex h-6 min-w-6 items-center justify-center rounded-[var(--radius-xs)] border border-[var(--border-control)] bg-[var(--surface-raised)] px-1 font-[family-name:var(--font-sans)] text-xs font-semibold text-[var(--ink-secondary)]"
+      className="inline-flex h-6 min-w-6 items-center justify-center rounded-[6px] border border-[var(--hairline)] bg-[var(--input-recess-kbd-bg)] px-1.5 font-[family-name:var(--font-mono)] text-xs font-medium leading-none text-[var(--ink-muted)]"
     >
       {children}
     </kbd>
@@ -287,8 +289,10 @@ function StreamText({ text, animate, streaming = false }: { text: string; animat
 
 function SourceChip({ href, label, onNavigate, muted }: { href: string; label: string; onNavigate: () => void; muted: boolean }) {
   const external = href.startsWith('http');
+  // Internal sources are client navigations (<Link>): no full reload, same page transition.
+  const Anchor = external ? 'a' : Link;
   return (
-    <a
+    <Anchor
       href={href}
       onClick={external ? undefined : onNavigate}
       {...(external ? { target: '_blank', rel: 'noopener noreferrer' } : {})}
@@ -301,7 +305,7 @@ function SourceChip({ href, label, onNavigate, muted }: { href: string; label: s
     >
       <span>{label}</span>
       {external ? <ArrowUpRight size={14} strokeWidth={1.75} aria-hidden="true" /> : null}
-    </a>
+    </Anchor>
   );
 }
 
@@ -358,7 +362,12 @@ function Turn({
   const chips = decision.status === 'answer' && !message.streaming ? decision.sources.slice(0, 1) : [];
 
   return (
-    <li className="flex flex-col gap-3">
+    <m.li
+      className="flex flex-col gap-3"
+      initial={animate ? { opacity: 0, y: 12 } : false}
+      animate={{ opacity: 1, y: 0 }}
+      transition={{ duration: MOTION_DUR.base, ease: MOTION_EASE.editorial }}
+    >
       <p className="ml-auto max-w-[85%] rounded-[var(--radius-inner)] bg-[var(--surface-subtle)] px-4 py-2 text-sm text-[var(--ink-primary)]">
         <span className="sr-only">{t.you}: </span>
         {message.query}
@@ -400,9 +409,33 @@ function Turn({
           ) : null}
         </div>
       </div>
-    </li>
+    </m.li>
   );
 }
+
+/** Palette screens settle in: the old one fades out fast, the new one's rows cascade in. */
+const SCREEN_VARIANTS: Variants = {
+  hidden: { opacity: 0 },
+  shown: {
+    opacity: 1,
+    transition: { duration: MOTION_DUR.micro, staggerChildren: 0.018, delayChildren: 0.03 },
+  },
+  exit: { opacity: 0, y: -4, transition: { duration: MOTION_DUR.instant, ease: MOTION_EASE.out } },
+};
+
+const ROW_VARIANTS: Variants = {
+  hidden: { opacity: 0, y: 8, filter: 'blur(3px)' },
+  shown: {
+    opacity: 1,
+    y: 0,
+    filter: 'blur(0px)',
+    transition: { duration: MOTION_DUR.base, ease: MOTION_EASE.editorial },
+  },
+};
+
+/** FLIP timing for blocks that change place (the search bar dropping to the chat composer). */
+const FLIP_MS = 360;
+const FLIP_EASE = 'cubic-bezier(0.2, 0.9, 0.3, 1)';
 
 /**
  * ⌘K palette: one input to ask Nico or search the site (akila pattern, dotfn tokens).
@@ -433,6 +466,13 @@ export function AskNicoPalette() {
   const [copied, setCopied] = useState(false);
   const inputRef = useRef<HTMLInputElement>(null);
   const scrollRef = useRef<HTMLDivElement>(null);
+  const inputBlockRef = useRef<HTMLDivElement>(null);
+  const tabsBlockRef = useRef<HTMLDivElement>(null);
+  const [innerEl, setInnerEl] = useState<HTMLDivElement | null>(null);
+  const [panelHeight, setPanelHeight] = useState<number | null>(null);
+  const bandRef = useRef<HTMLDivElement>(null);
+  const flipTops = useRef(new Map<HTMLElement, number>());
+  const lastArrangement = useRef<string | null>(null);
   const isHome = parseLocalePath(pathname).path === '/';
   const trimmed = query.trim();
 
@@ -442,12 +482,9 @@ export function AskNicoPalette() {
       close();
       const [route, hash] = path.split('#');
       if (hash && isHome && route === '/') {
-        const reduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-        window.setTimeout(
-          () => document.getElementById(hash)?.scrollIntoView({ behavior: reduced ? 'auto' : 'smooth', block: 'start' }),
-          80,
-        );
-        history.replaceState(null, '', `#${hash}`);
+        window.setTimeout(() => {
+          window.dispatchEvent(new CustomEvent('dotfn:scroll-to', { detail: hash }));
+        }, 90);
         return;
       }
       router.push(localizePath(path, locale));
@@ -594,157 +631,401 @@ export function AskNicoPalette() {
 
   const tabClass = (on: boolean) =>
     cn(
-      'inline-flex min-h-11 items-center gap-2 rounded-full px-3 text-sm font-semibold transition-colors duration-[var(--dur-micro)] ease-[var(--ease-out)] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--focus-ring)] lg:min-h-9',
+      'inline-flex min-h-9 cursor-pointer items-center gap-2 rounded-full border border-transparent px-3 text-sm font-medium transition-[color,background-color,border-color,box-shadow] duration-[var(--dur-micro)] ease-[var(--ease-out)] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--focus-ring)]',
       on
-        ? 'bg-[var(--surface-subtle)] text-[var(--ink-primary)]'
-        : 'text-[var(--ink-secondary)] hover:bg-[color-mix(in_oklch,var(--surface-subtle)_60%,transparent)] hover:text-[var(--ink-primary)]',
+        ? 'palette-tab-active font-semibold'
+        : 'text-[var(--ink-muted)] hover:text-[var(--ink-primary)]',
     );
 
+  // A closed palette forgets its last size, so the next open starts from its own content.
+  if (!open && panelHeight !== null) setPanelHeight(null);
+
   const showConversation = view === 'chat' && messages.length > 0;
+  // Which screen the body shows; switching it cross-fades and re-cascades the rows.
+  const screen = showConversation ? 'conversation' : view;
+  // Stack: search bar on top of the tabs. Chat: tabs on top, the bar becomes the composer.
+  const arrangement = showConversation ? 'chat' : 'stack';
+  // Full height for a live chat (composer at the bottom) and for the unfiltered command list,
+  // which always overflows anyway; that keeps the panel from dipping while screens swap.
+  const fullHeight = showConversation || (view === 'commands' && !trimmed);
+
+  // The panel's height follows its content (measured), so every screen change resizes smoothly.
+  useLayoutEffect(() => {
+    if (!innerEl) return;
+    const outer = innerEl.parentElement;
+    const measure = () => {
+      const borders = outer ? outer.offsetHeight - outer.clientHeight : 0;
+      setPanelHeight(innerEl.offsetHeight + borders);
+    };
+    measure();
+    const observer = new ResizeObserver(measure);
+    observer.observe(innerEl);
+    return () => observer.disconnect();
+  }, [innerEl]);
+
+  // FLIP: when the arrangement changes, blocks glide from where they were to where they are.
+  useLayoutEffect(() => {
+    const blocks = [inputBlockRef.current, tabsBlockRef.current, scrollRef.current];
+    const changed = lastArrangement.current !== null && lastArrangement.current !== arrangement;
+    lastArrangement.current = arrangement;
+    const reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    for (const el of blocks) {
+      if (!el) continue;
+      const top = el.offsetTop;
+      const previous = flipTops.current.get(el);
+      flipTops.current.set(el, top);
+      if (!changed || reduce || previous === undefined || previous === top) continue;
+      el.animate([{ transform: `translateY(${previous - top}px)` }, { transform: 'translateY(0)' }], {
+        duration: FLIP_MS,
+        easing: FLIP_EASE,
+      });
+    }
+    // Starting a chat (e.g. by clicking a common question) leaves the composer ready for the
+    // follow-up on desktop; touch devices keep the keyboard closed until the user taps it.
+    if (changed && arrangement === 'chat' && window.matchMedia('(pointer: fine)').matches) {
+      inputRef.current?.focus({ preventScroll: true });
+    }
+    // The drafting-grid band sits behind whatever is on top: bar + tabs, or tabs alone.
+    const tabs = tabsBlockRef.current;
+    const band = bandRef.current;
+    if (tabs && band) {
+      const next = `${tabs.offsetTop + tabs.offsetHeight}px`;
+      if (band.style.height !== next) band.style.height = next;
+    }
+  });
+
+  const scrollChatToEnd = () => {
+    if (view !== 'chat') return;
+    const el = scrollRef.current;
+    if (el) el.scrollTo({ top: el.scrollHeight });
+  };
+
+  const submitQuestion = () => {
+    if (!trimmed) return;
+    void ask(trimmed);
+  };
 
   return (
     <Dialog.Root open={open} onOpenChange={setOpen}>
       <Dialog.Portal>
-        <Dialog.Overlay className="palette-overlay fixed inset-0 z-[90] bg-[oklch(0.10_0.008_75_/_0.45)] backdrop-blur-[6px]" />
+        <Dialog.Overlay
+          data-lenis-prevent
+          className="palette-overlay fixed inset-0 z-[90] bg-[oklch(0.08_0.008_75_/_0.62)] backdrop-blur-[8px]"
+        />
         <Dialog.Content
+          data-lenis-prevent
           aria-describedby={undefined}
           onOpenAutoFocus={(e) => {
             e.preventDefault();
             inputRef.current?.focus();
           }}
-          className="palette fixed inset-x-0 z-[91] mx-auto flex max-h-[min(640px,calc(100dvh-32px))] w-[min(580px,calc(100vw-32px))] flex-col overflow-hidden border border-[var(--border-subtle)] bg-[var(--surface-canvas)] p-2 shadow-[var(--shadow-float)] max-sm:bottom-0 max-sm:max-h-[88dvh] max-sm:w-full max-sm:rounded-t-[var(--radius-lg)] max-sm:border-b-0 sm:top-[16dvh] sm:rounded-[var(--radius-lg)]"
+          // Only while the column is mounted, so a reopened palette starts from its own size.
+          style={innerEl && panelHeight ? { height: panelHeight } : undefined}
+          className="palette palette-surface palette-resize fixed inset-x-0 z-[91] mx-auto flex w-[min(600px,calc(100vw-32px))] flex-col overflow-hidden max-sm:bottom-0 max-sm:w-full max-sm:rounded-t-[var(--radius-lg)] max-sm:border-b-0 sm:top-[14dvh] sm:rounded-[var(--radius-lg)]"
         >
           <Dialog.Title className="sr-only">{t.title}</Dialog.Title>
 
-          {/* One input to ask or search, with the wordmark and esc inside, like the reference.
-              The input itself is the field (WCAG 1.4.11: its own 3:1 boundary). */}
-          <div className="relative h-12 shrink-0 text-[var(--ink-primary)]">
-            <span aria-hidden="true" className="pointer-events-none absolute inset-y-0 left-3 flex items-center">
-              <BrandMark size="sm" />
-            </span>
-            <input
-              ref={inputRef}
-              value={query}
-              onChange={(e) => setQuery(e.target.value)}
-              onKeyDown={onKeyDown}
-              role="combobox"
-              aria-expanded={items.length > 0}
-              aria-controls="palette-list"
-              aria-activedescendant={items.length ? `palette-item-${active}` : undefined}
-              aria-label={t.placeholder}
-              autoComplete="off"
-              autoCorrect="off"
-              spellCheck={false}
-              enterKeyHint={view === 'chat' ? 'send' : 'go'}
-              placeholder={t.placeholder}
-              className="h-full w-full rounded-[var(--radius-inner)] border border-[var(--border-control)] bg-[var(--surface-subtle)] pr-16 pl-14 text-base text-[var(--ink-primary)] transition-[border-color] duration-[var(--dur-micro)] ease-[var(--ease-out)] placeholder:text-[var(--ink-muted)] focus:border-[var(--focus-ring)] focus-visible:outline-none"
-            />
-            <Dialog.Close asChild>
-              <button
-                type="button"
-                aria-label={t.close}
-                className="absolute inset-y-0 right-1 my-auto inline-flex h-11 min-w-11 items-center justify-center rounded-[var(--radius-xs)] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--focus-ring)]"
-              >
-                <Kbd>esc</Kbd>
-              </button>
-            </Dialog.Close>
-          </div>
-
-          {/* Commands and the conversation live side by side: switching never loses the chat. */}
-          <div className="mt-2 flex shrink-0 items-center gap-1 px-1" role="tablist" aria-label={t.title}>
-            <button type="button" role="tab" aria-selected={view === 'commands'} className={tabClass(view === 'commands')} onClick={() => setView('commands')}>
-              {t.commands}
-            </button>
-            <button type="button" role="tab" aria-selected={view === 'chat'} className={tabClass(view === 'chat')} onClick={() => setView('chat')}>
-              <Avatar size={24} />
-              <span>{t.chat}</span>
-              {messages.length ? <span className={cn(MONO, 'tabular-nums text-[var(--ink-muted)]')}>{messages.length}</span> : null}
-            </button>
-            {messages.length ? (
-              <Button variant="ghost" size="sm" className="ml-auto max-sm:min-w-11" onClick={clearConversation}>
-                <SquarePen size={16} strokeWidth={1.75} aria-hidden="true" />
-                <span className="max-sm:sr-only">{t.newChat}</span>
-              </Button>
-            ) : null}
-          </div>
-
-          <div ref={scrollRef} className="mt-2 min-h-0 flex-1 overflow-y-auto overscroll-contain px-1" aria-live="polite">
-            {showConversation ? (
-              <ol className="flex flex-col gap-6 px-2 pt-2 pb-4" aria-label={t.chat}>
-                {messages.map((m, i) => (
-                  <Turn
-                    key={m.id}
-                    message={m}
-                    latest={i === messages.length - 1}
-                    onNavigate={() => setOpen(false)}
-                    onHandoff={handoffToContact}
-                        onAsk={(q) => void ask(q)}
-                  />
-                ))}
-              </ol>
-            ) : (
-              <>
-                {view === 'chat' ? <p className="px-3 pt-2 pb-1 text-sm leading-relaxed text-[var(--ink-secondary)]">{t.intro}</p> : null}
-                <div id="palette-list" role="listbox" aria-label={t.title} className="pb-2">
-                  {grouped.map(({ g, list }) => (
-                    <div key={g} role="group" aria-labelledby={`palette-group-${g}`} className="pt-2">
-                      <p id={`palette-group-${g}`} className="px-3 pb-1 text-xs font-medium text-[var(--ink-muted)]">
-                        {t.groups[g]}
-                      </p>
-                      {list.map(({ item, index }) => {
-                        const Glyph = item.icon;
-                        const on = index === active;
-                        return (
-                          <div
-                            key={item.id}
-                            id={`palette-item-${index}`}
-                            role="option"
-                            aria-selected={on}
-                            onMouseMove={() => setActive(index)}
-                            onClick={() => run(item)}
-                            className={cn(
-                              'flex min-h-11 cursor-pointer items-center gap-3 rounded-[var(--radius-sm)] px-3 text-[15px] lg:min-h-10',
-                              on ? 'bg-[var(--surface-subtle)] text-[var(--ink-primary)]' : 'text-[var(--ink-secondary)]',
-                            )}
-                          >
-                            <Glyph size={16} strokeWidth={1.75} aria-hidden="true" className="shrink-0" />
-                            <span className="min-w-0 flex-1 truncate">{item.label}</span>
-                            {item.hint ? <span className="shrink-0 text-xs text-[var(--ink-muted)] max-sm:hidden">{item.hint}</span> : null}
-                            {item.external ? (
-                              <ArrowUpRight size={14} strokeWidth={1.75} aria-hidden="true" className="shrink-0 text-[var(--ink-muted)]" />
-                            ) : null}
-                          </div>
-                        );
-                      })}
-                    </div>
-                  ))}
-                  {view === 'commands' && !grouped.length && trimmed ? (
-                    <p className="px-3 py-4 text-sm text-[var(--ink-muted)]">{t.empty}</p>
-                  ) : null}
-                </div>
-              </>
+          {/* Measured column: its natural height drives the panel's animated height. A live
+              conversation takes the full height so the composer rests at the bottom. */}
+          <div
+            ref={setInnerEl}
+            className={cn(
+              'relative flex min-h-0 shrink-0 flex-col',
+              fullHeight
+                ? 'h-[min(620px,calc(100dvh-32px))] max-sm:h-[88dvh]'
+                : 'max-h-[min(620px,calc(100dvh-32px))] max-sm:max-h-[88dvh]',
             )}
-          </div>
+          >
+            {/* Header band (drafting grid) behind the top blocks; resizes with them */}
+            <div
+              ref={bandRef}
+              aria-hidden="true"
+              className="palette-header palette-band"
+              style={{ position: 'absolute', insetInline: 0, top: 0 }}
+            />
 
-          <div className="flex shrink-0 flex-wrap items-center gap-x-4 gap-y-2 border-t border-[var(--hairline)] px-2 pt-2">
-            <span className="inline-flex items-center gap-1 text-xs text-[var(--ink-muted)] max-sm:hidden">
-              <Kbd label="↑">
-                <ArrowUp size={14} strokeWidth={1.75} aria-hidden="true" />
-              </Kbd>
-              <Kbd label="↓">
-                <ArrowDown size={14} strokeWidth={1.75} aria-hidden="true" />
-              </Kbd>
-              <span className="ml-1">{t.move}</span>
-            </span>
-            <span className="inline-flex items-center gap-1 text-xs text-[var(--ink-muted)] max-sm:hidden">
-              <Kbd label="Enter">
-                <CornerDownLeft size={14} strokeWidth={1.75} aria-hidden="true" />
-              </Kbd>
-              <span className="ml-1">{view === 'chat' ? t.ask : t.run}</span>
-            </span>
-            <span className="ml-auto text-[var(--ink-muted)]">
-              <BrandMark size="sm" />
-            </span>
+            {/* Search bar. On top while browsing; drops to the bottom as the chat composer. */}
+            <div
+              ref={inputBlockRef}
+              className={cn(
+                'relative z-20 shrink-0 px-3.5',
+                showConversation
+                  ? 'order-3 border-t border-[var(--hairline)] bg-[var(--surface-raised)] py-3'
+                  : 'order-1 pt-3.5',
+              )}
+            >
+              <div
+                className={cn(
+                  'input-recessed group/field relative flex h-12 items-center gap-2.5 rounded-full pr-2',
+                  showConversation ? 'pl-5' : 'pl-4',
+                )}
+              >
+                {showConversation ? null : (
+                  <Search
+                    size={16}
+                    strokeWidth={1.75}
+                    aria-hidden="true"
+                    className="shrink-0 text-[var(--ink-muted)] transition-colors duration-[var(--dur-micro)] group-focus-within/field:text-[var(--accent-ink)]"
+                  />
+                )}
+                <input
+                  ref={inputRef}
+                  value={query}
+                  onChange={(e) => setQuery(e.target.value)}
+                  onKeyDown={onKeyDown}
+                  role="combobox"
+                  aria-expanded={items.length > 0}
+                  aria-controls="palette-list"
+                  aria-activedescendant={items.length ? `palette-item-${active}` : undefined}
+                  aria-label={showConversation ? t.yourQuestion : t.placeholder}
+                  autoComplete="off"
+                  autoCorrect="off"
+                  spellCheck={false}
+                  enterKeyHint={view === 'chat' ? 'send' : 'go'}
+                  placeholder={showConversation ? t.panelPlaceholder : t.placeholder}
+                  className="h-full min-w-0 flex-1 bg-transparent text-base text-[var(--ink-primary)] placeholder:text-[var(--ink-muted)] focus-visible:outline-none sm:text-[15px]"
+                />
+                {query && !showConversation ? (
+                  <button
+                    type="button"
+                    aria-label={t.close}
+                    onClick={() => {
+                      setQuery('');
+                      inputRef.current?.focus();
+                    }}
+                    className="inline-flex h-8 w-8 shrink-0 cursor-pointer items-center justify-center rounded-full text-[var(--ink-muted)] transition-colors duration-[var(--dur-micro)] hover:bg-[var(--surface-subtle)] hover:text-[var(--ink-primary)]"
+                  >
+                    <X size={14} strokeWidth={1.75} aria-hidden="true" />
+                  </button>
+                ) : null}
+                {showConversation ? (
+                  <Button
+                    type="button"
+                    variant="primary"
+                    size="sm"
+                    iconOnly
+                    aria-label={t.send}
+                    disabled={!trimmed}
+                    onClick={submitQuestion}
+                  >
+                    <ArrowUp size={16} strokeWidth={1.75} aria-hidden="true" />
+                  </Button>
+                ) : (
+                  <Dialog.Close asChild>
+                    <button
+                      type="button"
+                      aria-label={t.close}
+                      className="inline-flex h-9 shrink-0 cursor-pointer items-center justify-center rounded-full px-1 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--focus-ring)]"
+                    >
+                      <Kbd>esc</Kbd>
+                    </button>
+                  </Dialog.Close>
+                )}
+              </div>
+            </div>
+
+            {/* Segmented mode switcher: Commands | Conversation (switching never loses the chat) */}
+            <div
+              ref={tabsBlockRef}
+              className={cn(
+                'relative z-10 flex shrink-0 items-center justify-between gap-2 px-3.5 pb-3',
+                showConversation ? 'order-1 pt-3.5' : 'order-2 pt-3',
+              )}
+            >
+              <div
+                className="palette-tabs-track inline-flex items-center gap-0.5 rounded-full p-0.5"
+                role="tablist"
+                aria-label={t.title}
+              >
+                <button
+                  type="button"
+                  role="tab"
+                  aria-selected={view === 'commands'}
+                  className={tabClass(view === 'commands')}
+                  onClick={() => setView('commands')}
+                >
+                  {t.commands}
+                </button>
+                <button
+                  type="button"
+                  role="tab"
+                  aria-selected={view === 'chat'}
+                  className={tabClass(view === 'chat')}
+                  onClick={() => setView('chat')}
+                >
+                  <Avatar size={20} />
+                  <span>{t.chat}</span>
+                  {messages.length ? (
+                    <span className={cn(MONO, 'tabular-nums text-[var(--accent-ink)]')}>
+                      {messages.length}
+                    </span>
+                  ) : null}
+                </button>
+              </div>
+              <div className="flex items-center gap-1">
+                {messages.length ? (
+                  <Button variant="ghost" size="sm" className="max-sm:min-w-11" onClick={clearConversation}>
+                    <SquarePen size={16} strokeWidth={1.75} aria-hidden="true" />
+                    <span className="max-sm:sr-only">{t.newChat}</span>
+                  </Button>
+                ) : null}
+                {/* The bar's esc key turned into "send": closing moves up here meanwhile. */}
+                {showConversation ? (
+                  <Dialog.Close asChild>
+                    <Button variant="ghost" size="sm" iconOnly aria-label={t.close} title={t.close}>
+                      <X size={16} strokeWidth={1.75} aria-hidden="true" />
+                    </Button>
+                  </Dialog.Close>
+                ) : null}
+              </div>
+            </div>
+
+            <div
+              ref={scrollRef}
+              data-lenis-prevent
+              className={cn(
+                'relative min-h-0 flex-1 overflow-y-auto overscroll-contain px-2.5 py-2',
+                showConversation ? 'order-2 flex flex-col' : 'order-3',
+              )}
+              aria-live="polite"
+            >
+              <AnimatePresence mode="wait" initial={false} onExitComplete={scrollChatToEnd}>
+                <m.div
+                  key={screen}
+                  variants={SCREEN_VARIANTS}
+                  initial="hidden"
+                  animate="shown"
+                  exit="exit"
+                  // A short chat sits right above the composer, like any messenger.
+                  className={showConversation ? 'mt-auto' : undefined}
+                >
+                  {showConversation ? (
+                    <ol className="flex flex-col gap-6 px-2 pt-2 pb-4" aria-label={t.chat}>
+                      {messages.map((msg, i) => (
+                        <Turn
+                          key={msg.id}
+                          message={msg}
+                          latest={i === messages.length - 1}
+                          onNavigate={() => setOpen(false)}
+                          onHandoff={handoffToContact}
+                          onAsk={(q) => void ask(q)}
+                        />
+                      ))}
+                    </ol>
+                  ) : (
+                    <>
+                      {view === 'chat' ? (
+                        <m.p
+                          variants={ROW_VARIANTS}
+                          className="px-3 pt-2 pb-1 text-sm leading-relaxed text-[var(--ink-secondary)]"
+                        >
+                          {t.intro}
+                        </m.p>
+                      ) : null}
+                      <div id="palette-list" role="listbox" aria-label={t.title} className="pb-2">
+                        {grouped.map(({ g, list }, groupIdx) => (
+                          <div
+                            key={g}
+                            role="group"
+                            aria-labelledby={`palette-group-${g}`}
+                            className={cn(groupIdx > 0 && 'mt-2 border-t border-[var(--hairline)] pt-2')}
+                          >
+                            <m.p
+                              variants={ROW_VARIANTS}
+                              id={`palette-group-${g}`}
+                              className="px-3 pt-1 pb-1.5 font-[family-name:var(--font-mono)] text-xs font-medium tracking-[0.04em] text-[var(--ink-muted)]"
+                            >
+                              {t.groups[g]}
+                            </m.p>
+                            {list.map(({ item, index }) => {
+                              const Glyph = item.icon;
+                              const on = index === active;
+                              return (
+                                <m.div
+                                  variants={ROW_VARIANTS}
+                                  key={item.id}
+                                  id={`palette-item-${index}`}
+                                  role="option"
+                                  aria-selected={on}
+                                  onMouseMove={() => setActive(index)}
+                                  onClick={() => run(item)}
+                                  className={cn(
+                                    'relative flex min-h-11 cursor-pointer items-center gap-3 rounded-[var(--radius-sm)] px-3 text-[15px] transition-colors duration-[var(--dur-micro)] ease-[var(--ease-out)] lg:min-h-10',
+                                    on
+                                      ? 'bg-[var(--surface-subtle)] font-medium text-[var(--ink-primary)] before:absolute before:inset-y-2 before:left-0 before:w-[2px] before:rounded-full before:bg-[var(--accent-fill)]'
+                                      : 'text-[var(--ink-secondary)]',
+                                  )}
+                                >
+                                  <Glyph
+                                    size={16}
+                                    strokeWidth={1.75}
+                                    aria-hidden="true"
+                                    className={cn(
+                                      'shrink-0 transition-colors duration-[var(--dur-micro)]',
+                                      on ? 'text-[var(--accent-ink)]' : 'text-[var(--ink-muted)]',
+                                    )}
+                                  />
+                                  <span className="min-w-0 flex-1 truncate">{item.label}</span>
+                                  {item.hint ? (
+                                    <span className="shrink-0 font-[family-name:var(--font-mono)] text-xs text-[var(--ink-muted)] max-sm:hidden">
+                                      {item.hint}
+                                    </span>
+                                  ) : null}
+                                  {item.external ? (
+                                    <ArrowUpRight
+                                      size={14}
+                                      strokeWidth={1.75}
+                                      aria-hidden="true"
+                                      className={cn(
+                                        'shrink-0 transition-colors duration-[var(--dur-micro)]',
+                                        on ? 'text-[var(--accent-ink)]' : 'text-[var(--ink-muted)]',
+                                      )}
+                                    />
+                                  ) : on ? (
+                                    <CornerDownLeft
+                                      size={14}
+                                      strokeWidth={1.75}
+                                      aria-hidden="true"
+                                      className="shrink-0 text-[var(--accent-ink)] opacity-80 max-sm:hidden"
+                                    />
+                                  ) : null}
+                                </m.div>
+                              );
+                            })}
+                          </div>
+                        ))}
+                        {view === 'commands' && !grouped.length && trimmed ? (
+                          <p className="px-3 py-4 text-sm text-[var(--ink-muted)]">{t.empty}</p>
+                        ) : null}
+                      </div>
+                    </>
+                  )}
+                </m.div>
+              </AnimatePresence>
+            </div>
+
+            <div className="order-4 flex shrink-0 flex-wrap items-center gap-x-4 gap-y-2 border-t border-[var(--hairline)] bg-[var(--surface-canvas)]/75 px-4 py-2.5">
+              {items.length ? (
+                <span className="inline-flex items-center gap-1 text-xs text-[var(--ink-muted)] max-sm:hidden">
+                  <Kbd label="↑">
+                    <ArrowUp size={14} strokeWidth={1.75} aria-hidden="true" />
+                  </Kbd>
+                  <Kbd label="↓">
+                    <ArrowDown size={14} strokeWidth={1.75} aria-hidden="true" />
+                  </Kbd>
+                  <span className="ml-1">{t.move}</span>
+                </span>
+              ) : null}
+              <span className="inline-flex items-center gap-1 text-xs text-[var(--ink-muted)] max-sm:hidden">
+                <Kbd label="Enter">
+                  <CornerDownLeft size={14} strokeWidth={1.75} aria-hidden="true" />
+                </Kbd>
+                <span className="ml-1">{view === 'chat' ? t.ask : t.run}</span>
+              </span>
+              <span className="ml-auto text-[var(--ink-muted)]">
+                <BrandMark size="sm" />
+              </span>
+            </div>
           </div>
         </Dialog.Content>
       </Dialog.Portal>
@@ -752,18 +1033,19 @@ export function AskNicoPalette() {
   );
 }
 
-/** Extra suggestions for the panel carousel; the first three are the shared SUGGESTIONS. */
+/** Extra suggestions for the panel; the first three are the shared SUGGESTIONS. */
 const MORE_SUGGESTIONS: Record<Lang, string[]> = {
   es: ['¿Cuántos usuarios tuvo BondiMDP?', '¿Cómo trabaja con IA?', '¿Dónde trabaja hoy?', '¿Qué estudió?'],
   en: ['How many users did BondiMDP have?', 'How does he work with AI?', 'Where does he work today?', 'What did he study?'],
 };
 
-function SuggestionCarousel({ onPick }: { onPick: (s: string) => void }) {
+/** Conversation strip above the composer: unasked suggestions, one swipeable row.
+ *  The vertical wheel scrolls it sideways, and the edges fade while more chips hide there. */
+function SuggestionStrip({ items, onPick }: { items: string[]; onPick: (s: string) => void }) {
   const locale = useLocale();
   const t = UI_COPY[locale];
   const trackRef = useRef<HTMLDivElement>(null);
-  const [edges, setEdges] = useState({ start: true, end: false });
-  const items = [...SUGGESTIONS[locale], ...MORE_SUGGESTIONS[locale]];
+  const [edges, setEdges] = useState({ start: true, end: true });
 
   const update = () => {
     const el = trackRef.current;
@@ -771,40 +1053,84 @@ function SuggestionCarousel({ onPick }: { onPick: (s: string) => void }) {
     setEdges({ start: el.scrollLeft <= 4, end: el.scrollLeft + el.clientWidth >= el.scrollWidth - 4 });
   };
 
-  const page = (dir: 1 | -1) => {
+  useLayoutEffect(update, [items.length]);
+
+  useEffect(() => {
     const el = trackRef.current;
     if (!el) return;
-    const reduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-    el.scrollBy({ left: dir * el.clientWidth * 0.8, behavior: reduced ? 'auto' : 'smooth' });
-  };
+    const onWheel = (event: WheelEvent) => {
+      if (Math.abs(event.deltaX) > Math.abs(event.deltaY) || el.scrollWidth <= el.clientWidth) return;
+      event.preventDefault();
+      el.scrollLeft += event.deltaY;
+    };
+    el.addEventListener('wheel', onWheel, { passive: false });
+    return () => el.removeEventListener('wheel', onWheel);
+  }, []);
 
+  if (!items.length) return null;
   return (
-    <div className="flex items-center gap-2">
-      <div
-        ref={trackRef}
-        onScroll={update}
-        role="group"
-        aria-label={t.suggestions}
-        className="ask-suggestions flex min-w-0 flex-1 snap-x gap-2 overflow-x-auto"
-      >
-        {items.map((q) => (
-          <button
-            key={q}
-            type="button"
-            onClick={() => onPick(q)}
-            className="inline-flex min-h-11 shrink-0 snap-start items-center rounded-full bg-[var(--surface-subtle)] px-4 text-sm font-medium text-[var(--ink-secondary)] transition-colors duration-[var(--dur-micro)] ease-[var(--ease-out)] hover:bg-[var(--accent-soft)] hover:text-[var(--accent-ink)] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--focus-ring)] lg:min-h-9"
-          >
-            {q}
-          </button>
-        ))}
+    <div
+      ref={trackRef}
+      onScroll={update}
+      data-lenis-prevent
+      role="group"
+      aria-label={t.suggestions}
+      data-fade-start={edges.start ? undefined : 'true'}
+      data-fade-end={edges.end ? undefined : 'true'}
+      className="ask-suggestions -mx-3 flex gap-1.5 overflow-x-auto px-3"
+    >
+      {items.map((q) => (
+        <button
+          key={q}
+          type="button"
+          onClick={() => {
+            playTick();
+            onPick(q);
+          }}
+          className="inline-flex min-h-11 shrink-0 cursor-pointer items-center rounded-full border border-[var(--border-subtle)] px-3.5 text-[13px] font-medium text-[var(--ink-secondary)] transition-[color,background-color,border-color] duration-[var(--dur-micro)] ease-[var(--ease-out)] hover:border-[var(--accent-border)] hover:bg-[var(--accent-soft)] hover:text-[var(--accent-ink)] focus-visible:outline-2 focus-visible:outline-offset-[-2px] focus-visible:outline-[var(--focus-ring)] lg:min-h-8"
+        >
+          {q}
+        </button>
+      ))}
+    </div>
+  );
+}
+
+/** Empty panel: Nico's opener as the first message, then the questions to start with. */
+function PanelWelcome({ items, onPick }: { items: string[]; onPick: (s: string) => void }) {
+  const t = UI_COPY[useLocale()];
+  return (
+    <div className="flex flex-col gap-6">
+      <div className="flex items-start gap-3">
+        <Avatar size={24} />
+        <p className="pt-0.5 text-[15px] leading-[1.5] text-[var(--ink-primary)]">{t.panelIntro}</p>
       </div>
-      <div className="hidden shrink-0 items-center gap-1 sm:flex">
-        <Button variant="secondary" size="sm" iconOnly aria-label={t.prevSuggestions} disabled={edges.start} onClick={() => page(-1)}>
-          <ChevronLeft size={16} strokeWidth={1.75} aria-hidden="true" />
-        </Button>
-        <Button variant="secondary" size="sm" iconOnly aria-label={t.nextSuggestions} disabled={edges.end} onClick={() => page(1)}>
-          <ChevronRight size={16} strokeWidth={1.75} aria-hidden="true" />
-        </Button>
+      <div>
+        <p className="pb-1.5 font-[family-name:var(--font-mono)] text-xs font-medium tracking-[0.04em] text-[var(--ink-muted)]">
+          {t.suggestions}
+        </p>
+        <ul className="-mx-3 flex flex-col" aria-label={t.suggestions}>
+          {items.map((q) => (
+            <li key={q}>
+              <button
+                type="button"
+                onClick={() => {
+                  playTick();
+                  onPick(q);
+                }}
+                className="group/q flex min-h-11 w-full cursor-pointer items-center gap-3 rounded-[var(--radius-sm)] px-3 text-left text-[15px] text-[var(--ink-secondary)] transition-colors duration-[var(--dur-micro)] ease-[var(--ease-out)] hover:bg-[var(--surface-subtle)] hover:text-[var(--ink-primary)] focus-visible:outline-offset-[-2px] lg:min-h-10"
+              >
+                <span className="min-w-0 flex-1">{q}</span>
+                <ArrowRight
+                  size={14}
+                  strokeWidth={1.75}
+                  aria-hidden="true"
+                  className="shrink-0 text-[var(--ink-muted)] transition-colors duration-[var(--dur-micro)] group-hover/q:text-[var(--accent-ink)] group-focus-visible/q:text-[var(--accent-ink)]"
+                />
+              </button>
+            </li>
+          ))}
+        </ul>
       </div>
     </div>
   );
@@ -896,8 +1222,12 @@ export function AskNicoDock() {
     };
   }, [pathname]);
 
-  // The Spanish-only course card never shows the assistant doors.
-  const hidden = parseLocalePath(pathname).path.startsWith('/cursos');
+  const allSuggestions = [...SUGGESTIONS[locale], ...MORE_SUGGESTIONS[locale]];
+  const asked = new Set(messages.map((msg) => normalize(msg.query)));
+  const unasked = allSuggestions.filter((q) => !asked.has(normalize(q)));
+  // Small talk already offers its own follow-ups under the reply; the strip waits.
+  const last = messages[messages.length - 1];
+  const showStrip = !(last && !last.streaming && last.decision.status === 'smalltalk' && last.decision.intent !== 'bye');
 
   const onSubmit = (event: FormEvent) => {
     event.preventDefault();
@@ -910,8 +1240,7 @@ export function AskNicoDock() {
   return (
     <>
       <AskNicoPalette />
-      {hidden ? null : (
-        <div className="no-print">
+      <div className="no-print">
           <div
             aria-hidden="true"
             data-open={panelOpen ? 'true' : 'false'}
@@ -919,7 +1248,7 @@ export function AskNicoDock() {
             className="ask-backdrop fixed inset-0 z-[70] bg-[oklch(0.10_0.008_75_/_0.40)] backdrop-blur-xs sm:hidden"
           />
 
-          <div className="pointer-events-none fixed right-4 bottom-4 z-[80] flex flex-col items-end gap-3 sm:right-6 sm:bottom-6">
+          <div className="ask-dock pointer-events-none fixed right-4 bottom-4 z-[80] flex flex-col items-end gap-3 sm:right-6 sm:bottom-6">
             <section
               ref={panelRef}
               id="ask-nico-panel"
@@ -930,32 +1259,34 @@ export function AskNicoDock() {
               inert={!panelOpen ? true : undefined}
               className="ask-panel pointer-events-auto flex flex-col overflow-hidden border border-[var(--border-subtle)] bg-[var(--surface-canvas)] shadow-[var(--shadow-float)] max-sm:fixed max-sm:inset-x-0 max-sm:bottom-0 max-sm:max-h-[85dvh] max-sm:rounded-t-[var(--radius-lg)] max-sm:border-b-0 sm:h-[min(520px,calc(100dvh-120px))] sm:w-[380px] sm:rounded-[var(--radius-lg)]"
             >
-              <header className="border-b border-[var(--hairline)] px-4 pt-3 pb-3">
-                <div className="flex items-center gap-3">
-                  <Avatar size={28} />
-                  <h2 id={titleId} className="truncate text-base font-semibold text-[var(--ink-primary)]">
-                    {t.name}
-                  </h2>
-                  <Chip variant="neutral" shape="tag">
-                    {t.beta}
-                  </Chip>
-                  <span className="ml-auto inline-flex items-center gap-1">
-                    {messages.length ? (
-                      <Button variant="secondary" size="sm" iconOnly aria-label={t.newChat} title={t.newChat} onClick={clearConversation}>
-                        <SquarePen size={16} strokeWidth={1.75} aria-hidden="true" />
-                      </Button>
-                    ) : null}
-                    <Button variant="secondary" size="sm" iconOnly aria-label={t.closePanel} onClick={() => setPanelOpen(false)}>
-                      <X size={16} strokeWidth={1.75} aria-hidden="true" />
+              <header className="flex items-center gap-3 px-4 pt-3.5 pb-2">
+                <Avatar size={28} />
+                <h2 id={titleId} className="truncate text-[15px] font-semibold tracking-[-0.01em] text-[var(--ink-primary)]">
+                  {t.name}
+                </h2>
+                <Chip variant="neutral" mono className="px-1.5 py-0.5 leading-none">
+                  {t.beta}
+                </Chip>
+                <span className="ml-auto inline-flex items-center gap-0.5">
+                  {messages.length ? (
+                    <Button variant="ghost" size="sm" iconOnly aria-label={t.newChat} title={t.newChat} onClick={clearConversation}>
+                      <SquarePen size={16} strokeWidth={1.75} aria-hidden="true" />
                     </Button>
-                  </span>
-                </div>
-                <p className="mt-1 text-xs text-[var(--ink-muted)]">{t.source}</p>
+                  ) : null}
+                  <Button variant="ghost" size="sm" iconOnly aria-label={t.closePanel} title={t.close} onClick={() => setPanelOpen(false)}>
+                    <X size={16} strokeWidth={1.75} aria-hidden="true" />
+                  </Button>
+                </span>
               </header>
 
-              <div ref={bodyRef} aria-live="polite" className="min-h-[144px] flex-1 overflow-y-auto overscroll-contain px-4 py-4">
+              <div
+                ref={bodyRef}
+                data-lenis-prevent
+                aria-live="polite"
+                className="ask-body flex min-h-[144px] flex-1 flex-col overflow-y-auto overscroll-contain px-4 pt-3 pb-4"
+              >
                 {messages.length ? (
-                  <ol className="flex flex-col gap-6" aria-label={t.chat}>
+                  <ol className="mt-auto flex flex-col gap-6" aria-label={t.chat}>
                     {messages.map((m, i) => (
                       <Turn
                         key={m.id}
@@ -966,16 +1297,16 @@ export function AskNicoDock() {
                         onAsk={(q) => void ask(q)}
                       />
                     ))}
-                      </ol>
+                  </ol>
                 ) : (
-                  <p className="text-[15px] leading-[1.5] text-[var(--ink-secondary)]">{t.panelIntro}</p>
+                  <PanelWelcome items={allSuggestions.slice(0, 5)} onPick={(q) => void ask(q)} />
                 )}
               </div>
 
-              <div className="flex flex-col gap-3 border-t border-[var(--hairline)] px-4 pt-3 pb-4">
-                <SuggestionCarousel onPick={(q) => void ask(q)} />
+              <div className="flex flex-col gap-2 px-3 pb-3 max-sm:pb-[max(12px,env(safe-area-inset-bottom))]">
+                {messages.length && showStrip ? <SuggestionStrip items={unasked} onPick={(q) => void ask(q)} /> : null}
 
-                <form onSubmit={onSubmit} className="flex items-center gap-2">
+                <form onSubmit={onSubmit} className="ask-composer flex h-14 items-center gap-2 rounded-full pr-1.5 pl-4 lg:h-12">
                   <label htmlFor="ask-nico-input" className="sr-only">
                     {t.yourQuestion}
                   </label>
@@ -987,12 +1318,21 @@ export function AskNicoDock() {
                     autoComplete="off"
                     enterKeyHint="send"
                     placeholder={t.panelPlaceholder}
-                    className="h-11 min-w-0 flex-1 rounded-full border border-[var(--border-control)] bg-[var(--surface-raised)] px-4 text-base text-[var(--ink-primary)] placeholder:text-[var(--ink-muted)] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--focus-ring)] sm:text-[15px]"
+                    className="h-full min-w-0 flex-1 bg-transparent text-base text-[var(--ink-primary)] placeholder:text-[var(--ink-muted)] sm:text-[15px]"
                   />
-                  <Button type="submit" variant="primary" size="md" iconOnly aria-label={t.send} disabled={!draft.trim()}>
+                  <Button
+                    type="submit"
+                    variant={draft.trim() ? 'primary' : 'ghost'}
+                    size="sm"
+                    iconOnly
+                    aria-label={t.send}
+                    disabled={!draft.trim()}
+                    className="shrink-0 disabled:bg-[var(--surface-subtle)] disabled:opacity-100 disabled:text-[var(--ink-muted)]"
+                  >
                     <ArrowUp size={16} strokeWidth={1.75} aria-hidden="true" />
                   </Button>
                 </form>
+                <p className="px-2 text-center text-xs text-[var(--ink-muted)]">{t.source}</p>
               </div>
             </section>
 
@@ -1020,31 +1360,50 @@ export function AskNicoDock() {
             </button>
           </div>
         </div>
-      )}
     </>
   );
 }
 
-/** Header door from `lg`: opens the palette on the commands, labelled with the shortcut. */
+/** Header door from `lg`: sunken search-input trigger that opens the command palette. */
 export function AskNicoHeaderPill({ className }: { className?: string }) {
   const { open, openPalette, setOpen } = useAssistant();
   const t = UI_COPY[useLocale()];
   const shortcut = useShortcutLabel();
   return (
-    <Button
-      variant="secondary"
-      size="sm"
+    <button
+      type="button"
       aria-label={`${t.name} (${shortcut})`}
       aria-haspopup="dialog"
       aria-expanded={open}
-      onClick={() => (open ? setOpen(false) : openPalette('commands'))}
-      className={cn('pl-2', className)}
+      onClick={() => {
+        playTick();
+        if (open) setOpen(false);
+        else openPalette('commands');
+      }}
+      className={cn(
+        'search-input-recessed group/search inline-flex h-9 cursor-pointer items-center justify-between gap-2.5 rounded-full pr-1.5 pl-3 font-[family-name:var(--font-sans)] text-sm font-normal leading-none focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--focus-ring)] xl:min-w-[196px]',
+        className,
+      )}
     >
-      <Avatar size={24} />
-      {/* 1024–1279: avatar + shortcut only, so the header never squeezes the wordmark. */}
-      <span className="hidden xl:inline">{t.name}</span>
-      <kbd className={cn(MONO, 'text-[var(--ink-muted)]')}>{shortcut}</kbd>
-    </Button>
+      <span className="inline-flex items-center gap-2">
+        <Search
+          size={14}
+          strokeWidth={1.75}
+          aria-hidden="true"
+          className="shrink-0 opacity-75 transition-opacity duration-[var(--dur-micro)] group-hover/search:opacity-100"
+        />
+        {/* 1024–1279: search icon + shortcut only, so the header never squeezes the wordmark. */}
+        <span className="hidden whitespace-nowrap xl:inline">{t.name}</span>
+      </span>
+      <kbd
+        className={cn(
+          MONO,
+          'inline-flex h-6 items-center justify-center rounded-full border border-[var(--hairline)] bg-[var(--input-recess-kbd-bg)] px-2 leading-none text-[var(--ink-muted)] transition-colors duration-[var(--dur-micro)] group-hover/search:text-[var(--ink-secondary)]',
+        )}
+      >
+        {shortcut}
+      </kbd>
+    </button>
   );
 }
 

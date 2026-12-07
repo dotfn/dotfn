@@ -8,6 +8,7 @@ export type JourneyLogoKey =
   | 'bondimdp'
   | 'productos-propios'
   | 'menu-r'
+  | 'peba'
   | 'autoformacion'
   | 'freelance'
   | 'gastronomia'
@@ -205,6 +206,31 @@ function FreelanceMark({
 }
 
 /** Custom app icon for menu-r: bold minimalist 4-quadrant QR mark on warm terracotta tile. */
+/** PEBa (Programa Educativo Barrial): the program's three color bars on a dark tile. */
+function PebaMark({
+  className,
+  decorative = false,
+}: {
+  className?: string;
+  decorative?: boolean;
+}) {
+  return (
+    <svg
+      xmlns="http://www.w3.org/2000/svg"
+      viewBox="0 0 64 64"
+      role={decorative ? undefined : 'img'}
+      aria-hidden={decorative ? 'true' : undefined}
+      aria-label={decorative ? undefined : 'PEBa, Municipalidad de General Pueyrredon'}
+      className={className}
+    >
+      <rect width="64" height="64" fill="oklch(0.2 0.006 75)" />
+      <rect x="15" y="18" width="34" height="6" rx="3" fill="oklch(0.67 0.13 180)" />
+      <rect x="15" y="29" width="34" height="6" rx="3" fill="oklch(0.84 0.16 88)" />
+      <rect x="15" y="40" width="34" height="6" rx="3" fill="oklch(0.64 0.21 352)" />
+    </svg>
+  );
+}
+
 function MenuRMark({
   className,
   decorative = false,
@@ -587,6 +613,27 @@ export function JourneyLogoBadge({
       return (
         <LogoItem variant={variant} className="p-0">
           <MenuRMark className="h-full w-full" decorative={decorative} />
+        </LogoItem>
+      );
+
+    case 'peba':
+      if (isSm) {
+        return (
+          <SmallLogoTile framed={framed} highlighted={highlighted}>
+            <PebaMark className="h-full w-full" decorative={decorative} />
+          </SmallLogoTile>
+        );
+      }
+      if (isPreview) {
+        return (
+          <PreviewLogoTile highlighted={highlighted}>
+            <PebaMark className="h-full w-full" decorative={decorative} />
+          </PreviewLogoTile>
+        );
+      }
+      return (
+        <LogoItem variant={variant} className="p-0">
+          <PebaMark className="h-full w-full" decorative={decorative} />
         </LogoItem>
       );
 

@@ -9,6 +9,11 @@ Full Stack Engineer con mentalidad Forward Deployed: me acerco al problema real,
 ### Grupo Becon · Full Stack Engineer
 Sep 2026 – Actualidad · Full-time · Mar del Plata, Argentina
 
+### PEBa · Docente de IA para Emprendedores
+Sep – Oct 2026 · Programa Educativo Barrial · Municipalidad de General Pueyrredon · Virtual
+Curso virtual de 8 clases para 20 emprendedores, coorganizado con Mar del Plata Dev. Cada participante armó con IA su cliente ideal, sus respuestas a las consultas frecuentes y su plan de contenido y web, todo a partir de los datos reales de su negocio.
+Sitio: https://mardelplata.gob.ar/Educacion
+
 ### BondiMDP · Cofundador & Frontend Developer
 Ene 2026 – Actualidad · PWA de transporte público · Mar del Plata, Argentina
 PWA gratuita sin registro (también en Google Play) para consultar arribos de colectivos en tiempo real en Mar del Plata (50 líneas y +500 paradas, lanzamiento 29 abr 2026). Primer mes (29 abr - 27 may 2026): 19.267 usuarios únicos, 87.784 sesiones, ~300k vistas y 425 usuarios compartiendo ubicación. Primer trimestre (26 may - 23 ago 2026): 22.893 usuarios activos en 90 días, 133.694 sesiones, 763k vistas, retorno 4,2:1 y 284.576 consultas de horarios en los últimos 30 días. Crecimiento 100% orgánico sin pauta (LCP 1,94 s, CLS 0,001), ganador de los ATiCMA Awards 2026 (Proyecto Destacado Mar del Dev) y cobertura en Diario La Capital, Mi8 y Noticias de Bariloche.
@@ -30,7 +35,7 @@ Diseño y desarrollo continuo de sitios web a medida para pequeños negocios loc
 Stack: HTML, CSS, JavaScript, Astro, Diseño responsive. Sitio: https://gracielasoria.com
 
 ### Gastronomía · Camarero, caja y cocina
-2023 – 2024 · Trabajo en el terreno · Mar del Plata, Argentina
+Med. 2021 – 2024 · Trabajo en el terreno · Mar del Plata, Argentina
 Atención directa a clientes, manejo de caja y operación en cocina bajo presión. De ese trabajo cotidiano nació menu-r (dic 2024), un prototipo propio en repo privado de carta digital en mesa con pedidos directos a caja y control para el local.
 
 ### Videojuego interactivo con sensores físicos · Proyecto universitario

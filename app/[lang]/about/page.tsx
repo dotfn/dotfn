@@ -251,7 +251,7 @@ function BackgroundEs() {
         paralelo a la evolución de BondiMDP y mis herramientas personales.
       </p>
       <p className={`mt-4 ${P}`}>
-        Entre 2023 y 2024 trabajé en gastronomía (camarero, caja y cocina), trato directo con clientes
+        Desde mediados de 2021 hasta 2024 trabajé en gastronomía (camarero, caja y cocina), trato directo con clientes
         y ritmo bajo presión. Desde 2023 también desarrollo sitios web freelance para pequeños
         comercios locales, como <ExternalLink href="https://gracielasoria.com">Graciela Soria</ExternalLink>{' '}
         (Joyería y Orfebrería en Mar del Plata) y otros sitios de comercios de la ciudad. Todo ese
@@ -288,7 +288,7 @@ function BackgroundEn() {
         and my own tools keep evolving alongside.
       </p>
       <p className={`mt-4 ${P}`}>
-        Between 2023 and 2024 I worked in hospitality (waiter, register and kitchen): customers face to
+        From mid-2021 to 2024 I worked in hospitality (waiter, register and kitchen): customers face to
         face and a fast pace under pressure. Since 2023 I&apos;ve also built freelance websites for small
         local businesses, like{' '}
         <ExternalLink href="https://gracielasoria.com">Graciela Soria</ExternalLink> (jewelry and

@@ -10,7 +10,7 @@ Vercel Web Analytics and Vercel Speed Insights, aggregated and anonymous, with n
 
 ## Local storage
 
-Only local preferences are kept in your browser's localStorage: the theme (light/dark) and whether you turned on the optional interface sound (off by default). They never leave your device.
+Only local preferences are kept in your browser's localStorage: the theme (light/dark) and whether you muted the interface sound (on by default). They never leave your device.
 
 ## Language
 

@@ -23,24 +23,30 @@ function getReducedMotion() {
   return window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 }
 
-const ExpandableGridContext = createContext<boolean>(true);
+const ExpandableGridContext = createContext<{ open: boolean; peek: boolean }>({
+  open: true,
+  peek: false,
+});
 
 export interface ExpandableGridProps {
   id?: string;
   open: boolean;
+  /** Optional collapsed preview height (px) for Akila-style peeking cards under a canvas fade. */
+  peekHeight?: number;
   children: ReactNode;
   className?: string;
   onSettled?: (open: boolean) => void;
 }
 
 /**
- * Smooth grid-template-rows disclosure container that stays mounted in the DOM
- * so aria-controls always resolves to a live element. Uses inert + aria-hidden
- * while collapsed and notifies Lenis + ScrollTrigger once the layout settles.
+ * Smooth disclosure container that stays mounted in the DOM so aria-controls always
+ * resolves to a live element. Uses inert + aria-hidden while collapsed (including when
+ * peeking visually under a fade veil) and notifies Lenis + ScrollTrigger once settled.
  */
 export function ExpandableGrid({
   id,
   open,
+  peekHeight,
   children,
   className,
   onSettled,
@@ -50,6 +56,7 @@ export function ExpandableGrid({
   const settledRef = useRef(true);
   const timerRef = useRef<number | null>(null);
   const onSettledRef = useRef(onSettled);
+  const hasPeek = typeof peekHeight === 'number' && peekHeight > 0;
 
   useEffect(() => {
     onSettledRef.current = onSettled;
@@ -75,7 +82,7 @@ export function ExpandableGrid({
       window.clearTimeout(timerRef.current);
     }
 
-    const delayMs = reducedMotion ? 20 : 460;
+    const delayMs = reducedMotion ? 20 : 480;
     timerRef.current = window.setTimeout(() => {
       flushSettled(open);
     }, delayMs);
@@ -87,6 +94,34 @@ export function ExpandableGrid({
       }
     };
   }, [open, reducedMotion]);
+
+  if (hasPeek) {
+    return (
+      <m.div
+        id={id}
+        data-open={open ? 'true' : 'false'}
+        aria-hidden={!open}
+        inert={!open}
+        initial={false}
+        animate={{ height: open ? 'auto' : peekHeight }}
+        transition={
+          reducedMotion
+            ? { duration: 0.12, ease: 'easeOut' }
+            : { duration: MOTION_DUR.editorial, ease: MOTION_EASE.editorial }
+        }
+        onAnimationComplete={() => flushSettled(open)}
+        className={cn(
+          'overflow-hidden',
+          !open && 'pointer-events-none select-none',
+          className,
+        )}
+      >
+        <ExpandableGridContext.Provider value={{ open, peek: true }}>
+          {children}
+        </ExpandableGridContext.Provider>
+      </m.div>
+    );
+  }
 
   const handleTransitionEnd = (event: TransitionEvent<HTMLDivElement>) => {
     if (event.target !== event.currentTarget || event.propertyName !== 'grid-template-rows') {
@@ -105,7 +140,7 @@ export function ExpandableGrid({
       className={cn('disclosure-body', className)}
     >
       <div className="disclosure-inner">
-        <ExpandableGridContext.Provider value={open}>
+        <ExpandableGridContext.Provider value={{ open, peek: false }}>
           {children}
         </ExpandableGridContext.Provider>
       </div>
@@ -121,11 +156,16 @@ export interface ExpandableItemProps {
 
 /**
  * Staggered entrance wrapper for cards revealed inside ExpandableGrid.
- * Respects grid open state and clamps to an opacity fade under reduced motion.
+ * Keeps cards visibly rendered when ExpandableGrid is in peek mode so the next row
+ * genuinely emerges under the canvas-fade veil.
  */
 export function ExpandableItem({ index, children, className }: ExpandableItemProps) {
-  const open = useContext(ExpandableGridContext);
+  const { open, peek } = useContext(ExpandableGridContext);
   const reducedMotion = useSyncExternalStore(subscribeReducedMotion, getReducedMotion, () => true);
+
+  if (peek) {
+    return <div className={className}>{children}</div>;
+  }
 
   return (
     <m.div

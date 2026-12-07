@@ -54,6 +54,13 @@ export interface ReelOptions {
   onStop?: (index: number) => void;
 }
 
+export interface ReelScreenRect {
+  x: number;
+  y: number;
+  width: number;
+  height: number;
+}
+
 export interface Reel {
   /** Hover, focus or pin: pull everything out (wide) / open (narrow). */
   setOpen: (open: boolean) => void;
@@ -64,6 +71,8 @@ export interface Reel {
   goTo: (index: number) => void;
   /** Advance one frame (narrow) or rewind when at the end. */
   advance: () => void;
+  /** Project a frame's 3D center and size on the curved strip into viewport pixels. */
+  getFrameScreenRect: (index: number) => ReelScreenRect | null;
   setActive: (active: boolean) => void;
   resize: (width: number, height: number, layout: ReelLayout) => void;
   dispose: () => void;
@@ -366,6 +375,14 @@ function centerline(out: number, n: number) {
   return pts;
 }
 
+/**
+ * Ends the current task so the browser can paint a frame (and keep scrolling smoothly)
+ * between the expensive setup steps instead of blocking for one long task.
+ */
+function yieldToMain(): Promise<void> {
+  return new Promise((resolve) => setTimeout(resolve, 0));
+}
+
 export async function createReel(host: HTMLElement, options: ReelOptions): Promise<Reel> {
   const { frames, theme } = options;
   let layout = options.layout;
@@ -382,11 +399,13 @@ export async function createReel(host: HTMLElement, options: ReelOptions): Promi
   canvas.style.touchAction = 'pan-y';
   canvas.style.cursor = 'grab';
 
+  await yieldToMain();
   const scene = new THREE.Scene();
   const pmrem = new THREE.PMREMGenerator(renderer);
   const envTex = pmrem.fromScene(new RoomEnvironment(), 0.04).texture;
   scene.environment = envTex;
   scene.environmentIntensity = 0.55;
+  await yieldToMain();
 
   const camera = new THREE.PerspectiveCamera(22, 1, 0.1, 100);
 
@@ -700,9 +719,10 @@ export async function createReel(host: HTMLElement, options: ReelOptions): Promi
   canvas.addEventListener('pointermove', onMove);
   canvas.addEventListener('pointerup', onUp);
   canvas.addEventListener('pointercancel', onUp);
-  canvas.addEventListener('pointerleave', () => {
+  const onLeave = () => {
     if (!dragging) canvas.style.cursor = 'grab';
-  });
+  };
+  canvas.addEventListener('pointerleave', onLeave);
 
   host.appendChild(canvas);
 
@@ -738,6 +758,30 @@ export async function createReel(host: HTMLElement, options: ReelOptions): Promi
       options.onStop?.(next);
       wake();
     },
+    getFrameScreenRect(k) {
+      if (k < 0 || k >= FRAMES) return null;
+      const rect = canvas.getBoundingClientRect();
+      if (!rect.width || !rect.height) return null;
+      const pts = centerline(Math.max(0.02, out), SEGMENTS);
+      const targetM = LEADER + (FRAMES - 1 - k) * PITCH + GAP / 2 + PHOTO_W / 2;
+      let best = pts[0];
+      let bestDist = Math.abs(pts[0].m - targetM);
+      for (let i = 1; i < pts.length; i++) {
+        const d = Math.abs(pts[i].m - targetM);
+        if (d < bestDist) {
+          bestDist = d;
+          best = pts[i];
+        }
+      }
+      const center = new THREE.Vector3(best.x, 0, best.z).project(camera);
+      const top = new THREE.Vector3(best.x, PHOTO_H / 2, best.z).project(camera);
+      const bottom = new THREE.Vector3(best.x, -PHOTO_H / 2, best.z).project(camera);
+      const px = rect.left + ((center.x + 1) / 2) * rect.width;
+      const py = rect.top + ((1 - center.y) / 2) * rect.height;
+      const ph = Math.abs(((bottom.y - top.y) / 2) * rect.height);
+      const pw = ph * (PHOTO_W / PHOTO_H);
+      return { x: px, y: py, width: pw, height: ph };
+    },
     setActive(next) {
       active = next;
       if (active) wake();
@@ -767,6 +811,7 @@ export async function createReel(host: HTMLElement, options: ReelOptions): Promi
       canvas.removeEventListener('pointermove', onMove);
       canvas.removeEventListener('pointerup', onUp);
       canvas.removeEventListener('pointercancel', onUp);
+      canvas.removeEventListener('pointerleave', onLeave);
       scene.traverse((obj) => {
         const mesh = obj as THREE.Mesh;
         if (mesh.geometry) mesh.geometry.dispose();
@@ -780,10 +825,15 @@ export async function createReel(host: HTMLElement, options: ReelOptions): Promi
       envTex.dispose();
       pmrem.dispose();
       renderer.dispose();
+      // Release the GL context now instead of at GC (browsers cap live contexts at ~16).
+      renderer.forceContextLoss();
       canvas.remove();
     },
   };
 
+  // Compile every material's shaders off the main thread (KHR_parallel_shader_compile)
+  // so the first render below no longer stalls for ~100 ms compiling them in one task.
+  await renderer.compileAsync(scene, camera);
   const rect = host.getBoundingClientRect();
   api.resize(rect.width, rect.height, layout);
   return api;

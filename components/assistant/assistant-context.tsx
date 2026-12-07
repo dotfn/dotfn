@@ -24,6 +24,7 @@ import {
   type Source,
 } from '@/lib/assistant/core';
 import type { AssistantFaq } from '@/lib/assistant/faq';
+import { useRouter } from 'next/navigation';
 import { useLocale } from '@/components/i18n/locale-provider';
 import { localizePath } from '@/lib/i18n/config';
 
@@ -112,6 +113,7 @@ const AssistantContext = createContext<AssistantContextValue | null>(null);
 
 export function AssistantProvider({ children, faq }: { children: ReactNode; faq: AssistantFaq }) {
   const locale = useLocale();
+  const router = useRouter();
   const [open, setOpenState] = useState(false);
   const [panelOpen, setPanelOpenState] = useState(false);
   const panelOpenRef = useRef(false);
@@ -306,12 +308,14 @@ export function AssistantProvider({ children, faq }: { children: ReactNode; faq:
       const reduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
       contactEl.scrollIntoView({ behavior: reduced ? 'auto' : 'smooth', block: 'start' });
     } else {
+      // Client navigation (same dissolve as any link) instead of a full reload. The contact
+      // section reads `?pregunta=` when it mounts and the hash lands on #contacto.
       const home = localizePath('/', locale);
-      window.location.href = trimmed
-        ? `${home}#contacto?pregunta=${encodeURIComponent(trimmed)}`
-        : `${home}#contacto`;
+      router.push(
+        trimmed ? `${home}?pregunta=${encodeURIComponent(trimmed)}#contacto` : `${home}#contacto`,
+      );
     }
-  }, [locale, setOpen, setPanelOpen]);
+  }, [locale, router, setOpen, setPanelOpen]);
 
   return (
     <AssistantContext.Provider

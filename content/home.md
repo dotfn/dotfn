@@ -69,7 +69,7 @@ Producto, diseño y código desde 2018 hasta hoy.
 - 2025 - Actualidad: Productos propios (dotphin, dotfn-macroblank, lumus-control y brewmenu: diseñados, programados y mantenidos en producción).
 - 2023 - Actualidad: Freelance de sitios web para pequeños negocios, incluyendo Graciela Soria, Joyería y Orfebrería en Mar del Plata (https://gracielasoria.com) y otros sitios para comercios locales.
 - Dic 2024: menu-r (prototipo en repo privado, no en producción). De la cocina al código: carta digital en mesa con pedidos automáticos a caja y sistema de control para el restaurante.
-- 2023 - 2024: Gastronomía (camarero, caja y cocina). Trabajo en el terreno con clientes y ritmo bajo presión.
+- Med. 2021 - 2024: Gastronomía (camarero, caja y cocina). Trabajo en el terreno con clientes y ritmo bajo presión.
 - 2018 - Actualidad: Autoformación continua (Frontend Mentor, Astro, sistemas de diseño, IA y agentes en producción).
 
 ### Académico

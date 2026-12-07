@@ -1,6 +1,14 @@
 'use client';
 
-import { useEffect, useMemo, useRef, useState, useSyncExternalStore } from 'react';
+import {
+  memo,
+  useCallback,
+  useEffect,
+  useMemo,
+  useRef,
+  useState,
+  useSyncExternalStore,
+} from 'react';
 import { Activity, Database, LoaderCircle } from 'lucide-react';
 import { GithubIcon } from '@/components/icons';
 import { Button } from '@/components/ui/button';
@@ -12,8 +20,12 @@ import { useLocale } from '@/components/i18n/locale-provider';
 
 const WEEK_DAYS = 7;
 const COMPACT_WEEKS_COUNT = 26;
-const SCAN_DURATION_MS = 900;
+/** The scan runs once, when the heatmap is on screen: random dots settle week by week. */
+const SCAN_DURATION_MS = 1800;
+/** How often the not-yet-settled cells reshuffle their random level. */
 const SCAN_TICK_MS = 40;
+/** Short beat after the heatmap is on screen, so the scan starts once it has settled. */
+const SCAN_START_DELAY_MS = 220;
 const MONTH_NAMES: Record<Locale, string[]> = {
   es: ['Ene', 'Feb', 'Mar', 'Abr', 'May', 'Jun', 'Jul', 'Ago', 'Sep', 'Oct', 'Nov', 'Dic'],
   en: ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'],
@@ -191,13 +203,26 @@ export interface GitHubActivityProps {
   variant?: 'default' | 'tile' | 'embedded';
 }
 
-export function GitHubActivity({ variant = 'default' }: GitHubActivityProps = {}) {
+// Memoized: it lives inside <Focus>, whose scroll-driven phase/step state would otherwise
+// re-render all ~370 heatmap cells on every change.
+export const GitHubActivity = memo(function GitHubActivity({
+  variant = 'default',
+}: GitHubActivityProps = {}) {
   const locale = useLocale();
   const t = GH_COPY[locale];
   const cardRef = useRef<HTMLDivElement>(null);
   const [status, setStatus] = useState<'loading' | 'live' | 'snapshot' | 'empty'>('loading');
   const [weeks, setWeeks] = useState<Week[]>([]);
-  const [scan, setScan] = useState<{ tick: number; progress: number } | null>(null);
+  const [scanning, setScanning] = useState(false);
+  const gridRef = useRef<HTMLDivElement>(null);
+  const scanningRef = useRef(false);
+  /** What the scan last painted, so each frame only touches the cells that change. */
+  const paintedRef = useRef<{
+    grid: HTMLDivElement;
+    columns: HTMLElement[];
+    cells: HTMLElement[][];
+    levels: Int8Array[];
+  } | null>(null);
 
   const isMobile = useSyncExternalStore(
     subscribeNarrowViewport,
@@ -213,12 +238,74 @@ export function GitHubActivity({ variant = 'default' }: GitHubActivityProps = {}
     return annotateMonthLabels(slice, locale);
   }, [weeks, isCompact, locale]);
 
+  // One formatter and one title per cell, built once per data set instead of on every render
+  // (same output as toLocaleDateString with these options).
+  const dayTitles = useMemo(() => {
+    const format = new Intl.DateTimeFormat(t.intl, {
+      weekday: 'long',
+      year: 'numeric',
+      month: 'long',
+      day: 'numeric',
+    });
+    return displayedWeeks.map((week) =>
+      week.days.map((day) => t.dayTitle(day.count, format.format(day.dateObj))),
+    );
+  }, [displayedWeeks, t]);
+
   const displayedTotal = useMemo(() => {
     return displayedWeeks.reduce(
       (totalAcc, week) => totalAcc + week.days.reduce((weekAcc, day) => weekAcc + day.count, 0),
       0,
     );
   }, [displayedWeeks]);
+
+  /**
+   * Paints the scan straight into the DOM (no React render per frame): weeks before
+   * `progress` (0..1) show their real level, the rest flicker with random levels that
+   * reshuffle on every `tick`. `null` (or 1) shows the real heatmap.
+   */
+  const paintScan = useCallback(
+    (progress: number | null, tick = 0) => {
+      const grid = gridRef.current;
+      const total = displayedWeeks.length;
+      if (!grid || !total) return;
+
+      let painted = paintedRef.current;
+      if (!painted || painted.grid !== grid || painted.columns.length !== grid.children.length) {
+        const columns = Array.from(grid.children) as HTMLElement[];
+        const cells = columns.map((column) => Array.from(column.children) as HTMLElement[]);
+        painted = {
+          grid,
+          columns,
+          cells,
+          levels: cells.map((col) => Int8Array.from(col, (cell) => Number(cell.dataset.level ?? 0))),
+        };
+        paintedRef.current = painted;
+      }
+
+      const finished = progress === null || progress >= 1;
+      const settledCols = finished ? total : Math.max(0, progress) * total;
+      for (let w = 0; w < total; w++) {
+        const settled = w < settledCols;
+        const days = displayedWeeks[w].days;
+        const levels = painted.levels[w];
+        for (let d = 0; d < days.length; d++) {
+          const level = settled ? days[d].level : scanShimmerLevel(w, d, tick);
+          if (levels[d] === level) continue;
+          levels[d] = level;
+          const cell = painted.cells[w]?.[d];
+          if (cell) cell.dataset.level = String(level);
+        }
+      }
+
+      const nextScanning = !finished;
+      if (scanningRef.current !== nextScanning) {
+        scanningRef.current = nextScanning;
+        setScanning(nextScanning);
+      }
+    },
+    [displayedWeeks],
+  );
 
   useEffect(() => {
     const controller = new AbortController();
@@ -255,43 +342,51 @@ export function GitHubActivity({ variant = 'default' }: GitHubActivityProps = {}
     return () => controller.abort();
   }, []);
 
+  // One scan per visit, once the heatmap is on screen (and in focus after Proceso's rack focus).
   useEffect(() => {
     const element = cardRef.current;
-    if (!element || !weeks.length || status === 'empty') return;
+    if (!element || !displayedWeeks.length || status === 'empty') return;
     if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
 
-    let frame: number | null = null;
+    // Still below the fold: wait with the random dots already in place, invisibly.
+    if (element.getBoundingClientRect().top > window.innerHeight) paintScan(0);
+
+    let frame = 0;
+    let delay = 0;
     let started = false;
+    const play = () => {
+      const start = performance.now();
+      const step = (now: number) => {
+        const elapsed = now - start;
+        const t = Math.min(1, elapsed / SCAN_DURATION_MS);
+        paintScan(t >= 1 ? null : t, Math.floor(elapsed / SCAN_TICK_MS));
+        if (t < 1) frame = requestAnimationFrame(step);
+      };
+      frame = requestAnimationFrame(step);
+    };
+    // Taller-than-viewport cards (narrow phones) cannot reach the full threshold.
+    const threshold = Math.min(0.6, (window.innerHeight * 0.8) / Math.max(1, element.offsetHeight));
     const observer = new IntersectionObserver(
       ([entry]) => {
         if (!entry.isIntersecting || started) return;
         started = true;
         observer.disconnect();
-        const start = performance.now();
-        let lastTick = -1;
-        const step = (now: number) => {
-          const elapsed = now - start;
-          const tick = Math.floor(elapsed / SCAN_TICK_MS);
-          if (tick !== lastTick) {
-            lastTick = tick;
-            setScan({ tick, progress: Math.min(elapsed / SCAN_DURATION_MS, 1) });
-          }
-          if (elapsed < SCAN_DURATION_MS) frame = requestAnimationFrame(step);
-          else setScan(null);
-        };
-        frame = requestAnimationFrame(step);
+        paintScan(0);
+        delay = window.setTimeout(play, SCAN_START_DELAY_MS);
       },
-      { threshold: 0.15 },
+      { threshold },
     );
     observer.observe(element);
 
     return () => {
       observer.disconnect();
-      if (frame !== null) cancelAnimationFrame(frame);
+      window.clearTimeout(delay);
+      cancelAnimationFrame(frame);
+      paintScan(null);
     };
-  }, [weeks, status]);
+  }, [displayedWeeks, paintScan, status]);
 
-  const animating = scan !== null;
+  const animating = scanning;
   const isEmpty = status === 'empty' || (status !== 'loading' && displayedWeeks.length === 0);
 
   const statusText = animating
@@ -416,6 +511,7 @@ export function GitHubActivity({ variant = 'default' }: GitHubActivityProps = {}
               </div>
 
               <div
+                ref={gridRef}
                 className="grid min-w-0 gap-1"
                 style={{
                   gridTemplateColumns: `repeat(${displayedWeeks.length}, minmax(0, 1fr))`,
@@ -426,32 +522,15 @@ export function GitHubActivity({ variant = 'default' }: GitHubActivityProps = {}
                     key={week.days[0]?.dateStr ?? wIdx}
                     className="flex min-w-0 flex-col gap-1"
                   >
-                    {week.days.map((day, dIdx) => {
-                      const level =
-                        scan && scan.progress < wIdx / displayedWeeks.length
-                          ? scanShimmerLevel(wIdx, dIdx, scan.tick)
-                          : day.level;
-                      return (
-                        <span
-                          key={day.dateStr}
-                          className="contrib-cell block aspect-square w-full rounded-[2px]"
-                          data-level={level}
-                          title={
-                            animating
-                              ? t.analyzing
-                              : t.dayTitle(
-                                  day.count,
-                                  day.dateObj.toLocaleDateString(t.intl, {
-                                    weekday: 'long',
-                                    year: 'numeric',
-                                    month: 'long',
-                                    day: 'numeric',
-                                  }),
-                                )
-                          }
-                        />
-                      );
-                    })}
+                    {/* Real levels; the scan repaints them in place while it plays (paintScan). */}
+                    {week.days.map((day, dIdx) => (
+                      <span
+                        key={day.dateStr}
+                        className="contrib-cell block aspect-square w-full rounded-[2px]"
+                        data-level={day.level}
+                        title={animating ? t.analyzing : dayTitles[wIdx][dIdx]}
+                      />
+                    ))}
                   </div>
                 ))}
               </div>
@@ -492,4 +571,4 @@ export function GitHubActivity({ variant = 'default' }: GitHubActivityProps = {}
       {card}
     </div>
   );
-}
+});

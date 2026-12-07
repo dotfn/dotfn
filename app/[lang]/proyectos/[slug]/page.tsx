@@ -1,3 +1,4 @@
+import { ViewTransition } from 'react';
 import type { Metadata } from 'next';
 import Image from 'next/image';
 import Link from 'next/link';
@@ -16,7 +17,15 @@ import { SiteFooter } from '@/components/site-footer';
 import { SiteHeader } from '@/components/site-header';
 import { Button } from '@/components/ui/button';
 import { Chip } from '@/components/ui/chip';
+import { AticmaBadge } from '@/components/award/aticma-badge';
 import { ProjectCard, type ProjectItem } from '@/components/ui/project-card';
+import {
+  PROJECT_MORPH_OFF,
+  projectHeroImageProps,
+  projectMediaName,
+  projectMorphShare,
+} from '@/lib/project-morph';
+import { preload } from 'react-dom';
 
 function publishedProjects(locale: Locale): ProjectItem[] {
   return getProjects(locale).filter((project) => !project.archive && project.caseStudy);
@@ -267,6 +276,19 @@ export default async function ProjectCaseStudyPage({ params }: ProjectCaseStudyP
   const { caseStudy } = project;
   const isWarmBadge = project.id === 'bondimdp' || project.id === 'hackathon-cursor-mdp';
   const siblings = getSiblingProjects(locale, project.id);
+  const projectIds = publishedProjects(locale).map((item) => item.id);
+  const heroImage = project.image
+    ? projectHeroImageProps(project.image, project.imageAlt ?? t.mainView(project.name))
+    : null;
+  // LCP: same preload next/image emits for `preload`, for the exact responsive candidate.
+  if (heroImage) {
+    preload(heroImage.src, {
+      as: 'image',
+      imageSrcSet: heroImage.srcSet,
+      imageSizes: heroImage.sizes,
+      fetchPriority: 'high',
+    });
+  }
   const routePath = `/proyectos/${project.id}`;
   const pageUrl = canonical(routePath, locale);
   const ogImageUrl = canonical(`${routePath}/opengraph-image`, locale);
@@ -378,6 +400,8 @@ export default async function ProjectCaseStudyPage({ params }: ProjectCaseStudyP
               <li>
                 <Link
                   href={localizePath('/', locale)}
+                  // Home opens at the top, far from the project's card: just the page transition.
+                  transitionTypes={[PROJECT_MORPH_OFF]}
                   className="inline-flex min-h-11 min-w-11 items-center transition-colors duration-[var(--dur-micro)] ease-[var(--ease-out)] hover:text-[var(--ink-primary)] lg:min-h-8 lg:min-w-6"
                 >
                   {t.home}
@@ -409,13 +433,17 @@ export default async function ProjectCaseStudyPage({ params }: ProjectCaseStudyP
               <span className="tabular-nums font-[family-name:var(--font-mono)] text-xs font-semibold uppercase tracking-[0.08em] text-[var(--ink-muted)]">
                 {project.category} · {project.year}
               </span>
-              <Chip
-                variant={isWarmBadge ? 'warm' : 'accent'}
-                shape="pill"
-                className="font-semibold"
-              >
-                {project.highlight}
-              </Chip>
+              {project.id === 'bondimdp' ? (
+                <AticmaBadge />
+              ) : (
+                <Chip
+                  variant={isWarmBadge ? 'warm' : 'accent'}
+                  shape="pill"
+                  className="font-semibold"
+                >
+                  {project.highlight}
+                </Chip>
+              )}
             </div>
 
             <h1 className="mt-4 text-[clamp(2.125rem,4.5vw,3.5rem)] font-bold leading-[1.04] tracking-[-0.03em] text-[var(--ink-primary)]">
@@ -433,16 +461,19 @@ export default async function ProjectCaseStudyPage({ params }: ProjectCaseStudyP
             <div className="min-w-0 lg:col-span-8">
               {/* Hero Visual (full-bleed, zero nested bezel) */}
               <figure className="card-material overflow-hidden rounded-[var(--radius-md)] border border-[var(--border-subtle)] bg-[var(--surface-raised)]">
-                <div className="relative aspect-[16/10] w-full overflow-hidden bg-[var(--surface-canvas)]">
-                  {project.image ? (
-                    <Image
-                      src={project.image}
-                      alt={project.imageAlt ?? t.mainView(project.name)}
-                      fill
-                      priority
-                      sizes="(max-width: 1024px) 100vw, 720px"
-                      className="object-cover"
-                    />
+                {/* Same name as the project card's media: it morphs into this hero */}
+                <ViewTransition
+                  name={projectMediaName(project.id)}
+                  share={projectMorphShare(project.id, projectIds)}
+                  default="none"
+                >
+                {/* Own radius (the figure's, inside its 1px border) so the morph flies rounded */}
+                <div className="relative aspect-[16/10] w-full overflow-hidden rounded-[calc(var(--radius-md)-1px)] bg-[var(--surface-canvas)]">
+                  {heroImage ? (
+                    // Plain <img> on purpose (see projectHeroImageProps): React waits for it
+                    // before capturing the morph, which next/image's onLoad would prevent.
+                    // eslint-disable-next-line @next/next/no-img-element, jsx-a11y/alt-text
+                    <img {...heroImage} />
                   ) : (
                     <div className="flex h-full w-full flex-col justify-between bg-[var(--warm-soft)] p-6 sm:p-8">
                       <span className="font-[family-name:var(--font-mono)] text-xs font-semibold uppercase tracking-[0.08em] text-[var(--warm-ink)]">
@@ -459,6 +490,7 @@ export default async function ProjectCaseStudyPage({ params }: ProjectCaseStudyP
                     </div>
                   )}
                 </div>
+                </ViewTransition>
               </figure>
 
               {/* Structured Case Study Narrative */}
@@ -833,7 +865,12 @@ export default async function ProjectCaseStudyPage({ params }: ProjectCaseStudyP
 
             <div className="grid grid-cols-1 gap-6 md:grid-cols-2">
               {siblings.map((sibling) => (
-                <ProjectCard key={sibling.id} project={sibling} />
+                <ProjectCard
+                  key={sibling.id}
+                  project={sibling}
+                  // Morph only when this card is the one clicked, never on browser back.
+                  morph={{ ids: projectIds, fallback: 'none' }}
+                />
               ))}
             </div>
           </section>

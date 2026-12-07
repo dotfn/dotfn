@@ -1,0 +1,124 @@
+{
+  "url": "https://dotfn-macroblank.vercel.app",
+  "note": "Flip through the cover stack: the cursor glides from the front record to the back and returns; the camera drifts with it.",
+  "duration": 6,
+  "colorScheme": "light",
+  "loop": {
+    "crossfade": 0.4
+  },
+  "video": {
+    "crf": 33,
+    "av1Crf": 52
+  },
+  "current": {
+    "video": "/assets/macroblank-preview-60.mp4",
+    "poster": "/assets/macroblank-poster-60.png"
+  },
+  "publish": {
+    "root": "../../..",
+    "public": "public",
+    "dir": "assets",
+    "name": "macroblank",
+    "halo": "assets/halo/dotfn-macroblank.webp",
+    "replaceIn": [
+      "app",
+      "components",
+      "data",
+      "lib",
+      "content"
+    ]
+  },
+  "prepare": {
+    "waitFor": "a[aria-label*='by Macroblank']",
+    "settle": 7000
+  },
+  "cursor": {
+    "keys": [
+      {
+        "t": 0,
+        "at": [
+          1330,
+          860
+        ]
+      },
+      {
+        "t": 0.3
+      },
+      {
+        "t": 1.2,
+        "at": [
+          380,
+          560
+        ]
+      },
+      {
+        "t": 3.4,
+        "at": [
+          1080,
+          200
+        ],
+        "ease": "inOutCubic",
+        "arc": 0.06
+      },
+      {
+        "t": 4.6,
+        "at": [
+          620,
+          420
+        ],
+        "ease": "inOutCubic",
+        "arc": 0.06
+      },
+      {
+        "t": 5.4,
+        "at": [
+          1330,
+          860
+        ]
+      }
+    ]
+  },
+  "camera": [
+    {
+      "t": 0,
+      "zoom": 1,
+      "focus": [
+        640,
+        400
+      ]
+    },
+    {
+      "t": 1.2,
+      "zoom": 1.06,
+      "focus": [
+        560,
+        430
+      ]
+    },
+    {
+      "t": 3.4,
+      "zoom": 1.1,
+      "focus": [
+        820,
+        330
+      ]
+    },
+    {
+      "t": 4.6,
+      "zoom": 1.06,
+      "focus": [
+        640,
+        400
+      ]
+    },
+    {
+      "t": 5.5,
+      "zoom": 1,
+      "focus": [
+        640,
+        400
+      ]
+    }
+  ],
+  "viewport": "desktop"
+}

@@ -103,7 +103,7 @@ export default async function PrivacyPage() {
               <p className="mt-3 max-w-[58ch] text-base leading-relaxed text-[var(--ink-secondary)]">
                 El sitio guarda únicamente preferencias locales en el{' '}
                 <code className={codeClass}>localStorage</code> de tu navegador: el modo de tema (claro u
-                oscuro) y si activaste el sonido opcional de interfaz (apagado por defecto). Esos valores
+                oscuro) y si silenciaste el sonido de interfaz (encendido por defecto). Esos valores
                 nunca salen de tu dispositivo, no se envían a ningún servidor y podés borrarlos en
                 cualquier momento desde la configuración de tu navegador.
               </p>
@@ -235,7 +235,7 @@ export default async function PrivacyPage() {
               <p className="mt-3 max-w-[58ch] text-base leading-relaxed text-[var(--ink-secondary)]">
                 The site only keeps local preferences in your browser&apos;s{' '}
                 <code className={codeClass}>localStorage</code>: the theme (light or dark) and whether
-                you turned on the optional interface sound (off by default). Those values never leave
+                you muted the interface sound (on by default). Those values never leave
                 your device, are never sent to a server, and you can delete them at any time from your
                 browser settings.
               </p>

@@ -69,7 +69,7 @@ Product, design and code from 2018 to today.
 - 2025 - Present: Own products (dotphin, dotfn-macroblank, lumus-control and brewmenu: designed, built and maintained in production).
 - 2023 - Present: Freelance websites for small businesses, including Graciela Soria, a jewelry and goldsmithing studio in Mar del Plata (https://gracielasoria.com), and other sites for local shops.
 - Dec 2024: menu-r (prototype in a private repo, not in production). From the kitchen to code: a digital table menu with orders sent straight to the register and controls for the restaurant.
-- 2023 - 2024: Hospitality (waiter, register and kitchen). Hands-on work with customers at a fast pace under pressure.
+- Mid 2021 - 2024: Hospitality (waiter, register and kitchen). Hands-on work with customers at a fast pace under pressure.
 - 2018 - Present: Ongoing self-directed learning (Frontend Mentor, Astro, design systems, AI and agents in production).
 
 ### Academic

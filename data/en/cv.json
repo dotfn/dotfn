@@ -15,6 +15,13 @@
       "subtitle": "Full-time · Mar del Plata, Argentina"
     },
     {
+      "role": "PEBa · AI for Entrepreneurs instructor",
+      "period": "Sep – Oct 2026",
+      "subtitle": "Programa Educativo Barrial · Municipality of General Pueyrredon · Virtual",
+      "description": "An 8-class virtual course for 20 entrepreneurs, co-organized with Mar del Plata Dev. Each participant used AI to build their ideal customer profile, answers to their frequent questions and a content and web plan, all from their own business data.",
+      "link": "https://mardelplata.gob.ar/Educacion"
+    },
+    {
       "role": "BondiMDP · Co-founder & Frontend Developer",
       "period": "Jan 2026 – Present",
       "subtitle": "Public transit PWA · Mar del Plata, Argentina",
@@ -55,7 +62,7 @@
     },
     {
       "role": "Hospitality · Waiter, register and kitchen",
-      "period": "2023 – 2024",
+      "period": "Mid 2021 – 2024",
       "subtitle": "Hands-on work · Mar del Plata, Argentina",
       "description": "Served customers directly, ran the register and worked the kitchen under pressure. That daily work led to menu-r (Dec 2024), my own prototype in a private repo: a digital table menu with orders sent straight to the register and controls for the restaurant."
     },

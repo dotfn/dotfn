@@ -5,7 +5,13 @@ import { useTheme } from '@/components/theme-provider';
 import { AnimatePresence, m } from 'motion/react';
 import { Moon, Sun } from 'lucide-react';
 import { MOTION_DUR, MOTION_EASE } from '@/lib/motion';
-import { Button } from '@/components/ui/button';
+import { Button, type ButtonVariant } from '@/components/ui/button';
+import { useLocale } from '@/components/i18n/locale-provider';
+
+const LABEL = {
+  es: { light: 'Cambiar a modo claro', dark: 'Cambiar a modo oscuro' },
+  en: { light: 'Switch to light mode', dark: 'Switch to dark mode' },
+};
 
 const emptySubscribe = () => () => {};
 
@@ -19,7 +25,15 @@ function getReducedMotion() {
   return window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 }
 
-export function ThemeToggle({ id, className }: { id?: string; className?: string }) {
+export function ThemeToggle({
+  id,
+  className,
+  variant = 'secondary',
+}: {
+  id?: string;
+  className?: string;
+  variant?: ButtonVariant;
+}) {
   const { resolvedTheme, setTheme } = useTheme();
   const mounted = useSyncExternalStore(
     emptySubscribe,
@@ -29,7 +43,8 @@ export function ThemeToggle({ id, className }: { id?: string; className?: string
   const reducedMotion = useSyncExternalStore(subscribeReducedMotion, getReducedMotion, () => true);
 
   const isDark = mounted ? resolvedTheme === 'dark' : false;
-  const label = isDark ? 'Cambiar a modo claro' : 'Cambiar a modo oscuro';
+  const t = LABEL[useLocale()];
+  const label = isDark ? t.light : t.dark;
 
   const handleToggle = () => {
     if (!reducedMotion) {
@@ -43,7 +58,7 @@ export function ThemeToggle({ id, className }: { id?: string; className?: string
   return (
     <Button
       id={id}
-      variant="secondary"
+      variant={variant}
       size="sm"
       iconOnly
       onClick={handleToggle}

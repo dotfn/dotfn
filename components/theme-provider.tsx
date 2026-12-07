@@ -1,14 +1,12 @@
 'use client';
 
 import { useEffect, useLayoutEffect, useSyncExternalStore, type ReactNode } from 'react';
+import { THEME_DARK_MQ as DARK_MQ, THEME_STORAGE_KEY as STORAGE_KEY } from '@/lib/theme';
 
 const useIsomorphicLayoutEffect = typeof window !== 'undefined' ? useLayoutEffect : useEffect;
 
 export type ThemeSetting = 'light' | 'dark' | 'system';
 export type ResolvedTheme = 'light' | 'dark';
-
-const STORAGE_KEY = 'theme';
-const DARK_MQ = '(prefers-color-scheme: dark)';
 const listeners = new Set<() => void>();
 
 function notify() {
@@ -88,6 +86,8 @@ function subscribeTheme(cb: () => void) {
 }
 
 export function ThemeProvider({ children }: { children: ReactNode }) {
+  // THEME_INIT_SCRIPT already set the theme before paint; this re-applies it after React's
+  // dev Strict Mode remount resets <html> attributes (a no-op in production).
   useIsomorphicLayoutEffect(() => {
     applyThemeToDom(getResolvedTheme());
   }, []);

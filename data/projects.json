@@ -2,10 +2,15 @@
   {
     "id": "bondimdp",
     "name": "BondiMDP",
-    "category": "PWA · Transporte en vivo",
+    "category": "Transporte público · Mar del Plata",
     "year": "2026",
     "highlight": "Ganador · ATiCMA 2026",
-    "description": "Arribos en tiempo real para Mar del Plata con frescura de GPS.",
+    "description": "Cuándo llega tu colectivo en Mar del Plata, sin mentirte cuando el GPS se atrasa.",
+    "proof": [
+      "22,9k usuarios",
+      "50 líneas",
+      "100% orgánico"
+    ],
     "url": "https://bondimdp.com.ar",
     "urlLabel": "bondimdp.com.ar",
     "repoUrl": "https://github.com/cuando-llega-mi-bondi/cuando-llega-mi-bondi",
@@ -154,10 +159,15 @@
   {
     "id": "dotfn-macroblank",
     "name": "dotfn-macroblank",
-    "category": "Archivo Editorial 3D",
+    "category": "Catálogo musical interactivo",
     "year": "2026",
-    "highlight": "79 releases · 3D Stack",
-    "description": "Archivo 3D de 79 releases con View Transitions y Web Audio.",
+    "highlight": "79 discos catalogados",
+    "description": "Hojear 79 discos por su arte de tapa, como en una disquería en vez de una lista plana.",
+    "proof": [
+      "79 tapas",
+      "Sonido táctil",
+      "Open source"
+    ],
     "url": "https://dotfn-macroblank.vercel.app",
     "urlLabel": "dotfn-macroblank.vercel.app",
     "repoUrl": "https://github.com/dotfn/dotfn-macroblank",
@@ -199,15 +209,22 @@
   {
     "id": "dotphin",
     "name": "dotphin",
-    "category": "App Nativa macOS · SwiftUI",
+    "free": true,
+    "category": "Productividad · macOS",
     "year": "2026",
-    "highlight": "Liquid Glass · Terminal",
-    "description": "Gestor de archivos nativo macOS con split view, terminal y Git.",
+    "highlight": "Alternativa a Finder",
+    "description": "Carpetas lado a lado, terminal sincronizada y estado de Git en una sola ventana.",
+    "proof": [
+      "macOS nativo",
+      "Atajos de teclado",
+      "Open source"
+    ],
     "url": "https://dotphin.vercel.app",
     "urlLabel": "dotphin.vercel.app",
     "repoUrl": "https://github.com/dotfn/dotphin",
     "image": "/assets/dotphin-poster-60.png",
     "video": "/assets/dotphin-preview-60.mp4",
+    "icon": "/assets/dotphin-icono.png",
     "tech": [
       "SwiftUI",
       "macOS",
@@ -242,15 +259,22 @@
   {
     "id": "lumus-control",
     "name": "lumus-control",
-    "category": "Desktop App · WebGL 3D",
+    "free": true,
+    "category": "Hogar inteligente · Escritorio",
     "year": "2025",
-    "highlight": "Sin nube · LAN",
-    "description": "Control local de lámparas WiZ por UDP con escena 3D en Three.js.",
+    "highlight": "Sin nube",
+    "description": "Controlá tus lámparas WiZ desde la compu, sin cuenta ni nube, directo sobre tu habitación.",
+    "proof": [
+      "Mac, Win y Linux",
+      "Cero latencia",
+      "Open source"
+    ],
     "url": "https://lumus-control.vercel.app",
     "urlLabel": "lumus-control.vercel.app",
     "repoUrl": "https://github.com/dotfn/lumus-control",
     "image": "/assets/lumus-control-poster-60.png",
     "video": "/assets/lumus-control-preview-60.mp4",
+    "icon": "/assets/lumus-control-icono.png",
     "imageAlt": "Landing de Lumus Control: escena 3D de una habitación con lámparas y la ventana de la app en modo demo",
     "tech": [
       "Tauri",
@@ -288,15 +312,22 @@
   {
     "id": "brewmenu",
     "name": "brewmenu",
-    "category": "Menu Bar · macOS",
+    "free": true,
+    "category": "Utilidad · macOS",
     "year": "2025",
-    "highlight": "Nativa en Swift",
-    "description": "Monitoreá y actualizá Homebrew desde la barra de menú de macOS.",
+    "highlight": "Actualización en 1 clic",
+    "description": "Mirá qué paquetes de Homebrew quedaron atrás y actualizalos en 1 clic sin abrir la terminal.",
+    "proof": [
+      "Barra de menú",
+      "macOS",
+      "Open source"
+    ],
     "url": "https://brewmenu.vercel.app",
     "urlLabel": "brewmenu.vercel.app",
     "repoUrl": "https://github.com/dotfn/brewmenu",
     "image": "/assets/brewmenu-poster-60.png",
     "video": "/assets/brewmenu-preview-60.mp4",
+    "icon": "/assets/brewmenu-icono.png",
     "imageAlt": "Landing de BrewMenu con el popover de la barra de menú listando paquetes de Homebrew desactualizados",
     "tech": [
       "Swift",
@@ -333,12 +364,17 @@
   {
     "id": "hackathon-cursor-mdp",
     "name": "Hackathon Cursor MdP",
-    "category": "Agroindustria · IA",
+    "category": "Producto · Agroindustria",
     "year": "2026",
-    "highlight": "Equipo de 4 · Demo en vivo",
+    "highlight": "Demo en vivo · <6 h",
     "image": "/assets/hackathon-cursor-mdp-equipo.webp",
     "imageAlt": "Selfie del equipo de cuatro en la mesa de trabajo de la Cursor Hackathon Mar del Plata, con la pantalla del evento detrás; Nicolás Jiménez, de barba, al centro",
-    "description": "Demo funcional para agroindustria en menos de 6 horas con IA.",
+    "description": "De un problema real del agro a un producto funcional con datos reales en menos de 6 horas.",
+    "proof": [
+      "Equipo de 4",
+      "Mar del Plata",
+      "Demo funcional"
+    ],
     "tech": [
       "Cursor",
       "Agentes IA"
@@ -376,10 +412,14 @@
   {
     "id": "sensor-game",
     "name": "Videojuego con sensores físicos",
-    "category": "Hardware + JS",
+    "category": "Instalación interactiva",
     "year": "2023",
     "highlight": "Muestra pública",
-    "description": "Alfombra sensorizada y videojuego interactivo en muestra pública.",
+    "description": "Videojuego controlado con una alfombra física sensorizada, probado por +100 personas.",
+    "proof": [
+      "+100 jugadores",
+      "Muestra pública"
+    ],
     "tech": [
       "Hardware",
       "JS"

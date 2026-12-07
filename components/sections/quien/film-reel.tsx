@@ -4,7 +4,7 @@ import { useEffect, useRef, useState } from 'react';
 import { cn } from '@/lib/cn';
 import { useLocale } from '@/components/i18n/locale-provider';
 import { FilmStrip, QUIEN_FRAMES, localizeFrames } from '@/components/sections/quien/film-strip';
-import type { Reel, ReelLayout } from '@/components/sections/quien/reel-engine';
+import type { Reel, ReelLayout, ReelScreenRect } from '@/components/sections/quien/reel-engine';
 
 /**
  * "Quién hace el trabajo": a real 35mm roll in three.js (reel-engine.ts) when the device
@@ -17,21 +17,21 @@ import type { Reel, ReelLayout } from '@/components/sections/quien/reel-engine';
 
 const REEL_COPY = {
   es: {
-    roll: 'Rollo de 35 mm',
+    roll: '35 mm',
     frames: 'Cuadros del rollo',
     photos: 'Fotos del rollo',
-    hintWide: 'Arrastrá la película',
-    hintNarrow: 'Deslizá para pasar de cuadro',
+    hintWide: 'Arrastrá la película · Click en un cuadro para revelar',
+    hintNarrow: 'Deslizá · Tocá un cuadro para revelar',
     fold: 'Rebobinar',
     pin: 'Desenrollar',
     next: 'Siguiente cuadro',
   },
   en: {
-    roll: '35mm roll',
+    roll: '35 mm',
     frames: 'Frames on the roll',
     photos: 'Photos on the roll',
-    hintWide: 'Drag the film',
-    hintNarrow: 'Swipe to move between frames',
+    hintWide: 'Drag the film · Click any frame to develop',
+    hintNarrow: 'Swipe · Tap any frame to develop',
     fold: 'Rewind',
     pin: 'Unroll',
     next: 'Next frame',
@@ -62,10 +62,11 @@ interface FilmReelProps {
   highlightedId: string | null;
   onTogglePinned: () => void;
   onSelectFrame: (id: string) => void;
+  onRegisterFrameRectGetter?: (getter: ((id: string) => ReelScreenRect | null) | null) => void;
 }
 
 export function FilmReel(props: FilmReelProps) {
-  const { pinnedOpen, highlightedId, onTogglePinned, onSelectFrame } = props;
+  const { pinnedOpen, highlightedId, onTogglePinned, onSelectFrame, onRegisterFrameRectGetter } = props;
   const locale = useLocale();
   const t = REEL_COPY[locale];
   const frames = localizeFrames(locale);
@@ -117,6 +118,8 @@ export function FilmReel(props: FilmReelProps) {
     (async () => {
       try {
         const { createReel } = await import('@/components/sections/quien/reel-engine');
+        // Evaluating three.js is its own long task; let a frame paint before the WebGL setup.
+        await new Promise((resolve) => setTimeout(resolve, 0));
         if (disposed) return;
         const reel = await createReel(stage, {
           frames: frames.map((f) => ({ ...f })),
@@ -153,6 +156,21 @@ export function FilmReel(props: FilmReelProps) {
   }, [mode]);
 
   useEffect(() => () => reelRef.current?.dispose(), []);
+
+  useEffect(() => {
+    if (!onRegisterFrameRectGetter) return;
+    onRegisterFrameRectGetter((id: string) => {
+      const idx = QUIEN_FRAMES.findIndex((f) => f.id === id);
+      if (idx < 0) return null;
+      const from3d = reelRef.current?.getFrameScreenRect(idx);
+      if (from3d) return from3d;
+      const el = rootRef.current?.querySelector<HTMLElement>(`[data-quien-frame="${id}"]`);
+      if (!el) return null;
+      const r = el.getBoundingClientRect();
+      return { x: r.left + r.width / 2, y: r.top + r.height / 2, width: r.width, height: r.height };
+    });
+    return () => onRegisterFrameRectGetter(null);
+  }, [onRegisterFrameRectGetter]);
 
   // Size, scroll progress and visibility while the reel runs.
   useEffect(() => {

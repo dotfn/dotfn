@@ -1,12 +1,29 @@
 'use client';
 
-import { useEffect, useRef, useState } from 'react';
-import { ArrowUpRight, Bike, Users } from 'lucide-react';
+import { useCallback, useEffect, useRef, useState } from 'react';
+import Image from 'next/image';
+import { ArrowUpRight, Bike, Mail, Users } from 'lucide-react';
+import { GithubIcon, LinkedInIcon, XIcon } from '@/components/icons';
+import { DotfnEmblem } from '@/components/logos/journey-logos';
+import { getProjects } from '@/lib/content';
 import { AskNicoLink } from '@/components/assistant/ask-nico';
+import { DevelopedPhotoDialog } from '@/components/sections/quien/developed-photo-dialog';
 import { FilmReel } from '@/components/sections/quien/film-reel';
+import type { ReelScreenRect } from '@/components/sections/quien/reel-engine';
 import { Button } from '@/components/ui/button';
 import { playTick } from '@/lib/sound';
 import { useLocale } from '@/components/i18n/locale-provider';
+
+/** Social doors, from data/profile.json. */
+const SOCIALS = [
+  { label: 'LinkedIn', href: 'https://www.linkedin.com/in/dotfn', Icon: LinkedInIcon },
+  { label: 'GitHub', href: 'https://github.com/dotfn', Icon: GithubIcon },
+  { label: 'X', href: 'https://x.com/dotfn_', Icon: XIcon },
+  { label: 'Email', href: 'mailto:dotfn.contact@gmail.com', Icon: Mail },
+] as const;
+
+/** Drafting-grid panel shared by every block of the aside (same discipline as the Ficha). */
+const PANEL = 'border-l border-t border-[var(--grid-major)] bg-[var(--surface-canvas)] px-6 py-5';
 
 const MONO_LABEL =
   'shrink-0 font-[family-name:var(--font-mono)] text-xs uppercase tracking-[0.08em] text-[var(--accent-ink)]';
@@ -56,6 +73,9 @@ const WHO_COPY = {
     bike: 'Bici por la costa',
     aside: 'Ficha',
     sheet: 'Ficha',
+    role: 'Full Stack Engineer · Mar del Plata',
+    socials: 'Redes y contacto',
+    built: 'Lo que construí',
     rows: [
       { term: 'Base', value: 'Mar del Plata' },
       { term: 'Hora local', value: 'clock' },
@@ -86,6 +106,9 @@ const WHO_COPY = {
     bike: 'Biking the coast',
     aside: 'Fact sheet',
     sheet: 'Fact sheet',
+    role: 'Full Stack Engineer · Mar del Plata',
+    socials: 'Socials and contact',
+    built: 'Things I built',
     rows: [
       { term: 'Base', value: 'Mar del Plata' },
       { term: 'Local time', value: 'clock' },
@@ -99,15 +122,39 @@ const WHO_COPY = {
 
 
 export function WhoDoesTheWork() {
-  const t = WHO_COPY[useLocale()];
+  const locale = useLocale();
+  const t = WHO_COPY[locale];
+  // Live products only (with a public site), in the site's own order.
+  const shipped = getProjects(locale).filter((project) => project.url && !project.archive);
   const sectionRef = useRef<HTMLElement>(null);
   const [stripPinned, setStripPinned] = useState(false);
   const [highlightedFrame, setHighlightedFrame] = useState<string | null>(null);
+  const [developedFrame, setDevelopedFrame] = useState<string | null>(null);
+  const frameRectGetterRef = useRef<((id: string) => ReelScreenRect | null) | null>(null);
+
+  const registerFrameRectGetter = useCallback(
+    (getter: ((id: string) => ReelScreenRect | null) | null) => {
+      frameRectGetterRef.current = getter;
+    },
+    [],
+  );
+
+  const getFrameOriginRect = useCallback(
+    (id: string) => frameRectGetterRef.current?.(id) ?? null,
+    [],
+  );
+
+  const handleOpenFrame = (id: string) => {
+    playTick();
+    setHighlightedFrame(id);
+    setDevelopedFrame(id);
+  };
 
   const handleFocusBike = () => {
     playTick();
     setStripPinned(true);
     setHighlightedFrame('bici');
+    setDevelopedFrame('bici');
     const mobileFrame = document.getElementById('quien-frame-bici');
     if (mobileFrame && window.innerWidth < 768) {
       mobileFrame.scrollIntoView({ behavior: 'smooth', inline: 'start', block: 'nearest' });
@@ -119,7 +166,7 @@ export function WhoDoesTheWork() {
       ref={sectionRef}
       id="quien"
       aria-labelledby="quien-heading"
-      className="relative isolate mt-[var(--section-y)] scroll-mt-20 overflow-x-clip border-y border-[var(--hairline)] py-[var(--section-y-tight)]"
+      className="relative isolate mt-[var(--section-y)] scroll-mt-[68px] overflow-x-clip border-y border-[var(--hairline)] py-[var(--section-y-tight)] md:scroll-mt-[60px]"
     >
       {/* Subtle drafting grid echoed from the footer construction band */}
       <div
@@ -138,10 +185,18 @@ export function WhoDoesTheWork() {
                 playTick();
                 setStripPinned((prev) => !prev);
               }}
+              onSelectFrame={handleOpenFrame}
+              onRegisterFrameRectGetter={registerFrameRectGetter}
+            />
+
+            <DevelopedPhotoDialog
+              frameId={developedFrame}
+              getOriginRect={getFrameOriginRect}
               onSelectFrame={(id) => {
-                playTick();
-                setHighlightedFrame((prev) => (prev === id ? null : id));
+                setHighlightedFrame(id);
+                setDevelopedFrame(id);
               }}
+              onClose={() => setDevelopedFrame(null)}
             />
 
             <h2
@@ -194,10 +249,54 @@ export function WhoDoesTheWork() {
             </nav>
           </div>
 
-          {/* Right 5 columns: Ficha on the drafting grid + a small door to the Ask Nico panel */}
-          <aside className="min-w-0 space-y-2 lg:col-span-5" aria-label={t.aside}>
+          {/* Right 5 columns: who, the Ficha and what I shipped, stacked on the drafting grid.
+              Sticky on desktop while the reel and the copy scroll by (`.who-aside`). */}
+          <aside className="who-aside min-w-0 space-y-2 lg:col-span-5" aria-label={t.aside}>
+            {/* Identity: portrait, name, role and social doors */}
+            <div className={PANEL}>
+              <div className="flex items-center gap-4">
+                <Image
+                  src="/contact-profile.jpg"
+                  alt=""
+                  width={48}
+                  height={48}
+                  className="h-12 w-12 shrink-0 rounded-[var(--radius-sm)] object-cover"
+                />
+                <div className="min-w-0">
+                  <p className="text-base font-semibold leading-tight text-[var(--ink-primary)]">
+                    Nicolás Jiménez
+                  </p>
+                  <p className="mt-0.5 text-sm text-[var(--ink-secondary)]">{t.role}</p>
+                </div>
+              </div>
+              {/* Hairline cells in the spec-sheet language (not the site's tactile pills) */}
+              <ul
+                aria-label={t.socials}
+                className="mt-4 grid grid-cols-4 border-t border-l border-[var(--grid-major)]"
+              >
+                {SOCIALS.map(({ label, href, Icon }) => (
+                  <li key={label} className="border-r border-b border-[var(--grid-major)]">
+                    <a
+                      href={href}
+                      {...(href.startsWith('http')
+                        ? { target: '_blank', rel: 'noopener noreferrer' }
+                        : {})}
+                      aria-label={label}
+                      title={label}
+                      className="group/social flex min-h-11 items-center justify-center gap-1.5 px-1 text-[var(--ink-secondary)] transition-colors duration-[var(--dur-micro)] ease-[var(--ease-out)] hover:bg-[var(--accent-soft)] hover:text-[var(--accent-ink)] focus-visible:bg-[var(--accent-soft)] focus-visible:text-[var(--accent-ink)] focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-[var(--focus-ring)]"
+                    >
+                      <Icon size={15} aria-hidden="true" className="shrink-0" />
+                      <span className="hidden font-[family-name:var(--font-mono)] text-[11px] uppercase tracking-[0.02em] sm:inline">
+                        {label}
+                      </span>
+                    </a>
+                  </li>
+                ))}
+              </ul>
+            </div>
+
             {/* Ficha panel — exact drafting-grid discipline from BrandConstruction */}
-            <div className="border-l border-t border-[var(--grid-major)] bg-[var(--surface-canvas)] px-6 py-5">
+            <div className={PANEL}>
               <p className={MONO_LABEL}>{t.sheet}</p>
               <dl className="mt-3">
                 {t.rows.map((row) => (
@@ -213,6 +312,53 @@ export function WhoDoesTheWork() {
                   </div>
                 ))}
               </dl>
+            </div>
+
+            {/* Shipped products, each straight to its live site */}
+            <div className={PANEL}>
+              <p className={MONO_LABEL}>{t.built}</p>
+              <ul className="mt-3">
+                {shipped.map((project) => (
+                  <li key={project.id}>
+                    <a
+                      href={project.url}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      className="group/site -mx-2 flex min-h-11 items-center gap-3 rounded-[var(--radius-xs)] px-2 transition-colors duration-[var(--dur-micro)] ease-[var(--ease-out)] hover:bg-[var(--surface-subtle)] lg:min-h-9"
+                    >
+                      {project.icon ? (
+                        <Image
+                          src={project.icon}
+                          alt=""
+                          width={20}
+                          height={20}
+                          className="h-5 w-5 shrink-0 rounded-[5px] object-cover"
+                        />
+                      ) : (
+                        <span className="inline-flex h-5 w-5 shrink-0 overflow-hidden rounded-[5px]">
+                          <DotfnEmblem size="sm" framed={false} decorative />
+                        </span>
+                      )}
+                      <span className="shrink-0 whitespace-nowrap text-sm font-medium text-[var(--ink-primary)]">
+                        {project.name}
+                      </span>
+                      <span
+                        aria-hidden="true"
+                        className="min-w-3 flex-1 border-b border-dotted border-[var(--grid-guide)]"
+                      />
+                      <span className="min-w-0 truncate font-[family-name:var(--font-mono)] text-xs text-[var(--ink-muted)] transition-colors duration-[var(--dur-micro)] group-hover/site:text-[var(--accent-ink)]">
+                        {project.url!.replace(/^https?:\/\//, '').replace(/\/$/, '')}
+                      </span>
+                      <ArrowUpRight
+                        size={14}
+                        strokeWidth={1.75}
+                        aria-hidden="true"
+                        className="shrink-0 text-[var(--ink-muted)] group-hover/site:text-[var(--accent-ink)]"
+                      />
+                    </a>
+                  </li>
+                ))}
+              </ul>
             </div>
 
             <div className="px-6">
