@@ -1,0 +1,137 @@
+{
+  "url": "https://bondimdp.com.ar",
+  "note": "Open the line step, type 541 (the app confirms a unique match by itself), then open the street step; the hero video keeps playing. Coordinates, not text targets: the line card shows '541' too once picked.",
+  "duration": 6.5,
+  "colorScheme": "light",
+  "locale": "es-AR",
+  "loop": {
+    "crossfade": 0.5
+  },
+  "current": {
+    "video": "/assets/bondimdp-preview-60.mp4",
+    "poster": "/assets/bondimdp-poster-60.png"
+  },
+  "publish": {
+    "root": "../../..",
+    "public": "public",
+    "dir": "assets",
+    "name": "bondimdp",
+    "halo": "assets/halo/bondimdp.webp",
+    "replaceIn": [
+      "app",
+      "components",
+      "data",
+      "lib",
+      "content"
+    ]
+  },
+  "prepare": {
+    "settle": 2500,
+    "hide": [
+      "[id^=clever]",
+      "ins.adsbygoogle"
+    ]
+  },
+  "cursor": {
+    "keys": [
+      {
+        "t": 0,
+        "at": [
+          700,
+          860
+        ]
+      },
+      {
+        "t": 0.3
+      },
+      {
+        "t": 1.1,
+        "at": [
+          218,
+          366
+        ]
+      },
+      {
+        "t": 2.35
+      },
+      {
+        "t": 2.95,
+        "at": [
+          218,
+          462
+        ]
+      },
+      {
+        "t": 3.2
+      },
+      {
+        "t": 3.8,
+        "at": [
+          300,
+          650
+        ]
+      },
+      {
+        "t": 4.8
+      },
+      {
+        "t": 5.7,
+        "at": [
+          700,
+          860
+        ]
+      }
+    ]
+  },
+  "actions": [
+    {
+      "t": 1.25,
+      "do": "click"
+    },
+    {
+      "t": 1.55,
+      "do": "type",
+      "text": "541",
+      "every": 0.1
+    },
+    {
+      "t": 3.05,
+      "do": "click"
+    }
+  ],
+  "camera": [
+    {
+      "t": 0,
+      "zoom": 1,
+      "focus": [
+        640,
+        400
+      ]
+    },
+    {
+      "t": 1.1,
+      "zoom": 1.35,
+      "focus": [
+        330,
+        420
+      ]
+    },
+    {
+      "t": 4.6,
+      "zoom": 1.35,
+      "focus": [
+        330,
+        420
+      ]
+    },
+    {
+      "t": 5.9,
+      "zoom": 1,
+      "focus": [
+        640,
+        400
+      ]
+    }
+  ],
+  "viewport": "desktop"
+}

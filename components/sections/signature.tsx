@@ -22,7 +22,5 @@ export function LocalArgentinaClock() {
     };
   }, []);
 
-  if (!time) return null;
-
-  return <span className="tabular-nums">· {time} ART</span>;
+  return <span className="tabular-nums">· {time || '--:--'} ART</span>;
 }

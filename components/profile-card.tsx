@@ -96,7 +96,7 @@ export function ProfileCard({
               alt={profileData.name}
               width={96}
               height={96}
-              priority
+              preload
               className="h-full w-full object-cover"
             />
           </div>

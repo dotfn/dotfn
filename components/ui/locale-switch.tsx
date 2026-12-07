@@ -15,29 +15,23 @@ import {
   parseLocalePath,
   type Locale,
 } from '@/lib/i18n/config';
-import { MOTION_DUR } from '@/lib/motion';
+import { LANG_SWITCH_TYPE, captureLangAnchor } from '@/lib/lang-switch';
 import { playTick } from '@/lib/sound';
 import { useLocale } from '@/components/i18n/locale-provider';
-
-/** sessionStorage flag read by LocaleProvider to play the enter fade after a switch. */
-export const LANG_SWITCH_FLAG = 'dotfn:lang-switch';
 
 const SWITCH_LABEL: Record<Locale, string> = {
   es: 'Cambiar idioma a English',
   en: 'Switch language to Español',
 };
 
-function prefersReducedMotion() {
-  return window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-}
-
 function saveLocale(locale: Locale) {
   document.cookie = `${LOCALE_COOKIE}=${locale}; path=/; max-age=${LOCALE_COOKIE_MAX_AGE}; samesite=lax`;
 }
 
 /**
- * Navigates to the current page (and section) in another language: saves the choice,
- * fades the page out on --dur-micro and pushes the localized URL. Shared by the language
+ * Navigates to the current page in another language: saves the choice, remembers the
+ * reader's spot and pushes the localized URL as one `lang-switch` View Transition (the old
+ * words blur out while the new ones settle in, see globals.css). Shared by the language
  * toggle and the ⌘K palette.
  */
 export function useSwitchLocale() {
@@ -46,24 +40,19 @@ export function useSwitchLocale() {
   return (target: Locale) => {
     const { path } = parseLocalePath(pathname);
     saveLocale(target);
-    const href = `${localizePath(path, target)}${window.location.hash}`;
-    if (prefersReducedMotion()) {
-      router.push(href);
-      return;
-    }
-    try {
-      sessionStorage.setItem(LANG_SWITCH_FLAG, '1');
-    } catch {
-      // storage blocked: the switch still works, just without the enter fade
-    }
-    document.documentElement.classList.add('lang-leaving');
-    window.setTimeout(() => router.push(href), MOTION_DUR.micro * 1000);
+    captureLangAnchor();
+    router.push(`${localizePath(path, target)}${window.location.hash}`, {
+      scroll: false,
+      transitionTypes: [LANG_SWITCH_TYPE],
+    });
   };
 }
 
 export interface LocaleSwitchProps {
   id?: string;
   className?: string;
+  /** Quiet icon-row version: ghost button with the short language code ("EN" / "ES"). */
+  compact?: boolean;
 }
 
 /**
@@ -71,13 +60,17 @@ export interface LocaleSwitchProps {
  * Matches Button variant="secondary" size="sm" so it aligns cleanly in the footer and CV toolbar
  * while automatic browser-language detection in proxy.ts handles first visits.
  */
-export function LocaleSwitch({ id, className }: LocaleSwitchProps) {
+export function LocaleSwitch({ id, className, compact = false }: LocaleSwitchProps) {
   const locale = useLocale();
   const target = otherLocale(locale);
   const pathname = usePathname();
   const switchLocale = useSwitchLocale();
+  const router = useRouter();
   const [pending, setPending] = useState(false);
   const { path } = parseLocalePath(pathname);
+  const href = localizePath(path, target);
+  // Fetched on intent, so the switch commits in one go instead of waiting on the network.
+  const prefetch = () => router.prefetch(href);
 
   const handleClick = (event: MouseEvent<HTMLAnchorElement>) => {
     if (event.metaKey || event.ctrlKey || event.shiftKey || event.altKey || event.button !== 0) {
@@ -95,20 +88,28 @@ export function LocaleSwitch({ id, className }: LocaleSwitchProps) {
   return (
     <Link
       id={id}
-      href={localizePath(path, target)}
+      href={href}
       hrefLang={HTML_LANG[target]}
       lang={HTML_LANG[target]}
       prefetch={false}
+      onPointerEnter={prefetch}
+      onFocus={prefetch}
       scroll={false}
       aria-label={SWITCH_LABEL[locale]}
       onClick={handleClick}
+      title={compact ? SWITCH_LABEL[locale] : undefined}
       className={cn(
-        'btn-tactile-secondary inline-flex h-11 items-center justify-center gap-2 rounded-full px-4 font-[family-name:var(--font-sans)] text-sm font-semibold leading-none tracking-[-0.01em] no-underline transition-[color,background-color,border-color,box-shadow,transform] duration-[var(--dur-micro)] ease-[var(--ease-out)] focus-visible:outline-2 focus-visible:outline-offset-3 focus-visible:outline-[var(--focus-ring)] active:scale-[0.98] lg:h-9',
+        'inline-flex h-11 items-center justify-center rounded-full font-[family-name:var(--font-sans)] text-sm font-semibold leading-none tracking-[-0.01em] no-underline transition-[color,background-color,border-color,box-shadow,transform] duration-[var(--dur-micro)] ease-[var(--ease-out)] focus-visible:outline-2 focus-visible:outline-offset-3 focus-visible:outline-[var(--focus-ring)] active:scale-[0.98] lg:h-9',
+        compact
+          ? 'min-w-11 gap-1.5 border border-transparent px-2.5 text-[var(--ink-secondary)] hover:bg-[var(--surface-subtle)] hover:text-[var(--ink-primary)] lg:min-w-9'
+          : 'btn-tactile-secondary gap-2 px-4',
         className,
       )}
     >
       <Globe size={16} strokeWidth={1.75} aria-hidden="true" className="shrink-0" />
-      <span>{LOCALE_NAME[target]}</span>
+      <span className={compact ? 'font-[family-name:var(--font-mono)] text-xs' : undefined}>
+        {compact ? target.toUpperCase() : LOCALE_NAME[target]}
+      </span>
     </Link>
   );
 }

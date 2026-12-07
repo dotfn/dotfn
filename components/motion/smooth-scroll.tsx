@@ -5,6 +5,7 @@ import { usePathname } from 'next/navigation';
 import Lenis from 'lenis';
 import gsap from 'gsap';
 import { ScrollTrigger } from 'gsap/ScrollTrigger';
+import { isScrollPositionKept, keptScrollTarget } from '@/lib/nav-scroll';
 
 gsap.registerPlugin(ScrollTrigger);
 
@@ -60,6 +61,71 @@ export function SmoothScroll() {
     };
     media.addEventListener('change', onMediaChange);
 
+    const getAnchorOffset = (destination: HTMLElement) => {
+      // Lenis already subtracts CSS `scroll-margin-top` inside `scrollTo(element)`.
+      // Only apply a fallback header offset when the target has no scroll-margin-top set.
+      const scrollMargin = Number.parseFloat(getComputedStyle(destination).scrollMarginTop);
+      if (Number.isFinite(scrollMargin) && scrollMargin > 0) return 0;
+      const headerHeight = document.querySelector('header')?.getBoundingClientRect().height ?? 64;
+      return -(Math.round(headerHeight) + 24);
+    };
+
+    const scrollToTargetId = (id: string, updateHash = true) => {
+      const lenis = lenisRef.current;
+      if (id === 'inicio') {
+        if (lenis) {
+          lenis.resize();
+          lenis.scrollTo(0);
+        } else {
+          window.scrollTo({ top: 0, behavior: 'auto' });
+        }
+        if (updateHash && window.location.hash !== '') {
+          window.history.pushState(null, '', window.location.pathname + window.location.search);
+        }
+        return true;
+      }
+
+      const destination = document.getElementById(id);
+      if (!destination) return false;
+
+      if (!lenis) {
+        destination.scrollIntoView({ behavior: 'auto', block: 'start' });
+        if (updateHash && window.location.hash !== `#${id}`) {
+          window.history.pushState(null, '', `#${id}`);
+        }
+        return true;
+      }
+
+      const offset = getAnchorOffset(destination);
+      const scrollMargin = Number.parseFloat(getComputedStyle(destination).scrollMarginTop);
+      const expectedTop =
+        Number.isFinite(scrollMargin) && scrollMargin > 0 ? scrollMargin : -offset;
+
+      lenis.resize();
+      lenis.scrollTo(destination, {
+        offset,
+        onComplete: () => {
+          // If a scrubbed section or lazy content above shifted height mid-flight,
+          // do one tiny settle pass so the landed section aligns to the exact pixel.
+          if (!lenisRef.current) return;
+          lenisRef.current.resize();
+          const drift = destination.getBoundingClientRect().top - expectedTop;
+          const maxScroll = Math.max(
+            0,
+            document.documentElement.scrollHeight - window.innerHeight,
+          );
+          const atBottomClamp = window.scrollY >= maxScroll - 2 && drift > 0;
+          if (Math.abs(drift) > 4 && !atBottomClamp) {
+            lenisRef.current.scrollTo(destination, { offset, duration: 0.25 });
+          }
+        },
+      });
+      if (updateHash && window.location.hash !== `#${id}`) {
+        window.history.pushState(null, '', `#${id}`);
+      }
+      return true;
+    };
+
     // Smoothly scroll same-page anchor links through Lenis so pinned sections compute correctly
     const onAnchorClick = (event: MouseEvent) => {
       if (!lenisRef.current) return;
@@ -73,15 +139,42 @@ export function SmoothScroll() {
         return;
       if (!url.hash || url.hash.length < 2) return;
 
-      const destination = document.getElementById(url.hash.slice(1));
-      if (!destination) return;
-
-      event.preventDefault();
-      lenisRef.current.scrollTo(destination, { offset: -72 });
-      window.history.pushState(null, '', url.hash);
+      const id = decodeURIComponent(url.hash.slice(1));
+      if (scrollToTargetId(id, true)) {
+        event.preventDefault();
+      }
     };
 
     document.addEventListener('click', onAnchorClick);
+
+    const onScrollToEvent = (event: Event) => {
+      const id = (event as CustomEvent<string>).detail;
+      if (typeof id === 'string' && id.length > 0) {
+        scrollToTargetId(id, true);
+      }
+    };
+    window.addEventListener('dotfn:scroll-to', onScrollToEvent);
+
+    // Pause Lenis automatically whenever any modal dialog locks body scroll
+    // (Radix Dialog sets `data-scroll-locked` on <body> via react-remove-scroll).
+    const syncBodyScrollLock = () => {
+      const lenis = lenisRef.current;
+      if (!lenis) return;
+      const locked =
+        document.body.hasAttribute('data-scroll-locked') ||
+        document.body.style.overflow === 'hidden';
+      if (locked) {
+        lenis.stop();
+      } else {
+        lenis.start();
+      }
+    };
+    const bodyObserver = new MutationObserver(syncBodyScrollLock);
+    bodyObserver.observe(document.body, {
+      attributes: true,
+      attributeFilter: ['data-scroll-locked', 'style'],
+    });
+    syncBodyScrollLock();
 
     const onLoad = () => ScrollTrigger.refresh();
     window.addEventListener('load', onLoad, { once: true });
@@ -95,21 +188,60 @@ export function SmoothScroll() {
     return () => {
       media.removeEventListener('change', onMediaChange);
       document.removeEventListener('click', onAnchorClick);
+      window.removeEventListener('dotfn:scroll-to', onScrollToEvent);
+      bodyObserver.disconnect();
       window.removeEventListener('load', onLoad);
       window.removeEventListener('dotfn:layout-change', onLayoutChange);
       teardown();
     };
   }, []);
 
-  // Re-sync ScrollTrigger after route navigations
+  // Re-sync ScrollTrigger & hash targets after route navigations
   useEffect(() => {
-    const id = window.requestAnimationFrame(() => {
-      if (!window.location.hash && lenisRef.current) {
-        lenisRef.current.scrollTo(0, { immediate: true });
-      }
-      ScrollTrigger.refresh();
+    // A language switch or a back/forward already placed the scroll: only re-measure.
+    if (isScrollPositionKept()) {
+      const raf = window.requestAnimationFrame(() => {
+        lenisRef.current?.resize();
+        ScrollTrigger.refresh();
+        // The refresh may shift the scroll by pin spacing: put the reader back, same frame.
+        const y = keptScrollTarget();
+        if (y !== null && Math.abs(window.scrollY - y) > 1) {
+          if (lenisRef.current) lenisRef.current.scrollTo(y, { immediate: true, force: true });
+          else window.scrollTo({ top: y, behavior: 'instant' });
+        }
+      });
+      return () => window.cancelAnimationFrame(raf);
+    }
+    let raf2 = 0;
+    const raf1 = window.requestAnimationFrame(() => {
+      raf2 = window.requestAnimationFrame(() => {
+        const lenis = lenisRef.current;
+        lenis?.resize();
+        const hash = window.location.hash;
+        if (hash && hash.length > 1) {
+          const id = decodeURIComponent(hash.slice(1));
+          const destination = id === 'inicio' ? null : document.getElementById(id);
+          if (id === 'inicio') {
+            lenis?.scrollTo(0, { immediate: true });
+          } else if (destination && lenis) {
+            const scrollMargin = Number.parseFloat(getComputedStyle(destination).scrollMarginTop);
+            const fallback =
+              -(Math.round(document.querySelector('header')?.getBoundingClientRect().height ?? 64) + 24);
+            lenis.scrollTo(destination, {
+              immediate: true,
+              offset: Number.isFinite(scrollMargin) && scrollMargin > 0 ? 0 : fallback,
+            });
+          }
+        } else if (lenis) {
+          lenis.scrollTo(0, { immediate: true });
+        }
+        ScrollTrigger.refresh();
+      });
     });
-    return () => window.cancelAnimationFrame(id);
+    return () => {
+      window.cancelAnimationFrame(raf1);
+      window.cancelAnimationFrame(raf2);
+    };
   }, [pathname]);
 
   return null;

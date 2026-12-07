@@ -1,7 +1,9 @@
 'use client';
 
-import { useRef, useState } from 'react';
+import { useCallback, useEffect, useRef, useState, useSyncExternalStore } from 'react';
+import { createPortal } from 'react-dom';
 import Image from 'next/image';
+import Link from 'next/link';
 import gsap from 'gsap';
 import { ScrollTrigger } from 'gsap/ScrollTrigger';
 import { useGSAP } from '@gsap/react';
@@ -21,6 +23,12 @@ type LaneKey = 'profesional' | 'academico';
 type LabelPlacement = 'inside' | 'left' | 'right';
 type MilestoneTier = 'software' | 'prototype' | 'field' | 'continuous' | 'academic';
 
+interface JourneyLink {
+  label: string;
+  href: string;
+  external?: boolean;
+}
+
 interface JourneyMilestone {
   id: string;
   lane: LaneKey;
@@ -32,6 +40,8 @@ interface JourneyMilestone {
   labelPlacement: LabelPlacement;
   role: string;
   summary: string;
+  cardDetail: string;
+  links: JourneyLink[];
   shortDetail?: string;
   yearRange: string;
   compactYear?: string;
@@ -59,10 +69,37 @@ const PROFESSIONAL_ITEMS: JourneyMilestone[] = [
     labelPlacement: 'left',
     role: 'Full Stack Engineer',
     summary: 'Sistemas internos y producto digital full-time.',
+    cardDetail:
+      'Rol full-time en Mar del Plata. Desarrollo de sistemas internos, integraciones y producto digital de punta a punta.',
+    links: [{ label: 'grupobecon.com.ar', href: 'https://grupobecon.com.ar/', external: true }],
     yearRange: 'Sep 2026 – Actualidad',
+    compactYear: 'Sep 2026 – Hoy',
     startYear: 2026 + 8 / 12,
     endYear: 2027,
     current: true,
+  },
+  {
+    id: 'peba',
+    lane: 'profesional',
+    tier: 'software',
+    // Its own row (every other track is busy in Sep–Oct 2026), above the continuous band.
+    track: 4,
+    logoKey: 'peba',
+    title: 'PEBa',
+    barLabel: 'PEBa · Docencia',
+    labelPlacement: 'left',
+    role: 'Docente · IA para Emprendedores',
+    summary: 'Curso de IA para 20 emprendedores de la ciudad.',
+    cardDetail:
+      '8 clases virtuales para 20 emprendedores, con Mar del Plata Dev y la Municipalidad de General Pueyrredon. Cada uno se llevó su negocio listo para trabajar con IA: cliente ideal, respuestas a sus consultas frecuentes y plan de contenido y web.',
+    links: [
+      { label: 'mardelplata.gob.ar/Educacion', href: 'https://mardelplata.gob.ar/Educacion', external: true },
+      { label: 'Ver en CV', href: '/cv' },
+    ],
+    yearRange: 'Sep – Oct 2026',
+    startYear: 2026 + 8 / 12,
+    endYear: 2026 + 10 / 12,
+    pointMilestone: true,
   },
   {
     id: 'bondimdp',
@@ -75,7 +112,14 @@ const PROFESSIONAL_ITEMS: JourneyMilestone[] = [
     labelPlacement: 'left',
     role: 'Cofundador & Frontend',
     summary: 'PWA de colectivos en vivo.',
+    cardDetail:
+      'PWA gratuita en tiempo real (50 líneas y +500 paradas). 22.893 usuarios en 90 días, 100% orgánica y ganadora en ATiCMA Awards 2026.',
+    links: [
+      { label: 'Ver caso de estudio', href: '/proyectos/bondimdp' },
+      { label: 'bondimdp.com.ar', href: 'https://bondimdp.com.ar', external: true },
+    ],
     yearRange: 'Ene 2026 – Actualidad',
+    compactYear: 'Ene 2026 – Hoy',
     startYear: 2026.0,
     endYear: 2027,
     current: true,
@@ -91,7 +135,11 @@ const PROFESSIONAL_ITEMS: JourneyMilestone[] = [
     labelPlacement: 'inside',
     role: 'dotfn',
     summary: 'dotphin, macroblank, lumus-control y brewmenu.',
+    cardDetail:
+      'Herramientas diseñadas y programadas en solitario en producción: dotphin (macOS), dotfn-macroblank (3D), lumus-control y brewmenu.',
+    links: [{ label: 'Ver proyectos', href: '/proyectos' }],
     yearRange: '2025 – Actualidad',
+    compactYear: '2025 – Hoy',
     startYear: 2025.0,
     endYear: 2027,
     current: true,
@@ -108,7 +156,11 @@ const PROFESSIONAL_ITEMS: JourneyMilestone[] = [
     role: 'Sitios web locales',
     summary:
       'Sitios para pequeños negocios: Graciela Soria (Joyería y Orfebrería, MdP) y otros sitios para comercios locales.',
+    cardDetail:
+      'Diseño y desarrollo a medida para pequeños negocios de Mar del Plata, incluyendo Graciela Soria (Joyería y Orfebrería).',
+    links: [{ label: 'gracielasoria.com', href: 'https://gracielasoria.com', external: true }],
     yearRange: '2023 – Actualidad',
+    compactYear: '2023 – Hoy',
     startYear: 2023.0,
     endYear: 2027,
     current: true,
@@ -124,6 +176,9 @@ const PROFESSIONAL_ITEMS: JourneyMilestone[] = [
     labelPlacement: 'left',
     role: 'Prototipo · repo privado',
     summary: 'Carta digital en mesa con pedidos a caja (prototipo).',
+    cardDetail:
+      'Idea nacida en cocina: carta digital en mesa con envío directo de pedidos a caja y control de salón para el local (repo privado).',
+    links: [{ label: 'Ver detalle en CV', href: '/cv' }],
     yearRange: 'Dic 2024',
     startYear: 2024 + 11 / 12,
     endYear: 2025.0,
@@ -140,22 +195,30 @@ const PROFESSIONAL_ITEMS: JourneyMilestone[] = [
     labelPlacement: 'inside',
     role: 'Camarero, caja y cocina',
     summary: 'Atención al cliente, caja y cocina bajo presión.',
-    yearRange: '2023 – 2024',
-    startYear: 2023.0,
+    cardDetail:
+      'Trabajo directo en el terreno en Mar del Plata: trato con clientes, manejo de caja y cocina bajo presión. De ahí nació menu-r.',
+    links: [{ label: 'Ver recorrido en CV', href: '/cv' }],
+    yearRange: 'Med. 2021 – 2024',
+    startYear: 2021.5,
     endYear: 2024 + 10 / 12,
   },
   {
     id: 'autoformacion',
     lane: 'profesional',
     tier: 'continuous',
-    track: 4,
+    // Always the last row of the lane: the dashed band closes it.
+    track: 5,
     logoKey: 'autoformacion',
     title: 'Autoformación',
     barLabel: 'Autoformación · aprendizaje continuo',
     labelPlacement: 'inside',
     role: 'Continua',
     summary: 'Frontend, sistemas de diseño, IA y agentes.',
-    yearRange: '2018 – Actualidad',
+    cardDetail:
+      'Aprendizaje diario continuo: arquitectura frontend, sistemas de diseño, más de 10 años en Linux, automatización e ingeniería con IA.',
+    links: [{ label: 'Leer sobre mí', href: '/about' }],
+    yearRange: 'Continua',
+    compactYear: 'Continua',
     startYear: 2018.0,
     endYear: 2027,
     current: true,
@@ -174,6 +237,9 @@ const ACADEMIC_ITEMS: JourneyMilestone[] = [
     labelPlacement: 'inside',
     role: 'Tecnicatura en Programación',
     summary: 'Mar del Plata: arquitectura, algoritmos e ingeniería de software.',
+    cardDetail:
+      'Universidad Tecnológica Nacional, Regional Mar del Plata. Algoritmos, estructuras de datos, arquitectura e ingeniería de software.',
+    links: [{ label: 'mdp.utn.edu.ar', href: 'https://mdp.utn.edu.ar/', external: true }],
     shortDetail: 'Tec. en Programación · algoritmos e ingeniería',
     yearRange: '2025 – 2026',
     compactYear: '2025 – 2026',
@@ -192,6 +258,9 @@ const ACADEMIC_ITEMS: JourneyMilestone[] = [
     role: 'Lic. en Diseño Multimedial',
     summary:
       'Facultad de Artes (3 años): interfaces, UX, prototipado y videojuego con alfombra sensorizada (+100 personas).',
+    cardDetail:
+      'Facultad de Artes, UNLP (3 años cursados). Interfaces, UX, prototipado y videojuego con alfombra sensorizada (+100 asistentes).',
+    links: [{ label: 'fda.unlp.edu.ar', href: 'https://fda.unlp.edu.ar/', external: true }],
     shortDetail: 'Diseño Multimedial · UX y juego con sensores',
     yearRange: '2019 – 2022',
     compactYear: '2019 – 2022',
@@ -209,6 +278,9 @@ const ACADEMIC_ITEMS: JourneyMilestone[] = [
     labelPlacement: 'right',
     role: 'Artes Audiovisuales',
     summary: 'Facultad de Artes (1 año): narrativa visual, ritmo y composición digital.',
+    cardDetail:
+      'Facultad de Artes, UNLP (1 año cursado). Narrativa visual, montaje, ritmo audiovisual y composición digital.',
+    links: [{ label: 'fda.unlp.edu.ar', href: 'https://fda.unlp.edu.ar/', external: true }],
     shortDetail: 'Artes Audiovisuales · ritmo y composición',
     yearRange: '2018',
     compactYear: '2018',
@@ -226,6 +298,9 @@ const ACADEMIC_ITEMS: JourneyMilestone[] = [
     labelPlacement: 'right',
     role: 'Lic. en Informática',
     summary: 'Facultad de Informática (1 cuatrimestre): lógica de programación y estructuras.',
+    cardDetail:
+      'Facultad de Informática, UNLP (1 cuatrimestre cursado). Fundamentos de lógica de programación y estructuras de datos.',
+    links: [{ label: 'info.unlp.edu.ar', href: 'https://www.info.unlp.edu.ar/', external: true }],
     shortDetail: 'Lic. en Informática · lógica y estructuras',
     yearRange: '2018',
     compactYear: '2018',
@@ -234,7 +309,10 @@ const ACADEMIC_ITEMS: JourneyMilestone[] = [
   },
 ];
 
-type MilestoneText = Pick<JourneyMilestone, 'barLabel' | 'role' | 'summary' | 'yearRange'> &
+type MilestoneText = Pick<
+  JourneyMilestone,
+  'barLabel' | 'role' | 'summary' | 'cardDetail' | 'links' | 'yearRange'
+> &
   Partial<Pick<JourneyMilestone, 'title' | 'shortDetail' | 'compactYear'>>;
 
 // English copy per milestone id; dates, tracks and geometry stay in the Spanish source above.
@@ -243,32 +321,66 @@ const MILESTONES_EN: Record<string, MilestoneText> = {
     barLabel: 'Grupo Becon',
     role: 'Full Stack Engineer',
     summary: 'Internal systems and digital product, full-time.',
+    cardDetail:
+      'Full-time role in Mar del Plata. Building internal systems, integrations and end-to-end digital products.',
+    links: [{ label: 'grupobecon.com.ar', href: 'https://grupobecon.com.ar/', external: true }],
     yearRange: 'Sep 2026 – Present',
+    compactYear: 'Sep 2026 – Now',
+  },
+  peba: {
+    barLabel: 'PEBa · Teaching',
+    role: 'Instructor · AI for Entrepreneurs',
+    summary: 'AI course for 20 local entrepreneurs.',
+    cardDetail:
+      '8 virtual classes for 20 entrepreneurs, with Mar del Plata Dev and the Municipality of General Pueyrredon. Each one left with their business ready to work with AI: ideal customer, answers to their frequent questions and a content and web plan.',
+    links: [
+      { label: 'mardelplata.gob.ar/Educacion', href: 'https://mardelplata.gob.ar/Educacion', external: true },
+      { label: 'See on CV', href: '/cv' },
+    ],
+    yearRange: 'Sep – Oct 2026',
   },
   bondimdp: {
     barLabel: 'BondiMDP',
     role: 'Co-founder & Frontend',
     summary: 'Live bus arrivals PWA.',
+    cardDetail:
+      'Free real-time transit PWA (50 lines, 500+ stops). 22,893 active users in 90 days, 100% organic, ATiCMA Awards 2026 winner.',
+    links: [
+      { label: 'View case study', href: '/proyectos/bondimdp' },
+      { label: 'bondimdp.com.ar', href: 'https://bondimdp.com.ar', external: true },
+    ],
     yearRange: 'Jan 2026 – Present',
+    compactYear: 'Jan 2026 – Now',
   },
   'productos-propios': {
     title: 'Own products',
     barLabel: 'Own products',
     role: 'dotfn',
     summary: 'dotphin, macroblank, lumus-control and brewmenu.',
+    cardDetail:
+      'Production tools designed and shipped solo: dotphin (macOS), dotfn-macroblank (3D), lumus-control and brewmenu.',
+    links: [{ label: 'See all projects', href: '/proyectos' }],
     yearRange: '2025 – Present',
+    compactYear: '2025 – Now',
   },
   freelance: {
     barLabel: 'Freelance',
     role: 'Local websites',
     summary:
       'Sites for small businesses: Graciela Soria (jewelry and goldsmithing, MdP) and other sites for local shops.',
+    cardDetail:
+      'Custom websites designed and built for small local businesses in Mar del Plata, including Graciela Soria.',
+    links: [{ label: 'gracielasoria.com', href: 'https://gracielasoria.com', external: true }],
     yearRange: '2023 – Present',
+    compactYear: '2023 – Now',
   },
   'menu-r': {
     barLabel: 'menu-r (prototype)',
     role: 'Prototype · private repo',
     summary: 'Digital table menu with orders to the register (prototype).',
+    cardDetail:
+      'Born in the kitchen: a digital table menu sending orders straight to the register with dining-room controls (private repo).',
+    links: [{ label: 'See on CV', href: '/cv' }],
     yearRange: 'Dec 2024',
   },
   gastronomia: {
@@ -276,19 +388,29 @@ const MILESTONES_EN: Record<string, MilestoneText> = {
     barLabel: 'Hospitality',
     role: 'Waiter, register and kitchen',
     summary: 'Customers, register and kitchen, under pressure.',
-    yearRange: '2023 – 2024',
+    cardDetail:
+      'Hands-on work in Mar del Plata: serving customers, register and fast kitchen pace under pressure. Where menu-r came from.',
+    links: [{ label: 'See on CV', href: '/cv' }],
+    yearRange: 'Mid 2021 – 2024',
   },
   autoformacion: {
     title: 'Self-taught',
     barLabel: 'Self-taught · always learning',
     role: 'Ongoing',
     summary: 'Frontend, design systems, AI and agents.',
-    yearRange: '2018 – Present',
+    cardDetail:
+      'Continuous daily learning: frontend architecture, design systems, 10+ years on Linux, automation and AI engineering.',
+    links: [{ label: 'Read about me', href: '/about' }],
+    yearRange: 'Ongoing',
+    compactYear: 'Ongoing',
   },
   utn: {
     barLabel: 'UTN · MdP',
     role: 'Associate Degree in Programming',
     summary: 'Mar del Plata: architecture, algorithms and software engineering.',
+    cardDetail:
+      'Universidad Tecnológica Nacional, Mar del Plata. Algorithms, data structures, architecture and software engineering.',
+    links: [{ label: 'mdp.utn.edu.ar', href: 'https://mdp.utn.edu.ar/', external: true }],
     shortDetail: 'Programming degree · algorithms and engineering',
     yearRange: '2025 – 2026',
     compactYear: '2025 – 2026',
@@ -298,6 +420,9 @@ const MILESTONES_EN: Record<string, MilestoneText> = {
     role: 'B.A. in Multimedia Design',
     summary:
       'School of Arts (3 years): interfaces, UX, prototyping and a sensor-mat video game (100+ players).',
+    cardDetail:
+      'School of Arts, UNLP (3 years completed). Interfaces, UX, prototyping and an interactive sensor-mat video game (100+ players).',
+    links: [{ label: 'fda.unlp.edu.ar', href: 'https://fda.unlp.edu.ar/', external: true }],
     shortDetail: 'Multimedia Design · UX and a sensor game',
     yearRange: '2019 – 2022',
   },
@@ -305,6 +430,9 @@ const MILESTONES_EN: Record<string, MilestoneText> = {
     barLabel: 'UNLP · Audiovisual Arts',
     role: 'Audiovisual Arts',
     summary: 'School of Arts (1 year): visual storytelling, rhythm and digital composition.',
+    cardDetail:
+      'School of Arts, UNLP (1 year completed). Visual storytelling, editing, audiovisual rhythm and digital composition.',
+    links: [{ label: 'fda.unlp.edu.ar', href: 'https://fda.unlp.edu.ar/', external: true }],
     shortDetail: 'Audiovisual Arts · rhythm and composition',
     yearRange: '2018',
   },
@@ -312,6 +440,9 @@ const MILESTONES_EN: Record<string, MilestoneText> = {
     barLabel: 'UNLP · Computer Science',
     role: 'B.S. in Computer Science',
     summary: 'School of Computer Science (1 semester): programming logic and data structures.',
+    cardDetail:
+      'School of Computer Science, UNLP (1 semester). Foundations of programming logic and data structures.',
+    links: [{ label: 'info.unlp.edu.ar', href: 'https://www.info.unlp.edu.ar/', external: true }],
     shortDetail: 'Computer Science · logic and structures',
     yearRange: '2018',
   },
@@ -386,8 +517,8 @@ function getDesktopBarClasses(tier: MilestoneTier, isHovered: boolean): string {
         : 'bg-[var(--surface-subtle)] ring-1 ring-inset ring-[var(--border-subtle)]';
     case 'continuous':
       return isHovered
-        ? 'border border-dashed border-[var(--border-strong)] bg-[var(--surface-subtle)]'
-        : 'border border-dashed border-[var(--border-subtle)] bg-[var(--surface-canvas)]';
+        ? 'border border-l-0 border-dashed border-[var(--border-strong)] bg-[var(--surface-subtle)] rounded-l-none'
+        : 'border border-l-0 border-dashed border-[var(--border-subtle)] bg-[var(--surface-canvas)] rounded-l-none';
     case 'academic':
       return isHovered
         ? 'bg-[var(--surface-raised)] ring-1 ring-inset ring-[var(--accent-ink)]'
@@ -410,49 +541,224 @@ function getMobileBarClass(tier: MilestoneTier): string {
   }
 }
 
-function JourneyLogoLoupe({
-  logoKey,
-  align = 'left',
+const JOURNEY_PREVIEW_IMAGE: Partial<Record<string, { src: string; objectPosition?: string }>> = {
+  bondimdp: { src: '/assets/bondimdp-poster-60.png', objectPosition: '50% 20%' },
+  'productos-propios': { src: '/assets/macroblank-poster-60.png', objectPosition: '50% 30%' },
+  freelance: { src: '/assets/graciela-soria-preview.webp', objectPosition: '50% 0%' },
+};
+
+const JOURNEY_CARD_W = 320;
+const JOURNEY_CARD_H_EST = 210;
+const JOURNEY_VIEWPORT_PAD = 12;
+const JOURNEY_HEADER_CLEARANCE = 72;
+
+interface JourneyCardPos {
+  left: number;
+  top?: number;
+  bottom?: number;
+  placement: 'above' | 'below';
+  originX: number;
+}
+
+function computeJourneyCardPos(anchor: HTMLElement, hasPreviewImage: boolean): JourneyCardPos {
+  const rect = anchor.getBoundingClientRect();
+  const vw = window.innerWidth;
+  const vh = window.innerHeight;
+  const estH = hasPreviewImage ? JOURNEY_CARD_H_EST + 96 : JOURNEY_CARD_H_EST;
+  const preferredLeft = rect.left;
+  const left = Math.max(
+    JOURNEY_VIEWPORT_PAD,
+    Math.min(vw - JOURNEY_CARD_W - JOURNEY_VIEWPORT_PAD, preferredLeft),
+  );
+  const originX = Math.max(20, Math.min(JOURNEY_CARD_W - 20, rect.left - left + Math.min(rect.width / 2, 24)));
+  const spaceAbove = rect.top - JOURNEY_HEADER_CLEARANCE;
+  const spaceBelow = vh - rect.bottom - JOURNEY_VIEWPORT_PAD;
+  const placement: 'above' | 'below' =
+    spaceAbove >= estH || spaceAbove >= spaceBelow ? 'above' : 'below';
+
+  if (placement === 'above') {
+    const bottom = Math.max(JOURNEY_VIEWPORT_PAD, vh - rect.top + 10);
+    return { left, bottom, placement, originX };
+  }
+  const top = Math.min(vh - estH - JOURNEY_VIEWPORT_PAD, rect.bottom + 10);
+  return { left, top: Math.max(JOURNEY_HEADER_CLEARANCE, top), placement, originX };
+}
+
+const subscribeClient = () => () => {};
+const getClientTrue = () => true;
+const getServerFalse = () => false;
+
+function JourneyHoverCard({
+  item,
+  locale,
+  pos,
+  cardRef,
+  onEnter,
+  onLeave,
+  onNavigate,
 }: {
-  logoKey: JourneyLogoKey;
-  align?: 'left' | 'right';
+  item: JourneyMilestone | null;
+  locale: Locale;
+  pos: JourneyCardPos | null;
+  cardRef: React.RefObject<HTMLDivElement | null>;
+  onEnter: () => void;
+  onLeave: () => void;
+  onNavigate: () => void;
 }) {
-  return (
-    <m.div
-      aria-hidden="true"
-      initial={{ opacity: 0, scale: 0.38, y: 10, rotate: align === 'right' ? 6 : -6, filter: 'blur(3px)' }}
-      animate={{
-        opacity: 1,
-        scale: 1,
-        y: 0,
-        rotate: 0,
-        filter: 'blur(0px)',
-        transition: {
-          scale: MOTION_SPRING.lift,
-          y: MOTION_SPRING.lift,
-          rotate: MOTION_SPRING.lift,
-          opacity: { duration: MOTION_DUR.micro, ease: MOTION_EASE.out },
-          filter: { duration: MOTION_DUR.micro, ease: MOTION_EASE.out },
-        },
-      }}
-      exit={{
-        opacity: 0,
-        scale: 0.38,
-        y: 8,
-        rotate: align === 'right' ? -4 : 4,
-        filter: 'blur(3px)',
-        transition: { duration: MOTION_DUR.micro, ease: MOTION_EASE.out },
-      }}
-      style={{
-        transformOrigin: align === 'right' ? 'calc(100% - 12px) calc(100% + 12px)' : '12px calc(100% + 12px)',
-      }}
-      className={cn(
-        'pointer-events-none absolute bottom-full z-30 mb-2 hidden will-change-transform md:block',
-        align === 'left' ? 'left-0' : 'right-0',
-      )}
-    >
-      <JourneyLogoBadge logoKey={logoKey} size="preview" highlighted decorative />
-    </m.div>
+  const isClient = useSyncExternalStore(subscribeClient, getClientTrue, getServerFalse);
+  if (!isClient) return null;
+
+  const isAbove = (pos?.placement ?? 'above') === 'above';
+  const preview = item ? JOURNEY_PREVIEW_IMAGE[item.id] : undefined;
+  const isAccentTone = Boolean(item && (item.current || item.tier === 'software'));
+
+  return createPortal(
+    <AnimatePresence>
+      {item && pos ? (
+        <m.div
+          key={item.id}
+          ref={cardRef}
+          role="dialog"
+          aria-label={`${item.title} · ${item.role}`}
+          onMouseEnter={onEnter}
+          onMouseLeave={onLeave}
+          initial={{
+            opacity: 0,
+            scale: 0.28,
+            y: isAbove ? 12 : -12,
+            rotate: isAbove ? -2.5 : 2.5,
+            filter: 'blur(3px)',
+          }}
+          animate={{
+            opacity: 1,
+            scale: 1,
+            y: 0,
+            rotate: 0,
+            filter: 'blur(0px)',
+            transition: {
+              scale: MOTION_SPRING.lift,
+              y: MOTION_SPRING.lift,
+              rotate: MOTION_SPRING.lift,
+              opacity: { duration: MOTION_DUR.micro, ease: MOTION_EASE.out },
+              filter: { duration: MOTION_DUR.micro, ease: MOTION_EASE.out },
+            },
+          }}
+          exit={{
+            opacity: 0,
+            scale: 0.28,
+            y: isAbove ? 10 : -10,
+            rotate: isAbove ? 2 : -2,
+            filter: 'blur(3px)',
+            transition: { duration: MOTION_DUR.micro, ease: MOTION_EASE.out },
+          }}
+          style={{
+            left: pos.left,
+            top: pos.top,
+            bottom: pos.bottom,
+            width: JOURNEY_CARD_W,
+            transformOrigin: isAbove
+              ? `${pos.originX}px calc(100% + 12px)`
+              : `${pos.originX}px -12px`,
+          }}
+          className="journey-hover-surface fixed z-[72] overflow-hidden rounded-[var(--radius-md)] will-change-transform"
+        >
+          {/* Optional real visual preview strip for shipped web products */}
+          {preview ? (
+            <div className="relative h-24 w-full overflow-hidden border-b border-[var(--hairline)] bg-[var(--surface-canvas)]">
+              <Image
+                src={preview.src}
+                alt=""
+                fill
+                sizes="320px"
+                className="object-cover"
+                style={{ objectPosition: preview.objectPosition ?? '50% 20%' }}
+              />
+            </div>
+          ) : null}
+
+          {/* Tinted tactile header stage */}
+          <div
+            data-tone={isAccentTone ? 'accent' : 'neutral'}
+            className="journey-hover-header overflow-hidden border-b border-[var(--hairline)] px-4 py-3"
+          >
+            <div
+              aria-hidden="true"
+              className="drafting-grid pointer-events-none absolute inset-0 opacity-45"
+            />
+            <div className="relative flex items-center gap-3">
+              <span className="shrink-0 shadow-[var(--shadow-sm)]">
+                <JourneyLogoBadge logoKey={item.logoKey} size="thumb" highlighted decorative />
+              </span>
+              <div className="min-w-0 flex-1">
+                <div className="flex items-center justify-between gap-2">
+                  <p className="truncate font-[family-name:var(--font-sans)] text-[15px] font-bold leading-tight tracking-[-0.015em] text-[var(--ink-primary)]">
+                    {item.title}
+                  </p>
+                  <span
+                    className={cn(
+                      'inline-flex shrink-0 items-center gap-1 whitespace-nowrap rounded-full border px-2 py-0.5 tabular-nums font-[family-name:var(--font-mono)] text-xs font-medium leading-none',
+                      item.current
+                        ? 'border-[var(--accent-border)] bg-[var(--accent-soft)] text-[var(--accent-ink)]'
+                        : 'border-[var(--border-subtle)] bg-[var(--surface-raised)] text-[var(--ink-muted)]',
+                    )}
+                  >
+                    {item.current ? (
+                      <span
+                        aria-hidden="true"
+                        className="h-1.5 w-1.5 rounded-full bg-[var(--accent-fill)]"
+                      />
+                    ) : null}
+                    <span>{item.compactYear ?? item.yearRange}</span>
+                  </span>
+                </div>
+                <p className="mt-1 truncate font-[family-name:var(--font-sans)] text-xs font-medium text-[var(--ink-secondary)]">
+                  {item.role}
+                </p>
+              </div>
+            </div>
+          </div>
+
+          {/* Body context */}
+          <div className="px-4 py-3">
+            <p className="font-[family-name:var(--font-sans)] text-[13px] leading-[1.52] text-[var(--ink-secondary)]">
+              {item.cardDetail}
+            </p>
+          </div>
+
+          {/* Recessed link footer tray */}
+          {item.links.length > 0 ? (
+            <div className="flex flex-wrap items-center justify-between gap-x-4 gap-y-1.5 border-t border-[var(--hairline)] bg-[var(--surface-subtle)]/65 px-4 py-2.5">
+              {item.links.map((link) =>
+                link.external ? (
+                  <a
+                    key={link.href}
+                    href={link.href}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    onClick={onNavigate}
+                    className="link-underline inline-flex items-center gap-1 rounded-[var(--radius-xs)] font-[family-name:var(--font-sans)] text-xs font-semibold text-[var(--accent-ink)] transition-colors duration-[var(--dur-micro)] ease-[var(--ease-out)] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--focus-ring)]"
+                  >
+                    <span>{link.label}</span>
+                    <ArrowUpRight size={14} strokeWidth={1.75} aria-hidden="true" />
+                  </a>
+                ) : (
+                  <Link
+                    key={link.href}
+                    href={localizePath(link.href, locale)}
+                    onClick={onNavigate}
+                    className="link-underline inline-flex items-center gap-1 rounded-[var(--radius-xs)] font-[family-name:var(--font-sans)] text-xs font-semibold text-[var(--accent-ink)] transition-colors duration-[var(--dur-micro)] ease-[var(--ease-out)] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--focus-ring)]"
+                  >
+                    <span>{link.label}</span>
+                    <ArrowRight size={14} strokeWidth={1.75} aria-hidden="true" />
+                  </Link>
+                ),
+              )}
+            </div>
+          ) : null}
+        </m.div>
+      ) : null}
+    </AnimatePresence>,
+    document.body,
   );
 }
 
@@ -461,17 +767,105 @@ export function Journey() {
   const t = JOURNEY_COPY[locale];
   const PROFESSIONAL = localizeItems(PROFESSIONAL_ITEMS, locale);
   const ACADEMIC = localizeItems(ACADEMIC_ITEMS, locale);
+  const ALL_ITEMS = [...PROFESSIONAL, ...ACADEMIC];
   const LANES: { key: LaneKey; label: string; items: JourneyMilestone[] }[] = [
     { key: 'profesional', label: t.professional, items: PROFESSIONAL },
     { key: 'academico', label: t.academic, items: ACADEMIC },
   ];
   const scopeRef = useRef<HTMLElement>(null);
+  const cardRef = useRef<HTMLDivElement>(null);
+  const anchorElRef = useRef<HTMLElement | null>(null);
+  const closeTimerRef = useRef<number | null>(null);
   const [hoveredId, setHoveredId] = useState<string | null>(null);
   const [gracielaPreviewOpen, setGracielaPreviewOpen] = useState(false);
+  const [cardPinned, setCardPinned] = useState(false);
+  const [cardPos, setCardPos] = useState<JourneyCardPos | null>(null);
   const [previewTarget, setPreviewTarget] = useState<{
     id: string;
     surface: 'bar' | 'pro-icon' | 'academic';
   } | null>(null);
+
+  const clearCloseTimer = useCallback(() => {
+    if (closeTimerRef.current !== null) {
+      window.clearTimeout(closeTimerRef.current);
+      closeTimerRef.current = null;
+    }
+  }, []);
+
+  const openCard = useCallback(
+    (id: string, surface: 'bar' | 'pro-icon' | 'academic', anchor: HTMLElement, pin = false) => {
+      clearCloseTimer();
+      anchorElRef.current = anchor;
+      setHoveredId(id);
+      setPreviewTarget({ id, surface });
+      setCardPos(computeJourneyCardPos(anchor, Boolean(JOURNEY_PREVIEW_IMAGE[id])));
+      if (pin) setCardPinned(true);
+    },
+    [clearCloseTimer],
+  );
+
+  const closeCardImmediate = useCallback(() => {
+    clearCloseTimer();
+    anchorElRef.current = null;
+    setCardPinned(false);
+    setHoveredId(null);
+    setPreviewTarget(null);
+    setCardPos(null);
+  }, [clearCloseTimer]);
+
+  const scheduleCloseCard = useCallback(() => {
+    clearCloseTimer();
+    if (cardPinned) return;
+    closeTimerRef.current = window.setTimeout(() => {
+      anchorElRef.current = null;
+      setHoveredId(null);
+      setPreviewTarget(null);
+      setCardPos(null);
+    }, 170);
+  }, [clearCloseTimer, cardPinned]);
+
+  useEffect(() => () => clearCloseTimer(), [clearCloseTimer]);
+
+  useEffect(() => {
+    if (!previewTarget) return;
+    const onScrollOrResize = () => {
+      if (anchorElRef.current) {
+        setCardPos(
+          computeJourneyCardPos(
+            anchorElRef.current,
+            Boolean(previewTarget && JOURNEY_PREVIEW_IMAGE[previewTarget.id]),
+          ),
+        );
+      }
+    };
+    const onKeyDown = (event: KeyboardEvent) => {
+      if (event.key === 'Escape') closeCardImmediate();
+    };
+    const onPointerDown = (event: PointerEvent) => {
+      const target = event.target as Node | null;
+      if (
+        target &&
+        !cardRef.current?.contains(target) &&
+        !anchorElRef.current?.contains(target)
+      ) {
+        closeCardImmediate();
+      }
+    };
+    window.addEventListener('scroll', onScrollOrResize, { passive: true });
+    window.addEventListener('resize', onScrollOrResize);
+    window.addEventListener('keydown', onKeyDown);
+    window.addEventListener('pointerdown', onPointerDown);
+    return () => {
+      window.removeEventListener('scroll', onScrollOrResize);
+      window.removeEventListener('resize', onScrollOrResize);
+      window.removeEventListener('keydown', onKeyDown);
+      window.removeEventListener('pointerdown', onPointerDown);
+    };
+  }, [previewTarget, closeCardImmediate]);
+
+  const activePreviewItem = previewTarget
+    ? (ALL_ITEMS.find((item) => item.id === previewTarget.id) ?? null)
+    : null;
 
   useGSAP(
     () => {
@@ -495,7 +889,7 @@ export function Journey() {
     <section
       ref={scopeRef}
       id="trayectoria"
-      className="mx-auto max-w-[1160px] scroll-mt-20 px-4 pt-[var(--section-y)] pb-0 sm:px-6 lg:px-12"
+      className="mx-auto mt-[var(--section-y)] max-w-[1160px] scroll-mt-24 px-4 pb-0 sm:px-6 lg:px-12"
     >
       {/* TODO(nicolas): confirmar copy del título de Trayectoria */}
       <SectionHeader
@@ -602,7 +996,6 @@ export function Journey() {
                             const showBarPreview =
                               previewTarget?.surface === 'bar' && previewTarget.id === item.id;
                             const isContinuous = item.tier === 'continuous';
-                            const loupeAlign: 'left' | 'right' = leftPct > 85 ? 'right' : 'left';
                             const labelTone =
                               item.tier === 'field' || isContinuous
                                 ? 'text-[var(--ink-secondary)]'
@@ -612,32 +1005,25 @@ export function Journey() {
                               <div
                                 key={item.id}
                                 data-journey-bar={item.id}
-                                onMouseEnter={() => {
-                                  setHoveredId(item.id);
-                                  setPreviewTarget({ id: item.id, surface: 'bar' });
+                                onMouseEnter={(event) => {
+                                  openCard(item.id, 'bar', event.currentTarget);
                                 }}
-                                onMouseLeave={() => {
-                                  setHoveredId(null);
-                                  setPreviewTarget(null);
+                                onMouseLeave={scheduleCloseCard}
+                                onClick={(event) => {
+                                  if (cardPinned && previewTarget?.id === item.id) {
+                                    closeCardImmediate();
+                                  } else {
+                                    openCard(item.id, 'bar', event.currentTarget, true);
+                                  }
                                 }}
                                 style={{ left: `${leftPct}%`, width: `${widthPct}%` }}
                                 className={cn(
-                                  'absolute inset-y-0 flex items-center rounded-[var(--radius-xs)] transition-[background-color,box-shadow,border-color] duration-[var(--dur-micro)] ease-[var(--ease-out)]',
+                                  'absolute inset-y-0 flex cursor-pointer items-center rounded-[var(--radius-xs)] transition-[background-color,box-shadow,border-color] duration-[var(--dur-micro)] ease-[var(--ease-out)]',
                                   item.pointMilestone && 'min-w-8',
                                   showBarPreview && 'z-20',
                                   getDesktopBarClasses(item.tier, isHovered),
                                 )}
                               >
-                                <AnimatePresence>
-                                  {showBarPreview ? (
-                                    <JourneyLogoLoupe
-                                      key={item.id}
-                                      logoKey={item.logoKey}
-                                      align={loupeAlign}
-                                    />
-                                  ) : null}
-                                </AnimatePresence>
-
                                 {isContinuous ? (
                                   <span
                                     aria-hidden="true"
@@ -780,7 +1166,7 @@ export function Journey() {
         </div>
       </div>
 
-      {/* Compact 7-row hairline list for Profesional directly on canvas paper (0 cards) */}
+      {/* Compact hairline list for Profesional directly on canvas paper (0 cards) */}
       <ol aria-label={t.milestones} className="mt-2">
         {PROFESSIONAL.map((item) => {
           const isHovered = hoveredId === item.id;
@@ -794,10 +1180,8 @@ export function Journey() {
               key={item.id}
               onMouseEnter={() => setHoveredId(item.id)}
               onMouseLeave={() => {
-                setHoveredId(null);
-                setPreviewTarget((prev) =>
-                  prev?.surface === 'pro-icon' && prev.id === item.id ? null : prev,
-                );
+                if (!cardPinned) setHoveredId(null);
+                scheduleCloseCard();
               }}
               className={cn(
                 'hover-row relative -mx-2 grid grid-cols-[24px_minmax(0,1fr)] items-start gap-x-3 border-t border-[var(--hairline)] px-2 py-2 lg:grid-cols-[24px_264px_minmax(0,1fr)_auto] lg:items-center lg:gap-x-4 lg:py-1',
@@ -806,19 +1190,17 @@ export function Journey() {
               data-hover={isHovered}
             >
               <span
-                onMouseEnter={() => setPreviewTarget({ id: item.id, surface: 'pro-icon' })}
-                onMouseLeave={() =>
-                  setPreviewTarget((prev) =>
-                    prev?.surface === 'pro-icon' && prev.id === item.id ? null : prev,
-                  )
-                }
-                className="relative inline-flex shrink-0"
+                onMouseEnter={(event) => openCard(item.id, 'pro-icon', event.currentTarget)}
+                onMouseLeave={scheduleCloseCard}
+                onClick={(event) => {
+                  if (cardPinned && previewTarget?.id === item.id) {
+                    closeCardImmediate();
+                  } else {
+                    openCard(item.id, 'pro-icon', event.currentTarget, true);
+                  }
+                }}
+                className="relative inline-flex shrink-0 cursor-pointer"
               >
-                <AnimatePresence>
-                  {showIconPreview ? (
-                    <JourneyLogoLoupe key={item.id} logoKey={item.logoKey} align="left" />
-                  ) : null}
-                </AnimatePresence>
                 <span
                   className={cn(
                     'inline-flex shrink-0 transition-transform duration-[var(--dur-micro)] ease-[var(--ease-out)]',
@@ -984,16 +1366,17 @@ export function Journey() {
           return (
             <li
               key={item.id}
-              onMouseEnter={() => {
-                setHoveredId(item.id);
-                setPreviewTarget({ id: item.id, surface: 'academic' });
-              }}
-              onMouseLeave={() => {
-                setHoveredId(null);
-                setPreviewTarget(null);
+              onMouseEnter={(event) => openCard(item.id, 'academic', event.currentTarget)}
+              onMouseLeave={scheduleCloseCard}
+              onClick={(event) => {
+                if (cardPinned && previewTarget?.id === item.id) {
+                  closeCardImmediate();
+                } else {
+                  openCard(item.id, 'academic', event.currentTarget, true);
+                }
               }}
               className={cn(
-                'relative flex items-start gap-2 py-2 transition-colors duration-[var(--dur-micro)] ease-[var(--ease-out)] lg:items-center lg:py-1',
+                'relative flex cursor-pointer items-start gap-2 py-2 transition-colors duration-[var(--dur-micro)] ease-[var(--ease-out)] lg:items-center lg:py-1',
                 idx % 2 === 1 && 'border-l border-[var(--hairline)] pl-3 lg:pl-4',
                 idx % 2 === 0 && 'pr-3 lg:pr-4',
                 idx >= 2 && 'border-t border-[var(--hairline)] lg:border-t-0',
@@ -1003,15 +1386,6 @@ export function Journey() {
               )}
             >
               <span className="relative inline-flex shrink-0">
-                <AnimatePresence>
-                  {showAcademicPreview ? (
-                    <JourneyLogoLoupe
-                      key={item.id}
-                      logoKey={item.logoKey}
-                      align="left"
-                    />
-                  ) : null}
-                </AnimatePresence>
                 <span
                   className={cn(
                     'inline-flex shrink-0 transition-transform duration-[var(--dur-micro)] ease-[var(--ease-out)]',
@@ -1048,6 +1422,16 @@ export function Journey() {
           );
         })}
       </ol>
+
+      <JourneyHoverCard
+        item={activePreviewItem}
+        locale={locale}
+        pos={cardPos}
+        cardRef={cardRef}
+        onEnter={clearCloseTimer}
+        onLeave={scheduleCloseCard}
+        onNavigate={closeCardImmediate}
+      />
     </section>
   );
 }

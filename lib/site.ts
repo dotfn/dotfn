@@ -56,7 +56,7 @@ export function pageMetadata({
   locales = LOCALES,
 }: PageMetadataOptions): Metadata {
   const url = canonical(path, locale);
-  // Static files (`/og-cursos-peba.jpg`) are shared; generated OG routes are per locale.
+  // Static files (e.g. `/og.jpg`) are shared; generated OG routes are per locale.
   const image = /\.[a-z0-9]+$/i.test(ogImage)
     ? new URL(ogImage, SITE_URL).toString()
     : canonical(ogImage, locale);

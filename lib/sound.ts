@@ -1,6 +1,7 @@
 /**
- * Opt-in synthesized interface audio via Web Audio API (zero audio assets).
- * Off by default; choice is persisted in localStorage.
+ * Synthesized interface audio via Web Audio API (zero audio assets).
+ * On by default; muting from the footer toggle is persisted in localStorage.
+ * Nothing plays (or creates an AudioContext) before the visitor's first interaction.
  *
  * Vocabulary distilled from Nicolás's projects:
  * - Master soft lowpass + DynamicsCompressor: brewmenu/web/src/scripts/sound.ts:38-48
@@ -8,10 +9,11 @@
  * - Mechanical bandpass noise + low sine thunk: lumus-control/src/features/hero/clickSound.ts:10-35
  */
 
-const STORAGE_KEY = 'dotfn-sound-enabled';
+// New key: values saved while sound was opt-in ('off' by default) must not mute it now.
+const STORAGE_KEY = 'dotfn-sound';
 
 const listeners = new Set<() => void>();
-let enabled = false;
+let enabled = true;
 let initialized = false;
 let ctx: AudioContext | null = null;
 let master: GainNode | null = null;
@@ -21,9 +23,9 @@ function readInitial(): boolean {
   if (initialized || typeof window === 'undefined') return enabled;
   initialized = true;
   try {
-    enabled = window.localStorage.getItem(STORAGE_KEY) === 'on';
+    enabled = window.localStorage.getItem(STORAGE_KEY) !== 'off';
   } catch {
-    enabled = false;
+    enabled = true;
   }
   return enabled;
 }
@@ -103,8 +105,34 @@ export function setSoundEnabled(next: boolean): void {
   listeners.forEach((l) => l());
 }
 
-function withActiveAudio(fn: (ac: AudioContext, out: GainNode) => void): void {
-  if (!readInitial() || prefersReducedMotion()) return;
+/**
+ * Browsers only let audio start after a user gesture. Before the first one (e.g. a hover
+ * on the hero deck right after load) skip the cue instead of creating a blocked context
+ * that would warn in the console and replay queued ticks later.
+ */
+function hasUserActivation(): boolean {
+  if (typeof navigator === 'undefined') return false;
+  const activation = (navigator as Navigator & { userActivation?: { hasBeenActive: boolean } })
+    .userActivation;
+  return activation ? activation.hasBeenActive : true;
+}
+
+/** Cue families. `ui` is every generic control sound; the others belong to one screen. */
+export type SoundCue = 'ui' | 'search';
+
+/**
+ * A screen can make one family exclusive while it is mounted (the CV keeps only its search
+ * cues: match, no match, step). `null` lets every cue play.
+ */
+let exclusiveCue: SoundCue | null = null;
+
+export function setExclusiveSoundCue(cue: SoundCue | null): void {
+  exclusiveCue = cue;
+}
+
+function withActiveAudio(fn: (ac: AudioContext, out: GainNode) => void, cue: SoundCue = 'ui'): void {
+  if (exclusiveCue !== null && cue !== exclusiveCue) return;
+  if (!readInitial() || prefersReducedMotion() || !hasUserActivation()) return;
   const audio = ensureAudio();
   if (!audio) return;
   if (audio.ac.state === 'suspended') {
@@ -195,4 +223,162 @@ function playSuccessInternal(ac: AudioContext, out: GainNode): void {
 /** Two-note upward confirmation blip (copy email, enabling sound). */
 export function playSuccess(): void {
   withActiveAudio(playSuccessInternal);
+}
+
+// ── Search cues (CV find-in-page) ──
+
+/** Matches found: a short, soft rising third (the answer is "yes, it's here"). */
+export function playSearchHit(): void {
+  withActiveAudio((ac, out) => {
+    const now = ac.currentTime;
+    [660, 830].forEach((freq, idx) => {
+      const t0 = now + idx * 0.05;
+      const osc = ac.createOscillator();
+      osc.type = 'triangle';
+      osc.frequency.setValueAtTime(freq, t0);
+      const lp = ac.createBiquadFilter();
+      lp.type = 'lowpass';
+      lp.frequency.value = 2200;
+      const gain = ac.createGain();
+      gain.gain.setValueAtTime(0.0001, t0);
+      gain.gain.exponentialRampToValueAtTime(0.04, t0 + 0.008);
+      gain.gain.exponentialRampToValueAtTime(0.0001, t0 + 0.14);
+      osc.connect(lp).connect(gain).connect(out);
+      osc.start(t0);
+      osc.stop(t0 + 0.16);
+    });
+  }, 'search');
+}
+
+/**
+ * No matches, escalating while the visitor keeps trying: 1 is a quiet falling note, 2 adds a
+ * second, firmer one, 3 is a short low "nope" buzz on top. Annoying on purpose, never shrill.
+ */
+export function playSearchMiss(level: 1 | 2 | 3 = 1): void {
+  withActiveAudio((ac, out) => {
+    const now = ac.currentTime;
+    const note = (t0: number, from: number, to: number, peak: number, length: number) => {
+      const osc = ac.createOscillator();
+      osc.type = 'sine';
+      osc.frequency.setValueAtTime(from, t0);
+      osc.frequency.exponentialRampToValueAtTime(to, t0 + length * 0.8);
+      const lp = ac.createBiquadFilter();
+      lp.type = 'lowpass';
+      lp.frequency.value = 900;
+      const gain = ac.createGain();
+      gain.gain.setValueAtTime(0.0001, t0);
+      gain.gain.exponentialRampToValueAtTime(peak, t0 + 0.01);
+      gain.gain.exponentialRampToValueAtTime(0.0001, t0 + length);
+      osc.connect(lp).connect(gain).connect(out);
+      osc.start(t0);
+      osc.stop(t0 + length + 0.02);
+    };
+    note(now, 320, 210, 0.07, 0.2);
+    if (level >= 2) note(now + 0.11, 270, 170, 0.085, 0.22);
+    if (level >= 3) {
+      // Two short low buzz pulses: the unmistakable "still nothing".
+      [0.24, 0.36].forEach((offset) => {
+        const t0 = now + offset;
+        const buzz = ac.createOscillator();
+        buzz.type = 'sawtooth';
+        buzz.frequency.setValueAtTime(150, t0);
+        const lp = ac.createBiquadFilter();
+        lp.type = 'lowpass';
+        lp.frequency.value = 650;
+        const gain = ac.createGain();
+        gain.gain.setValueAtTime(0.0001, t0);
+        gain.gain.exponentialRampToValueAtTime(0.06, t0 + 0.008);
+        gain.gain.exponentialRampToValueAtTime(0.0001, t0 + 0.09);
+        buzz.connect(lp).connect(gain).connect(out);
+        buzz.start(t0);
+        buzz.stop(t0 + 0.1);
+      });
+    }
+  }, 'search');
+}
+
+/** Next / previous result: a light detent, pitched up going forward and down going back. */
+export function playSearchStep(direction: 1 | -1): void {
+  withActiveAudio((ac, out) => {
+    const now = ac.currentTime;
+    const osc = ac.createOscillator();
+    osc.type = 'square';
+    osc.frequency.setValueAtTime(direction > 0 ? 520 : 400, now);
+    const lp = ac.createBiquadFilter();
+    lp.type = 'lowpass';
+    lp.frequency.value = 1200;
+    const gain = ac.createGain();
+    gain.gain.setValueAtTime(0.0001, now);
+    gain.gain.exponentialRampToValueAtTime(0.025, now + 0.005);
+    gain.gain.exponentialRampToValueAtTime(0.0001, now + 0.06);
+    osc.connect(lp).connect(gain).connect(out);
+    osc.start(now);
+    osc.stop(now + 0.07);
+  }, 'search');
+}
+
+/** Hover teaser on the award chip: a quiet glint that rises, inviting the click. */
+export function playAwardTease(): void {
+  withActiveAudio((ac, out) => {
+    const now = ac.currentTime;
+    const osc = ac.createOscillator();
+    osc.type = 'triangle';
+    osc.frequency.setValueAtTime(1320, now);
+    osc.frequency.exponentialRampToValueAtTime(1980, now + 0.12);
+    const lp = ac.createBiquadFilter();
+    lp.type = 'lowpass';
+    lp.frequency.value = 3200;
+    const gain = ac.createGain();
+    gain.gain.setValueAtTime(0.0001, now);
+    gain.gain.exponentialRampToValueAtTime(0.022, now + 0.02);
+    gain.gain.exponentialRampToValueAtTime(0.0001, now + 0.22);
+    osc.connect(lp).connect(gain).connect(out);
+    osc.start(now);
+    osc.stop(now + 0.24);
+  });
+}
+
+/** The award chip letting go of the cursor (gum snapping back): a short, soft pluck. */
+export function playGumSnap(): void {
+  withActiveAudio((ac, out) => {
+    const now = ac.currentTime;
+    const osc = ac.createOscillator();
+    osc.type = 'sine';
+    osc.frequency.setValueAtTime(720, now);
+    osc.frequency.exponentialRampToValueAtTime(260, now + 0.09);
+    const gain = ac.createGain();
+    gain.gain.setValueAtTime(0.0001, now);
+    gain.gain.exponentialRampToValueAtTime(0.07, now + 0.006);
+    gain.gain.exponentialRampToValueAtTime(0.0001, now + 0.12);
+    osc.connect(gain).connect(out);
+    osc.start(now);
+    osc.stop(now + 0.13);
+  });
+}
+
+/** Delicate 3-note shimmering arpeggio for discovering hidden Easter eggs. */
+export function playEasterEgg(): void {
+  withActiveAudio((ac, out) => {
+    const now = ac.currentTime;
+    const notes = [880, 1108.73, 1318.51]; // A5 → C#6 → E6
+    notes.forEach((freq, idx) => {
+      const t0 = now + idx * 0.055;
+      const osc = ac.createOscillator();
+      osc.type = 'triangle';
+      osc.frequency.setValueAtTime(freq, t0);
+
+      const lp = ac.createBiquadFilter();
+      lp.type = 'lowpass';
+      lp.frequency.value = 2600;
+
+      const gain = ac.createGain();
+      gain.gain.setValueAtTime(0.0001, t0);
+      gain.gain.exponentialRampToValueAtTime(0.036, t0 + 0.012);
+      gain.gain.exponentialRampToValueAtTime(0.0001, t0 + 0.24);
+
+      osc.connect(lp).connect(gain).connect(out);
+      osc.start(t0);
+      osc.stop(t0 + 0.26);
+    });
+  });
 }

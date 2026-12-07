@@ -3,6 +3,7 @@
 import type { ReactNode } from 'react';
 import { domAnimation, LazyMotion, MotionConfig } from 'motion/react';
 import { SmoothScroll } from '@/components/motion/smooth-scroll';
+import { HistoryViewTransition } from '@/components/motion/history-view-transition';
 import { AssistantProvider } from '@/components/assistant/assistant-context';
 import { LocaleProvider } from '@/components/i18n/locale-provider';
 import { ThemeProvider } from '@/components/theme-provider';
@@ -17,6 +18,7 @@ export function Providers({ children, locale, faq }: { children: ReactNode; loca
           <LazyMotion features={domAnimation}>
             <AssistantProvider faq={faq}>
               <SmoothScroll />
+              <HistoryViewTransition />
               {children}
             </AssistantProvider>
           </LazyMotion>

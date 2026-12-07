@@ -15,7 +15,8 @@
     "sync:lastmod": "node scripts/generate-lastmod.mjs",
     "predev": "pnpm sync:markdown",
     "prebuild": "pnpm sync:markdown && pnpm check:i18n && pnpm sync:github && pnpm sync:lastmod",
-    "check:i18n": "node scripts/check-i18n.mjs"
+    "check:i18n": "node scripts/check-i18n.mjs",
+    "loops": "node $HOME/.agents/skills/dotfn-loops/scripts/render.mjs --out audit/loops"
   },
   "dependencies": {
     "@gsap/react": "^2.1.2",

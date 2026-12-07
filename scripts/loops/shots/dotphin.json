@@ -1,0 +1,103 @@
+{
+  "url": "https://dotphin.vercel.app",
+  "note": "Hero push-in, glide down to the split-pane window, hold on it, whip back to the hero.",
+  "duration": 6,
+  "colorScheme": "light",
+  "current": {
+    "video": "/assets/dotphin-preview-60.mp4",
+    "poster": "/assets/dotphin-poster-60.png"
+  },
+  "publish": {
+    "root": "../../..",
+    "public": "public",
+    "dir": "assets",
+    "name": "dotphin",
+    "halo": "assets/halo/dotphin.webp",
+    "replaceIn": [
+      "app",
+      "components",
+      "data",
+      "lib",
+      "content"
+    ]
+  },
+  "scroll": {
+    "keys": [
+      {
+        "t": 0,
+        "y": 0
+      },
+      {
+        "t": 1.0,
+        "y": 0
+      },
+      {
+        "t": 3.6,
+        "y": 780,
+        "ease": "inOutCubic"
+      },
+      {
+        "t": 4.7,
+        "y": 780
+      },
+      {
+        "t": 5.6,
+        "y": 0,
+        "ease": "inOutQuint"
+      }
+    ]
+  },
+  "camera": [
+    {
+      "t": 0,
+      "zoom": 1.0,
+      "focus": [
+        640,
+        400
+      ]
+    },
+    {
+      "t": 1.0,
+      "zoom": 1.05,
+      "focus": [
+        640,
+        380
+      ]
+    },
+    {
+      "t": 3.6,
+      "zoom": 1.14,
+      "focus": [
+        640,
+        400
+      ]
+    },
+    {
+      "t": 4.7,
+      "zoom": 1.18,
+      "focus": [
+        660,
+        400
+      ]
+    },
+    {
+      "t": 5.6,
+      "zoom": 1.01,
+      "focus": [
+        640,
+        390
+      ],
+      "ease": "inOutQuint"
+    },
+    {
+      "t": 6.0,
+      "zoom": 1.0,
+      "focus": [
+        640,
+        400
+      ],
+      "ease": "outExpo"
+    }
+  ],
+  "viewport": "desktop"
+}

@@ -83,7 +83,7 @@ export function Hero() {
               alt="Nicolás Jiménez"
               width={44}
               height={44}
-              priority
+              preload
               className="h-9 w-9 shrink-0 rounded-full border border-[var(--border-strong)] object-cover sm:h-11 sm:w-11"
             />
             {/* TODO(nicolas): confirmar ciudad pública (Mar del Plata vs Buenos Aires) */}

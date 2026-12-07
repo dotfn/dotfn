@@ -1,11 +1,13 @@
 'use client';
 
 import {
+  ViewTransition,
   useEffect,
   useRef,
   useState,
   useSyncExternalStore,
   type KeyboardEvent,
+  type MouseEvent,
   type Ref,
 } from 'react';
 import Image from 'next/image';
@@ -13,6 +15,14 @@ import Link from 'next/link';
 import { AlertTriangle, ArrowRight, ArrowUpRight, Radio } from 'lucide-react';
 import { cn } from '@/lib/cn';
 import { GithubIcon } from '@/components/icons';
+import {
+  preloadProjectHero,
+  projectMediaName,
+  projectMorphShare,
+  projectOpenType,
+  type ProjectMorph,
+} from '@/lib/project-morph';
+import { AticmaBadge } from '@/components/award/aticma-badge';
 import { SpotlightCard } from '@/components/motion/spotlight-card';
 import { Button } from '@/components/ui/button';
 import { Chip } from '@/components/ui/chip';
@@ -29,6 +39,7 @@ const CARD_COPY = {
     placeholderTitle: 'De problema real a demo funcional',
     placeholderSub: 'Flujo agéntico Human in the Loop con Cursor',
     viewCase: 'Ver caso',
+    free: 'Gratis',
     freshness: 'Simular estado de frescura de BondiMDP',
     live: 'En vivo · 4 min',
     stale: 'Aviso · 18 min',
@@ -45,6 +56,7 @@ const CARD_COPY = {
     placeholderTitle: 'From a real problem to a working demo',
     placeholderSub: 'Human in the Loop agentic workflow with Cursor',
     viewCase: 'View case',
+    free: 'Free',
     freshness: 'Simulate BondiMDP data freshness',
     live: 'Live · 4 min',
     stale: 'Stale · 18 min',
@@ -100,6 +112,10 @@ export interface ProjectItem {
   year: string;
   highlight: string;
   description: string;
+  /** Product-first proof points shown on cards (outcomes, scale, scope — not tech buzzwords). */
+  proof?: string[];
+  /** Marks downloadable / usable products that are free to use. */
+  free?: boolean;
   tech: string[];
   stack?: string[];
   featured: boolean;
@@ -179,7 +195,7 @@ function ProjectVideoPreview({
         alt={alt}
         fill
         sizes="(max-width: 768px) 100vw, 540px"
-        className="object-cover transition-transform duration-[var(--dur-editorial)] ease-[var(--ease-editorial)] group-hover/media:scale-[1.02]"
+        className="object-cover"
       />
       {shouldMountVideo ? (
         <video
@@ -213,6 +229,11 @@ export interface ProjectCardProps {
   animateAttr?: boolean;
   headingRef?: Ref<HTMLHeadingElement>;
   showStats?: boolean;
+  /**
+   * Shared-element transition with the case page hero. `ids`: every project id on the site;
+   * `fallback`: what untyped navigations (browser back) do (`none` for "more projects" cards).
+   */
+  morph?: { ids: readonly string[]; fallback?: ProjectMorph };
 }
 
 export function ProjectCard({
@@ -222,6 +243,7 @@ export function ProjectCard({
   animateAttr = false,
   headingRef,
   showStats = true,
+  morph,
 }: ProjectCardProps) {
   const liveBtnRef = useRef<HTMLButtonElement>(null);
   const staleBtnRef = useRef<HTMLButtonElement>(null);
@@ -231,6 +253,20 @@ export function ProjectCard({
   const locale = useLocale();
   const t = CARD_COPY[locale];
   const caseHref = localizePath(`/proyectos/${project.id}`, locale);
+  const openTypes = [projectOpenType(project.id)];
+  // Intent (hover / focus) warms the case hero, so the media morph lands on a ready image.
+  const warmHero = project.image ? () => preloadProjectHero(project.image!) : undefined;
+  const mediaRef = useRef<HTMLAnchorElement>(null);
+  // Opening the case: hide the looping video so its poster (the very image the case hero shows)
+  // is what flies and lands in the media morph, not a random mid-loop frame.
+  const handleOpenCase = (event: MouseEvent<HTMLAnchorElement>) => {
+    if (event.metaKey || event.ctrlKey || event.shiftKey || event.altKey || event.button !== 0) return;
+    const video = mediaRef.current?.querySelector('video');
+    if (!video) return;
+    video.pause();
+    video.style.transition = 'none';
+    video.style.opacity = '0';
+  };
 
   const handleFreshnessKeyDown = (event: KeyboardEvent<HTMLButtonElement>) => {
     if (!onFreshnessChange || !freshnessDemo) return;
@@ -253,14 +289,27 @@ export function ProjectCard({
       {...(animateAttr ? { 'data-project-card': '' } : {})}
       className="flex h-full scroll-mt-24"
     >
-      <SpotlightCard className="group/card card-material hover-lift flex h-full w-full flex-col overflow-hidden rounded-[var(--radius-md)] border border-[var(--border-subtle)] bg-[var(--surface-raised)]">
+      <SpotlightCard className="group/card card-material flex h-full w-full flex-col overflow-hidden rounded-[var(--radius-md)] border border-[var(--border-subtle)] bg-[var(--surface-raised)] transition-[border-color,box-shadow] duration-[var(--dur-micro)] ease-[var(--ease-out)] hover:border-[var(--border-strong)]">
         {/* Full-bleed edge-to-edge media stage (zero nested bezel) */}
         <div className="relative overflow-hidden border-b border-[var(--hairline)] bg-[var(--surface-canvas)]">
+          {/* Shared with the case page hero: the media morphs into it on navigation */}
+          <ViewTransition
+            name={morph ? projectMediaName(project.id) : undefined}
+            share={morph ? projectMorphShare(project.id, morph.ids, morph.fallback) : 'none'}
+            default="none"
+          >
           <Link
             href={caseHref}
+            ref={mediaRef}
+            transitionTypes={openTypes}
+            onPointerEnter={warmHero}
+            onFocus={warmHero}
+            onClick={handleOpenCase}
             tabIndex={-1}
             aria-label={t.openCase(project.name)}
-            className="group/media relative block aspect-[16/10] w-full overflow-hidden bg-[var(--surface-canvas)]"
+            // Own top radius (the card's, inside its 1px border): the media morph captures this
+            // element alone, so without it the image would fly with square corners.
+            className="group/media relative block aspect-[16/10] w-full overflow-hidden rounded-t-[calc(var(--radius-md)-1px)] bg-[var(--surface-canvas)]"
           >
             {project.video && project.image ? (
               <ProjectVideoPreview
@@ -274,7 +323,7 @@ export function ProjectCard({
                 alt={project.imageAlt ?? t.screenshot(project.name)}
                 fill
                 sizes="(max-width: 768px) 100vw, 540px"
-                className="object-cover transition-transform duration-[var(--dur-editorial)] ease-[var(--ease-editorial)] group-hover/media:scale-[1.02]"
+                className="object-cover"
               />
             ) : (
               <div className="surface-grid-subtle flex h-full w-full flex-col justify-between bg-[var(--warm-soft)] p-6">
@@ -291,16 +340,8 @@ export function ProjectCard({
                 </div>
               </div>
             )}
-
-            {/* Fine-pointer hover pill */}
-            <span
-              aria-hidden="true"
-              className="pointer-events-none absolute right-3 top-3 z-10 hidden items-center gap-1 rounded-full bg-[var(--accent-fill)] px-3 py-1 font-[family-name:var(--font-sans)] text-xs font-semibold leading-snug text-[var(--accent-on-fill)] opacity-0 translate-y-1 transition-[opacity,transform] duration-[var(--dur-micro)] ease-[var(--ease-out)] [@media(hover:hover)_and_(pointer:fine)]:inline-flex group-hover/media:translate-y-0 group-hover/media:opacity-100"
-            >
-              <span>{t.viewCase}</span>
-              <ArrowUpRight size={14} strokeWidth={1.75} aria-hidden="true" />
-            </span>
           </Link>
+          </ViewTransition>
 
           {isBondi && freshnessDemo && onFreshnessChange ? (
             <div
@@ -376,6 +417,10 @@ export function ProjectCard({
                 >
                   <Link
                     href={caseHref}
+                    transitionTypes={openTypes}
+                    onPointerEnter={warmHero}
+                    onFocus={warmHero}
+                    onClick={handleOpenCase}
                     className="inline-flex min-h-11 items-center transition-colors duration-[var(--dur-micro)] ease-[var(--ease-out)] hover:text-[var(--accent-ink)] lg:min-h-0"
                   >
                     {project.name}
@@ -387,9 +432,23 @@ export function ProjectCard({
               </span>
             </div>
 
-            <Chip variant={usesWarmBadge ? 'warm' : 'accent'} shape="pill" className="shrink-0">
-              {project.highlight}
-            </Chip>
+            {isBondi ? (
+              <AticmaBadge />
+            ) : (
+              <Chip variant={usesWarmBadge ? 'warm' : 'accent'} shape="pill" className="shrink-0">
+                {project.free ? (
+                  <>
+                    <span className="font-semibold">{t.free}</span>
+                    <span aria-hidden="true" className="opacity-60">
+                      ·
+                    </span>
+                    <span>{project.highlight}</span>
+                  </>
+                ) : (
+                  project.highlight
+                )}
+              </Chip>
+            )}
           </div>
 
           {/* 1-line summary */}
@@ -406,17 +465,11 @@ export function ProjectCard({
             </dl>
           ) : null}
 
-          {/* Stack tags + action links */}
+          {/* Product proof line + action links (sells the product, never a junior tech-tag row) */}
           <div className="mt-4 flex flex-wrap items-center justify-between gap-3 border-t border-[var(--hairline)] pt-3">
-            <ul className="flex flex-wrap gap-2" aria-label={t.tech(project.name)}>
-              {project.tech.map((tech) => (
-                <li key={tech}>
-                  <Chip variant="neutral" shape="tag">
-                    {tech}
-                  </Chip>
-                </li>
-              ))}
-            </ul>
+            <p className="tabular-nums font-[family-name:var(--font-mono)] text-xs font-medium text-[var(--ink-muted)]">
+              {(project.proof && project.proof.length > 0 ? project.proof : project.tech).join(' · ')}
+            </p>
 
             <div className="flex items-center gap-4">
               {project.url ? (

@@ -181,6 +181,14 @@ function PhaseIcon({ index, completed }: { index: number; completed?: boolean })
 const STEPS = 4;
 /** Delay between steps when a phase is picked by click or keyboard. */
 const STEP_MS = 280;
+/** Pinned stage: scroll distance (in viewport heights) the stage stays locked. */
+const PIN_SCROLL_VH = 1.6;
+/** Share of that distance that plays the 21 days; the rest holds the final state. */
+const PIN_PLAY_SHARE = 0.92;
+/** Blur reached as the released stage scrolls away. */
+const EXIT_BLUR_PX = 12;
+/** The heatmap arrives out of focus while the stage leaves (a rack focus between both). */
+const CADENCE_ENTER_BLUR_PX = 10;
 
 /**
  * Scroll progress (0..1) → playhead state. Each phase gets an equal share of scroll
@@ -227,6 +235,9 @@ export function Focus() {
   const t = FOCUS_COPY[locale];
   const phases = localizePhases(locale);
   const scopeRef = useRef<HTMLElement>(null);
+  const pinRef = useRef<HTMLDivElement>(null);
+  const cadenceBoxRef = useRef<HTMLDivElement>(null);
+  const cadenceRef = useRef<HTMLDivElement>(null);
   const stageRef = useRef<HTMLDivElement>(null);
   const timelineRef = useRef<HTMLDivElement>(null);
   const dayLabelRef = useRef<HTMLSpanElement>(null);
@@ -307,30 +318,126 @@ export function Focus() {
         });
       });
 
-      // Desktop 1:1 scrubbed playhead (scrub: true avoids double-lerp lag with Lenis)
-      mm.add('(min-width: 1024px) and (prefers-reduced-motion: no-preference)', () => {
-        if (!stageRef.current) return;
+      const applyScroll = (progress: number) => {
+        if (draggingRef.current) return;
+        if (manualLockScrollY.current !== null) {
+          if (Math.abs(window.scrollY - manualLockScrollY.current) < 48) return;
+          manualLockScrollY.current = null;
+        }
 
-        const applyScroll = (progress: number) => {
-          if (draggingRef.current) return;
-          if (manualLockScrollY.current !== null) {
-            if (Math.abs(window.scrollY - manualLockScrollY.current) < 48) return;
-            manualLockScrollY.current = null;
-          }
+        playheadTweenRef.current?.kill();
+        const next = stateFromScrollProgress(progress);
+        paintPlayhead(next.pct, next.index, next.day);
 
-          playheadTweenRef.current?.kill();
-          const next = stateFromScrollProgress(progress);
-          paintPlayhead(next.pct, next.index, next.day);
+        if (next.index !== activeRef.current) {
+          activeRef.current = next.index;
+          setActiveIndex(next.index);
+        }
+        if (next.step !== stepRef.current) {
+          clearStepTimers();
+          showStep(next.step);
+        }
+      };
 
-          if (next.index !== activeRef.current) {
-            activeRef.current = next.index;
-            setActiveIndex(next.index);
-          }
-          if (next.step !== stepRef.current) {
-            clearStepTimers();
-            showStep(next.step);
-          }
+      // Desktop, tall enough for the whole stage: pin the Gantt + panel while the scroll plays
+      // the 21 days, then release it and blur it out as it leaves (the next block scrolls in).
+      mm.add('(min-width: 1024px) and (min-height: 800px) and (prefers-reduced-motion: no-preference)', () => {
+        const pin = pinRef.current;
+        const stage = stageRef.current;
+        if (!pin || !stage) return;
+
+        const headerHeight = () => document.querySelector('header')?.getBoundingClientRect().height ?? 64;
+        // Centered in the space under the fixed header (flush under it when it barely fits).
+        const centeredTop = (el: HTMLElement) => {
+          const header = headerHeight();
+          return Math.round(header + Math.max(16, (window.innerHeight - header - el.offsetHeight) / 2));
         };
+        const pinTop = () => centeredTop(pin);
+        const pinDistance = () => Math.round(window.innerHeight * PIN_SCROLL_VH);
+
+        const pinST = ScrollTrigger.create({
+          trigger: pin,
+          pin,
+          start: () => `top ${pinTop()}px`,
+          end: () => `+=${pinDistance()}`,
+          scrub: true,
+          anticipatePin: 1,
+          invalidateOnRefresh: true,
+          // The last stretch holds on "Producción · live" before the stage lets go.
+          onUpdate: (self) => applyScroll(Math.min(1, self.progress / PIN_PLAY_SHARE)),
+        });
+        applyScroll(Math.min(1, pinST.progress / PIN_PLAY_SHARE));
+
+        const exit = gsap.fromTo(
+          stage,
+          { filter: 'blur(0px)', opacity: 1, scale: 1, y: 0 },
+          {
+            filter: `blur(${EXIT_BLUR_PX}px)`,
+            opacity: 0,
+            scale: 0.96,
+            y: -24,
+            ease: 'power1.in',
+            immediateRender: false,
+            scrollTrigger: {
+              trigger: pin,
+              start: () => pinST.end,
+              // Fully gone exactly as its last pixel passes under the header: it never turns
+              // invisible while it still takes up space on screen (that read as an empty gap).
+              end: () => pinST.end + Math.round(pinTop() + stage.offsetHeight - headerHeight()),
+              scrub: true,
+              invalidateOnRefresh: true,
+              onEnter: () => gsap.set(stage, { willChange: 'filter, opacity, transform' }),
+              onLeaveBack: () => gsap.set(stage, { clearProps: 'filter,opacity,transform,willChange' }),
+            },
+          },
+        );
+
+        // ── Rack focus: the commit record arrives out of focus while the stage leaves ──
+        const cadenceBox = cadenceBoxRef.current;
+        const cadence = cadenceRef.current;
+        let focusIn: gsap.core.Tween | null = null;
+        if (cadenceBox && cadence) {
+          focusIn = gsap.fromTo(
+            cadence,
+            { filter: `blur(${CADENCE_ENTER_BLUR_PX}px)`, opacity: 0.3, y: 40 },
+            {
+              filter: 'blur(0px)',
+              opacity: 1,
+              y: 0,
+              ease: 'power2.out',
+              immediateRender: false,
+              scrollTrigger: {
+                trigger: cadenceBox,
+                start: 'top bottom',
+                // Sharp by the time it is fully on screen, so the commit scan plays in focus.
+                end: 'top 60%',
+                scrub: true,
+                invalidateOnRefresh: true,
+                onEnter: () => gsap.set(cadence, { willChange: 'filter, opacity, transform' }),
+                // Drop the inline blur(0) once sharp so the block stops being a filter layer.
+                onLeave: () => gsap.set(cadence, { clearProps: 'filter,opacity,transform,willChange' }),
+                onLeaveBack: () => gsap.set(cadence, { clearProps: 'filter,opacity,transform,willChange' }),
+              },
+            },
+          );
+        }
+
+        return () => {
+          exit.scrollTrigger?.kill();
+          exit.kill();
+          pinST.kill();
+          focusIn?.scrollTrigger?.kill();
+          focusIn?.kill();
+          gsap.set(stage, { clearProps: 'filter,opacity,transform,willChange' });
+          if (cadence) gsap.set(cadence, { clearProps: 'filter,opacity,transform,willChange' });
+          showStep(STEPS);
+        };
+      });
+
+      // Desktop on short screens (the stage would not fit pinned): 1:1 scrubbed playhead
+      // while the stage scrolls by (scrub: true avoids double-lerp lag with Lenis).
+      mm.add('(min-width: 1024px) and (max-height: 799.98px) and (prefers-reduced-motion: no-preference)', () => {
+        if (!stageRef.current) return;
 
         const st = ScrollTrigger.create({
           trigger: '#process-mini-app',
@@ -469,7 +576,7 @@ export function Focus() {
     <section
       ref={scopeRef}
       id="proceso"
-      className="mx-auto max-w-[1160px] scroll-mt-20 px-4 pt-[var(--section-y)] pb-0 sm:px-6 lg:px-12"
+      className="mx-auto mt-[var(--section-y)] max-w-[1160px] scroll-mt-24 px-4 pb-0 sm:px-6 lg:px-12"
     >
       <SectionHeader
         title={t.title}
@@ -478,365 +585,371 @@ export function Focus() {
         dataAttr={{ 'data-focus-heading': '' }}
       />
 
-      {/* Open-canvas 21-day interactive Gantt bounded by hairlines (zero nested outer card) */}
-      <div
-        ref={stageRef}
-        className="relative border-y border-[var(--hairline)] py-6 sm:py-8"
-      >
+      {/* Pin target (desktop): unstyled so it never changes layout; the stage inside blurs out. */}
+      <div ref={pinRef}>
+        {/* Open-canvas 21-day interactive Gantt bounded by hairlines (zero nested outer card) */}
         <div
-          ref={timelineRef}
-          style={
-            {
-              '--playhead-pct': `${INITIAL_PCT}%`,
-              '--phase-fill': `${INITIAL_FILL}`,
-            } as CSSProperties
-          }
-          className="relative"
+          ref={stageRef}
+          className="relative border-y border-[var(--hairline)] py-6 sm:py-8"
         >
-          {/* Interactive 21-day precision ruler (desktop: click or drag anywhere to scrub) */}
           <div
-            role="presentation"
-            aria-label={t.scrubberLabel}
-            onPointerDown={handleScrubPointerDown}
-            onPointerMove={handleScrubPointerMove}
-            onPointerUp={handleScrubPointerUp}
-            onPointerCancel={handleScrubPointerUp}
-            className={cn(
-              'relative mb-5 hidden h-10 select-none border-b border-[var(--hairline)] lg:block',
-              isDragging ? 'cursor-grabbing' : 'cursor-ew-resize',
-            )}
+            ref={timelineRef}
+            style={
+              {
+                '--playhead-pct': `${INITIAL_PCT}%`,
+                '--phase-fill': `${INITIAL_FILL}`,
+              } as CSSProperties
+            }
+            className="relative"
           >
-            {/* 21 fine daily tick marks */}
-            <div aria-hidden="true" className="pointer-events-none absolute inset-x-0 bottom-0 h-3">
-              {ALL_DAYS.map((day) => {
-                const isMajor = MAJOR_DAY_SET.has(day);
-                const isLast = day === TOTAL_DAYS;
-                return (
-                  <span
-                    key={day}
-                    style={isLast ? { right: 0 } : { left: `${dayLeftPct(day)}%` }}
-                    className={cn(
-                      'absolute bottom-0 w-px',
-                      isMajor ? 'h-2.5 bg-[var(--border-strong)]' : 'h-1.5 bg-[var(--hairline)]',
-                    )}
-                  />
-                );
-              })}
-            </div>
-
-            {/* Major day labels */}
+            {/* Interactive 21-day precision ruler (desktop: click or drag anywhere to scrub) */}
             <div
-              aria-hidden="true"
-              className="pointer-events-none relative h-5 font-[family-name:var(--font-mono)] text-xs font-medium text-[var(--ink-muted)] tabular-nums"
-            >
-              {MAJOR_TICKS.map((tick) => (
-                <span
-                  key={tick.day}
-                  style={tick.alignRight ? { right: 0 } : { left: `${dayLeftPct(tick.day)}%` }}
-                  className="absolute top-0 whitespace-nowrap leading-none"
-                >
-                  {t.day(tick.day)}
-                </span>
-              ))}
-            </div>
-
-            {/* Draggable Live Day Pill attached to the playhead (driven by --playhead-pct) */}
-            <div
-              style={{ left: 'var(--playhead-pct)' }}
-              className={cn(
-                'gantt-playhead-pill pointer-events-none absolute -bottom-2.5 z-30 -translate-x-1/2',
-                isDragging && 'scale-105',
-              )}
-            >
-              <span ref={dayLabelRef} className="tabular-nums">
-                {t.dayPadded(2)}
-              </span>
-            </div>
-          </div>
-
-          {/* Vertical hairlines + live Signal Emerald playhead beam (desktop) */}
-          <div className="relative">
-            <div
-              aria-hidden="true"
-              className="pointer-events-none absolute inset-0 hidden lg:block"
-            >
-              {MAJOR_TICKS.filter((tick) => tick.day > 1 && !tick.alignRight).map((tick) => (
-                <span
-                  key={tick.day}
-                  style={{ left: `${dayLeftPct(tick.day)}%` }}
-                  className="absolute inset-y-0 w-px bg-[var(--hairline)]"
-                />
-              ))}
-            </div>
-
-            {/* Interactive Playhead beam with subtle emerald glow (passes behind z-20 bar labels) */}
-            <div
-              aria-hidden="true"
+              role="presentation"
+              aria-label={t.scrubberLabel}
               onPointerDown={handleScrubPointerDown}
               onPointerMove={handleScrubPointerMove}
               onPointerUp={handleScrubPointerUp}
               onPointerCancel={handleScrubPointerUp}
-              style={{ left: 'var(--playhead-pct)' }}
               className={cn(
-                'gantt-playhead-beam absolute -top-2 bottom-0 z-10 hidden w-4 -translate-x-1/2 lg:flex lg:justify-center',
+                'relative mb-5 hidden h-10 select-none border-b border-[var(--hairline)] lg:block',
                 isDragging ? 'cursor-grabbing' : 'cursor-ew-resize',
               )}
             >
-              <span className="gantt-playhead-line" />
+              {/* 21 fine daily tick marks */}
+              <div aria-hidden="true" className="pointer-events-none absolute inset-x-0 bottom-0 h-3">
+                {ALL_DAYS.map((day) => {
+                  const isMajor = MAJOR_DAY_SET.has(day);
+                  const isLast = day === TOTAL_DAYS;
+                  return (
+                    <span
+                      key={day}
+                      style={isLast ? { right: 0 } : { left: `${dayLeftPct(day)}%` }}
+                      className={cn(
+                        'absolute bottom-0 w-px',
+                        isMajor ? 'h-2.5 bg-[var(--border-strong)]' : 'h-1.5 bg-[var(--hairline)]',
+                      )}
+                    />
+                  );
+                })}
+              </div>
+
+              {/* Major day labels */}
+              <div
+                aria-hidden="true"
+                className="pointer-events-none relative h-5 font-[family-name:var(--font-mono)] text-xs font-medium text-[var(--ink-muted)] tabular-nums"
+              >
+                {MAJOR_TICKS.map((tick) => (
+                  <span
+                    key={tick.day}
+                    style={tick.alignRight ? { right: 0 } : { left: `${dayLeftPct(tick.day)}%` }}
+                    className="absolute top-0 whitespace-nowrap leading-none"
+                  >
+                    {t.day(tick.day)}
+                  </span>
+                ))}
+              </div>
+
+              {/* Draggable Live Day Pill attached to the playhead (driven by --playhead-pct) */}
+              <div
+                style={{ left: 'var(--playhead-pct)' }}
+                className={cn(
+                  'gantt-playhead-pill pointer-events-none absolute -bottom-2.5 z-30 -translate-x-1/2',
+                  isDragging && 'scale-105',
+                )}
+              >
+                <span ref={dayLabelRef} className="tabular-nums">
+                  {t.dayPadded(2)}
+                </span>
+              </div>
             </div>
 
-            {/* Responsive interactive phase tracks */}
-            <div
-              id="process-tracks"
-              role="tablist"
-              aria-label={t.phases}
-              className="relative flex flex-col gap-3"
-            >
-              {phases.map((phase, index) => {
-                const isActive = index === activeIndex;
-                const isCompleted = index < activeIndex;
-                const barStyle = {
-                  '--bar-left': `${phase.leftPct}%`,
-                  '--bar-width': `${phase.widthPct}%`,
-                } as CSSProperties;
+            {/* Vertical hairlines + live Signal Emerald playhead beam (desktop) */}
+            <div className="relative">
+              <div
+                aria-hidden="true"
+                className="pointer-events-none absolute inset-0 hidden lg:block"
+              >
+                {MAJOR_TICKS.filter((tick) => tick.day > 1 && !tick.alignRight).map((tick) => (
+                  <span
+                    key={tick.day}
+                    style={{ left: `${dayLeftPct(tick.day)}%` }}
+                    className="absolute inset-y-0 w-px bg-[var(--hairline)]"
+                  />
+                ))}
+              </div>
 
-                return (
-                  <div key={phase.num} className="relative flex items-center lg:h-12">
-                    {/* Faint horizontal track guide on desktop */}
-                    <span
-                      aria-hidden="true"
-                      className="pointer-events-none absolute inset-x-0 top-1/2 hidden h-px -translate-y-1/2 bg-[var(--hairline)] lg:block"
-                    />
+              {/* Interactive Playhead beam with subtle emerald glow (passes behind z-20 bar labels) */}
+              <div
+                aria-hidden="true"
+                onPointerDown={handleScrubPointerDown}
+                onPointerMove={handleScrubPointerMove}
+                onPointerUp={handleScrubPointerUp}
+                onPointerCancel={handleScrubPointerUp}
+                style={{ left: 'var(--playhead-pct)' }}
+                className={cn(
+                  'gantt-playhead-beam absolute -top-2 bottom-0 z-10 hidden w-4 -translate-x-1/2 lg:flex lg:justify-center',
+                  isDragging ? 'cursor-grabbing' : 'cursor-ew-resize',
+                )}
+              >
+                <span className="gantt-playhead-line" />
+              </div>
 
-                    <button
-                      ref={(el) => {
-                        tabRefs.current[index] = el;
-                      }}
-                      type="button"
-                      role="tab"
-                      id={`process-tab-${phase.num}`}
-                      aria-selected={isActive}
-                      aria-controls={`process-panel-${phase.num}`}
-                      tabIndex={isActive ? 0 : -1}
-                      onClick={() => selectPhase(index)}
-                      onKeyDown={(e) => handleTabKeyDown(e, index)}
-                      style={barStyle}
-                      className={cn(
-                        'group relative z-20 flex min-h-14 w-full flex-col justify-center gap-2 overflow-hidden rounded-[var(--radius-sm)] border px-3 py-3 text-left cursor-pointer transition-[background-color,border-color,color,box-shadow] duration-[var(--dur-micro)] ease-[var(--ease-out)] lg:absolute lg:left-[var(--bar-left)] lg:h-12 lg:min-h-12 lg:w-[var(--bar-width)] lg:flex-row lg:items-center lg:py-0',
-                        phase.compactBar ? 'lg:justify-center' : 'lg:justify-between',
-                        phase.openEnded && 'lg:rounded-r-none lg:border-r-0 lg:pr-12',
-                        isActive
-                          ? 'border-[var(--accent-fill)] bg-[var(--surface-raised)] text-[var(--ink-primary)] shadow-[var(--shadow-hover)]'
-                          : isCompleted
-                            ? 'border-[var(--accent-border)] bg-[var(--surface-subtle)] text-[var(--ink-primary)] hover:border-[var(--accent-fill)]'
-                            : 'border-[var(--border-control)] bg-[var(--surface-raised)] text-[var(--ink-secondary)] hover:border-[var(--accent-border)] hover:bg-[color-mix(in_oklch,var(--accent-soft)_42%,var(--surface-raised))] hover:text-[var(--ink-primary)]',
-                      )}
-                    >
-                      {/* GPU-composited inner progress fill locked subpixel-exact to --playhead-pct */}
-                      {isActive ? (
-                        <span
-                          aria-hidden="true"
-                          style={{ transform: 'scaleX(var(--phase-fill, 1))' }}
-                          className="pointer-events-none absolute inset-0 hidden origin-left bg-[var(--accent-soft)] will-change-transform lg:block"
-                        />
-                      ) : null}
+              {/* Responsive interactive phase tracks */}
+              <div
+                id="process-tracks"
+                role="tablist"
+                aria-label={t.phases}
+                className="relative flex flex-col gap-3"
+              >
+                {phases.map((phase, index) => {
+                  const isActive = index === activeIndex;
+                  const isCompleted = index < activeIndex;
+                  const barStyle = {
+                    '--bar-left': `${phase.leftPct}%`,
+                    '--bar-width': `${phase.widthPct}%`,
+                  } as CSSProperties;
 
-                      <span
-                        className={cn(
-                          'relative z-10 flex w-full items-center justify-between gap-2',
-                          phase.compactBar && 'lg:w-auto lg:justify-center',
-                        )}
-                      >
-                        <span className="flex min-w-0 items-center gap-2">
-                          <span
-                            className={cn(
-                              'inline-flex h-6 w-6 shrink-0 items-center justify-center rounded-full transition-colors duration-[var(--dur-micro)]',
-                              isActive
-                                ? 'bg-[var(--accent-fill)] text-[var(--accent-on-fill)]'
-                                : isCompleted
-                                  ? 'bg-[var(--accent-soft)] text-[var(--accent-ink)]'
-                                  : 'bg-[var(--surface-subtle)] text-[var(--ink-muted)] group-hover:text-[var(--accent-ink)]',
-                            )}
-                          >
-                            <PhaseIcon index={index} completed={isCompleted} />
-                          </span>
-
-                          <span
-                            className={cn(
-                              'tabular-nums shrink-0 font-[family-name:var(--font-mono)] text-xs font-medium',
-                              phase.compactBar && 'lg:sr-only',
-                              isActive || isCompleted
-                                ? 'text-[var(--accent-ink)]'
-                                : 'text-[var(--ink-muted)]',
-                            )}
-                          >
-                            {phase.num}
-                          </span>
-                          <span
-                            className={cn(
-                              'truncate font-[family-name:var(--font-sans)] text-sm font-semibold tracking-[-0.01em]',
-                              phase.compactBar && 'lg:sr-only',
-                              isActive || isCompleted
-                                ? 'text-[var(--ink-primary)]'
-                                : 'text-[var(--ink-secondary)] group-hover:text-[var(--ink-primary)]',
-                            )}
-                          >
-                            {phase.title}
-                          </span>
-                        </span>
-                        <span
-                          className={cn(
-                            'tabular-nums shrink-0 text-right font-[family-name:var(--font-mono)] text-xs font-medium',
-                            phase.compactBar && 'lg:sr-only',
-                            isActive ? 'text-[var(--accent-ink)]' : 'text-[var(--ink-muted)]',
-                          )}
-                        >
-                          {phase.days}
-                        </span>
-                      </span>
-
-                      {/* Open-ended right fade for ongoing "Día 15+" phase (desktop) */}
-                      {phase.openEnded ? (
-                        <span
-                          aria-hidden="true"
-                          className="pointer-events-none absolute -inset-y-px right-0 z-10 hidden w-12 bg-gradient-to-l from-[var(--surface-canvas)] to-transparent lg:block"
-                        />
-                      ) : null}
-
-                      {/* Mobile proportional linear 21-day timeline bar */}
+                  return (
+                    <div key={phase.num} className="relative flex items-center lg:h-12">
+                      {/* Faint horizontal track guide on desktop */}
                       <span
                         aria-hidden="true"
-                        className="relative block h-1 w-full overflow-hidden rounded-full bg-[var(--surface-subtle)] lg:hidden"
-                      >
-                        <span
-                          className={cn(
-                            'absolute inset-y-0',
-                            phase.openEnded ? 'rounded-l-full rounded-r-none' : 'rounded-full',
-                            isActive || isCompleted
-                              ? 'bg-[var(--accent-fill)]'
-                              : 'bg-[var(--border-strong)]',
-                          )}
-                          style={{ left: `${phase.leftPct}%`, width: `${phase.widthPct}%` }}
-                        />
-                      </span>
-                    </button>
+                        className="pointer-events-none absolute inset-x-0 top-1/2 hidden h-px -translate-y-1/2 bg-[var(--hairline)] lg:block"
+                      />
 
-                    {/* External precision Gantt label for compact Phase 01 bar on desktop */}
-                    {phase.compactBar ? (
                       <button
+                        ref={(el) => {
+                          tabRefs.current[index] = el;
+                        }}
                         type="button"
-                        tabIndex={-1}
-                        aria-hidden="true"
+                        role="tab"
+                        id={`process-tab-${phase.num}`}
+                        aria-selected={isActive}
+                        aria-controls={`process-panel-${phase.num}`}
+                        tabIndex={isActive ? 0 : -1}
                         onClick={() => selectPhase(index)}
-                        style={{ left: `calc(${phase.leftPct + phase.widthPct}% + 12px)` }}
+                        onKeyDown={(e) => handleTabKeyDown(e, index)}
+                        style={barStyle}
                         className={cn(
-                          'absolute top-1/2 z-20 hidden -translate-y-1/2 cursor-pointer items-center gap-2 whitespace-nowrap rounded-full bg-[var(--surface-canvas)] px-3 py-1 transition-colors duration-[var(--dur-micro)] ease-[var(--ease-out)] lg:inline-flex',
+                          'group relative z-20 flex min-h-14 w-full flex-col justify-center gap-2 overflow-hidden rounded-[var(--radius-sm)] border px-3 py-3 text-left cursor-pointer transition-[background-color,border-color,color,box-shadow] duration-[var(--dur-micro)] ease-[var(--ease-out)] lg:absolute lg:left-[var(--bar-left)] lg:h-12 lg:min-h-12 lg:w-[var(--bar-width)] lg:flex-row lg:items-center lg:py-0',
+                          phase.compactBar ? 'lg:justify-center' : 'lg:justify-between',
+                          phase.openEnded && 'lg:rounded-r-none lg:border-r-0 lg:pr-12',
                           isActive
-                            ? 'text-[var(--ink-primary)]'
-                            : 'text-[var(--ink-secondary)] hover:text-[var(--ink-primary)]',
+                            ? 'border-[var(--accent-fill)] bg-[var(--surface-raised)] text-[var(--ink-primary)] shadow-[var(--shadow-hover)]'
+                            : isCompleted
+                              ? 'border-[var(--accent-border)] bg-[var(--surface-subtle)] text-[var(--ink-primary)] hover:border-[var(--accent-fill)]'
+                              : 'border-[var(--border-control)] bg-[var(--surface-raised)] text-[var(--ink-secondary)] hover:border-[var(--accent-border)] hover:bg-[color-mix(in_oklch,var(--accent-soft)_42%,var(--surface-raised))] hover:text-[var(--ink-primary)]',
                         )}
                       >
-                        <span className="font-[family-name:var(--font-mono)] text-xs font-medium text-[var(--accent-ink)]">
-                          {phase.num}
-                        </span>
-                        <span className="font-[family-name:var(--font-sans)] text-sm font-semibold tracking-[-0.01em]">
-                          {phase.title}
-                        </span>
+                        {/* GPU-composited inner progress fill locked subpixel-exact to --playhead-pct */}
+                        {isActive ? (
+                          <span
+                            aria-hidden="true"
+                            style={{ transform: 'scaleX(var(--phase-fill, 1))' }}
+                            className="pointer-events-none absolute inset-0 hidden origin-left bg-[var(--accent-soft)] will-change-transform lg:block"
+                          />
+                        ) : null}
+
                         <span
                           className={cn(
-                            'tabular-nums font-[family-name:var(--font-mono)] text-xs font-medium',
-                            isActive ? 'text-[var(--accent-ink)]' : 'text-[var(--ink-muted)]',
+                            'relative z-10 flex w-full items-center justify-between gap-2',
+                            phase.compactBar && 'lg:w-auto lg:justify-center',
                           )}
                         >
-                          {phase.days}
+                          <span className="flex min-w-0 items-center gap-2">
+                            <span
+                              className={cn(
+                                'inline-flex h-6 w-6 shrink-0 items-center justify-center rounded-full transition-colors duration-[var(--dur-micro)]',
+                                isActive
+                                  ? 'bg-[var(--accent-fill)] text-[var(--accent-on-fill)]'
+                                  : isCompleted
+                                    ? 'bg-[var(--accent-soft)] text-[var(--accent-ink)]'
+                                    : 'bg-[var(--surface-subtle)] text-[var(--ink-muted)] group-hover:text-[var(--accent-ink)]',
+                              )}
+                            >
+                              <PhaseIcon index={index} completed={isCompleted} />
+                            </span>
+
+                            <span
+                              className={cn(
+                                'tabular-nums shrink-0 font-[family-name:var(--font-mono)] text-xs font-medium',
+                                phase.compactBar && 'lg:sr-only',
+                                isActive || isCompleted
+                                  ? 'text-[var(--accent-ink)]'
+                                  : 'text-[var(--ink-muted)]',
+                              )}
+                            >
+                              {phase.num}
+                            </span>
+                            <span
+                              className={cn(
+                                'truncate font-[family-name:var(--font-sans)] text-sm font-semibold tracking-[-0.01em]',
+                                phase.compactBar && 'lg:sr-only',
+                                isActive || isCompleted
+                                  ? 'text-[var(--ink-primary)]'
+                                  : 'text-[var(--ink-secondary)] group-hover:text-[var(--ink-primary)]',
+                              )}
+                            >
+                              {phase.title}
+                            </span>
+                          </span>
+                          <span
+                            className={cn(
+                              'tabular-nums shrink-0 text-right font-[family-name:var(--font-mono)] text-xs font-medium',
+                              phase.compactBar && 'lg:sr-only',
+                              isActive ? 'text-[var(--accent-ink)]' : 'text-[var(--ink-muted)]',
+                            )}
+                          >
+                            {phase.days}
+                          </span>
+                        </span>
+
+                        {/* Open-ended right fade for ongoing "Día 15+" phase (desktop) */}
+                        {phase.openEnded ? (
+                          <span
+                            aria-hidden="true"
+                            className="pointer-events-none absolute -inset-y-px right-0 z-10 hidden w-12 bg-gradient-to-l from-[var(--surface-canvas)] to-transparent lg:block"
+                          />
+                        ) : null}
+
+                        {/* Mobile proportional linear 21-day timeline bar */}
+                        <span
+                          aria-hidden="true"
+                          className="relative block h-1 w-full overflow-hidden rounded-full bg-[var(--surface-subtle)] lg:hidden"
+                        >
+                          <span
+                            className={cn(
+                              'absolute inset-y-0',
+                              phase.openEnded ? 'rounded-l-full rounded-r-none' : 'rounded-full',
+                              isActive || isCompleted
+                                ? 'bg-[var(--accent-fill)]'
+                                : 'bg-[var(--border-strong)]',
+                            )}
+                            style={{ left: `${phase.leftPct}%`, width: `${phase.widthPct}%` }}
+                          />
                         </span>
                       </button>
-                    ) : null}
-                  </div>
-                );
-              })}
-            </div>
-          </div>
-        </div>
 
-        {/* Active phase: rich editorial story + step controls + live BondiMDP studio preview */}
-        <div
-          id={`process-panel-${activePhase.num}`}
-          role="tabpanel"
-          aria-labelledby={`process-tab-${activePhase.num}`}
-          className="mt-6 grid gap-6 border-t border-[var(--hairline)] pt-6 lg:grid-cols-[minmax(0,1fr)_520px] lg:items-stretch lg:gap-x-12"
-        >
-          <div className="flex min-w-0 flex-col justify-between gap-6">
-            <AnimatePresence mode="wait" initial={false}>
-              <m.div
-                key={activePhase.num}
-                initial={reducedMotion ? false : { opacity: 0, y: 8 }}
-                animate={{
-                  opacity: 1,
-                  y: 0,
-                  transition: { duration: MOTION_DUR.base, ease: MOTION_EASE.editorial },
-                }}
-                exit={
-                  reducedMotion
-                    ? undefined
-                    : {
-                        opacity: 0,
-                        y: -6,
-                        transition: { duration: MOTION_DUR.micro, ease: MOTION_EASE.out },
-                      }
-                }
-                className="flex flex-col gap-5"
-              >
-                <div>
-                  <div className="flex flex-wrap items-center gap-2">
-                    <span className="inline-flex items-center gap-1 rounded-full bg-[var(--accent-soft)] px-3 py-1 font-[family-name:var(--font-mono)] text-xs font-medium text-[var(--accent-ink)] tabular-nums">
-                      <PhaseIcon index={activeIndex} />
-                      <span>{activePhase.num} / 04</span>
-                    </span>
-                    <span className="font-[family-name:var(--font-mono)] text-xs font-medium text-[var(--ink-muted)] tabular-nums">
-                      {activePhase.days}
-                    </span>
-                  </div>
-
-                  <h3 className="mt-3 font-[family-name:var(--font-sans)] text-[22px] font-bold leading-[1.15] tracking-[-0.02em] text-[var(--ink-primary)]">
-                    {activePhase.title}
-                  </h3>
-
-                  <p className="mt-2 max-w-[52ch] font-[family-name:var(--font-sans)] text-base font-medium leading-[1.45] text-[var(--ink-secondary)]">
-                    {activePhase.takeaway}
-                  </p>
-                </div>
-
-                <PhaseLog phase={activeIndex} step={step} locale={locale} />
-              </m.div>
-            </AnimatePresence>
-
-            {/* Bottom case study link */}
-            <div className="border-t border-[var(--hairline)] pt-4">
-              <BondiLink locale={locale} label={t.bondi} />
+                      {/* External precision Gantt label for compact Phase 01 bar on desktop */}
+                      {phase.compactBar ? (
+                        <button
+                          type="button"
+                          tabIndex={-1}
+                          aria-hidden="true"
+                          onClick={() => selectPhase(index)}
+                          style={{ left: `calc(${phase.leftPct + phase.widthPct}% + 12px)` }}
+                          className={cn(
+                            'absolute top-1/2 z-20 hidden -translate-y-1/2 cursor-pointer items-center gap-2 whitespace-nowrap rounded-full bg-[var(--surface-canvas)] px-3 py-1 transition-colors duration-[var(--dur-micro)] ease-[var(--ease-out)] lg:inline-flex',
+                            isActive
+                              ? 'text-[var(--ink-primary)]'
+                              : 'text-[var(--ink-secondary)] hover:text-[var(--ink-primary)]',
+                          )}
+                        >
+                          <span className="font-[family-name:var(--font-mono)] text-xs font-medium text-[var(--accent-ink)]">
+                            {phase.num}
+                          </span>
+                          <span className="font-[family-name:var(--font-sans)] text-sm font-semibold tracking-[-0.01em]">
+                            {phase.title}
+                          </span>
+                          <span
+                            className={cn(
+                              'tabular-nums font-[family-name:var(--font-mono)] text-xs font-medium',
+                              isActive ? 'text-[var(--accent-ink)]' : 'text-[var(--ink-muted)]',
+                            )}
+                          >
+                            {phase.days}
+                          </span>
+                        </button>
+                      ) : null}
+                    </div>
+                  );
+                })}
+              </div>
             </div>
           </div>
 
-          <ProcessMiniApp
-            phase={activeIndex}
-            step={step}
-            locale={locale}
-            reduced={reducedMotion}
-          />
+          {/* Active phase: rich editorial story + step controls + live BondiMDP studio preview */}
+          <div
+            id={`process-panel-${activePhase.num}`}
+            role="tabpanel"
+            aria-labelledby={`process-tab-${activePhase.num}`}
+            className="mt-6 grid gap-6 border-t border-[var(--hairline)] pt-6 lg:grid-cols-[minmax(0,1fr)_520px] lg:items-stretch lg:gap-x-12"
+          >
+            <div className="flex min-w-0 flex-col justify-between gap-6">
+              <AnimatePresence mode="wait" initial={false}>
+                <m.div
+                  key={activePhase.num}
+                  initial={reducedMotion ? false : { opacity: 0, y: 8 }}
+                  animate={{
+                    opacity: 1,
+                    y: 0,
+                    transition: { duration: MOTION_DUR.base, ease: MOTION_EASE.editorial },
+                  }}
+                  exit={
+                    reducedMotion
+                      ? undefined
+                      : {
+                          opacity: 0,
+                          y: -6,
+                          transition: { duration: MOTION_DUR.micro, ease: MOTION_EASE.out },
+                        }
+                  }
+                  className="flex flex-col gap-5"
+                >
+                  <div>
+                    <div className="flex flex-wrap items-center gap-2">
+                      <span className="inline-flex items-center gap-1 rounded-full bg-[var(--accent-soft)] px-3 py-1 font-[family-name:var(--font-mono)] text-xs font-medium text-[var(--accent-ink)] tabular-nums">
+                        <PhaseIcon index={activeIndex} />
+                        <span>{activePhase.num} / 04</span>
+                      </span>
+                      <span className="font-[family-name:var(--font-mono)] text-xs font-medium text-[var(--ink-muted)] tabular-nums">
+                        {activePhase.days}
+                      </span>
+                    </div>
+
+                    <h3 className="mt-3 font-[family-name:var(--font-sans)] text-[22px] font-bold leading-[1.15] tracking-[-0.02em] text-[var(--ink-primary)]">
+                      {activePhase.title}
+                    </h3>
+
+                    <p className="mt-2 max-w-[52ch] font-[family-name:var(--font-sans)] text-base font-medium leading-[1.45] text-[var(--ink-secondary)]">
+                      {activePhase.takeaway}
+                    </p>
+                  </div>
+
+                  <PhaseLog phase={activeIndex} step={step} locale={locale} />
+                </m.div>
+              </AnimatePresence>
+
+              {/* Bottom case study link */}
+              <div className="border-t border-[var(--hairline)] pt-4">
+                <BondiLink locale={locale} label={t.bondi} />
+              </div>
+            </div>
+
+            <ProcessMiniApp
+              phase={activeIndex}
+              step={step}
+              locale={locale}
+              reduced={reducedMotion}
+            />
+          </div>
         </div>
       </div>
 
       {/* Honest GitHub contribution cadence inside Proceso (open canvas, zero nested box) */}
-      <div className="mt-8 border-b border-[var(--hairline)] pb-6 sm:mt-10 sm:pb-8">
-        <div className="mb-3 flex flex-wrap items-baseline justify-between gap-2">
-          <h3 className="font-[family-name:var(--font-mono)] text-xs font-medium uppercase tracking-[0.08em] text-[var(--ink-muted)]">
-            {t.cadence}
-          </h3>
-          <span className="font-[family-name:var(--font-sans)] text-xs font-medium text-[var(--ink-muted)]">
-            {t.cadenceSub}
-          </span>
+      {/* Outer box keeps the margin; the inner block takes the rack-focus transforms. */}
+      <div ref={cadenceBoxRef} className="mt-[var(--section-y-tight)]">
+        <div ref={cadenceRef} className="border-b border-[var(--hairline)] pb-6 sm:pb-8">
+          <div className="mb-3 flex flex-wrap items-baseline justify-between gap-2">
+            <h3 className="font-[family-name:var(--font-mono)] text-xs font-medium uppercase tracking-[0.08em] text-[var(--ink-muted)]">
+              {t.cadence}
+            </h3>
+            <span className="font-[family-name:var(--font-sans)] text-xs font-medium text-[var(--ink-muted)]">
+              {t.cadenceSub}
+            </span>
+          </div>
+          <GitHubActivity variant="embedded" />
         </div>
-        <GitHubActivity variant="embedded" />
       </div>
     </section>
   );

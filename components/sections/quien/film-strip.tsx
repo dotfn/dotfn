@@ -28,9 +28,12 @@ export interface FilmFrame {
   id: string;
   frame: string;
   caption: string;
+  story: string;
   src: string;
   alt: string;
   position: string;
+  printPosition?: string;
+  aspect?: 'landscape' | 'square';
   credit?: string;
   note: FrameNote;
 }
@@ -45,9 +48,12 @@ export const QUIEN_FRAMES: readonly FilmFrame[] = [
     id: 'bici',
     frame: '1A',
     caption: 'Costa',
+    story: 'Salir a pedalear por la costa de Mar del Plata para despejar la cabeza.',
     src: '/assets/bici-baranda-costa.webp',
     alt: 'Bicicleta apoyada en la baranda frente al mar en la costa',
     position: '55% 60%',
+    printPosition: '50% 55%',
+    aspect: 'landscape',
     credit: 'Foto: Unsplash',
     note: {
       label: 'la costa',
@@ -60,9 +66,12 @@ export const QUIEN_FRAMES: readonly FilmFrame[] = [
     id: 'hackathon',
     frame: '2A',
     caption: 'Hackathon',
+    story: 'Cursor Hackathon Mar del Plata: demo de agro en producción en menos de 6 horas.',
     src: '/assets/hackathon-cursor-mdp-trabajando.webp',
     alt: 'Equipo trabajando en notebooks en la Cursor Hackathon Mar del Plata; Nicolás, de barba, al centro',
     position: '50% 30%',
+    printPosition: '50% 35%',
+    aspect: 'landscape',
     note: {
       label: 'yo',
       labelX: 72,
@@ -75,9 +84,12 @@ export const QUIEN_FRAMES: readonly FilmFrame[] = [
     id: 'comunidad',
     frame: '3A',
     caption: 'Mardelplata.dev',
+    story: 'Recibiendo el premio ATiCMA Awards 2026 con BondiMDP junto a la comunidad local.',
     src: '/assets/aticma-awards-2026-equipo.webp',
     alt: 'BondiMDP en la recepción del premio ATiCMA Awards 2026',
     position: '50% 38%',
+    printPosition: '50% 35%',
+    aspect: 'landscape',
     note: {
       label: 'ganamos',
       labelX: 8,
@@ -89,9 +101,11 @@ export const QUIEN_FRAMES: readonly FilmFrame[] = [
     id: 'nico',
     frame: '4A',
     caption: 'Nico',
+    story: 'Nicolás Jiménez: diseño y desarrollo de productos digitales desde Mar del Plata.',
     src: '/contact-profile.jpg',
     alt: 'Retrato de Nicolás Jiménez, autor de dotfn.dev',
     position: '50% 24%',
+    aspect: 'square',
     note: {
       label: 'nico',
       labelX: 8,
@@ -101,21 +115,32 @@ export const QUIEN_FRAMES: readonly FilmFrame[] = [
   },
 ];
 
-const FRAME_TEXT_EN: Record<string, { caption: string; alt: string; credit?: string; note: string }> = {
-  nico: { caption: 'Nico', alt: 'Portrait of Nicolás Jiménez, who makes dotfn.dev', note: 'nico' },
+const FRAME_TEXT_EN: Record<
+  string,
+  { caption: string; story: string; alt: string; credit?: string; note: string }
+> = {
+  nico: {
+    caption: 'Nico',
+    story: 'Nicolás Jiménez: designing and shipping digital products from Mar del Plata.',
+    alt: 'Portrait of Nicolás Jiménez, who makes dotfn.dev',
+    note: 'nico',
+  },
   bici: {
     caption: 'Coast',
+    story: 'Riding along the Mar del Plata coast to clear my head.',
     alt: 'A bicycle leaning on the railing facing the sea along the coast',
     credit: 'Photo: Unsplash',
     note: 'the coast',
   },
   comunidad: {
     caption: 'Mardelplata.dev',
+    story: 'Receiving the ATiCMA Awards 2026 with BondiMDP alongside the local community.',
     alt: 'BondiMDP receiving the ATiCMA Awards 2026 award',
     note: 'we won',
   },
   hackathon: {
     caption: 'Hackathon',
+    story: 'Cursor Hackathon Mar del Plata: a working agribusiness demo shipped in under 6 hours.',
     alt: 'Team working on laptops at the Cursor Hackathon Mar del Plata; Nicolás, bearded, in the center',
     note: 'me',
   },
@@ -128,6 +153,7 @@ export function localizeFrames(locale: Locale): readonly FilmFrame[] {
     return {
       ...frame,
       caption: text.caption,
+      story: text.story,
       alt: text.alt,
       credit: frame.credit ? text.credit : undefined,
       note: { ...frame.note, label: text.note },
@@ -138,19 +164,19 @@ export function localizeFrames(locale: Locale): readonly FilmFrame[] {
 const STRIP_COPY = {
   es: {
     strip: 'Tira de rollo de película: bici en la costa, hackathon, premio ATiCMA con Mardelplata.dev y Nico',
-    open: 'Tira abierta',
-    hint: 'Pasá el cursor o tocá para abrir',
+    open: 'Click en un cuadro para revelar',
+    hint: 'Pasá el cursor o hacé click para revelar',
     fold: 'Plegar rollo',
     pin: 'Fijar abierto',
-    swipe: 'Deslizá para ver el rollo',
+    swipe: 'Deslizá y tocá una foto para revelar',
   },
   en: {
     strip: 'Film strip: a bike on the coast, a hackathon, the ATiCMA award with Mardelplata.dev, and Nico',
-    open: 'Strip open',
-    hint: 'Hover or tap to open',
+    open: 'Click any frame to develop',
+    hint: 'Hover or click a frame to develop',
     fold: 'Fold the roll',
     pin: 'Keep open',
-    swipe: 'Swipe to see the roll',
+    swipe: 'Swipe and tap a photo to develop',
   },
 };
 
@@ -291,6 +317,7 @@ export function FilmStrip({
                 <button
                   key={item.id}
                   type="button"
+                  data-quien-frame={item.id}
                   onClick={() => {
                     onSelectFrame(item.id);
                     if (!pinnedOpen) onTogglePinned();
@@ -396,7 +423,13 @@ export function FilmStrip({
               )}
             >
               <div className="film-perfs h-5" aria-hidden="true" />
-              <div className="relative aspect-[4/5] w-full overflow-hidden rounded-[2px] bg-[var(--surface-canvas)]">
+              <button
+                type="button"
+                data-quien-frame={item.id}
+                onClick={() => onSelectFrame(item.id)}
+                aria-label={`${item.frame} · ${item.caption}`}
+                className="relative block aspect-[4/5] w-full cursor-pointer overflow-hidden rounded-[2px] bg-[var(--surface-canvas)] text-left focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--focus-ring)]"
+              >
                 <Image
                   src={item.src}
                   alt={item.alt}
@@ -413,7 +446,7 @@ export function FilmStrip({
                     {item.credit}
                   </span>
                 ) : null}
-              </div>
+              </button>
               <figcaption
                 className={cn(
                   MONO,

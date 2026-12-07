@@ -11,7 +11,6 @@ import { PageViewTransition } from '@/components/motion/page-view-transition';
 import { SiteFooter } from '@/components/site-footer';
 import { SiteHeader } from '@/components/site-header';
 import { Button } from '@/components/ui/button';
-import { Chip } from '@/components/ui/chip';
 import { ProjectCard } from '@/components/ui/project-card';
 
 const META = {
@@ -128,6 +127,7 @@ export default async function ProjectsIndexPage() {
   const locale = await getLocale();
   const t = COPY[locale];
   const ALL_PROJECTS = getProjects(locale);
+  const projectIds = ALL_PROJECTS.map((project) => project.id);
   const PUBLISHED_PROJECTS = ALL_PROJECTS.filter((project) => !project.archive);
   const ARCHIVE_PROJECTS = ALL_PROJECTS.filter((project) => project.archive);
   const { breadcrumbSchema, collectionSchema } = schemas(locale);
@@ -189,7 +189,7 @@ export default async function ProjectsIndexPage() {
           <section aria-label={t.listLabel}>
             <div className="grid grid-cols-1 gap-6 md:grid-cols-2">
               {PUBLISHED_PROJECTS.map((project) => (
-                <ProjectCard key={project.id} project={project} />
+                <ProjectCard key={project.id} project={project} morph={{ ids: projectIds }} />
               ))}
             </div>
           </section>
@@ -224,13 +224,9 @@ export default async function ProjectsIndexPage() {
                       </p>
                     </div>
 
-                    <div className="flex shrink-0 flex-wrap items-center gap-2">
-                      {project.tech.map((tech) => (
-                        <Chip key={tech} variant="neutral" shape="tag">
-                          {tech}
-                        </Chip>
-                      ))}
-                    </div>
+                    <p className="shrink-0 tabular-nums font-[family-name:var(--font-mono)] text-xs font-medium text-[var(--ink-muted)]">
+                      {(project.proof && project.proof.length > 0 ? project.proof : project.tech).join(' · ')}
+                    </p>
                   </li>
                 ))}
               </ul>

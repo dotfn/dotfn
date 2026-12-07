@@ -9,6 +9,11 @@ Full Stack Engineer with a Forward Deployed mindset: I get close to the real pro
 ### Grupo Becon · Full Stack Engineer
 Sep 2026 – Present · Full-time · Mar del Plata, Argentina
 
+### PEBa · AI for Entrepreneurs instructor
+Sep – Oct 2026 · Programa Educativo Barrial · Municipality of General Pueyrredon · Virtual
+An 8-class virtual course for 20 entrepreneurs, co-organized with Mar del Plata Dev. Each participant used AI to build their ideal customer profile, answers to their frequent questions and a content and web plan, all from their own business data.
+Site: https://mardelplata.gob.ar/Educacion
+
 ### BondiMDP · Co-founder & Frontend Developer
 Jan 2026 – Present · Public transit PWA · Mar del Plata, Argentina
 Co-founded a free, no-sign-up PWA (also on Google Play) for real-time bus arrivals in Mar del Plata (50 lines and 500+ stops, launched Apr 29, 2026). First month (Apr 29 - May 27, 2026): 19,267 unique users, 87,784 sessions, ~300k views and 425 users sharing a bus location. First quarter (May 26 - Aug 23, 2026): 22,893 active users in 90 days, 133,694 sessions, 763k views, a 4.2:1 return rate and 284,576 schedule lookups in the last 30 days. 100% organic growth with no ads (LCP 1.94 s, CLS 0.001), winner at the ATiCMA Awards 2026 (Proyecto Destacado Mar del Dev) and covered by Diario La Capital, Mi8 and Noticias de Bariloche.
@@ -30,7 +35,7 @@ Ongoing design and development of custom websites for small local businesses, in
 Stack: HTML, CSS, JavaScript, Astro, Responsive design. Site: https://gracielasoria.com
 
 ### Hospitality · Waiter, register and kitchen
-2023 – 2024 · Hands-on work · Mar del Plata, Argentina
+Mid 2021 – 2024 · Hands-on work · Mar del Plata, Argentina
 Served customers directly, ran the register and worked the kitchen under pressure. That daily work led to menu-r (Dec 2024), my own prototype in a private repo: a digital table menu with orders sent straight to the register and controls for the restaurant.
 
 ### Interactive video game with physical sensors · University project

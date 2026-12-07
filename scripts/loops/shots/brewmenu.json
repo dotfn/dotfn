@@ -1,0 +1,112 @@
+{
+  "url": "https://brewmenu.vercel.app",
+  "note": "Dolly into the menu bar popover, press Upgrade All, watch packages upgrade one by one, pull back.",
+  "duration": 7,
+  "colorScheme": "light",
+  "loop": {
+    "crossfade": 0.6
+  },
+  "current": {
+    "video": "/assets/brewmenu-preview-60.mp4",
+    "poster": "/assets/brewmenu-poster-60.png"
+  },
+  "publish": {
+    "root": "../../..",
+    "public": "public",
+    "dir": "assets",
+    "name": "brewmenu",
+    "halo": "assets/halo/brewmenu.webp",
+    "replaceIn": [
+      "app",
+      "components",
+      "data",
+      "lib",
+      "content"
+    ]
+  },
+  "prepare": {
+    "settle": 2000
+  },
+  "cursor": {
+    "keys": [
+      {
+        "t": 0,
+        "at": [
+          1330,
+          860
+        ]
+      },
+      {
+        "t": 0.4
+      },
+      {
+        "t": 1.5,
+        "at": [
+          1078,
+          498
+        ]
+      },
+      {
+        "t": 1.9
+      },
+      {
+        "t": 2.6,
+        "at": [
+          1160,
+          640
+        ]
+      },
+      {
+        "t": 5.0
+      },
+      {
+        "t": 6.2,
+        "at": [
+          1330,
+          860
+        ]
+      }
+    ]
+  },
+  "actions": [
+    {
+      "t": 1.65,
+      "do": "click"
+    }
+  ],
+  "camera": [
+    {
+      "t": 0,
+      "zoom": 1,
+      "focus": [
+        640,
+        400
+      ]
+    },
+    {
+      "t": 1.5,
+      "zoom": 1.55,
+      "focus": [
+        1090,
+        410
+      ]
+    },
+    {
+      "t": 5.1,
+      "zoom": 1.55,
+      "focus": [
+        1090,
+        410
+      ]
+    },
+    {
+      "t": 6.3,
+      "zoom": 1,
+      "focus": [
+        640,
+        400
+      ]
+    }
+  ],
+  "viewport": "desktop"
+}

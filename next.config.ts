@@ -20,6 +20,10 @@ const nextConfig: NextConfig = {
         destination: '/sitemap-index.xml',
         permanent: true,
       },
+      // The PEBa course (Sep–Oct 2026) ended; its old reception page now points to the
+      // trajectory, where the teaching is listed.
+      { source: '/cursos/:path*', destination: '/#trayectoria', permanent: true },
+      { source: '/en/cursos/:path*', destination: '/en#trayectoria', permanent: true },
     ];
   },
   async headers() {

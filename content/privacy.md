@@ -10,7 +10,7 @@ Vercel Web Analytics y Vercel Speed Insights, de forma agregada y anónima, sin 
 
 ## Almacenamiento local
 
-Solo se guardan preferencias locales en el localStorage de tu navegador: el modo de tema (claro/oscuro) y si activaste el sonido opcional de interfaz (apagado por defecto). Nunca salen de tu dispositivo.
+Solo se guardan preferencias locales en el localStorage de tu navegador: el modo de tema (claro/oscuro) y si silenciaste el sonido de interfaz (encendido por defecto). Nunca salen de tu dispositivo.
 
 ## Idioma
 
