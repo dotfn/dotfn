@@ -2932,8 +2932,13 @@ html.lenis body {
 }
 
 .phase-log li[data-state='pending'] {
-  opacity: 0.48;
+  opacity: 1;
   color: var(--ink-muted);
+}
+
+/* Pending reads quieter through the marker only; the text keeps AA contrast. */
+.phase-log li[data-state='pending'] .phase-log-marker {
+  opacity: 0.6;
 }
 
 .phase-log li[data-state='done'] {

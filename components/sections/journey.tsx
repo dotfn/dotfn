@@ -68,10 +68,13 @@ const PROFESSIONAL_ITEMS: JourneyMilestone[] = [
     barLabel: 'Grupo Becon',
     labelPlacement: 'left',
     role: 'Full Stack Engineer',
-    summary: 'Sistemas internos y producto digital full-time.',
+    summary: 'Software a medida para la operación del grupo.',
     cardDetail:
-      'Rol full-time en Mar del Plata. Desarrollo de sistemas internos, integraciones y producto digital de punta a punta.',
-    links: [{ label: 'grupobecon.com.ar', href: 'https://grupobecon.com.ar/', external: true }],
+      'División de tecnología de un grupo con construcción, inmobiliaria y consultoría. Lidero la digitalización de la operación: gestión de obras, CRM comercial con IA, APIs internas y las webs de tres unidades de negocio.',
+    links: [
+      { label: 'grupobecon.com.ar', href: 'https://grupobecon.com.ar/', external: true },
+      { label: 'Ver en CV', href: '/cv' },
+    ],
     yearRange: 'Sep 2026 – Actualidad',
     compactYear: 'Sep 2026 – Hoy',
     startYear: 2026 + 8 / 12,
@@ -320,10 +323,13 @@ const MILESTONES_EN: Record<string, MilestoneText> = {
   'grupo-becon': {
     barLabel: 'Grupo Becon',
     role: 'Full Stack Engineer',
-    summary: 'Internal systems and digital product, full-time.',
+    summary: "Custom software for the group's operations.",
     cardDetail:
-      'Full-time role in Mar del Plata. Building internal systems, integrations and end-to-end digital products.',
-    links: [{ label: 'grupobecon.com.ar', href: 'https://grupobecon.com.ar/', external: true }],
+      'Technology division of a group with construction, real estate and consulting. I lead the digitalization of its operations: construction management, a sales CRM with AI, internal APIs and the websites of three business units.',
+    links: [
+      { label: 'grupobecon.com.ar', href: 'https://grupobecon.com.ar/', external: true },
+      { label: 'See on CV', href: '/cv' },
+    ],
     yearRange: 'Sep 2026 – Present',
     compactYear: 'Sep 2026 – Now',
   },

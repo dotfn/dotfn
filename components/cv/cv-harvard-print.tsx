@@ -104,9 +104,20 @@ export function CVHarvardPrint({ cv, locale }: { cv: CvData; locale: Locale }) {
                 </ul>
               ) : isSensor ? (
                 <p className="harvard-desc">{t.sensorSummary}</p>
-              ) : 'description' in exp && exp.description ? (
-                <p className="harvard-desc">{exp.description}</p>
-              ) : null}
+              ) : (
+                <>
+                  {'description' in exp && exp.description ? (
+                    <p className="harvard-desc">{exp.description}</p>
+                  ) : null}
+                  {'highlights' in exp && exp.highlights ? (
+                    <ul className="harvard-list">
+                      {exp.highlights.map((item) => (
+                        <li key={item}>{item}</li>
+                      ))}
+                    </ul>
+                  ) : null}
+                </>
+              )}
 
               {'techs' in exp && exp.techs ? (
                 <p className="harvard-tech">

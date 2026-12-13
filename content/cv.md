@@ -8,6 +8,12 @@ Full Stack Engineer con mentalidad Forward Deployed: me acerco al problema real,
 
 ### Grupo Becon · Full Stack Engineer
 Sep 2026 – Actualidad · Full-time · Mar del Plata, Argentina
+División de tecnología de un grupo con verticales de construcción, inmobiliaria y consultoría, enfocada en software a medida.
+- Lidero la digitalización de la operación del grupo: sistemas de gestión internos, el CRM comercial, las APIs internas y los sitios web de tres unidades de negocio.
+- Plataforma de gestión de obras: tickets, avance de obra y control de gastos por proyecto y por vertical, con reportes automáticos a la gerencia de Operaciones.
+- CRM para brokers y el equipo comercial: seguimiento de clientes y publicación de propiedades en varios portales desde un solo panel, con WhatsApp integrado y un asistente de IA que responde y deriva a un asesor cuando hace falta.
+- ERP a medida para un cliente distribuidor de granos: relevamos con el cliente los procesos del negocio; seguimiento en tiempo real de entregas y choferes, trazabilidad de envíos y control de stock.
+- CI/CD inicial en GitHub con Docker, y la propuesta de pasar a Gitea self-hosted, que la división adoptó.
 
 ### PEBa · Docente de IA para Emprendedores
 Sep – Oct 2026 · Programa Educativo Barrial · Municipalidad de General Pueyrredon · Virtual

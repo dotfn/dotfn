@@ -8,6 +8,12 @@ Full Stack Engineer with a Forward Deployed mindset: I get close to the real pro
 
 ### Grupo Becon · Full Stack Engineer
 Sep 2026 – Present · Full-time · Mar del Plata, Argentina
+Technology division of a group with construction, real estate and consulting verticals, focused on custom software.
+- I lead the digitalization of the group's operations: internal management systems, the sales CRM, internal APIs and the websites of three business units.
+- Construction management platform: tickets, work progress and expense control per project and per vertical, with automatic reports to Operations management.
+- CRM for brokers and the sales team: client follow-up and property listings published to several portals from one panel, with WhatsApp built in and an AI assistant that answers and hands off to an advisor when needed.
+- Custom ERP for a grain distributor client: we mapped the business processes together with the client; real-time delivery and driver tracking, shipment traceability and stock control.
+- Initial CI/CD on GitHub with Docker, and the proposal to move to self-hosted Gitea, which the division adopted.
 
 ### PEBa · AI for Entrepreneurs instructor
 Sep – Oct 2026 · Programa Educativo Barrial · Municipality of General Pueyrredon · Virtual

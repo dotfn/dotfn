@@ -64,7 +64,7 @@ Tools I use in shipped products, by layer:
 Product, design and code from 2018 to today.
 
 ### Professional
-- Sep 2026 - Present: Full Stack Engineer at Grupo Becon (Full-time · Mar del Plata, Argentina).
+- Sep 2026 - Present: Full Stack Engineer at Grupo Becon (Full-time · Mar del Plata, Argentina): I lead the digitalization of a group with construction, real estate and consulting verticals, with construction management, a sales CRM with AI, a custom ERP for a client and the websites of three business units.
 - Jan 2026 - Present: Co-founder and developer of BondiMDP (real-time transit PWA, 22,893 active users in 90 days).
 - 2025 - Present: Own products (dotphin, dotfn-macroblank, lumus-control and brewmenu: designed, built and maintained in production).
 - 2023 - Present: Freelance websites for small businesses, including Graciela Soria, a jewelry and goldsmithing studio in Mar del Plata (https://gracielasoria.com), and other sites for local shops.
