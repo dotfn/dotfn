@@ -5,14 +5,20 @@
  * Response: text/plain, streamed. Headers:
  *   x-ask-mode: model | curated | unavailable   (how the text was produced)
  *   x-ask-source: URI-encoded JSON Source        (the site section it points to, if any)
+ *   x-ask-reason: config | busy | ratelimit      (why it is not a model answer)
+ *   x-ask-fit: general                           (curated profile answer, nothing closer)
+ *   retry-after: seconds                         (with x-ask-reason: ratelimit)
  *
  * When Gemini fails before the first token (no key, 429 quota, 503 overloaded, timeout,
- * network) or the visitor hits the rate limit, the reply is the closest curated answer
- * from qa.json, or a short "couldn't answer, write to Nico" with contact handoff.
+ * network) the reply is the closest curated answer from qa.json, or the general profile
+ * answer when nothing fits, so the visitor never hits a dead end. When the visitor hits
+ * the rate limit, the closest curated answer if one fits, otherwise `unavailable` with
+ * `retry-after` so the panel can count down. Raw errors never reach the browser.
  * The API key is read from GEMINI_API_KEY and never logged or sent to the browser.
  */
 import { ENTRIES, systemPrompt } from '@/lib/assistant/brief';
 import {
+  GENERAL_ENTRY_ID,
   MAX_HISTORY_CHARS,
   MAX_HISTORY_TURNS,
   MAX_QUESTION_CHARS,
@@ -20,6 +26,7 @@ import {
   bestEntry,
   detectLang,
   toSource,
+  type FallbackReason,
   type Lang,
   type Source,
 } from '@/lib/assistant/core';
@@ -44,16 +51,25 @@ const WINDOWS = [
 ];
 const hits = new Map<string, number[]>();
 
-function limited(ip: string, now = Date.now()): boolean {
+/** Seconds until this IP may ask again (0 when it is under every limit). */
+function limited(ip: string, now = Date.now()): number {
   const longest = WINDOWS[WINDOWS.length - 1].ms;
   const list = (hits.get(ip) ?? []).filter((t) => now - t < longest);
-  const over = WINDOWS.some((w) => list.filter((t) => now - t < w.ms).length >= w.max);
-  if (!over) list.push(now);
+  let wait = 0;
+  for (const w of WINDOWS) {
+    const inWindow = list.filter((t) => now - t < w.ms);
+    if (inWindow.length >= w.max) {
+      // The oldest hit that has to leave the window before a new one fits.
+      const oldest = inWindow[inWindow.length - w.max];
+      wait = Math.max(wait, Math.ceil((oldest + w.ms - now) / 1000));
+    }
+  }
+  if (!wait) list.push(now);
   hits.set(ip, list);
   if (hits.size > 5000) {
     for (const [key, times] of hits) if (!times.some((t) => now - t < longest)) hits.delete(key);
   }
-  return over;
+  return wait;
 }
 
 function clientIp(req: Request): string {
@@ -64,25 +80,35 @@ function clientIp(req: Request): string {
 // ── Helpers ──
 const encoder = new TextEncoder();
 
-function textResponse(text: string, mode: 'model' | 'curated' | 'unavailable', source: Source | null, status = 200) {
-  return new Response(text, { status, headers: headersFor(mode, source) });
-}
-
-function headersFor(mode: string, source: Source | null): HeadersInit {
+function headersFor(mode: string, source: Source | null, extra: Record<string, string> = {}): HeadersInit {
   return {
     'content-type': 'text/plain; charset=utf-8',
     'cache-control': 'no-store',
     'x-ask-mode': mode,
     ...(source ? { 'x-ask-source': encodeURIComponent(JSON.stringify(source)) } : {}),
+    ...extra,
   };
 }
 
-/** Curated answer for the question, or the "write to Nico" message. */
-function fallback(question: string, lang: Lang) {
-  const entry = bestEntry(question, ENTRIES);
-  return entry
-    ? textResponse(entry.a[lang], 'curated', toSource(entry))
-    : textResponse(UNAVAILABLE_REPLY[lang], 'unavailable', null);
+const GENERAL_ENTRY = ENTRIES.find((entry) => entry.id === GENERAL_ENTRY_ID) ?? null;
+
+/**
+ * No model answer: the closest curated answer, else the general profile answer (or, under
+ * the visitor rate limit, `unavailable` with how long to wait).
+ */
+function fallback(question: string, lang: Lang, reason: FallbackReason, retryAfter = 0) {
+  const exact = bestEntry(question, ENTRIES);
+  const extra: Record<string, string> = { 'x-ask-reason': reason };
+  if (retryAfter) extra['retry-after'] = String(retryAfter);
+  if (exact) {
+    return new Response(exact.a[lang], { headers: headersFor('curated', toSource(exact), extra) });
+  }
+  if (reason !== 'ratelimit' && GENERAL_ENTRY) {
+    return new Response(GENERAL_ENTRY.a[lang], {
+      headers: headersFor('curated', toSource(GENERAL_ENTRY), { ...extra, 'x-ask-fit': 'general' }),
+    });
+  }
+  return new Response(UNAVAILABLE_REPLY[lang], { headers: headersFor('unavailable', null, extra) });
 }
 
 interface Turn {
@@ -158,10 +184,11 @@ export async function POST(req: Request) {
   if (!parsed) return new Response('Bad request', { status: 400 });
   const { question, history, lang } = parsed;
 
-  if (limited(clientIp(req))) return fallback(question, lang);
+  const wait = limited(clientIp(req));
+  if (wait) return fallback(question, lang, 'ratelimit', wait);
 
   const key = process.env.GEMINI_API_KEY;
-  if (!key) return fallback(question, lang);
+  if (!key) return fallback(question, lang, 'config');
 
   const controller = new AbortController();
   const totalTimer = setTimeout(() => controller.abort(), TOTAL_MS);
@@ -189,14 +216,14 @@ export async function POST(req: Request) {
     clearTimeout(totalTimer);
     clearTimeout(firstTimer);
     console.warn('[ask] gemini request failed:', (error as Error).name);
-    return fallback(question, lang);
+    return fallback(question, lang, 'busy');
   }
 
   if (!upstream.ok || !upstream.body) {
     clearTimeout(totalTimer);
     clearTimeout(firstTimer);
     console.warn('[ask] gemini status', upstream.status);
-    return fallback(question, lang);
+    return fallback(question, lang, 'busy');
   }
 
   // Wait for the first token so a failure before it can still become a curated answer.
@@ -208,12 +235,12 @@ export async function POST(req: Request) {
     clearTimeout(totalTimer);
     clearTimeout(firstTimer);
     console.warn('[ask] gemini stream failed before the first token:', (error as Error).name);
-    return fallback(question, lang);
+    return fallback(question, lang, 'busy');
   }
   clearTimeout(firstTimer);
   if (first.done || !first.value.trim()) {
     clearTimeout(totalTimer);
-    return fallback(question, lang);
+    return fallback(question, lang, 'busy');
   }
 
   // Source chip: the curated entry closest to the question (the browser drops it when the

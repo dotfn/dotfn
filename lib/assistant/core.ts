@@ -30,16 +30,36 @@ export interface Source {
 export type SmallTalkIntent = 'greeting' | 'thanks' | 'bye' | 'identity' | 'capabilities' | 'about';
 
 /**
+ * Why the full (model) answer did not happen. Sent by /api/ask as `x-ask-reason`:
+ * - config: the model is not configured (no key); not worth retrying;
+ * - busy: the model failed, timed out or ran out of quota; worth retrying later;
+ * - ratelimit: this visitor asked too many questions in a row (see `retry-after`).
+ * The browser adds two of its own: offline (no network) and timeout (no reply in time).
+ */
+export type FallbackReason = 'config' | 'busy' | 'ratelimit';
+export type FailureReason = 'offline' | 'timeout' | 'busy' | 'ratelimit';
+
+/**
  * How a turn was answered:
- * - answer: by the model, or a curated answer (suggestions, or Gemini down/limited);
+ * - answer: by the model, or a curated answer (suggestions, or the model unavailable:
+ *   then `fallback` says why, and `general` marks a profile answer used when nothing in
+ *   qa.json fits the question);
  * - smalltalk / offtopic: in the browser, no request;
- * - unavailable: the model failed and no curated answer fits; offer contact.
+ * - unavailable: no answer could be fetched at all; the panel offers retry and contact.
  */
 export type Decision =
-  | { status: 'answer'; mode: 'model' | 'curated'; sources: Source[] }
+  | {
+      status: 'answer';
+      mode: 'model' | 'curated';
+      sources: Source[];
+      fallback?: { reason: FallbackReason; general?: boolean };
+    }
   | { status: 'smalltalk'; intent: SmallTalkIntent }
   | { status: 'offtopic'; reason: 'injection' | 'task' | 'model' }
-  | { status: 'unavailable' };
+  | { status: 'unavailable'; reason?: FailureReason; retryAfter?: number };
+
+/** qa.json entry used as the answer when the model is down and nothing else fits. */
+export const GENERAL_ENTRY_ID = 'quien';
 
 /** Request limits, shared by the browser (to trim) and the server (to enforce). */
 export const MAX_QUESTION_CHARS = 400;
@@ -259,10 +279,10 @@ export const OFFTOPIC_REPLY: Record<Lang, string> = {
   en: 'I only answer questions about Nicolás and his work.',
 };
 
-/** The model failed (quota, timeout, outage) and no curated answer fits the question. */
+/** No answer could be fetched at all (kept as the plain-text form of the error states). */
 export const UNAVAILABLE_REPLY: Record<Lang, string> = {
-  es: 'No pude responder ahora. Escribile a Nico por LinkedIn o por X y te contesta él.',
-  en: "I couldn't answer right now. Message Nico on LinkedIn or X and he'll reply himself.",
+  es: 'No pude responder ahora. Probá de nuevo en un momento o escribile a Nico.',
+  en: "I couldn't answer right now. Try again in a moment or message Nico.",
 };
 
 /** Suggested questions: answered instantly from qa.json (no request), by entry id. */

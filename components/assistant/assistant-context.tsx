@@ -20,6 +20,8 @@ import {
   localDecision,
   localText,
   type Decision,
+  type FailureReason,
+  type FallbackReason,
   type Lang,
   type Source,
 } from '@/lib/assistant/core';
@@ -35,6 +37,41 @@ export interface AssistantAnswer {
   decision: Decision;
   text: string;
   streaming: boolean;
+  /** Set while the browser retries after a failed attempt (1, 2…). */
+  retrying?: number;
+}
+
+/** No response headers within this time: count the attempt as a timeout. */
+const HEADERS_TIMEOUT_MS = 15000;
+/** Waits before each automatic retry (plus up to 30% jitter); then the error state shows. */
+const RETRY_BACKOFF_MS = [700, 1800];
+
+class AttemptError extends Error {
+  constructor(public kind: 'network' | 'timeout' | 'server') {
+    super(kind);
+  }
+}
+
+const sleep = (ms: number, signal: AbortSignal) =>
+  new Promise<void>((resolve, reject) => {
+    const timer = window.setTimeout(resolve, ms);
+    signal.addEventListener(
+      'abort',
+      () => {
+        window.clearTimeout(timer);
+        reject(new DOMException('Aborted', 'AbortError'));
+      },
+      { once: true },
+    );
+  });
+
+function isOffline() {
+  return typeof navigator !== 'undefined' && navigator.onLine === false;
+}
+
+function readReason(res: Response): FallbackReason | null {
+  const reason = res.headers.get('x-ask-reason');
+  return reason === 'config' || reason === 'busy' || reason === 'ratelimit' ? reason : null;
 }
 
 /** What the palette shows: the command list, or the conversation with Nico. */
@@ -106,6 +143,8 @@ interface AssistantContextValue {
   query: string;
   setQuery: (q: string) => void;
   ask: (raw: string) => Promise<void>;
+  /** Asks a failed or short answer again, in place of the old turn. */
+  retry: (id: number) => void;
   handoffToContact: (question: string) => void;
 }
 
@@ -230,23 +269,100 @@ export function AssistantProvider({ children, faq }: { children: ReactNode; faq:
       inflightRef.current = controller;
       push({ status: 'answer', mode: 'model', sources: [] }, '', true);
 
+      const fail = (reason: FailureReason, retryAfter?: number) =>
+        patch(id, (m) => ({
+          ...m,
+          decision: { status: 'unavailable', reason, ...(retryAfter ? { retryAfter } : {}) },
+          text: UNAVAILABLE_REPLY[lang],
+          streaming: false,
+          retrying: undefined,
+        }));
+
+      if (isOffline()) {
+        fail('offline');
+        if (inflightRef.current === controller) inflightRef.current = null;
+        return;
+      }
+
+      /** One request; resolves with the response once its headers arrive. */
+      const attempt = async () => {
+        let timedOut = false;
+        const attemptController = new AbortController();
+        const timer = window.setTimeout(() => {
+          timedOut = true;
+          attemptController.abort();
+        }, HEADERS_TIMEOUT_MS);
+        const onAbort = () => attemptController.abort();
+        controller.signal.addEventListener('abort', onAbort, { once: true });
+        try {
+          const res = await fetch('/api/ask', {
+            method: 'POST',
+            headers: { 'content-type': 'application/json' },
+            body: JSON.stringify({ question: q, history, lang: locale }),
+            signal: attemptController.signal,
+          });
+          if (res.status >= 500 || !res.body) throw new AttemptError('server');
+          return res;
+        } catch (error) {
+          if (error instanceof AttemptError) throw error;
+          if (timedOut) throw new AttemptError('timeout');
+          if ((error as Error).name === 'AbortError') throw error;
+          throw new AttemptError('network');
+        } finally {
+          window.clearTimeout(timer);
+          controller.signal.removeEventListener('abort', onAbort);
+        }
+      };
+
       try {
-        const res = await fetch('/api/ask', {
-          method: 'POST',
-          headers: { 'content-type': 'application/json' },
-          body: JSON.stringify({ question: q, history, lang: locale }),
-          signal: controller.signal,
-        });
-        if (!res.ok || !res.body) throw new Error(`ask ${res.status}`);
-        const mode = res.headers.get('x-ask-mode');
-        const sources = readSource(res);
-        if (mode === 'unavailable') {
-          patch(id, (m) => ({ ...m, decision: { status: 'unavailable' }, text: UNAVAILABLE_REPLY[lang], streaming: false }));
+        let res: Response | null = null;
+        let lastKind: AttemptError['kind'] = 'server';
+        for (let i = 0; i <= RETRY_BACKOFF_MS.length; i++) {
+          try {
+            res = await attempt();
+            break;
+          } catch (error) {
+            if (!(error instanceof AttemptError)) throw error;
+            lastKind = error.kind;
+            if (i === RETRY_BACKOFF_MS.length || isOffline()) break;
+            patch(id, (m) => ({ ...m, retrying: i + 1 }));
+            const base = RETRY_BACKOFF_MS[i];
+            await sleep(base + Math.random() * base * 0.3, controller.signal);
+          }
+        }
+        if (!res) {
+          fail(isOffline() ? 'offline' : lastKind === 'timeout' ? 'timeout' : 'busy');
           return;
         }
-        patch(id, (m) => ({ ...m, decision: { status: 'answer', mode: mode === 'curated' ? 'curated' : 'model', sources } }));
+        if (!res.ok) {
+          fail('busy');
+          return;
+        }
 
-        const reader = res.body.getReader();
+        const mode = res.headers.get('x-ask-mode');
+        const reason = readReason(res);
+        const sources = readSource(res);
+        if (mode === 'unavailable') {
+          const retryAfter = Number(res.headers.get('retry-after')) || undefined;
+          fail(reason === 'ratelimit' ? 'ratelimit' : 'busy', retryAfter);
+          return;
+        }
+        const fallback =
+          mode === 'curated' && reason
+            ? { reason, ...(res.headers.get('x-ask-fit') === 'general' ? { general: true } : {}) }
+            : undefined;
+        patch(id, (m) => ({
+          ...m,
+          retrying: undefined,
+          decision: {
+            status: 'answer',
+            mode: mode === 'curated' ? 'curated' : 'model',
+            sources,
+            ...(fallback ? { fallback } : {}),
+          },
+        }));
+
+        const reader = res.body!.getReader();
         const decoder = new TextDecoder();
         let text = '';
         while (true) {
@@ -258,25 +374,39 @@ export function AssistantProvider({ children, faq }: { children: ReactNode; faq:
         }
         text = text.trim();
         const refused = text.startsWith(OFFTOPIC_REPLY[lang]) || text.startsWith(OFFTOPIC_REPLY[lang === 'es' ? 'en' : 'es']);
+        if (!text) {
+          fail('busy');
+          return;
+        }
         patch(id, (m) => ({
           ...m,
-          text: text || UNAVAILABLE_REPLY[lang],
+          text,
           streaming: false,
           decision: refused
             ? { status: 'offtopic', reason: 'model' }
-            : !text
-              ? { status: 'unavailable' }
-              : m.decision.status === 'answer'
-                ? { ...m.decision, sources: isRefusal(text) ? [] : m.decision.sources }
-                : m.decision,
+            : m.decision.status === 'answer'
+              ? { ...m.decision, sources: isRefusal(text) ? [] : m.decision.sources }
+              : m.decision,
         }));
       } catch (error) {
         const aborted = (error as Error).name === 'AbortError';
-        patch(id, (m) =>
-          aborted && m.text
-            ? { ...m, streaming: false }
-            : { ...m, decision: { status: 'unavailable' }, text: UNAVAILABLE_REPLY[lang], streaming: false },
-        );
+        if (aborted) {
+          // A new question or a cleared conversation took over: keep what already arrived.
+          patch(id, (m) => (m.text ? { ...m, streaming: false, retrying: undefined } : m));
+        } else {
+          // The stream broke after it started: keep the partial text if there is any.
+          patch(id, (m) =>
+            m.text
+              ? { ...m, streaming: false, retrying: undefined }
+              : {
+                  ...m,
+                  decision: { status: 'unavailable', reason: isOffline() ? 'offline' : 'busy' },
+                  text: UNAVAILABLE_REPLY[lang],
+                  streaming: false,
+                  retrying: undefined,
+                },
+          );
+        }
       } finally {
         if (inflightRef.current === controller) inflightRef.current = null;
       }
@@ -295,6 +425,28 @@ export function AssistantProvider({ children, faq }: { children: ReactNode; faq:
     }, 0);
     return () => window.clearTimeout(timer);
   }, [ask]);
+
+  const retry = useCallback(
+    (id: number) => {
+      const message = messagesRef.current.find((m) => m.id === id);
+      if (!message || message.streaming) return;
+      setMessages((list) => list.filter((m) => m.id !== id));
+      void ask(message.query);
+    },
+    [ask],
+  );
+
+  // Back online: resend the latest question if it failed for lack of network.
+  useEffect(() => {
+    const onOnline = () => {
+      const last = messagesRef.current[messagesRef.current.length - 1];
+      if (last && last.decision.status === 'unavailable' && last.decision.reason === 'offline') {
+        retry(last.id);
+      }
+    };
+    window.addEventListener('online', onOnline);
+    return () => window.removeEventListener('online', onOnline);
+  }, [retry]);
 
   const handoffToContact = useCallback((question: string) => {
     setOpen(false);
@@ -332,6 +484,7 @@ export function AssistantProvider({ children, faq }: { children: ReactNode; faq:
         query,
         setQuery,
         ask,
+        retry,
         handoffToContact,
       }}
     >

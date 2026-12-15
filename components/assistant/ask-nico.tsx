@@ -28,6 +28,7 @@ import {
   Boxes,
   Check,
   Clock,
+  CloudOff,
   Copy,
   CornerDownLeft,
   FileText,
@@ -38,11 +39,14 @@ import {
   MessageCircleQuestion,
   Milestone,
   Moon,
+  RotateCw,
   Search,
   SquarePen,
   Sun,
+  Hourglass,
   User,
   UserRound,
+  WifiOff,
   Workflow,
   X,
 } from 'lucide-react';
@@ -51,7 +55,16 @@ import { BrandMark } from '@/components/ui/brand-mark';
 import { Chip } from '@/components/ui/chip';
 import { LinkedInIcon, XIcon } from '@/components/icons';
 import { cn } from '@/lib/cn';
-import { OFFTOPIC_REPLY, SUGGESTIONS, detectSmallTalk, sectionLabel, type Lang } from '@/lib/assistant/core';
+import {
+  OFFTOPIC_REPLY,
+  SUGGESTIONS,
+  detectSmallTalk,
+  sectionLabel,
+  type FailureReason,
+  type FallbackReason,
+  type Lang,
+  type Source,
+} from '@/lib/assistant/core';
 import { useAssistant, type AssistantAnswer } from '@/components/assistant/assistant-context';
 import { useLocale } from '@/components/i18n/locale-provider';
 import { useSwitchLocale } from '@/components/ui/locale-switch';
@@ -98,6 +111,33 @@ const UI_COPY = {
     panelPlaceholder: 'Preguntá lo que quieras…',
     send: 'Enviar pregunta',
     suggestions: 'Preguntas sugeridas',
+    retrying: 'Reintentando',
+    retry: 'Reintentar',
+    retryIn: (s: number) => `Reintentar en ${s} s`,
+    fullAnswer: 'Probar la respuesta completa',
+    shortNote: 'Respuesta corta del brief de Nico',
+    generalLead: 'No tengo el detalle exacto ahora, pero esto te puede servir:',
+    seeCv: 'Ver CV',
+    contact: 'Contacto',
+    latest: 'Ir al último mensaje',
+    failure: {
+      offline: {
+        title: 'Sin conexión',
+        body: 'Parece que se cortó internet. Apenas vuelva, la pregunta sale sola.',
+      },
+      timeout: {
+        title: 'Tardó demasiado',
+        body: 'La respuesta no llegó a tiempo. Probá de nuevo: suele salir al segundo intento.',
+      },
+      busy: {
+        title: 'El asistente no está disponible',
+        body: 'No pude armar la respuesta ahora. Probá en un rato, o mirá el CV mientras tanto.',
+      },
+      ratelimit: {
+        title: 'Muchas preguntas seguidas',
+        body: 'Dame unos segundos y probá de nuevo.',
+      },
+    },
     cmd: {
       linkedin: 'Hablemos por LinkedIn',
       x: 'Mandame un DM en X',
@@ -148,6 +188,33 @@ const UI_COPY = {
     panelPlaceholder: 'Ask anything…',
     send: 'Send question',
     suggestions: 'Suggested questions',
+    retrying: 'Retrying',
+    retry: 'Retry',
+    retryIn: (s: number) => `Retry in ${s} s`,
+    fullAnswer: 'Try the full answer',
+    shortNote: "Short answer from Nico's brief",
+    generalLead: "I don't have the exact detail right now, but this may help:",
+    seeCv: 'See CV',
+    contact: 'Contact',
+    latest: 'Jump to the latest message',
+    failure: {
+      offline: {
+        title: 'No connection',
+        body: "Looks like you're offline. I'll send the question again as soon as you're back.",
+      },
+      timeout: {
+        title: 'That took too long',
+        body: "The answer didn't arrive in time. Try again: it usually works on the second go.",
+      },
+      busy: {
+        title: "The assistant isn't available",
+        body: "I couldn't put the answer together right now. Try again later, or check the CV meanwhile.",
+      },
+      ratelimit: {
+        title: 'Lots of questions in a row',
+        body: 'Give it a few seconds and try again.',
+      },
+    },
     cmd: {
       linkedin: "Let's talk on LinkedIn",
       x: 'DM me on X',
@@ -297,7 +364,7 @@ function SourceChip({ href, label, onNavigate, muted }: { href: string; label: s
       onClick={external ? undefined : onNavigate}
       {...(external ? { target: '_blank', rel: 'noopener noreferrer' } : {})}
       className={cn(
-        'inline-flex min-h-11 items-center gap-1 rounded-full border px-3 py-1 text-xs font-semibold no-underline transition-colors duration-[var(--dur-micro)] ease-[var(--ease-out)] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--focus-ring)] lg:min-h-7',
+        'inline-flex min-h-11 min-w-11 items-center justify-center gap-1 rounded-full border px-3 py-1 text-xs font-semibold no-underline transition-colors duration-[var(--dur-micro)] ease-[var(--ease-out)] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--focus-ring)] lg:min-h-7',
         muted
           ? 'border-[var(--border-subtle)] bg-[var(--surface-subtle)] text-[var(--ink-secondary)] hover:border-[var(--border-strong)] hover:text-[var(--ink-primary)]'
           : 'border-[var(--accent-border)] bg-[var(--accent-soft)] text-[var(--accent-ink)] hover:border-[var(--accent-ink)]',
@@ -330,6 +397,143 @@ function AskButtons({ questions, onAsk, label }: { questions: string[]; onAsk: (
   );
 }
 
+/** Three dots breathing in sequence, next to a short label ("Escribiendo", "Reintentando"). */
+function TypingIndicator({ label }: { label: string }) {
+  return (
+    <p className="flex h-[22px] items-center gap-2 text-[var(--ink-muted)]" role="status">
+      <span className="ask-typing" aria-hidden="true">
+        <span />
+        <span />
+        <span />
+      </span>
+      <span className={MONO}>{label}</span>
+    </p>
+  );
+}
+
+/** Quiet links to the CV and contact, shared by the fallback note and the error states. */
+function EscapeLinks({ onNavigate, exclude = [] }: { onNavigate: () => void; exclude?: string[] }) {
+  const locale = useLocale();
+  const t = UI_COPY[locale];
+  // A source chip already pointing at the CV or contact is not repeated.
+  const links = [
+    { href: localizePath('/cv', locale), label: t.seeCv },
+    { href: localizePath('/contact', locale), label: t.contact },
+  ].filter((link) => !exclude.includes(link.href));
+  return (
+    <>
+      {links.map((link) => (
+        <SourceChip key={link.href} href={link.href} label={link.label} onNavigate={onNavigate} muted />
+      ))}
+    </>
+  );
+}
+
+/**
+ * Under an answer from qa.json while the model is unavailable: says so quietly, offers the
+ * full answer again when that can help, and the CV and contact.
+ */
+function ShortAnswerNote({
+  reason,
+  sources,
+  latest,
+  onRetry,
+  onNavigate,
+}: {
+  reason: FallbackReason;
+  sources: Source[];
+  latest: boolean;
+  onRetry: () => void;
+  onNavigate: () => void;
+}) {
+  const locale = useLocale();
+  const t = UI_COPY[locale];
+  const chips = sources.slice(0, 1).map((source) => ({
+    ...source,
+    href: localizePath(source.href, locale),
+  }));
+  return (
+    <div className="space-y-2.5">
+      <p className={cn(MONO, 'flex items-center gap-1.5 text-[var(--ink-muted)]')}>
+        <span aria-hidden="true" className="h-1.5 w-1.5 rounded-full bg-[var(--border-strong)]" />
+        {t.shortNote}
+      </p>
+      <div className="flex flex-wrap items-center gap-2">
+        {chips.map((source) => (
+          <SourceChip
+            key={source.id}
+            href={source.href}
+            label={sectionLabel(source.section, locale)}
+            onNavigate={onNavigate}
+            muted={false}
+          />
+        ))}
+        {latest ? <EscapeLinks onNavigate={onNavigate} exclude={chips.map((c) => c.href)} /> : null}
+      </div>
+      {latest && reason !== 'config' ? (
+        <Button variant="link" size="sm" onClick={onRetry}>
+          <RotateCw size={14} strokeWidth={1.75} aria-hidden="true" />
+          <span>{t.fullAnswer}</span>
+        </Button>
+      ) : null}
+    </div>
+  );
+}
+
+const FAILURE_ICON: Record<FailureReason, ComponentType<{ size?: number; strokeWidth?: number; 'aria-hidden'?: boolean | 'true' }>> = {
+  offline: WifiOff,
+  timeout: Clock,
+  busy: CloudOff,
+  ratelimit: Hourglass,
+};
+
+/** When no answer could be fetched: what happened, in the site voice, and a way forward. */
+function FailureState({
+  reason,
+  retryAfter,
+  latest,
+  onRetry,
+  onNavigate,
+}: {
+  reason: FailureReason;
+  retryAfter?: number;
+  latest: boolean;
+  onRetry: () => void;
+  onNavigate: () => void;
+}) {
+  const t = UI_COPY[useLocale()];
+  const copy = t.failure[reason];
+  const Icon = FAILURE_ICON[reason];
+  // Rate limit: the button counts down and unlocks itself.
+  const [wait, setWait] = useState(() => (latest && retryAfter ? Math.min(retryAfter, 120) : 0));
+  useEffect(() => {
+    if (!wait) return;
+    const timer = window.setTimeout(() => setWait((w) => Math.max(0, w - 1)), 1000);
+    return () => window.clearTimeout(timer);
+  }, [wait]);
+
+  return (
+    <div className="ask-failure space-y-3 border-l-2 border-[var(--border-strong)] pl-3.5" role="status">
+      <div className="space-y-1">
+        <p className="flex items-center gap-2 text-[15px] font-semibold leading-snug text-[var(--ink-primary)]">
+          <Icon size={16} strokeWidth={1.75} aria-hidden="true" />
+          {copy.title}
+        </p>
+        <p className="text-[15px] leading-[1.5] text-[var(--ink-secondary)]">{copy.body}</p>
+      </div>
+      {latest ? (
+        <div className="flex flex-wrap items-center gap-2">
+          <Button variant="secondary" size="sm" onClick={onRetry} disabled={wait > 0} className="tabular-nums">
+            <RotateCw size={14} strokeWidth={1.75} aria-hidden="true" />
+            <span>{wait > 0 ? t.retryIn(wait) : t.retry}</span>
+          </Button>
+          <EscapeLinks onNavigate={onNavigate} />
+        </div>
+      ) : null}
+    </div>
+  );
+}
+
 function Turn({
   message,
   latest,
@@ -345,6 +549,7 @@ function Turn({
 }) {
   const siteLang = useLocale();
   const t = UI_COPY[siteLang];
+  const { retry } = useAssistant();
   const offtopic = message.decision.status === 'offtopic' && !message.streaming;
   const unknown = !message.streaming && /no lo s[eé]|don.t know/i.test(message.text);
   const [animate] = useState(() => !revealed.has(message.id));
@@ -360,6 +565,7 @@ function Turn({
   const conversational = decision.status === 'smalltalk';
   const unavailable = decision.status === 'unavailable';
   const chips = decision.status === 'answer' && !message.streaming ? decision.sources.slice(0, 1) : [];
+  const fallback = decision.status === 'answer' && !message.streaming ? decision.fallback : undefined;
 
   return (
     <m.li
@@ -377,11 +583,33 @@ function Turn({
         <div className="min-w-0 flex-1 space-y-3">
           <span className="sr-only">Nico: </span>
           {message.streaming && !message.text ? (
-            <p className={cn(MONO, 'pt-1 text-[var(--ink-muted)]')}>{t.writing}</p>
+            <TypingIndicator label={message.retrying ? t.retrying : t.writing} />
+          ) : unavailable ? (
+            <FailureState
+              reason={decision.status === 'unavailable' ? (decision.reason ?? 'busy') : 'busy'}
+              retryAfter={decision.status === 'unavailable' ? decision.retryAfter : undefined}
+              latest={latest}
+              onRetry={() => retry(message.id)}
+              onNavigate={onNavigate}
+            />
           ) : (
-            <StreamText animate={animate} streaming={message.streaming} text={offtopic ? OFFTOPIC_REPLY[message.lang] : message.text} />
+            <>
+              {fallback?.general ? (
+                <p className="text-[15px] leading-[1.5] text-[var(--ink-secondary)]">{t.generalLead}</p>
+              ) : null}
+              <StreamText animate={animate} streaming={message.streaming} text={offtopic ? OFFTOPIC_REPLY[message.lang] : message.text} />
+            </>
           )}
-          {chips.length > 0 ? (
+          {fallback && decision.status === 'answer' ? (
+            <ShortAnswerNote
+              reason={fallback.reason}
+              sources={decision.sources}
+              latest={latest}
+              onRetry={() => retry(message.id)}
+              onNavigate={onNavigate}
+            />
+          ) : null}
+          {chips.length > 0 && !fallback ? (
             <div className="flex flex-wrap items-center gap-2">
               {chips.map((source, i) => (
                 <SourceChip
@@ -401,8 +629,8 @@ function Turn({
               label={t.suggestions}
             />
           ) : null}
-          {latest && !message.streaming && !conversational ? (
-            <Button variant={offtopic || unknown || unavailable ? 'primary' : 'link'} size="sm" onClick={() => onHandoff(message.query)}>
+          {latest && !message.streaming && !conversational && !unavailable && !fallback ? (
+            <Button variant={offtopic || unknown ? 'primary' : 'link'} size="sm" onClick={() => onHandoff(message.query)}>
               <span>{t.handoff}</span>
               <ArrowRight size={14} strokeWidth={1.75} aria-hidden="true" />
             </Button>
@@ -1142,6 +1370,14 @@ function PanelWelcome({ items, onPick }: { items: string[]; onPick: (s: string) 
  * conversation as the ⌘K palette and the two are never open together. Rendered once by
  * DocumentShell, together with the palette.
  */
+function subscribeNarrow(callback: () => void) {
+  const mq = window.matchMedia('(max-width: 639px)');
+  mq.addEventListener('change', callback);
+  return () => mq.removeEventListener('change', callback);
+}
+const getNarrow = () => window.matchMedia('(max-width: 639px)').matches;
+const getNarrowServer = () => false;
+
 export function AskNicoDock() {
   const {
     panelOpen,
@@ -1187,12 +1423,92 @@ export function AskNicoDock() {
     return () => window.removeEventListener('keydown', onKey);
   }, [panelOpen, setPanelOpen]);
 
-  // Follow the latest answer.
+  // Chat-app scrolling: stay pinned to the latest message while it streams, unless the
+  // visitor scrolled up to read; then a "latest" button offers the way back down.
+  const pinnedRef = useRef(true);
+  const [showJump, setShowJump] = useState(false);
+  const scrollToLatest = (smooth = false) => {
+    const el = bodyRef.current;
+    if (!el) return;
+    el.scrollTo({ top: el.scrollHeight, behavior: smooth ? 'smooth' : 'auto' });
+  };
+  const onBodyScroll = () => {
+    const el = bodyRef.current;
+    if (!el) return;
+    const pinned = el.scrollHeight - el.scrollTop - el.clientHeight < 48;
+    pinnedRef.current = pinned;
+    if (pinned) setShowJump(false);
+  };
+  const lastCount = useRef(0);
+  useEffect(() => {
+    if (!panelOpen) {
+      lastCount.current = messages.length;
+      return;
+    }
+    if (pinnedRef.current) {
+      scrollToLatest();
+    } else if (messages.length !== lastCount.current) {
+      setShowJump(true);
+    }
+    lastCount.current = messages.length;
+  }, [messages, panelOpen]);
   useEffect(() => {
     if (!panelOpen) return;
-    const el = bodyRef.current;
-    if (el) el.scrollTo({ top: el.scrollHeight });
-  }, [messages, panelOpen]);
+    pinnedRef.current = true;
+    const id = window.requestAnimationFrame(() => {
+      setShowJump(false);
+      scrollToLatest();
+    });
+    return () => window.cancelAnimationFrame(id);
+  }, [panelOpen]);
+
+  // Bottom sheet on phones: lock the page behind it (no scroll bleed, no jump when the
+  // keyboard opens) and follow the visual viewport so the composer sits right above the
+  // keyboard on iOS Safari and Android Chrome alike.
+  const narrow = useSyncExternalStore(subscribeNarrow, getNarrow, getNarrowServer);
+  useEffect(() => {
+    if (!panelOpen || !narrow) return;
+    const body = document.body;
+    const y = window.scrollY;
+    const saved = body.getAttribute('style');
+    body.setAttribute('data-scroll-locked', '');
+    Object.assign(body.style, { position: 'fixed', top: `-${y}px`, left: '0', right: '0', width: '100%', overflow: 'hidden' });
+    return () => {
+      body.removeAttribute('data-scroll-locked');
+      if (saved === null) body.removeAttribute('style');
+      else body.setAttribute('style', saved);
+      window.scrollTo({ top: y, behavior: 'instant' });
+    };
+  }, [panelOpen, narrow]);
+
+  useEffect(() => {
+    const panel = panelRef.current;
+    if (!panelOpen || !narrow || !panel) return;
+    const vv = window.visualViewport;
+    const update = () => {
+      const height = vv ? vv.height : window.innerHeight;
+      const keyboard = vv ? Math.max(0, Math.round(window.innerHeight - vv.height - vv.offsetTop)) : 0;
+      panel.style.setProperty('--ask-vvh', `${Math.round(height)}px`);
+      panel.style.setProperty('--ask-kb', `${keyboard}px`);
+      // With interactive-widget=resizes-content (Android) the layout viewport shrinks
+      // instead, so the keyboard is "open" when the viewport lost a big chunk of height.
+      const open = keyboard > 80 || window.innerHeight < (window.screen?.height ?? 0) * 0.6;
+      panel.dataset.kb = open ? 'true' : 'false';
+      if (pinnedRef.current) scrollToLatest();
+    };
+    update();
+    vv?.addEventListener('resize', update);
+    vv?.addEventListener('scroll', update);
+    window.addEventListener('resize', update);
+    return () => {
+      vv?.removeEventListener('resize', update);
+      vv?.removeEventListener('scroll', update);
+      window.removeEventListener('resize', update);
+      panel.style.removeProperty('--ask-vvh');
+      panel.style.removeProperty('--ask-kb');
+      delete panel.dataset.kb;
+    };
+  }, [panelOpen, narrow]);
 
   // The pill steps aside while a control it would cover (`[data-dock-avoid]`: the hero
   // rail with its Pause button, the footer signature bar) sits in the bottom band.
@@ -1234,6 +1550,11 @@ export function AskNicoDock() {
     const q = draft.trim();
     if (!q) return;
     setDraft('');
+    pinnedRef.current = true;
+    void ask(q);
+  };
+  const askPinned = (q: string) => {
+    pinnedRef.current = true;
     void ask(q);
   };
 
@@ -1257,9 +1578,9 @@ export function AskNicoDock() {
               aria-labelledby={titleId}
               data-open={panelOpen ? 'true' : 'false'}
               inert={!panelOpen ? true : undefined}
-              className="ask-panel pointer-events-auto flex flex-col overflow-hidden border border-[var(--border-subtle)] bg-[var(--surface-canvas)] shadow-[var(--shadow-float)] max-sm:fixed max-sm:inset-x-0 max-sm:bottom-0 max-sm:max-h-[85dvh] max-sm:rounded-t-[var(--radius-lg)] max-sm:border-b-0 sm:h-[min(520px,calc(100dvh-120px))] sm:w-[380px] sm:rounded-[var(--radius-lg)]"
+              className="ask-panel pointer-events-auto flex flex-col overflow-hidden border border-[var(--border-subtle)] bg-[var(--surface-canvas)] shadow-[var(--shadow-float)] max-sm:fixed max-sm:inset-x-0 max-sm:bottom-[var(--ask-kb,0px)] max-sm:max-h-[min(85dvh,calc(var(--ask-vvh,100dvh)-8px))] max-sm:rounded-t-[var(--radius-lg)] max-sm:border-b-0 sm:h-[min(520px,calc(100dvh-120px))] sm:w-[380px] sm:rounded-[var(--radius-lg)]"
             >
-              <header className="flex items-center gap-3 px-4 pt-3.5 pb-2">
+              <header className="flex shrink-0 items-center gap-3 px-4 pt-3.5 pb-2">
                 <Avatar size={28} />
                 <h2 id={titleId} className="truncate text-[15px] font-semibold tracking-[-0.01em] text-[var(--ink-primary)]">
                   {t.name}
@@ -1279,11 +1600,13 @@ export function AskNicoDock() {
                 </span>
               </header>
 
+              <div className="relative flex min-h-[144px] flex-1 flex-col">
               <div
                 ref={bodyRef}
                 data-lenis-prevent
                 aria-live="polite"
-                className="ask-body flex min-h-[144px] flex-1 flex-col overflow-y-auto overscroll-contain px-4 pt-3 pb-4"
+                onScroll={onBodyScroll}
+                className="ask-body flex min-h-0 flex-1 flex-col overflow-y-auto overscroll-contain px-4 pt-3 pb-4"
               >
                 {messages.length ? (
                   <ol className="mt-auto flex flex-col gap-6" aria-label={t.chat}>
@@ -1294,17 +1617,33 @@ export function AskNicoDock() {
                         latest={i === messages.length - 1}
                         onNavigate={() => setPanelOpen(false)}
                         onHandoff={handoffToContact}
-                        onAsk={(q) => void ask(q)}
+                        onAsk={askPinned}
                       />
                     ))}
                   </ol>
                 ) : (
-                  <PanelWelcome items={allSuggestions.slice(0, 5)} onPick={(q) => void ask(q)} />
+                  <PanelWelcome items={allSuggestions.slice(0, 5)} onPick={askPinned} />
                 )}
               </div>
+                {showJump ? (
+                  <button
+                    type="button"
+                    onClick={() => {
+                      pinnedRef.current = true;
+                      setShowJump(false);
+                      scrollToLatest(true);
+                    }}
+                    aria-label={t.latest}
+                    title={t.latest}
+                    className="ask-jump absolute bottom-2 left-1/2 grid h-11 w-11 -translate-x-1/2 place-items-center rounded-full border border-[var(--border-control)] bg-[var(--surface-raised)] text-[var(--ink-primary)] shadow-[var(--shadow-float)] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--focus-ring)] lg:h-9 lg:w-9"
+                  >
+                    <ArrowDown size={16} strokeWidth={1.75} aria-hidden="true" />
+                  </button>
+                ) : null}
+              </div>
 
-              <div className="flex flex-col gap-2 px-3 pb-3 max-sm:pb-[max(12px,env(safe-area-inset-bottom))]">
-                {messages.length && showStrip ? <SuggestionStrip items={unasked} onPick={(q) => void ask(q)} /> : null}
+              <div className="ask-footer flex shrink-0 flex-col gap-2 px-3 pb-3 max-sm:pb-[max(12px,env(safe-area-inset-bottom))]">
+                {messages.length && showStrip ? <SuggestionStrip items={unasked} onPick={askPinned} /> : null}
 
                 <form onSubmit={onSubmit} className="ask-composer flex h-14 items-center gap-2 rounded-full pr-1.5 pl-4 lg:h-12">
                   <label htmlFor="ask-nico-input" className="sr-only">

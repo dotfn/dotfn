@@ -51,6 +51,8 @@ export async function generateMetadata({ params }: LayoutProps<'/[lang]'>): Prom
 export const viewport: Viewport = {
   width: 'device-width',
   initialScale: 1,
+  // Android Chrome: the keyboard resizes the layout so fixed sheets (Ask Nico) sit above it.
+  interactiveWidget: 'resizes-content',
   themeColor: [
     { media: '(prefers-color-scheme: light)', color: '#fcfcfc' },
     { media: '(prefers-color-scheme: dark)', color: '#0c0a07' },
