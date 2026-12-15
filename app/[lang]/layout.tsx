@@ -9,13 +9,13 @@ const COPY: Copy<{ title: string; description: string; manifest: string }> = {
   es: {
     title: 'Nicolás Jiménez (dotfn) · Full Stack en Mar del Plata',
     description:
-      'Diseño, código e IA de punta a punta desde Mar del Plata, Argentina. Cofundador de BondiMDP (22,9k usuarios en 90 días) y autor de dotphin, macroblank, lumus-control y brewmenu.',
+      'Full Stack Engineer en Grupo Becon. IA aplicada, diseño y código de punta a punta. Cofundador de BondiMDP (22,9k usuarios en 90 días) desde Mar del Plata.',
     manifest: '/site.webmanifest',
   },
   en: {
     title: 'Nicolás Jiménez (dotfn) · Full Stack Engineer in Argentina',
     description:
-      'Design, code and AI, end to end, from Mar del Plata, Argentina. Co-founder of BondiMDP (22.9k users in 90 days) and maker of dotphin, macroblank, lumus-control and brewmenu.',
+      'Full Stack Engineer at Grupo Becon. Applied AI, design and code, end to end. Co-founder of BondiMDP (22.9k users in 90 days), based in Mar del Plata.',
     manifest: '/site.en.webmanifest',
   },
 };

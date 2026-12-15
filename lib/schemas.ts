@@ -25,6 +25,51 @@ function alumniOf(locale: Locale) {
   }));
 }
 
+const GRUPO_BECON = {
+  '@type': 'Organization',
+  name: 'Grupo Becon',
+  url: 'https://grupobecon.com.ar',
+} as const;
+
+const KNOWS_ABOUT: Record<Locale, string[]> = {
+  es: [
+    'Next.js',
+    'React',
+    'TypeScript',
+    'PostgreSQL',
+    'Supabase',
+    'IA aplicada',
+    'LLMs',
+    'Agentes de IA',
+    'MCP (Model Context Protocol)',
+    'Forward Deployed engineering',
+  ],
+  en: [
+    'Next.js',
+    'React',
+    'TypeScript',
+    'PostgreSQL',
+    'Supabase',
+    'Applied AI',
+    'LLMs',
+    'AI agents',
+    'MCP (Model Context Protocol)',
+    'Forward Deployed engineering',
+  ],
+};
+
+function occupation(locale: Locale) {
+  return {
+    '@type': 'Occupation',
+    name: 'Full Stack Engineer',
+    occupationLocation: { '@type': 'City', name: PUBLIC_CITY },
+    description:
+      locale === 'es'
+        ? 'Full Stack Engineer en Grupo Becon desde 2026-09: digitalización de la operación interna, el área comercial, la operación en calle, ventas y cobros, y automatización con IA.'
+        : 'Full Stack Engineer at Grupo Becon since 2026-09: digitizing internal operations, sales, field operations, sales and payments, and AI automation.',
+  };
+}
+
 function person(locale: Locale) {
   return {
     '@type': 'Person',
@@ -36,7 +81,9 @@ function person(locale: Locale) {
     address: postalAddress,
     alumniOf: alumniOf(locale),
     knowsLanguage: ['es', 'en'],
-    worksFor: { '@type': 'Organization', name: 'Grupo Becon' },
+    knowsAbout: KNOWS_ABOUT[locale],
+    hasOccupation: occupation(locale),
+    worksFor: GRUPO_BECON,
     sameAs: ['https://github.com/dotfn', 'https://www.linkedin.com/in/dotfn', 'https://x.com/dotfn_'],
   };
 }
@@ -203,7 +250,11 @@ export function bondiMDPSchema(locale: Locale): JsonLd {
       applicationCategory: 'TravelApplication',
       operatingSystem: 'Web, Android (Google Play), iOS',
       datePublished: '2026-04-29',
-      codeRepository: 'https://github.com/cuando-llega-mi-bondi/cuando-llega-mi-bondi',
+      // codeRepository belongs to SoftwareSourceCode, not SoftwareApplication.
+      isBasedOn: {
+        '@type': 'SoftwareSourceCode',
+        codeRepository: 'https://github.com/cuando-llega-mi-bondi/cuando-llega-mi-bondi',
+      },
       award: T[locale].bondiAward,
       description: T[locale].bondiAppDescription,
       author: personRef,
@@ -217,7 +268,6 @@ export function howHeWorksSchema(locale: Locale): JsonLd {
     '@context': 'https://schema.org',
     '@type': 'ItemList',
     name: T[locale].howList,
-    inLanguage: HTML_LANG[locale],
     itemListElement: T[locale].how.map((item, index) => ({
       '@type': 'ListItem',
       position: index + 1,
@@ -286,11 +336,12 @@ export function cvSchema(locale: Locale): JsonLd {
       description: cv.summary,
       jobTitle: cv.title,
       address: postalAddress,
-      knowsAbout: [...cv.technologies, ...cv.skills],
+      knowsAbout: Array.from(new Set([...KNOWS_ABOUT[locale], ...cv.technologies, ...cv.skills])),
+      hasOccupation: occupation(locale),
       knowsLanguage: ['es', 'en'],
       alumniOf: alumniOf(locale),
       worksFor: [
-        { '@type': 'Organization', name: 'Grupo Becon' },
+        GRUPO_BECON,
         { '@type': 'Project', name: 'BondiMDP', url: 'https://bondimdp.com.ar' },
       ],
     },

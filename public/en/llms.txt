@@ -18,6 +18,16 @@ This site is bilingual. Spanish is the default at https://dotfn.dev and English 
 - **CV**: https://dotfn.dev/en/cv
 - **Links hub**: https://dotfn.dev/en/links
 
+## Current position: Grupo Becon
+- **Role**: Full Stack Engineer on Grupo Becon's technology team (https://grupobecon.com.ar), Sep 2026 - present, full-time, Mar del Plata.
+- **What he does**: helps digitize operations across the group's business areas and the clients it works with, from internal operations to sales and customer service. He learns how each area works, finds where time or information gets lost and turns that into tools the team uses day to day.
+- **Internal operations**: one place for divisions to coordinate tasks, reports, projects, budgets and shared spaces.
+- **Sales**: lead and client follow-up in a single flow, with WhatsApp built in and AI assistants that reply and hand off to a person when needed.
+- **Field operations**: tools that keep working offline and show each person only the information their role allows.
+- **Sales and payments**: online sales channels and digital payments for retail businesses.
+- **AI automation**: manual, repetitive processes that now run on their own every day, combining local and cloud models to keep costs down and data private.
+- **Foundation**: end to end until it runs reliably in production, with a focus on data security, reliable deployments and faster delivery.
+
 ## Key project: BondiMDP
 - **Project**: BondiMDP (https://bondimdp.com.ar), case study at https://dotfn.dev/en/projects/bondimdp
 - **Role**: Co-founder & Frontend Developer

@@ -18,6 +18,16 @@ Este sitio es bilingüe. El español es el idioma por defecto en https://dotfn.d
 - **CV**: https://dotfn.dev/cv
 - **Links**: https://dotfn.dev/links
 
+## Posición actual: Grupo Becon
+- **Rol**: Full Stack Engineer en el equipo de tecnología de Grupo Becon (https://grupobecon.com.ar), sep 2026 - actualidad, full-time, Mar del Plata.
+- **Qué hace**: acompaña la digitalización de las áreas del grupo y de los clientes con los que trabaja, desde la operación interna hasta la venta y la atención al cliente. Entiende cómo trabaja cada área, encuentra dónde se pierde tiempo o información y lo convierte en herramientas de uso diario.
+- **Operación interna**: un solo lugar para que las divisiones coordinen tareas, reportes, obras, presupuestos y espacios compartidos.
+- **Comercial**: seguimiento de consultas y clientes en un mismo flujo, con WhatsApp integrado y asistentes de IA que responden y derivan a una persona cuando hace falta.
+- **Operación en calle**: herramientas que funcionan sin conexión y muestran a cada persona solo la información que le corresponde según su rol.
+- **Ventas y cobros**: canales de venta online y cobro digital para comercios.
+- **Automatización con IA**: procesos manuales y repetitivos que corren solos todos los días, combinando modelos locales y en la nube para cuidar costos y privacidad.
+- **Base técnica**: de punta a punta hasta producción estable, con foco en seguridad de los datos, despliegues confiables y entregas más rápidas.
+
 ## Proyecto principal: BondiMDP
 - **Proyecto**: BondiMDP (https://bondimdp.com.ar), caso de estudio en https://dotfn.dev/proyectos/bondimdp
 - **Rol**: Cofundador y Frontend Developer

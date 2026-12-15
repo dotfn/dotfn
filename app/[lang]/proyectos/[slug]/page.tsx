@@ -323,7 +323,9 @@ export default async function ProjectCaseStudyPage({ params }: ProjectCaseStudyP
                 author: personRef,
               }
             : { author: personRef }),
-          ...(project.repoUrl ? { codeRepository: project.repoUrl } : {}),
+          ...(project.repoUrl
+            ? { isBasedOn: { '@type': 'SoftwareSourceCode', codeRepository: project.repoUrl } }
+            : {}),
           ...(caseStudy.award ? { award: caseStudy.award } : {}),
           offers: {
             '@type': 'Offer',
