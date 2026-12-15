@@ -154,6 +154,12 @@ export default async function CVPage() {
                         </ul>
                       ) : null}
 
+                      {'closing' in exp && exp.closing ? (
+                        <p className="mt-4 text-pretty text-[15px] leading-[1.68] text-[var(--ink-secondary)]">
+                          {exp.closing}
+                        </p>
+                      ) : null}
+
                       {'techs' in exp && exp.techs ? (
                         <p className="mt-4 border-t border-[var(--hairline)] pt-3 font-[family-name:var(--font-mono)] text-xs leading-relaxed text-[var(--ink-muted)]">
                           <span className="mr-2 uppercase tracking-[0.08em]">{t.tech}</span>

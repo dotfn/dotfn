@@ -8,12 +8,13 @@ Full Stack Engineer con mentalidad Forward Deployed: me acerco al problema real,
 
 ### Grupo Becon · Full Stack Engineer
 Sep 2026 – Actualidad · Full-time · Mar del Plata, Argentina
-División de tecnología de un grupo con verticales de construcción, inmobiliaria y consultoría, enfocada en software a medida.
-- Lidero la digitalización de la operación del grupo: sistemas de gestión internos, el CRM comercial, las APIs internas y los sitios web de tres unidades de negocio.
-- Plataforma de gestión de obras: tickets, avance de obra y control de gastos por proyecto y por vertical, con reportes automáticos a la gerencia de Operaciones.
-- CRM para brokers y el equipo comercial: seguimiento de clientes y publicación de propiedades en varios portales desde un solo panel, con WhatsApp integrado y un asistente de IA que responde y deriva a un asesor cuando hace falta.
-- ERP a medida para un cliente distribuidor de granos: relevamos con el cliente los procesos del negocio; seguimiento en tiempo real de entregas y choferes, trazabilidad de envíos y control de stock.
-- CI/CD inicial en GitHub con Docker, y la propuesta de pasar a Gitea self-hosted, que la división adoptó.
+Trabajo en el equipo de tecnología de Grupo Becon, acompañando la digitalización de las distintas áreas del grupo y de los clientes con los que trabaja: desde la operación interna hasta la venta y la atención al cliente. Mi foco es entender cómo trabaja cada área, encontrar dónde se pierde tiempo o información y convertirlo en herramientas que el equipo pueda usar en el día a día.
+- Operación interna: un solo lugar para que las divisiones coordinen tareas, reportes, obras, presupuestos y espacios compartidos.
+- Comercial: seguimiento de consultas y clientes en un mismo flujo, con WhatsApp integrado y asistentes de IA que responden y derivan a una persona cuando hace falta.
+- Operación en calle: herramientas que siguen funcionando sin conexión y que muestran a cada persona solo la información que le corresponde según su rol.
+- Ventas y cobros: canales de venta online y cobro digital para comercios.
+- Automatización con IA: procesos manuales y repetitivos que ahora corren solos todos los días, combinando modelos locales y en la nube para cuidar costos y privacidad.
+Me involucro de punta a punta, desde la primera charla sobre el problema hasta dejarlo estable en producción. También trabajo en la base que sostiene todo eso: seguridad de los datos, despliegues confiables y entregas más rápidas para el equipo.
 
 ### PEBa · Docente de IA para Emprendedores
 Sep – Oct 2026 · Programa Educativo Barrial · Municipalidad de General Pueyrredon · Virtual

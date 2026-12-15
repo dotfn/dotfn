@@ -116,6 +116,9 @@ export function CVHarvardPrint({ cv, locale }: { cv: CvData; locale: Locale }) {
                       ))}
                     </ul>
                   ) : null}
+                  {'closing' in exp && exp.closing ? (
+                    <p className="harvard-desc">{exp.closing}</p>
+                  ) : null}
                 </>
               )}
 

@@ -68,9 +68,9 @@ const PROFESSIONAL_ITEMS: JourneyMilestone[] = [
     barLabel: 'Grupo Becon',
     labelPlacement: 'left',
     role: 'Full Stack Engineer',
-    summary: 'Software a medida para la operación del grupo.',
+    summary: 'Digitalización de las áreas del grupo y sus clientes.',
     cardDetail:
-      'División de tecnología de un grupo con construcción, inmobiliaria y consultoría. Lidero la digitalización de la operación: gestión de obras, CRM comercial con IA, APIs internas y las webs de tres unidades de negocio.',
+      'Trabajo en el equipo de tecnología de Grupo Becon, acompañando la digitalización de las distintas áreas del grupo y de los clientes con los que trabaja: desde la operación interna hasta la venta y la atención al cliente.',
     links: [
       { label: 'grupobecon.com.ar', href: 'https://grupobecon.com.ar/', external: true },
       { label: 'Ver en CV', href: '/cv' },
@@ -323,9 +323,9 @@ const MILESTONES_EN: Record<string, MilestoneText> = {
   'grupo-becon': {
     barLabel: 'Grupo Becon',
     role: 'Full Stack Engineer',
-    summary: "Custom software for the group's operations.",
+    summary: "Digitizing the group's business areas and clients.",
     cardDetail:
-      'Technology division of a group with construction, real estate and consulting. I lead the digitalization of its operations: construction management, a sales CRM with AI, internal APIs and the websites of three business units.',
+      "I work on Grupo Becon's technology team, helping digitize operations across the group's business areas and the clients it works with: from internal operations to sales and customer service.",
     links: [
       { label: 'grupobecon.com.ar', href: 'https://grupobecon.com.ar/', external: true },
       { label: 'See on CV', href: '/cv' },

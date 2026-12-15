@@ -64,7 +64,7 @@ Herramientas que uso en productos publicados, organizadas por capa:
 Producto, diseño y código desde 2018 hasta hoy.
 
 ### Profesional
-- Sep 2026 - Actualidad: Full Stack Engineer en Grupo Becon (Full-time · Mar del Plata, Argentina): lidero la digitalización de un grupo con verticales de construcción, inmobiliaria y consultoría, con gestión de obras, CRM comercial con IA, un ERP a medida para un cliente y las webs de tres unidades de negocio.
+- Sep 2026 - Actualidad: Full Stack Engineer en Grupo Becon (Full-time · Mar del Plata, Argentina): acompaño la digitalización de las áreas del grupo y de sus clientes, desde la operación interna hasta la venta y la atención al cliente.
 - Ene 2026 - Actualidad: Cofundador y desarrollador en BondiMDP (PWA de transporte en tiempo real, 22.893 usuarios activos en 90 días).
 - 2025 - Actualidad: Productos propios (dotphin, dotfn-macroblank, lumus-control y brewmenu: diseñados, programados y mantenidos en producción).
 - 2023 - Actualidad: Freelance de sitios web para pequeños negocios, incluyendo Graciela Soria, Joyería y Orfebrería en Mar del Plata (https://gracielasoria.com) y otros sitios para comercios locales.
