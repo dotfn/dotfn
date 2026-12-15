@@ -1297,6 +1297,112 @@ html.theme-transitioning input {
 .contrib-cell[data-level='3'] { background-color: var(--contrib-3); }
 .contrib-cell[data-level='4'] { background-color: var(--contrib-4); }
 
+/*
+ * Heatmap load (GitHubActivity): a game-style loading bar over the real grid.
+ * Columns ahead of the scan head wait dimmed with low random dots, the head band
+ * flickers bright, and each column that settles pops in with a short overshoot.
+ * Everything here animates transform/opacity only; the JS sets data-phase per column.
+ */
+.contrib-grid .contrib-cell {
+  position: relative;
+  transform-origin: 50% 50%;
+}
+.contrib-grid .contrib-cell::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  background-color: var(--contrib-4);
+  opacity: 0;
+  pointer-events: none;
+}
+.contrib-grid > [data-phase] {
+  transition: opacity 160ms var(--ease-out);
+}
+.contrib-grid > [data-phase='pending'] { opacity: 0.3; }
+.contrib-grid > [data-phase='head'] { opacity: 1; }
+.contrib-grid > [data-phase='head'] > .contrib-cell::after { opacity: 0.35; }
+.contrib-grid > [data-phase='done'] > .contrib-cell {
+  animation: contrib-pop 420ms var(--ease-out) both;
+}
+.contrib-grid > [data-phase='done'] > .contrib-cell:nth-child(2) { animation-delay: 14ms; }
+.contrib-grid > [data-phase='done'] > .contrib-cell:nth-child(3) { animation-delay: 28ms; }
+.contrib-grid > [data-phase='done'] > .contrib-cell:nth-child(4) { animation-delay: 42ms; }
+.contrib-grid > [data-phase='done'] > .contrib-cell:nth-child(5) { animation-delay: 56ms; }
+.contrib-grid > [data-phase='done'] > .contrib-cell:nth-child(6) { animation-delay: 70ms; }
+.contrib-grid > [data-phase='done'] > .contrib-cell:nth-child(7) { animation-delay: 84ms; }
+
+@keyframes contrib-pop {
+  0% { transform: scale(0.35); opacity: 0.4; }
+  55% { transform: scale(1.18); opacity: 1; }
+  100% { transform: scale(1); opacity: 1; }
+}
+
+/* Idle life after the load: a few cells light up, a few dense ones blink off. */
+.contrib-grid .contrib-cell.is-glint::after {
+  animation: contrib-glint 1100ms var(--ease-out) both;
+}
+.contrib-grid .contrib-cell.is-dim {
+  animation: contrib-dim 1100ms var(--ease-out) both;
+}
+@keyframes contrib-glint {
+  0%, 100% { opacity: 0; }
+  30% { opacity: 0.9; }
+}
+@keyframes contrib-dim {
+  0%, 100% { opacity: 1; }
+  35% { opacity: 0.2; }
+}
+
+/* Scan head: a bright leading edge with a green trail, moved with translateX only. */
+.contrib-scan {
+  background: linear-gradient(
+    90deg,
+    transparent 78%,
+    color-mix(in oklch, var(--accent-fill) 14%, transparent) 90%,
+    color-mix(in oklch, var(--accent-fill) 38%, transparent) 98.6%,
+    var(--accent-fill) 99.4%,
+    transparent 100%
+  );
+  will-change: transform, opacity;
+}
+.contrib-bar-fill {
+  background: var(--accent-fill);
+  box-shadow: 0 0 10px color-mix(in oklch, var(--accent-fill) 70%, transparent);
+  will-change: transform;
+}
+.contrib-flash {
+  background: radial-gradient(
+    ellipse at 50% 50%,
+    color-mix(in oklch, var(--accent-fill) 34%, transparent),
+    transparent 70%
+  );
+}
+.contrib-flash.is-on {
+  animation: contrib-flash 620ms var(--ease-out) both;
+}
+@keyframes contrib-flash {
+  0% { opacity: 0; }
+  18% { opacity: 1; }
+  100% { opacity: 0; }
+}
+.contrib-chip-pulse {
+  animation: contrib-chip-pulse 520ms var(--ease-out);
+}
+@keyframes contrib-chip-pulse {
+  0% { transform: scale(1); }
+  35% { transform: scale(1.08); }
+  100% { transform: scale(1); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .contrib-grid > [data-phase] { opacity: 1; }
+  .contrib-grid .contrib-cell,
+  .contrib-grid .contrib-cell::after,
+  .contrib-flash.is-on,
+  .contrib-chip-pulse { animation: none !important; }
+}
+
 /* ── CV search highlights ── */
 mark.search-hit {
   background-color: var(--warm-soft);
