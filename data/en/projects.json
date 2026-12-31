@@ -410,6 +410,65 @@
     }
   },
   {
+    "id": "merry-shipmas-nerdconf",
+    "name": "Merry Shipmas NERDCONF",
+    "category": "Hackathon · Urban mobility",
+    "year": "2026",
+    "highlight": "Hackathon · 12/12/2026",
+    "image": "/assets/merry-shipmas-landing.webp",
+    "imageAlt": "Landing page of the bus agent: ¿Qué bondi te tomás? Preguntale por iMessage, with an iPhone showing the reply for the 511 from UTN to Paseo Aldrey",
+    "description": "A bus agent for Mar del Plata and Batán that replies over iMessage. A project from the NERDCONF Merry Shipmas hackathon.",
+    "proof": [
+      "No app or account",
+      "Live arrivals",
+      "Mar del Plata and Batán"
+    ],
+    "tech": [
+      "Node.js",
+      "iMessage (Linq)",
+      "OpenAI",
+      "Nebius",
+      "OpenStreetMap",
+      "Luxor"
+    ],
+    "featured": false,
+    "caseStudy": {
+      "seoTitle": "Merry Shipmas NERDCONF · A bus agent on iMessage",
+      "seoDescription": "A bus agent for Mar del Plata and Batán that replies over iMessage, with live arrivals from the city government. A project from the NERDCONF Merry Shipmas hackathon, 12/12/2026.",
+      "h1": "Merry Shipmas: a bus agent on iMessage",
+      "timeline": "12/12/2026 · NERDCONF · Mar del Plata",
+      "problem": "To know which bus to take and how long until it comes, you have to install an app or look up the line and the stop by hand.",
+      "approach": "You text it over iMessage where you're going from and to. It tells you which bus to take, where to get on and off, and how many minutes until it arrives.",
+      "decisions": [
+        "It works in Messages, like any chat: no app or account.",
+        "Live minutes from the city government. If the city's service doesn't respond, it says so and doesn't make up times.",
+        "It understands street corners, known places and addresses, even when they're misspelled.",
+        "It sends the route map and has a web tester so you can use it without an iPhone."
+      ],
+      "outcome": "It covers all 28 lines, 951 streets and 4429 street corners in Mar del Plata and Batán. Submissions close on 12/20 and results come out on 12/25.",
+      "links": [
+        {
+          "label": "NERDCONF post on X",
+          "url": "https://x.com/nerdconf_ar/status/2131793492506751185"
+        },
+        {
+          "label": "Luigi Canoro's post on X",
+          "url": "https://x.com/LuigiMdpDev/status/2132179532077551676"
+        },
+        {
+          "label": "Hackathon rules",
+          "url": "https://merryshipmas.com/rules"
+        },
+        {
+          "label": "LinkedIn post",
+          "url": "https://www.linkedin.com/feed/update/urn:li:activity:7538573620743270400/"
+        }
+      ],
+      "schemaType": "CreativeWork",
+      "isEvent": true
+    }
+  },
+  {
     "id": "sensor-game",
     "name": "Video game with physical sensors",
     "category": "Interactive installation",

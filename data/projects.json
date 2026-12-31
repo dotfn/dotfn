@@ -410,6 +410,65 @@
     }
   },
   {
+    "id": "merry-shipmas-nerdconf",
+    "name": "Merry Shipmas NERDCONF",
+    "category": "Hackatón · Movilidad urbana",
+    "year": "2026",
+    "highlight": "Hackatón · 12/12/2026",
+    "image": "/assets/merry-shipmas-landing.webp",
+    "imageAlt": "Landing del agente de bondis: ¿Qué bondi te tomás? Preguntale por iMessage, con un iPhone que muestra la respuesta del 511 de UTN al Paseo Aldrey",
+    "description": "Un agente de bondis para Mar del Plata y Batán que responde por iMessage. Proyecto de la hackatón Merry Shipmas de NERDCONF.",
+    "proof": [
+      "Sin app ni cuenta",
+      "Arribos en vivo",
+      "Mar del Plata y Batán"
+    ],
+    "tech": [
+      "Node.js",
+      "iMessage (Linq)",
+      "OpenAI",
+      "Nebius",
+      "OpenStreetMap",
+      "Luxor"
+    ],
+    "featured": false,
+    "caseStudy": {
+      "seoTitle": "Merry Shipmas NERDCONF · Agente de bondis por iMessage",
+      "seoDescription": "Agente de bondis para Mar del Plata y Batán que responde por iMessage, con arribos en vivo de la Municipalidad. Proyecto de la hackatón Merry Shipmas de NERDCONF, 12/12/2026.",
+      "h1": "Merry Shipmas: un agente de bondis por iMessage",
+      "timeline": "12/12/2026 · NERDCONF · Mar del Plata",
+      "problem": "Para saber qué colectivo tomar y cuánto falta, hay que instalar una app o buscar la línea y la parada a mano.",
+      "approach": "Le escribís por iMessage de dónde a dónde vas. Te dice qué colectivo tomar, dónde subirte y bajarte y en cuántos minutos pasa.",
+      "decisions": [
+        "Funciona en Mensajes, como cualquier chat: sin app ni cuenta.",
+        "Minutos en vivo de la Municipalidad. Si la Muni no responde, lo avisa y no inventa horarios.",
+        "Entiende esquinas, lugares conocidos y direcciones, aunque estén mal escritos.",
+        "Manda el mapa del recorrido y tiene un probador web para usarlo sin iPhone."
+      ],
+      "outcome": "Cubre las 28 líneas, 951 calles y 4429 esquinas de Mar del Plata y Batán. La entrega cierra el 20/12 y los resultados salen el 25/12.",
+      "links": [
+        {
+          "label": "Post de NERDCONF en X",
+          "url": "https://x.com/nerdconf_ar/status/2131793492506751185"
+        },
+        {
+          "label": "Post de Luigi Canoro en X",
+          "url": "https://x.com/LuigiMdpDev/status/2132179532077551676"
+        },
+        {
+          "label": "Bases de la hackatón",
+          "url": "https://merryshipmas.com/rules"
+        },
+        {
+          "label": "Post en LinkedIn",
+          "url": "https://www.linkedin.com/feed/update/urn:li:activity:7538573620743270400/"
+        }
+      ],
+      "schemaType": "CreativeWork",
+      "isEvent": true
+    }
+  },
+  {
     "id": "sensor-game",
     "name": "Videojuego con sensores físicos",
     "category": "Instalación interactiva",

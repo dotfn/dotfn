@@ -28,7 +28,7 @@ const CARD_COPY = {
       {
         href: '/proyectos',
         label: 'Todos los proyectos',
-        description: '6 productos publicados con stack, decisiones y métricas',
+        description: '7 proyectos publicados con stack, decisiones y métricas',
         icon: FolderKanban,
       },
     ],
@@ -54,7 +54,7 @@ const CARD_COPY = {
       {
         href: '/proyectos',
         label: 'All projects',
-        description: '6 shipped products with stack, decisions and metrics',
+        description: '7 shipped projects with stack, decisions and metrics',
         icon: FolderKanban,
       },
     ],

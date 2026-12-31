@@ -42,6 +42,7 @@ This site is bilingual. Spanish is the default at https://dotfn.dev and English 
 - lumus-control: local WiZ lamp control over UDP with a 3D room (Tauri, Three.js). https://dotfn.dev/en/projects/lumus-control
 - brewmenu: native macOS menu bar app for Homebrew updates (Swift, SwiftUI). https://dotfn.dev/en/projects/brewmenu
 - Hackathon Cursor MdP: a working agribusiness demo in under 6 hours with a team of 4. https://dotfn.dev/en/projects/hackathon-cursor-mdp
+- Merry Shipmas NERDCONF: a bus agent for Mar del Plata and Batán that replies over iMessage, with live arrivals. NERDCONF hackathon, 12/12/2026. https://dotfn.dev/en/projects/merry-shipmas-nerdconf
 
 ## Skills and technologies
 - **Frontend**: React, Next.js, Astro, TypeScript, JavaScript, HTML, CSS, Tailwind CSS, Three.js, GSAP.

@@ -17,12 +17,12 @@ const META = {
   es: {
     title: 'Proyectos · Nicolás Jiménez (dotfn)',
     description:
-      'Índice de los 6 productos publicados por Nicolás Jiménez (dotfn): BondiMDP, dotphin, Macroblank, lumus-control, brewmenu y Hackathon Cursor MdP.',
+      'Índice de los 7 proyectos publicados por Nicolás Jiménez (dotfn): BondiMDP, dotphin, Macroblank, lumus-control, brewmenu, Hackathon Cursor MdP y Merry Shipmas NERDCONF.',
   },
   en: {
     title: 'Projects · Nicolás Jiménez (dotfn)',
     description:
-      'Index of the 6 products shipped by Nicolás Jiménez (dotfn): BondiMDP, dotphin, Macroblank, lumus-control, brewmenu and Hackathon Cursor MdP.',
+      'Index of the 7 projects shipped by Nicolás Jiménez (dotfn): BondiMDP, dotphin, Macroblank, lumus-control, brewmenu, Hackathon Cursor MdP and Merry Shipmas NERDCONF.',
   },
 };
 

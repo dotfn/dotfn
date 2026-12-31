@@ -48,6 +48,11 @@ From a real agribusiness problem to a working solution in under 6 hours, with ag
 - Stack: Cursor, AI agents
 - Full case study: https://dotfn.dev/en/projects/hackathon-cursor-mdp
 
+### Merry Shipmas NERDCONF
+A bus agent for Mar del Plata and Batán that replies over iMessage, with live arrivals from the city government. A project from the NERDCONF Merry Shipmas hackathon, 12/12/2026.
+- Stack: Node.js, iMessage (Linq), OpenAI, Nebius, OpenStreetMap, Luxor
+- Full case study: https://dotfn.dev/en/projects/merry-shipmas-nerdconf
+
 Full project index: https://dotfn.dev/en/projects
 
 ## Stack in production

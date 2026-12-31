@@ -48,6 +48,11 @@ De problema real de agroindustria a solución funcional en menos de 6 horas, con
 - Stack: Cursor, Agentes IA
 - Caso completo: https://dotfn.dev/proyectos/hackathon-cursor-mdp
 
+### Merry Shipmas NERDCONF
+Agente de bondis para Mar del Plata y Batán que responde por iMessage, con arribos en vivo de la Municipalidad. Proyecto de la hackatón Merry Shipmas de NERDCONF, 12/12/2026.
+- Stack: Node.js, iMessage (Linq), OpenAI, Nebius, OpenStreetMap, Luxor
+- Caso completo: https://dotfn.dev/proyectos/merry-shipmas-nerdconf
+
 Índice completo de proyectos: https://dotfn.dev/proyectos
 
 ## Stack en producción

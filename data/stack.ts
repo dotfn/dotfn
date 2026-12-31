@@ -114,7 +114,7 @@ const CANONICAL_TOOL_MAP: Record<string, StackToolName> = {
   'google gemini': 'Gemini',
 };
 
-// Ground truth stack across the 6 published products when projects.json omits `stack`.
+// Ground truth stack across the published products when projects.json omits `stack`.
 const FALLBACK_PROJECT_STACK: Record<string, readonly StackToolName[]> = {
   'bondimdp': ['Next.js', 'React', 'Tailwind CSS', 'Vercel', 'Claude', 'Cursor'],
   'dotfn-macroblank': ['Next.js', 'React', 'Tailwind CSS', 'Vercel', 'GSAP', 'Claude', 'Cursor'],
@@ -159,7 +159,10 @@ export const STACK_PRODUCTS: StackProduct[] = PUBLISHED_PROJECTS.map((project) =
   id: project.id,
   name: project.name,
   category: project.category,
-  kind: project.id === 'hackathon-cursor-mdp' ? 'hackathon' : 'product',
+  kind:
+    project.id === 'hackathon-cursor-mdp' || project.id === 'merry-shipmas-nerdconf'
+      ? 'hackathon'
+      : 'product',
   image: project.image,
   highlight: project.highlight,
   href: `/proyectos/${project.id}`,
