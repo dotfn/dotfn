@@ -85,6 +85,8 @@ export interface ProjectPressItem {
   url?: string;
   /** Language of the title when it is not a quoted Spanish headline. */
   lang?: string;
+  /** `mention`: coverage that only names the project (award lists); the rest are articles about it. */
+  kind?: 'feature' | 'mention';
 }
 
 export interface ProjectLink {

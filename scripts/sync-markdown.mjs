@@ -32,6 +32,8 @@ const L = {
     period: 'Período',
     verified: 'Resultados verificados',
     press: 'Prensa',
+    pressFeatures: 'Notas y entrevistas',
+    pressMentions: 'Menciones',
     tech: 'Tecnologías',
     links: 'Enlaces',
     liveSite: 'Sitio en producción',
@@ -54,6 +56,8 @@ const L = {
     period: 'Timeline',
     verified: 'Verified results',
     press: 'Press',
+    pressFeatures: 'Articles and interviews',
+    pressMentions: 'Mentions',
     tech: 'Technologies',
     links: 'Links',
     liveSite: 'Live site',
@@ -144,10 +148,19 @@ function buildProjectDetailMarkdown(project, locale) {
 
   if (Array.isArray(cs?.press) && cs.press.length > 0) {
     lines.push(`## ${t.press}`, '');
-    for (const item of cs.press) {
-      lines.push(item.url ? `- ${item.outlet} (${item.date}): ${item.title} (${item.url})` : `- ${item.outlet} (${item.date}): ${item.title}`);
+    const pressLine = (item) =>
+      item.url ? `- ${item.outlet} (${item.date}): ${item.title} (${item.url})` : `- ${item.outlet} (${item.date}): ${item.title}`;
+    const features = cs.press.filter((item) => item.kind !== 'mention');
+    const mentions = cs.press.filter((item) => item.kind === 'mention');
+    if (mentions.length === 0) {
+      for (const item of features) lines.push(pressLine(item));
+      lines.push('');
+    } else {
+      if (features.length > 0) {
+        lines.push(`### ${t.pressFeatures}`, '', ...features.map(pressLine), '');
+      }
+      lines.push(`### ${t.pressMentions}`, '', ...mentions.map(pressLine), '');
     }
-    lines.push('');
   }
 
   lines.push(`## ${t.tech}`, '', project.tech.join(', '), '');

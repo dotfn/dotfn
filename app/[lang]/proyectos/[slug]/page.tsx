@@ -244,6 +244,8 @@ const COPY = {
     press: 'Prensa y reconocimiento',
     interview: 'Entrevista',
     playInterview: (title: string) => `Reproducir entrevista: ${title}`,
+    pressFeatures: 'Notas y entrevistas',
+    pressMentions: 'Menciones',
     links: 'Enlaces',
     openSiteNamed: (label: string) => `Abrir sitio (${label})`,
     github: 'Ver en GitHub',
@@ -283,6 +285,8 @@ const COPY = {
     press: 'Press and recognition',
     interview: 'Interview',
     playInterview: (title: string) => `Play interview: ${title}`,
+    pressFeatures: 'Articles and interviews',
+    pressMentions: 'Mentions',
     links: 'Links',
     openSiteNamed: (label: string) => `Open site (${label})`,
     github: 'View on GitHub',
@@ -392,6 +396,21 @@ export default async function ProjectCaseStudyPage({ params }: ProjectCaseStudyP
       ? caseVideoRaw
       : { ...caseVideoRaw, ...caseVideoRaw.en }
     : null;
+  // Articles written about the project vs. coverage that only names it (e.g. award lists).
+  const pressItems = caseStudy.press ?? [];
+  const pressFeatures = pressItems.filter((entry) => entry.kind !== 'mention');
+  const pressMentions = pressItems.filter((entry) => entry.kind === 'mention');
+  const pressGroups =
+    pressMentions.length === 0
+      ? pressFeatures.length > 0
+        ? [{ key: 'all', label: null, items: pressFeatures }]
+        : []
+      : [
+          ...(pressFeatures.length > 0
+            ? [{ key: 'features', label: t.pressFeatures, items: pressFeatures }]
+            : []),
+          { key: 'mentions', label: t.pressMentions, items: pressMentions },
+        ];
   const datePublished = PROJECT_PUBLISHED_ISO[project.id] ?? `${project.year}-01-01T12:00:00-03:00`;
   const dateModified = getRouteLastmod(routePath);
 
@@ -748,41 +767,50 @@ export default async function ProjectCaseStudyPage({ params }: ProjectCaseStudyP
                     </div>
                   ) : null}
 
-                  {caseStudy.press && caseStudy.press.length > 0 ? (
+                  {pressGroups.length > 0 ? (
                     <div className="mt-8">
                       <h3 className="font-[family-name:var(--font-mono)] text-xs font-semibold uppercase tracking-[0.08em] text-[var(--ink-muted)]">
                         {t.press}
                       </h3>
-                      <ul className="grouped-list mt-3">
-                        {caseStudy.press.map((entry) => (
-                          <li key={entry.url ?? entry.outlet} className="grouped-row px-5 py-4">
-                            <div className="flex flex-wrap items-baseline justify-between gap-2">
-                              <span className="text-sm font-semibold text-[var(--ink-primary)]">
-                                {entry.outlet}
-                              </span>
-                              <span className="tabular-nums font-[family-name:var(--font-mono)] text-xs text-[var(--ink-muted)]">
-                                {entry.date}
-                              </span>
-                            </div>
-                            <p className="mt-1 text-sm leading-relaxed text-[var(--ink-secondary)]">
-                              {entry.url ? (
-                                <a
-                                  href={entry.url}
-                                  // Press headlines are quoted in their original language.
-                                  lang={entry.lang ?? (locale === 'en' ? 'es' : undefined)}
-                                  target="_blank"
-                                  rel="noopener noreferrer"
-                                  className="text-[var(--accent-ink)] underline decoration-[var(--accent-border)] underline-offset-4 hover:decoration-[var(--accent-ink)]"
-                                >
-                                  {entry.title}
-                                </a>
-                              ) : (
-                                entry.title
-                              )}
-                            </p>
-                          </li>
-                        ))}
-                      </ul>
+                      {pressGroups.map((group, groupIndex) => (
+                        <div key={group.key} className={groupIndex === 0 ? 'mt-3' : 'mt-6'}>
+                          {group.label ? (
+                            <h4 className="text-sm font-semibold text-[var(--ink-secondary)]">
+                              {group.label}
+                            </h4>
+                          ) : null}
+                          <ul className={group.label ? 'grouped-list mt-2' : 'grouped-list'}>
+                            {group.items.map((entry) => (
+                              <li key={entry.url ?? entry.outlet} className="grouped-row px-5 py-4">
+                                <div className="flex flex-wrap items-baseline justify-between gap-2">
+                                  <span className="text-sm font-semibold text-[var(--ink-primary)]">
+                                    {entry.outlet}
+                                  </span>
+                                  <span className="tabular-nums font-[family-name:var(--font-mono)] text-xs text-[var(--ink-muted)]">
+                                    {entry.date}
+                                  </span>
+                                </div>
+                                <p className="mt-1 text-sm leading-relaxed text-[var(--ink-secondary)]">
+                                  {entry.url ? (
+                                    <a
+                                      href={entry.url}
+                                      // Press headlines are quoted in their original language.
+                                      lang={entry.lang ?? (locale === 'en' ? 'es' : undefined)}
+                                      target="_blank"
+                                      rel="noopener noreferrer"
+                                      className="text-[var(--accent-ink)] underline decoration-[var(--accent-border)] underline-offset-4 hover:decoration-[var(--accent-ink)]"
+                                    >
+                                      {entry.title}
+                                    </a>
+                                  ) : (
+                                    entry.title
+                                  )}
+                                </p>
+                              </li>
+                            ))}
+                          </ul>
+                        </div>
+                      ))}
                     </div>
                   ) : null}
 
