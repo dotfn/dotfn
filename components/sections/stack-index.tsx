@@ -16,7 +16,7 @@ import {
 import { useLocale } from '@/components/i18n/locale-provider';
 import type { Locale } from '@/lib/i18n/config';
 import { cn } from '@/lib/cn';
-import { GSAP_ENTER } from '@/lib/motion';
+import { enterFrom, enterStart } from '@/lib/motion';
 import { playTick } from '@/lib/sound';
 import { SectionHeader } from '@/components/ui/section-header';
 
@@ -121,11 +121,11 @@ export function StackIndex() {
       const mm = gsap.matchMedia();
       mm.add('(prefers-reduced-motion: no-preference)', () => {
         gsap.from('[data-stack-heading]', {
-          ...GSAP_ENTER,
+          ...enterFrom(),
           clearProps: 'transform,opacity',
           scrollTrigger: {
             trigger: '[data-stack-heading]',
-            start: 'top 86%',
+            start: enterStart(),
             once: true,
           },
         });

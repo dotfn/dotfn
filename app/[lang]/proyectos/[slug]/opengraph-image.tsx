@@ -31,7 +31,8 @@ export default async function ProjectOpenGraphImage({
     PUBLISHED_PROJECTS.find((item) => item.id === slug) ?? PUBLISHED_PROJECTS[0];
 
   const fonts = getOgFonts();
-  const isWarm = project.id === 'bondimdp' || project.id === 'hackathon-cursor-mdp';
+  const isWarm = project.id === 'bondimdp' || project.id === 'hackathon-cursor-mdp' ||
+    project.id === 'merry-shipmas-nerdconf';
   const badgeBg = isWarm ? '#302516' : '#163024';
   const badgeBorder = isWarm ? '#7d5b2c' : '#2c7a57';
   const badgeInk = isWarm ? '#f0be6a' : '#5ae0a0';

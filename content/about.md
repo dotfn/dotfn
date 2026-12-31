@@ -20,6 +20,7 @@ Además diseño, programo y mantengo productos propios en web, escritorio y macO
 - lumus-control (Control local de lámparas WiZ en Tauri y Three.js): https://dotfn.dev/proyectos/lumus-control
 - brewmenu (Menu bar nativo en Swift para Homebrew): https://dotfn.dev/proyectos/brewmenu
 - Hackathon Cursor MdP (<6 h · Equipo de 4): https://dotfn.dev/proyectos/hackathon-cursor-mdp
+- Merry Shipmas NERDCONF (Hackatón NERDCONF · Agente de bondis por iMessage): https://dotfn.dev/proyectos/merry-shipmas-nerdconf
 
 ## Trayectoria y formación
 

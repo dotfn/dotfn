@@ -960,8 +960,8 @@ export function AskNicoPalette() {
             className={cn(
               'relative flex min-h-0 shrink-0 flex-col',
               fullHeight
-                ? 'h-[min(620px,calc(100dvh-32px))] max-sm:h-[88dvh]'
-                : 'max-h-[min(620px,calc(100dvh-32px))] max-sm:max-h-[88dvh]',
+                ? 'h-[min(620px,calc(100dvh-32px))] max-sm:h-[88svh]'
+                : 'max-h-[min(620px,calc(100dvh-32px))] max-sm:max-h-[88svh]',
             )}
           >
             {/* Header band (drafting grid) behind the top blocks; resizes with them */}
@@ -1578,7 +1578,7 @@ export function AskNicoDock() {
               aria-labelledby={titleId}
               data-open={panelOpen ? 'true' : 'false'}
               inert={!panelOpen ? true : undefined}
-              className="ask-panel pointer-events-auto flex flex-col overflow-hidden border border-[var(--border-subtle)] bg-[var(--surface-canvas)] shadow-[var(--shadow-float)] max-sm:fixed max-sm:inset-x-0 max-sm:bottom-[var(--ask-kb,0px)] max-sm:max-h-[min(85dvh,calc(var(--ask-vvh,100dvh)-8px))] max-sm:rounded-t-[var(--radius-lg)] max-sm:border-b-0 sm:h-[min(520px,calc(100dvh-120px))] sm:w-[380px] sm:rounded-[var(--radius-lg)]"
+              className="ask-panel pointer-events-auto flex flex-col overflow-hidden border border-[var(--border-subtle)] bg-[var(--surface-canvas)] shadow-[var(--shadow-float)] max-sm:fixed max-sm:inset-x-0 max-sm:bottom-[var(--ask-kb,0px)] max-sm:max-h-[min(85svh,calc(var(--ask-vvh,100svh)-8px))] max-sm:rounded-t-[var(--radius-lg)] max-sm:border-b-0 sm:h-[min(520px,calc(100dvh-120px))] sm:w-[380px] sm:rounded-[var(--radius-lg)]"
             >
               <header className="flex shrink-0 items-center gap-3 px-4 pt-3.5 pb-2">
                 <Avatar size={28} />

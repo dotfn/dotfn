@@ -140,13 +140,53 @@
       ],
       "press": [
         {
+          "outlet": "Mardel Makers (Ariel Torres)",
+          "date": "30 dic 2026",
+          "title": "Bondi MDP: la nueva generación de desarrolladores reinventó con IA la app de colectivos en Mar del Plata",
+          "url": "https://mardelmakers.com.ar/app-colectivos-mar-del-plata-bondi-mdp/"
+        },
+        {
+          "outlet": "Mardel Makers",
+          "date": "30 dic 2026",
+          "title": "Entrevista en YouTube",
+          "url": "https://www.youtube.com/watch?v=YG0y_2o0uzI",
+          "lang": "es"
+        },
+        {
+          "outlet": "El Portal de Magdalena",
+          "date": "16 nov 2026",
+          "title": "ATICMA Awards 2026 distinguieron en Mar del Plata a la innovación y el desarrollo tecnológico",
+          "url": "https://www.elportaldemagdalena.com.ar/aticma-awards-2026-distinguieron-en-mar-del-plata-a-la-innovacion-y-el-desarrollo-tecnologico/",
+          "kind": "mention"
+        },
+        {
+          "outlet": "0223",
+          "date": "14 nov 2026",
+          "title": "Aticma Awards: más de 500 personas participaron de los premios que distinguieron a la industria tecnológica de Mar del Plata",
+          "url": "https://www.0223.com.ar/nota/2026-11-14-14-10-0-aticma-awards-mas-de-500-personas-participaron-de-los-premios-que-distinguieron-a-la-industria-tecnologica-de-mar-del-plata",
+          "kind": "mention"
+        },
+        {
+          "outlet": "ATICMA",
+          "date": "14 nov 2026",
+          "title": "Más de 500 personas celebraron en los ATICMA Awards 2026, lo mejor de la industria tecnológica de Mar del Plata",
+          "url": "https://www.aticma.org.ar/novedades/aticma-awards-2026-ganadores/",
+          "kind": "mention"
+        },
+        {
+          "outlet": "Mi8 (Canal 8 Mar del Plata)",
+          "date": "21 jun 2026",
+          "title": "Bondi MDP, la app diseñada por estudiantes que aparece como alternativa a Cuándo Llega: “Mostramos los datos de una forma mucho más accesible”",
+          "url": "https://mi8.com.ar/bondi-mdp-la-app-que-se-desarrolla-como-una-alternativa-a-cuando-llega-mostramos-los-datos-de-una-forma-mucho-mas-accesible/"
+        },
+        {
           "outlet": "Diario La Capital",
-          "date": "30 abr 2026",
+          "date": "1 may 2026",
           "title": "Lanzaron BondiMDP, la alternativa a la aplicación Cuando Llega para usuarios de colectivos",
           "url": "https://www.lacapitalmdp.com/lanzaron-bondi-mdp-la-alternativa-a-la-aplicacion-cuando-llega-para-usuarios-de-colectivos/"
         },
         {
-          "outlet": "Mi8 y Noticias de Bariloche",
+          "outlet": "Noticias de Bariloche",
           "date": "2026",
           "title": "Cobertura en medios locales y regionales sobre la adopción orgánica de BondiMDP."
         }
@@ -405,6 +445,65 @@
         "Enfoque en demo navegable con datos reales desde la mitad del tiempo disponible para depurar bordes antes del cierre."
       ],
       "outcome": "Solución funcional lista y demostrada en vivo frente al jurado en menos de 6 horas, validando la velocidad de un equipo chico con flujo Human in the Loop.",
+      "schemaType": "CreativeWork",
+      "isEvent": true
+    }
+  },
+  {
+    "id": "merry-shipmas-nerdconf",
+    "name": "Merry Shipmas NERDCONF",
+    "category": "Hackatón · Movilidad urbana",
+    "year": "2026",
+    "highlight": "Hackatón · 12/12/2026",
+    "image": "/assets/merry-shipmas-landing.webp",
+    "imageAlt": "Landing del agente de bondis: ¿Qué bondi te tomás? Preguntale por iMessage, con un iPhone que muestra la respuesta del 511 de UTN al Paseo Aldrey",
+    "description": "Un agente de bondis para Mar del Plata y Batán que responde por iMessage. Proyecto de la hackatón Merry Shipmas de NERDCONF.",
+    "proof": [
+      "Sin app ni cuenta",
+      "Arribos en vivo",
+      "Mar del Plata y Batán"
+    ],
+    "tech": [
+      "Node.js",
+      "iMessage (Linq)",
+      "OpenAI",
+      "Nebius",
+      "OpenStreetMap",
+      "Luxor"
+    ],
+    "featured": false,
+    "caseStudy": {
+      "seoTitle": "Merry Shipmas NERDCONF · Agente de bondis por iMessage",
+      "seoDescription": "Agente de bondis para Mar del Plata y Batán que responde por iMessage, con arribos en vivo de la Municipalidad. Proyecto de la hackatón Merry Shipmas de NERDCONF, 12/12/2026.",
+      "h1": "Merry Shipmas: un agente de bondis por iMessage",
+      "timeline": "12/12/2026 · NERDCONF · Mar del Plata",
+      "problem": "Para saber qué colectivo tomar y cuánto falta, hay que instalar una app o buscar la línea y la parada a mano.",
+      "approach": "Le escribís por iMessage de dónde a dónde vas. Te dice qué colectivo tomar, dónde subirte y bajarte y en cuántos minutos pasa.",
+      "decisions": [
+        "Funciona en Mensajes, como cualquier chat: sin app ni cuenta.",
+        "Minutos en vivo de la Municipalidad. Si la Muni no responde, lo avisa y no inventa horarios.",
+        "Entiende esquinas, lugares conocidos y direcciones, aunque estén mal escritos.",
+        "Manda el mapa del recorrido y tiene un probador web para usarlo sin iPhone."
+      ],
+      "outcome": "Cubre las 28 líneas, 951 calles y 4429 esquinas de Mar del Plata y Batán. La entrega cierra el 20/12 y los resultados salen el 25/12.",
+      "links": [
+        {
+          "label": "Post de NERDCONF en X",
+          "url": "https://x.com/nerdconf_ar/status/2131793492506751185"
+        },
+        {
+          "label": "Post de Luigi Canoro en X",
+          "url": "https://x.com/LuigiMdpDev/status/2132179532077551676"
+        },
+        {
+          "label": "Bases de la hackatón",
+          "url": "https://merryshipmas.com/rules"
+        },
+        {
+          "label": "Post en LinkedIn",
+          "url": "https://www.linkedin.com/feed/update/urn:li:activity:7538573620743270400/"
+        }
+      ],
       "schemaType": "CreativeWork",
       "isEvent": true
     }

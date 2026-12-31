@@ -13,7 +13,7 @@ import { cn } from '@/lib/cn';
 import { JourneyLogoBadge, type JourneyLogoKey } from '@/components/logos/journey-logos';
 import { Button } from '@/components/ui/button';
 import { SectionHeader } from '@/components/ui/section-header';
-import { GSAP_ENTER, MOTION_DUR, MOTION_EASE, MOTION_SPRING } from '@/lib/motion';
+import { enterFrom, enterStart, MOTION_DUR, MOTION_EASE, MOTION_SPRING } from '@/lib/motion';
 import { localizePath, type Locale } from '@/lib/i18n/config';
 import { useLocale } from '@/components/i18n/locale-provider';
 
@@ -878,11 +878,11 @@ export function Journey() {
       const mm = gsap.matchMedia();
       mm.add('(prefers-reduced-motion: no-preference)', () => {
         gsap.from('[data-journey-heading]', {
-          ...GSAP_ENTER,
+          ...enterFrom(),
           clearProps: 'transform,opacity',
           scrollTrigger: {
             trigger: '[data-journey-heading]',
-            start: 'top 86%',
+            start: enterStart(),
             once: true,
           },
         });

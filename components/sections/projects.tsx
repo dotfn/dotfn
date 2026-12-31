@@ -10,7 +10,7 @@ import { cn } from '@/lib/cn';
 import { getProjects } from '@/lib/content';
 import { localizePath } from '@/lib/i18n/config';
 import { useLocale } from '@/components/i18n/locale-provider';
-import { GSAP_ENTER, MOTION_DUR, MOTION_EASE } from '@/lib/motion';
+import { enterFrom, enterStart, MOTION_DUR, MOTION_EASE } from '@/lib/motion';
 import { Button } from '@/components/ui/button';
 import { ExpandableGrid, ExpandableItem } from '@/components/ui/expandable-grid';
 import { ProjectCard } from '@/components/ui/project-card';
@@ -79,11 +79,11 @@ export function Projects() {
       const mm = gsap.matchMedia();
       mm.add('(prefers-reduced-motion: no-preference)', () => {
         gsap.from('[data-projects-heading]', {
-          ...GSAP_ENTER,
+          ...enterFrom(),
           clearProps: 'transform,opacity',
           scrollTrigger: {
             trigger: '[data-projects-heading]',
-            start: 'top 86%',
+            start: enterStart(),
             once: true,
           },
         });

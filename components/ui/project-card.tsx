@@ -83,13 +83,22 @@ export interface ProjectPressItem {
   date: string;
   title: string;
   url?: string;
+  /** Language of the title when it is not a quoted Spanish headline. */
+  lang?: string;
+  /** `mention`: coverage that only names the project (award lists); the rest are articles about it. */
+  kind?: 'feature' | 'mention';
+}
+
+export interface ProjectLink {
+  label: string;
+  url: string;
 }
 
 export interface ProjectCaseStudy {
   seoTitle: string;
   seoDescription: string;
   h1: string;
-  role: string;
+  role?: string;
   team?: string;
   timeline: string;
   award?: string;
@@ -99,6 +108,8 @@ export interface ProjectCaseStudy {
   outcome: string;
   metricsPeriods?: ProjectMetricsPeriod[];
   press?: ProjectPressItem[];
+  /** External links about the project (event posts, rules, social posts). */
+  links?: ProjectLink[];
   schemaType: 'SoftwareApplication' | 'CreativeWork';
   isEvent?: boolean;
   applicationCategory?: string;
@@ -248,7 +259,8 @@ export function ProjectCard({
   const liveBtnRef = useRef<HTMLButtonElement>(null);
   const staleBtnRef = useRef<HTMLButtonElement>(null);
   const isBondi = project.id === 'bondimdp';
-  const isHackathon = project.id === 'hackathon-cursor-mdp';
+  const isHackathon =
+    project.id === 'hackathon-cursor-mdp' || project.id === 'merry-shipmas-nerdconf';
   const usesWarmBadge = isBondi || isHackathon;
   const locale = useLocale();
   const t = CARD_COPY[locale];

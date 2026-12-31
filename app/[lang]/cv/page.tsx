@@ -124,7 +124,7 @@ export default async function CVPage() {
                           href={exp.link}
                           target="_blank"
                           rel="noopener noreferrer"
-                          className="mt-3 inline-flex items-center gap-1 font-[family-name:var(--font-mono)] text-xs font-medium text-[var(--accent-ink)] underline decoration-[var(--accent-border)] underline-offset-4 transition-colors duration-[var(--dur-micro)] hover:decoration-[var(--accent-ink)]"
+                          className="mt-3 inline-flex items-center gap-1 pointer-coarse:min-h-11 font-[family-name:var(--font-mono)] text-xs font-medium text-[var(--accent-ink)] underline decoration-[var(--accent-border)] underline-offset-4 transition-colors duration-[var(--dur-micro)] hover:decoration-[var(--accent-ink)]"
                         >
                           <span>{exp.link.replace(/^https?:\/\//, '')}</span>
                           <ArrowUpRight size={14} strokeWidth={1.75} aria-hidden="true" />

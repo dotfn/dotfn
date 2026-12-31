@@ -98,7 +98,7 @@ export async function SiteFooter({ locale: forced }: { locale?: Locale } = {}) {
             <Link
               href={localizePath('/', locale)}
               aria-label="dotfn"
-              className="inline-flex w-fit items-center rounded-[var(--radius-xs)] text-[var(--ink-primary)] focus-visible:outline-2 focus-visible:outline-offset-3 focus-visible:outline-[var(--focus-ring)]"
+              className="inline-flex w-fit items-center rounded-[var(--radius-xs)] text-[var(--ink-primary)] pointer-coarse:min-h-11 pointer-coarse:min-w-11 focus-visible:outline-2 focus-visible:outline-offset-3 focus-visible:outline-[var(--focus-ring)]"
             >
               <BrandMark size="md" />
             </Link>

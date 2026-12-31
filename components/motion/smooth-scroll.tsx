@@ -8,6 +8,9 @@ import { ScrollTrigger } from 'gsap/ScrollTrigger';
 import { isScrollPositionKept, keptScrollTarget } from '@/lib/nav-scroll';
 
 gsap.registerPlugin(ScrollTrigger);
+// The mobile address bar showing/hiding resizes the viewport on every scroll direction
+// change; refreshing every trigger then would jump pinned and scrubbed sections.
+ScrollTrigger.config({ ignoreMobileResize: true });
 
 /**
  * Smooth wheel scroll powered by Lenis (`lerp: 0.12`, matching dotfn/src/scripts/motion.ts:32)
@@ -20,6 +23,9 @@ export function SmoothScroll() {
 
   useEffect(() => {
     const media = window.matchMedia('(prefers-reduced-motion: reduce)');
+    // Touch screens keep native momentum scrolling: Lenis only smooths the wheel, so on a
+    // phone it would just add a per-frame loop (and GSAP without lag smoothing) for nothing.
+    const touch = window.matchMedia('(pointer: coarse)');
     let lenis: Lenis | null = null;
     let tickCallback: ((time: number) => void) | null = null;
 
@@ -32,11 +38,12 @@ export function SmoothScroll() {
       lenis = null;
       lenisRef.current = null;
       document.documentElement.classList.remove('lenis', 'lenis-smooth');
+      gsap.ticker.lagSmoothing(500, 33);
     };
 
     const init = () => {
       teardown();
-      if (media.matches) return;
+      if (media.matches || touch.matches) return;
 
       lenis = new Lenis({
         lerp: 0.12,
@@ -60,6 +67,7 @@ export function SmoothScroll() {
       ScrollTrigger.refresh();
     };
     media.addEventListener('change', onMediaChange);
+    touch.addEventListener('change', onMediaChange);
 
     const getAnchorOffset = (destination: HTMLElement) => {
       // Lenis already subtracts CSS `scroll-margin-top` inside `scrollTo(element)`.
@@ -89,7 +97,8 @@ export function SmoothScroll() {
       if (!destination) return false;
 
       if (!lenis) {
-        destination.scrollIntoView({ behavior: 'auto', block: 'start' });
+        // Native scroll (touch screens, reduced motion): sections carry scroll-margin-top.
+        destination.scrollIntoView({ behavior: media.matches ? 'auto' : 'smooth', block: 'start' });
         if (updateHash && window.location.hash !== `#${id}`) {
           window.history.pushState(null, '', `#${id}`);
         }
@@ -128,7 +137,6 @@ export function SmoothScroll() {
 
     // Smoothly scroll same-page anchor links through Lenis so pinned sections compute correctly
     const onAnchorClick = (event: MouseEvent) => {
-      if (!lenisRef.current) return;
       const target = (event.target as Element | null)?.closest<HTMLAnchorElement>('a[href*="#"]');
       if (!target) return;
       if (event.metaKey || event.ctrlKey || event.shiftKey || event.altKey || event.button !== 0)
@@ -187,6 +195,7 @@ export function SmoothScroll() {
 
     return () => {
       media.removeEventListener('change', onMediaChange);
+      touch.removeEventListener('change', onMediaChange);
       document.removeEventListener('click', onAnchorClick);
       window.removeEventListener('dotfn:scroll-to', onScrollToEvent);
       bodyObserver.disconnect();

@@ -18,6 +18,7 @@ import { SiteHeader } from '@/components/site-header';
 import { Button } from '@/components/ui/button';
 import { Chip } from '@/components/ui/chip';
 import { AticmaBadge } from '@/components/award/aticma-badge';
+import { YouTubeFacade } from '@/components/ui/youtube-facade';
 import { ProjectCard, type ProjectItem } from '@/components/ui/project-card';
 import {
   PROJECT_MORPH_OFF,
@@ -38,7 +39,10 @@ const PROJECT_PUBLISHED_ISO: Record<string, string> = {
   'lumus-control': '2025-10-15T12:00:00-03:00',
   brewmenu: '2025-08-15T12:00:00-03:00',
   'hackathon-cursor-mdp': '2026-03-15T12:00:00-03:00',
+  'merry-shipmas-nerdconf': '2026-12-16T12:00:00-03:00',
 };
+
+const HACKATHON_IDS = new Set(['hackathon-cursor-mdp', 'merry-shipmas-nerdconf']);
 
 interface GalleryShot {
   src: string;
@@ -48,6 +52,10 @@ interface GalleryShot {
   en: { alt: string; caption: string };
   width: number;
   height: number;
+  /** Takes the full row even when it is not the first shot. */
+  full?: boolean;
+  /** Tall phone screenshot: shown whole at phone width, centered on the canvas. */
+  portrait?: boolean;
 }
 
 // TODO(nicolas): sumar capturas en uso de macroblank y hackathon
@@ -85,6 +93,54 @@ const IN_USE_GALLERY: Record<string, readonly GalleryShot[]> = {
       },
       width: 1600,
       height: 1067,
+    },
+  ],
+  'merry-shipmas-nerdconf': [
+    {
+      src: '/assets/merry-shipmas-chat-imessage.webp',
+      alt: 'Captura de iMessage: el agente de bondis responde cómo llegar de Luro y Jara a Colón e Independencia con el 552, dónde subirse y en cuántos minutos pasa',
+      caption: 'El agente respondiendo por iMessage',
+      en: {
+        alt: 'iMessage screenshot: the bus agent replies how to get from Luro and Jara to Colón and Independencia on the 552, where to get on and how many minutes until it arrives',
+        caption: 'The agent replying over iMessage',
+      },
+      width: 800,
+      height: 1735,
+      portrait: true,
+    },
+    {
+      full: true,
+      src: '/assets/merry-shipmas-grupal.webp',
+      alt: 'Foto grupal de participantes y organizadores de la hackatón Merry Shipmas de NERDCONF frente al mural de UCIP en Mar del Plata',
+      caption: 'Participantes y organización en UCIP. Foto: Luigi Canoro.',
+      en: {
+        alt: 'Group photo of participants and organizers of the NERDCONF Merry Shipmas hackathon in front of the UCIP mural in Mar del Plata',
+        caption: 'Participants and organizers at UCIP. Photo: Luigi Canoro.',
+      },
+      width: 1400,
+      height: 1051,
+    },
+    {
+      src: '/assets/merry-shipmas-trabajando-1.webp',
+      alt: 'Participantes trabajando en sus notebooks en las mesas de UCIP durante la hackatón Merry Shipmas',
+      caption: 'Mesas de trabajo durante la hackatón. Foto: NERDCONF.',
+      en: {
+        alt: 'Participants working on their laptops at the UCIP tables during the Merry Shipmas hackathon',
+        caption: 'Work tables during the hackathon. Photo: NERDCONF.',
+      },
+      width: 1300,
+      height: 897,
+    },
+    {
+      src: '/assets/merry-shipmas-trabajando-2.webp',
+      alt: 'Equipos programando en notebooks mientras un fotógrafo registra la hackatón Merry Shipmas en UCIP',
+      caption: 'Equipos programando en UCIP. Foto: NERDCONF.',
+      en: {
+        alt: 'Teams coding on laptops while a photographer covers the Merry Shipmas hackathon at UCIP',
+        caption: 'Teams coding at UCIP. Photo: NERDCONF.',
+      },
+      width: 1340,
+      height: 924,
     },
   ],
   bondimdp: [
@@ -143,6 +199,34 @@ const IN_USE_GALLERY: Record<string, readonly GalleryShot[]> = {
   ],
 };
 
+interface CaseVideo {
+  youtubeId: string;
+  poster: string;
+  /** Spanish copy; `en` overrides it on the English page. */
+  title: string;
+  posterAlt: string;
+  source: string;
+  en: { title: string; posterAlt: string; source: string };
+}
+
+// Interviews embedded on a case, played in place (YouTubeFacade) before the press list.
+const CASE_VIDEO: Record<string, CaseVideo> = {
+  bondimdp: {
+    youtubeId: 'YG0y_2o0uzI',
+    poster: '/assets/bondimdp-entrevista-mardel-makers.webp',
+    title: 'Bondi MDP | la app para usuarios de colectivos de Mar del Plata | Tech Makers',
+    posterAlt:
+      'Miniatura de la entrevista de Mardel Makers: los creadores de BondiMDP frente a un colectivo y un celular con la app',
+    source: 'Mardel Makers · 30 dic 2026',
+    en: {
+      title: 'Bondi MDP | la app para usuarios de colectivos de Mar del Plata | Tech Makers',
+      posterAlt:
+        'Thumbnail of the Mardel Makers interview: the BondiMDP creators in front of a bus and a phone showing the app',
+      source: 'Mardel Makers · Dec 30, 2026 · in Spanish',
+    },
+  },
+};
+
 const COPY = {
   es: {
     ogAlt: (name: string, category: string) => `${name} · ${category} por Nicolás Jiménez (dotfn)`,
@@ -155,9 +239,14 @@ const COPY = {
     approach: 'Enfoque y decisiones',
     decisions: 'Decisiones de diseño e ingeniería',
     galleryTitle: (id: string) =>
-      id === 'bondimdp' ? 'ATiCMA Awards 2026' : id === 'hackathon-cursor-mdp' ? 'En el evento' : 'En uso',
+      id === 'bondimdp' ? 'ATiCMA Awards 2026' : HACKATHON_IDS.has(id) ? 'En el evento' : 'En uso',
     outcome: 'Resultado',
     press: 'Prensa y reconocimiento',
+    interview: 'Entrevista',
+    playInterview: (title: string) => `Reproducir entrevista: ${title}`,
+    pressFeatures: 'Notas y entrevistas',
+    pressMentions: 'Menciones',
+    links: 'Enlaces',
     openSiteNamed: (label: string) => `Abrir sitio (${label})`,
     github: 'Ver en GitHub',
     sheet: (name: string) => `Ficha técnica de ${name}`,
@@ -173,7 +262,7 @@ const COPY = {
     linkedin: 'Hablemos por LinkedIn',
     explore: 'Seguir explorando',
     others: 'Otros proyectos',
-    allSix: 'Ver los 6 proyectos',
+    allSix: 'Ver los 7 proyectos',
     internal: 'Enlaces internos del caso',
     backWork: 'Volver a Trabajo en inicio',
     all: 'Todos los proyectos',
@@ -191,9 +280,14 @@ const COPY = {
     approach: 'Approach and decisions',
     decisions: 'Design and engineering decisions',
     galleryTitle: (id: string) =>
-      id === 'bondimdp' ? 'ATiCMA Awards 2026' : id === 'hackathon-cursor-mdp' ? 'At the event' : 'In use',
+      id === 'bondimdp' ? 'ATiCMA Awards 2026' : HACKATHON_IDS.has(id) ? 'At the event' : 'In use',
     outcome: 'Outcome',
     press: 'Press and recognition',
+    interview: 'Interview',
+    playInterview: (title: string) => `Play interview: ${title}`,
+    pressFeatures: 'Articles and interviews',
+    pressMentions: 'Mentions',
+    links: 'Links',
     openSiteNamed: (label: string) => `Open site (${label})`,
     github: 'View on GitHub',
     sheet: (name: string) => `${name} fact sheet`,
@@ -209,7 +303,7 @@ const COPY = {
     linkedin: "Let's talk on LinkedIn",
     explore: 'Keep exploring',
     others: 'Other projects',
-    allSix: 'See all 6 projects',
+    allSix: 'See all 7 projects',
     internal: 'Case study internal links',
     backWork: 'Back to Work on the home page',
     all: 'All projects',
@@ -274,7 +368,7 @@ export default async function ProjectCaseStudyPage({ params }: ProjectCaseStudyP
   }
 
   const { caseStudy } = project;
-  const isWarmBadge = project.id === 'bondimdp' || project.id === 'hackathon-cursor-mdp';
+  const isWarmBadge = project.id === 'bondimdp' || HACKATHON_IDS.has(project.id);
   const siblings = getSiblingProjects(locale, project.id);
   const projectIds = publishedProjects(locale).map((item) => item.id);
   const heroImage = project.image
@@ -296,6 +390,27 @@ export default async function ProjectCaseStudyPage({ params }: ProjectCaseStudyP
   const galleryShots = (IN_USE_GALLERY[project.id] ?? []).map((shot) =>
     locale === 'es' ? shot : { ...shot, ...shot.en },
   );
+  const caseVideoRaw = CASE_VIDEO[project.id];
+  const caseVideo = caseVideoRaw
+    ? locale === 'es'
+      ? caseVideoRaw
+      : { ...caseVideoRaw, ...caseVideoRaw.en }
+    : null;
+  // Articles written about the project vs. coverage that only names it (e.g. award lists).
+  const pressItems = caseStudy.press ?? [];
+  const pressFeatures = pressItems.filter((entry) => entry.kind !== 'mention');
+  const pressMentions = pressItems.filter((entry) => entry.kind === 'mention');
+  const pressGroups =
+    pressMentions.length === 0
+      ? pressFeatures.length > 0
+        ? [{ key: 'all', label: null, items: pressFeatures }]
+        : []
+      : [
+          ...(pressFeatures.length > 0
+            ? [{ key: 'features', label: t.pressFeatures, items: pressFeatures }]
+            : []),
+          { key: 'mentions', label: t.pressMentions, items: pressMentions },
+        ];
   const datePublished = PROJECT_PUBLISHED_ISO[project.id] ?? `${project.year}-01-01T12:00:00-03:00`;
   const dateModified = getRouteLastmod(routePath);
 
@@ -549,16 +664,28 @@ export default async function ProjectCaseStudyPage({ params }: ProjectCaseStudyP
                       {galleryShots.map((shot, index) => (
                         <figure
                           key={shot.src}
-                          className={`card-material overflow-hidden rounded-[var(--radius-md)] border border-[var(--border-subtle)] bg-[var(--surface-raised)]${index === 0 ? ' sm:col-span-2' : ''}`}
+                          className={`card-material overflow-hidden rounded-[var(--radius-md)] border border-[var(--border-subtle)] bg-[var(--surface-raised)]${index === 0 || shot.full ? ' sm:col-span-2' : ''}`}
                         >
-                          <div className="overflow-hidden border-b border-[var(--hairline)] bg-[var(--surface-canvas)]">
+                          <div
+                            className={`overflow-hidden border-b border-[var(--hairline)] bg-[var(--surface-canvas)]${shot.portrait ? ' px-6 py-6 sm:py-8' : ''}`}
+                          >
                             <Image
                               src={shot.src}
                               alt={shot.alt}
                               width={shot.width}
                               height={shot.height}
-                              sizes={index === 0 ? '(max-width: 1024px) 100vw, 720px' : '(max-width: 640px) 100vw, 360px'}
-                              className="h-auto w-full object-cover"
+                              sizes={
+                                shot.portrait
+                                  ? '300px'
+                                  : index === 0 || shot.full
+                                    ? '(max-width: 1024px) 100vw, 720px'
+                                    : '(max-width: 640px) 100vw, 360px'
+                              }
+                              className={
+                                shot.portrait
+                                  ? 'mx-auto h-auto w-full max-w-[300px] rounded-[var(--radius-md)]'
+                                  : 'h-auto w-full object-cover'
+                              }
                             />
                           </div>
                           <figcaption className="px-4 py-3 text-sm text-[var(--ink-secondary)]">
@@ -619,38 +746,91 @@ export default async function ProjectCaseStudyPage({ params }: ProjectCaseStudyP
                     </div>
                   ) : null}
 
-                  {caseStudy.press && caseStudy.press.length > 0 ? (
+                  {caseVideo ? (
+                    <div className="mt-8">
+                      <h3 className="font-[family-name:var(--font-mono)] text-xs font-semibold uppercase tracking-[0.08em] text-[var(--ink-muted)]">
+                        {t.interview}
+                      </h3>
+                      <figure className="card-material mt-3 overflow-hidden rounded-[var(--radius-md)] border border-[var(--border-subtle)] bg-[var(--surface-raised)]">
+                        <YouTubeFacade
+                          id={caseVideo.youtubeId}
+                          title={caseVideo.title}
+                          poster={caseVideo.poster}
+                          posterAlt={caseVideo.posterAlt}
+                          playLabel={t.playInterview(caseVideo.title)}
+                          videoLang={locale === 'en' ? 'es' : undefined}
+                        />
+                        <figcaption className="border-t border-[var(--hairline)] px-4 py-3 text-sm text-[var(--ink-secondary)]">
+                          {caseVideo.source}
+                        </figcaption>
+                      </figure>
+                    </div>
+                  ) : null}
+
+                  {pressGroups.length > 0 ? (
                     <div className="mt-8">
                       <h3 className="font-[family-name:var(--font-mono)] text-xs font-semibold uppercase tracking-[0.08em] text-[var(--ink-muted)]">
                         {t.press}
                       </h3>
+                      {pressGroups.map((group, groupIndex) => (
+                        <div key={group.key} className={groupIndex === 0 ? 'mt-3' : 'mt-6'}>
+                          {group.label ? (
+                            <h4 className="text-sm font-semibold text-[var(--ink-secondary)]">
+                              {group.label}
+                            </h4>
+                          ) : null}
+                          <ul className={group.label ? 'grouped-list mt-2' : 'grouped-list'}>
+                            {group.items.map((entry) => (
+                              <li key={entry.url ?? entry.outlet} className="grouped-row px-5 py-4">
+                                <div className="flex flex-wrap items-baseline justify-between gap-2">
+                                  <span className="text-sm font-semibold text-[var(--ink-primary)]">
+                                    {entry.outlet}
+                                  </span>
+                                  <span className="tabular-nums font-[family-name:var(--font-mono)] text-xs text-[var(--ink-muted)]">
+                                    {entry.date}
+                                  </span>
+                                </div>
+                                <p className="mt-1 text-sm leading-relaxed text-[var(--ink-secondary)]">
+                                  {entry.url ? (
+                                    <a
+                                      href={entry.url}
+                                      // Press headlines are quoted in their original language.
+                                      lang={entry.lang ?? (locale === 'en' ? 'es' : undefined)}
+                                      target="_blank"
+                                      rel="noopener noreferrer"
+                                      className="text-[var(--accent-ink)] underline decoration-[var(--accent-border)] underline-offset-4 hover:decoration-[var(--accent-ink)]"
+                                    >
+                                      {entry.title}
+                                    </a>
+                                  ) : (
+                                    entry.title
+                                  )}
+                                </p>
+                              </li>
+                            ))}
+                          </ul>
+                        </div>
+                      ))}
+                    </div>
+                  ) : null}
+
+                  {caseStudy.links && caseStudy.links.length > 0 ? (
+                    <div className="mt-8">
+                      <h3 className="font-[family-name:var(--font-mono)] text-xs font-semibold uppercase tracking-[0.08em] text-[var(--ink-muted)]">
+                        {t.links}
+                      </h3>
                       <ul className="grouped-list mt-3">
-                        {caseStudy.press.map((entry) => (
-                          <li key={entry.outlet} className="grouped-row px-5 py-4">
-                            <div className="flex flex-wrap items-baseline justify-between gap-2">
-                              <span className="text-sm font-semibold text-[var(--ink-primary)]">
-                                {entry.outlet}
-                              </span>
-                              <span className="tabular-nums font-[family-name:var(--font-mono)] text-xs text-[var(--ink-muted)]">
-                                {entry.date}
-                              </span>
-                            </div>
-                            <p className="mt-1 text-sm leading-relaxed text-[var(--ink-secondary)]">
-                              {entry.url ? (
-                                <a
-                                  href={entry.url}
-                                  // Press headlines are quoted in their original language.
-                                  lang={locale === 'en' ? 'es' : undefined}
-                                  target="_blank"
-                                  rel="noopener noreferrer"
-                                  className="text-[var(--accent-ink)] underline decoration-[var(--accent-border)] underline-offset-4 hover:decoration-[var(--accent-ink)]"
-                                >
-                                  {entry.title}
-                                </a>
-                              ) : (
-                                entry.title
-                              )}
-                            </p>
+                        {caseStudy.links.map((link) => (
+                          <li key={link.url} className="grouped-row">
+                            <a
+                              href={link.url}
+                              target="_blank"
+                              rel="noopener noreferrer"
+                              className="flex min-h-11 items-center justify-between gap-3 px-5 py-3 text-sm font-semibold text-[var(--accent-ink)] transition-colors duration-[var(--dur-micro)] ease-[var(--ease-out)] hover:text-[var(--ink-primary)]"
+                            >
+                              <span>{link.label}</span>
+                              <ArrowUpRight size={14} strokeWidth={1.75} aria-hidden="true" className="shrink-0" />
+                            </a>
                           </li>
                         ))}
                       </ul>
@@ -721,14 +901,16 @@ export default async function ProjectCaseStudyPage({ params }: ProjectCaseStudyP
 
                 {/* Project Metadata */}
                 <dl className="space-y-4">
-                  <div className="border-b border-[var(--hairline)] pb-4">
-                    <dt className="font-[family-name:var(--font-mono)] text-xs font-medium text-[var(--ink-muted)]">
-                      {t.role}
-                    </dt>
-                    <dd className="mt-1 text-sm font-medium text-[var(--ink-primary)]">
-                      {caseStudy.role}
-                    </dd>
-                  </div>
+                  {caseStudy.role ? (
+                    <div className="border-b border-[var(--hairline)] pb-4">
+                      <dt className="font-[family-name:var(--font-mono)] text-xs font-medium text-[var(--ink-muted)]">
+                        {t.role}
+                      </dt>
+                      <dd className="mt-1 text-sm font-medium text-[var(--ink-primary)]">
+                        {caseStudy.role}
+                      </dd>
+                    </div>
+                  ) : null}
 
                   {caseStudy.team ? (
                     <div className="border-b border-[var(--hairline)] pb-4">
@@ -761,7 +943,12 @@ export default async function ProjectCaseStudyPage({ params }: ProjectCaseStudyP
                     </dd>
                   </div>
 
-                  <div className="border-b border-[var(--hairline)] pb-4">
+                  {/* Without site/repo buttons the contact CTA's top rule closes the list. */}
+                  <div
+                    className={
+                      project.url || project.repoUrl ? 'border-b border-[var(--hairline)] pb-4' : undefined
+                    }
+                  >
                     <dt className="font-[family-name:var(--font-mono)] text-xs font-medium text-[var(--ink-muted)]">
                       Stack
                     </dt>
