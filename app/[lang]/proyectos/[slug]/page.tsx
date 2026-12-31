@@ -695,7 +695,7 @@ export default async function ProjectCaseStudyPage({ params }: ProjectCaseStudyP
                       </h3>
                       <ul className="grouped-list mt-3">
                         {caseStudy.press.map((entry) => (
-                          <li key={entry.outlet} className="grouped-row px-5 py-4">
+                          <li key={entry.url ?? entry.outlet} className="grouped-row px-5 py-4">
                             <div className="flex flex-wrap items-baseline justify-between gap-2">
                               <span className="text-sm font-semibold text-[var(--ink-primary)]">
                                 {entry.outlet}
@@ -709,7 +709,7 @@ export default async function ProjectCaseStudyPage({ params }: ProjectCaseStudyP
                                 <a
                                   href={entry.url}
                                   // Press headlines are quoted in their original language.
-                                  lang={locale === 'en' ? 'es' : undefined}
+                                  lang={entry.lang ?? (locale === 'en' ? 'es' : undefined)}
                                   target="_blank"
                                   rel="noopener noreferrer"
                                   className="text-[var(--accent-ink)] underline decoration-[var(--accent-border)] underline-offset-4 hover:decoration-[var(--accent-ink)]"

@@ -83,6 +83,8 @@ export interface ProjectPressItem {
   date: string;
   title: string;
   url?: string;
+  /** Language of the title when it is not a quoted Spanish headline. */
+  lang?: string;
 }
 
 export interface ProjectLink {
