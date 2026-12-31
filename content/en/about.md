@@ -10,7 +10,7 @@ I use AI agents like Claude and Cursor every day to shorten the distance between
 
 ## Shipped products
 
-I co-founded BondiMDP (in development since January 2026, launched Apr 29, 2026): a free, no-sign-up PWA (also on Google Play) with live bus arrivals for Mar del Plata. It grew 100% organically: 19,267 unique users and 87,784 sessions in its first month (Apr 29 - May 27, 2026) and 22,893 active users in 90 days (133,694 sessions and 763k views in the first quarter, May 26 - Aug 23, 2026), with coverage in Diario La Capital, Mi8 and Noticias de Bariloche, and a win at the ATiCMA Awards 2026 (Proyecto Destacado Mar del Dev).
+I co-founded BondiMDP (in development since January 2026, launched Apr 29, 2026): a free, no-sign-up PWA (also on Google Play) with live bus arrivals for Mar del Plata. It grew 100% organically: 19,267 unique users and 87,784 sessions in its first month (Apr 29 - May 27, 2026) and 22,893 active users in 90 days (133,694 sessions and 763k views in the first quarter, May 26 - Aug 23, 2026), with coverage in Diario La Capital, Mi8, Noticias de Bariloche and Mardel Makers (article and video interview), and a win at the ATiCMA Awards 2026 (Proyecto Destacado Mar del Dev), as reported by 0223, ATICMA and El Portal de Magdalena.
 
 I also design, build and maintain my own products for the web, desktop and macOS:
 
