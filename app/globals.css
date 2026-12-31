@@ -1028,7 +1028,7 @@ html.theme-transitioning input {
    applies under the composer. */
 @media (max-width: 639px) {
   .ask-panel[data-kb='true'] {
-    height: min(85dvh, calc(var(--ask-vvh, 100dvh) - 8px));
+    height: min(85svh, calc(var(--ask-vvh, 100svh) - 8px));
   }
 
   .ask-panel[data-kb='true'] .ask-footer {
@@ -1353,7 +1353,8 @@ html.theme-transitioning input {
 /*
  * Heatmap load (GitHubActivity): a game-style loading bar over the real grid.
  * Columns ahead of the scan head wait dimmed with low random dots, the head band
- * flickers bright, and each column that settles pops in with a short overshoot.
+ * flickers bright, and each column that settles pops in with a short overshoot. After the
+ * load the grid stays still.
  * Everything here animates transform/opacity only; the JS sets data-phase per column.
  */
 .contrib-grid .contrib-cell {
@@ -1372,7 +1373,9 @@ html.theme-transitioning input {
 .contrib-grid > [data-phase] {
   transition: opacity 160ms var(--ease-out);
 }
-.contrib-grid > [data-phase='pending'] { opacity: 0.3; }
+/* The grid is the progress bar: weeks still waiting start dim and brighten with the
+   load (`--load`, 0 to 1, set per frame), while loaded weeks lock in at full intensity. */
+.contrib-grid > [data-phase='pending'] { opacity: calc(0.16 + 0.44 * var(--load, 0)); }
 .contrib-grid > [data-phase='head'] { opacity: 1; }
 .contrib-grid > [data-phase='head'] > .contrib-cell::after { opacity: 0.35; }
 .contrib-grid > [data-phase='done'] > .contrib-cell {
@@ -1391,22 +1394,6 @@ html.theme-transitioning input {
   100% { transform: scale(1); opacity: 1; }
 }
 
-/* Idle life after the load: a few cells light up, a few dense ones blink off. */
-.contrib-grid .contrib-cell.is-glint::after {
-  animation: contrib-glint 1100ms var(--ease-out) both;
-}
-.contrib-grid .contrib-cell.is-dim {
-  animation: contrib-dim 1100ms var(--ease-out) both;
-}
-@keyframes contrib-glint {
-  0%, 100% { opacity: 0; }
-  30% { opacity: 0.9; }
-}
-@keyframes contrib-dim {
-  0%, 100% { opacity: 1; }
-  35% { opacity: 0.2; }
-}
-
 /* Scan head: a bright leading edge with a green trail, moved with translateX only. */
 .contrib-scan {
   background: linear-gradient(
@@ -1418,11 +1405,6 @@ html.theme-transitioning input {
     transparent 100%
   );
   will-change: transform, opacity;
-}
-.contrib-bar-fill {
-  background: var(--accent-fill);
-  box-shadow: 0 0 10px color-mix(in oklch, var(--accent-fill) 70%, transparent);
-  will-change: transform;
 }
 .contrib-flash {
   background: radial-gradient(

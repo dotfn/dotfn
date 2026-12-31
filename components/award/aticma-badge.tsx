@@ -364,7 +364,7 @@ export function AticmaBadge({ className }: { className?: string }) {
           onFocus={preloadTrophy}
           onClick={(event) => event.stopPropagation()}
           className={cn(
-            'aticma-chip group/aticma relative inline-flex shrink-0 cursor-pointer items-center gap-1.5 overflow-hidden rounded-full border border-[var(--warm-border)] bg-[var(--warm-soft)] px-3 py-1 font-[family-name:var(--font-sans)] text-xs font-medium leading-[1.35] text-[var(--warm-ink)] transition-[border-color,box-shadow] duration-[var(--dur-micro)] ease-[var(--ease-out)] hover:border-[var(--warm-ink)] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--focus-ring)]',
+            'aticma-chip group/aticma relative inline-flex shrink-0 cursor-pointer items-center gap-1.5 pointer-coarse:min-h-11 overflow-hidden rounded-full border border-[var(--warm-border)] bg-[var(--warm-soft)] px-3 py-1 font-[family-name:var(--font-sans)] text-xs font-medium leading-[1.35] text-[var(--warm-ink)] transition-[border-color,box-shadow] duration-[var(--dur-micro)] ease-[var(--ease-out)] hover:border-[var(--warm-ink)] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--focus-ring)]',
             discovered && 'shadow-[0_0_0_1px_color-mix(in_oklch,var(--warm-ink)_25%,transparent)]',
             className,
           )}

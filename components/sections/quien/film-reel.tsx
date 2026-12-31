@@ -5,6 +5,7 @@ import { cn } from '@/lib/cn';
 import { useLocale } from '@/components/i18n/locale-provider';
 import { FilmStrip, QUIEN_FRAMES, localizeFrames } from '@/components/sections/quien/film-strip';
 import type { Reel, ReelLayout, ReelScreenRect } from '@/components/sections/quien/reel-engine';
+import { isTouchViewport, stableViewportHeight } from '@/lib/motion';
 
 /**
  * "Quién hace el trabajo": a real 35mm roll in three.js (reel-engine.ts) when the device
@@ -55,7 +56,8 @@ function canRun3D(): boolean {
 }
 
 const layoutFor = (width: number): ReelLayout => (width >= 480 ? 'wide' : 'narrow');
-const heightFor = (width: number, layout: ReelLayout) => Math.round(width * (layout === 'wide' ? 0.5 : 0.66));
+// Both layouts frame the whole strip now, so phones use the same proportion (no dead band).
+const heightFor = (width: number, layout: ReelLayout) => Math.round(width * (layout === 'wide' ? 0.5 : 0.52));
 
 interface FilmReelProps {
   pinnedOpen: boolean;
@@ -87,16 +89,26 @@ export function FilmReel(props: FilmReelProps) {
   useEffect(() => {
     const root = rootRef.current;
     if (!root || !canRun3D()) return;
+    let idle = 0;
     const io = new IntersectionObserver(
       (entries) => {
         if (!entries.some((e) => e.isIntersecting)) return;
         io.disconnect();
-        setMode('loading');
+        // Phones: evaluating three.js is a long task, so wait for a quiet moment instead of
+        // landing it in the middle of a momentum fling (it still starts within 1.2 s).
+        if (isTouchViewport() && 'requestIdleCallback' in window) {
+          idle = window.requestIdleCallback(() => setMode('loading'), { timeout: 1200 });
+        } else {
+          setMode('loading');
+        }
       },
       { rootMargin: '600px 0px' },
     );
     io.observe(root);
-    return () => io.disconnect();
+    return () => {
+      io.disconnect();
+      if (idle) window.cancelIdleCallback(idle);
+    };
   }, []);
 
   // Build the reel once the stage exists.
@@ -193,7 +205,7 @@ export function FilmReel(props: FilmReelProps) {
       frame = requestAnimationFrame(() => {
         frame = 0;
         const rect = root.getBoundingClientRect();
-        const vh = window.innerHeight;
+        const vh = stableViewportHeight();
         reelRef.current?.setScroll((vh * 0.92 - rect.top) / (vh * 0.55));
       });
     };
@@ -264,7 +276,7 @@ export function FilmReel(props: FilmReelProps) {
         }}
       >
         <div className="flex items-center justify-between gap-3">
-          <div role="group" aria-label={t.frames} className="flex items-center gap-1">
+          <div role="group" aria-label={t.frames} className="flex items-center lg:gap-1">
             {frames.map((f, i) => (
               <button
                 key={f.id}
@@ -296,7 +308,7 @@ export function FilmReel(props: FilmReelProps) {
           aria-expanded={layout === 'wide' ? open : undefined}
           className={cn(
             MONO,
-            'link-underline min-h-11 cursor-pointer rounded-[var(--radius-xs)] px-2 text-[var(--accent-ink)] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--focus-ring)] lg:min-h-7',
+            'link-underline min-h-11 cursor-pointer whitespace-nowrap rounded-[var(--radius-xs)] px-2 text-[var(--accent-ink)] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--focus-ring)] lg:min-h-7',
           )}
         >
           {layout === 'narrow' ? t.next : pinnedOpen ? t.fold : t.pin}

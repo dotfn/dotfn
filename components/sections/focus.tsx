@@ -26,7 +26,7 @@ import { SectionHeader } from '@/components/ui/section-header';
 import { GitHubActivity } from '@/components/sections/github-activity';
 import { PhaseLog, ProcessMiniApp } from '@/components/sections/process-mini-app';
 import { cn } from '@/lib/cn';
-import { GSAP_ENTER, MOTION_DUR, MOTION_EASE } from '@/lib/motion';
+import { enterFrom, enterStart, MOTION_DUR, MOTION_EASE, stableViewportHeight } from '@/lib/motion';
 import { playClick, playTick } from '@/lib/sound';
 import { localizePath, type Locale } from '@/lib/i18n/config';
 import { useLocale } from '@/components/i18n/locale-provider';
@@ -185,6 +185,8 @@ const STEP_MS = 280;
 const PIN_SCROLL_VH = 1.6;
 /** Share of that distance that plays the 21 days; the rest holds the final state. */
 const PIN_PLAY_SHARE = 0.92;
+/** Phones: scroll distance (in stable viewport heights, 100svh) the sticky stage plays. */
+const MOBILE_SCROLL_VH = 2.2;
 /** Blur reached as the released stage scrolls away. */
 const EXIT_BLUR_PX = 12;
 /** The heatmap arrives out of focus while the stage leaves (a rack focus between both). */
@@ -308,11 +310,11 @@ export function Focus() {
 
       mm.add('(prefers-reduced-motion: no-preference)', () => {
         gsap.from('[data-focus-heading]', {
-          ...GSAP_ENTER,
+          ...enterFrom(),
           clearProps: 'transform,opacity',
           scrollTrigger: {
             trigger: '[data-focus-heading]',
-            start: 'top 86%',
+            start: enterStart(),
             once: true,
           },
         });
@@ -430,6 +432,84 @@ export function Focus() {
           focusIn?.kill();
           gsap.set(stage, { clearProps: 'filter,opacity,transform,willChange' });
           if (cadence) gsap.set(cadence, { clearProps: 'filter,opacity,transform,willChange' });
+          showStep(STEPS);
+        };
+      });
+
+      // Phones and tablets: the same story driven by scroll, without scroll-jacking. When the
+      // tracks and the step detail fit on screen, the stage sticks natively (CSS sticky, no
+      // JS pin) for MOBILE_SCROLL_VH of scroll while the steps play 01 to 04; on screens too
+      // short for that it simply advances as the stage passes the middle of the viewport.
+      // Lengths come from 100svh so the address bar showing or hiding never moves them.
+      mm.add('(max-width: 1023.98px) and (prefers-reduced-motion: no-preference)', () => {
+        const pin = pinRef.current;
+        const stage = stageRef.current;
+        if (!pin || !stage) return;
+
+        let st: ScrollTrigger | null = null;
+        let mode: 'sticky' | 'flow' | null = null;
+        let builtHeight = 0;
+
+        const clear = () => {
+          st?.kill();
+          st = null;
+          stage.style.removeProperty('position');
+          stage.style.removeProperty('top');
+          pin.style.removeProperty('min-height');
+        };
+
+        // Decides sticky or flow from the stage's real height. Re-run when that height
+        // settles (fonts, images), so an early measurement never locks the wrong mode.
+        const build = () => {
+          const height = stage.offsetHeight;
+          const header = document.querySelector('header')?.getBoundingClientRect().height ?? 64;
+          const vh = stableViewportHeight();
+          const free = vh - header - 8;
+          const next = height <= free ? 'sticky' : 'flow';
+          if (next === mode && Math.abs(height - builtHeight) < 4) return;
+          clear();
+          mode = next;
+          builtHeight = height;
+
+          if (next === 'sticky') {
+            const stickTop = Math.round(header + 4 + Math.max(0, (free - height) / 2));
+            const room = Math.round(vh * MOBILE_SCROLL_VH);
+            Object.assign(stage.style, { position: 'sticky', top: `${stickTop}px` });
+            // The room goes in the content box (min-height): a sticky child only travels
+            // inside its parent's content box, so padding would leave it nowhere to stick.
+            pin.style.minHeight = `${height + room}px`;
+            st = ScrollTrigger.create({
+              trigger: pin,
+              start: `top ${stickTop}px`,
+              end: `+=${room}`,
+              onUpdate: (self) => applyScroll(Math.min(1, self.progress / PIN_PLAY_SHARE)),
+            });
+            applyScroll(Math.min(1, st.progress / PIN_PLAY_SHARE));
+          } else {
+            st = ScrollTrigger.create({
+              trigger: stage,
+              start: 'top 75%',
+              end: 'bottom 25%',
+              onUpdate: (self) => applyScroll(self.progress),
+            });
+            applyScroll(st.progress);
+          }
+          // The page height changed: re-measure the triggers below this one.
+          requestAnimationFrame(() => ScrollTrigger.refresh());
+        };
+
+        build();
+        const ro = new ResizeObserver(() => build());
+        ro.observe(stage);
+        let alive = true;
+        void document.fonts?.ready.then(() => {
+          if (alive) build();
+        });
+
+        return () => {
+          alive = false;
+          ro.disconnect();
+          clear();
           showStep(STEPS);
         };
       });
@@ -590,7 +670,7 @@ export function Focus() {
         {/* Open-canvas 21-day interactive Gantt bounded by hairlines (zero nested outer card) */}
         <div
           ref={stageRef}
-          className="relative border-y border-[var(--hairline)] py-6 sm:py-8"
+          className="relative border-y border-[var(--hairline)] py-3 sm:py-8"
         >
           <div
             ref={timelineRef}
@@ -699,7 +779,7 @@ export function Focus() {
                 id="process-tracks"
                 role="tablist"
                 aria-label={t.phases}
-                className="relative flex flex-col gap-3"
+                className="relative flex flex-col gap-2 sm:gap-3"
               >
                 {phases.map((phase, index) => {
                   const isActive = index === activeIndex;
@@ -731,7 +811,7 @@ export function Focus() {
                         onKeyDown={(e) => handleTabKeyDown(e, index)}
                         style={barStyle}
                         className={cn(
-                          'group relative z-20 flex min-h-14 w-full flex-col justify-center gap-2 overflow-hidden rounded-[var(--radius-sm)] border px-3 py-3 text-left cursor-pointer transition-[background-color,border-color,color,box-shadow] duration-[var(--dur-micro)] ease-[var(--ease-out)] lg:absolute lg:left-[var(--bar-left)] lg:h-12 lg:min-h-12 lg:w-[var(--bar-width)] lg:flex-row lg:items-center lg:py-0',
+                          'group relative z-20 flex min-h-12 w-full flex-col justify-center gap-1.5 overflow-hidden rounded-[var(--radius-sm)] border px-3 py-2.5 text-left sm:min-h-14 sm:gap-2 sm:py-3 cursor-pointer transition-[background-color,border-color,color,box-shadow] duration-[var(--dur-micro)] ease-[var(--ease-out)] lg:absolute lg:left-[var(--bar-left)] lg:h-12 lg:min-h-12 lg:w-[var(--bar-width)] lg:flex-row lg:items-center lg:py-0',
                           phase.compactBar ? 'lg:justify-center' : 'lg:justify-between',
                           phase.openEnded && 'lg:rounded-r-none lg:border-r-0 lg:pr-12',
                           isActive
@@ -873,9 +953,11 @@ export function Focus() {
             id={`process-panel-${activePhase.num}`}
             role="tabpanel"
             aria-labelledby={`process-tab-${activePhase.num}`}
-            className="mt-6 grid gap-6 border-t border-[var(--hairline)] pt-6 lg:grid-cols-[minmax(0,1fr)_520px] lg:items-stretch lg:gap-x-12"
+            className="mt-3 grid gap-6 border-t border-[var(--hairline)] pt-3 sm:mt-6 sm:pt-6 lg:grid-cols-[minmax(0,1fr)_520px] lg:items-stretch lg:gap-x-12"
           >
             <div className="flex min-w-0 flex-col justify-between gap-6">
+              {/* Phones: the tallest step's height, so swapping steps never moves the link. */}
+              <div className="max-lg:min-h-[273px]" data-story-box>
               <AnimatePresence mode="wait" initial={false}>
                 <m.div
                   key={activePhase.num}
@@ -894,7 +976,7 @@ export function Focus() {
                           transition: { duration: MOTION_DUR.micro, ease: MOTION_EASE.out },
                         }
                   }
-                  className="flex flex-col gap-5"
+                  className="flex flex-col gap-4 sm:gap-5"
                 >
                   <div>
                     <div className="flex flex-wrap items-center gap-2">
@@ -907,7 +989,7 @@ export function Focus() {
                       </span>
                     </div>
 
-                    <h3 className="mt-3 font-[family-name:var(--font-sans)] text-[22px] font-bold leading-[1.15] tracking-[-0.02em] text-[var(--ink-primary)]">
+                    <h3 className="mt-2 font-[family-name:var(--font-sans)] text-[22px] font-bold sm:mt-3 leading-[1.15] tracking-[-0.02em] text-[var(--ink-primary)]">
                       {activePhase.title}
                     </h3>
 
@@ -919,20 +1001,39 @@ export function Focus() {
                   <PhaseLog phase={activeIndex} step={step} locale={locale} />
                 </m.div>
               </AnimatePresence>
+              </div>
 
-              {/* Bottom case study link */}
-              <div className="border-t border-[var(--hairline)] pt-4">
+              {/* Bottom case study link (phones: under the mini app, outside the sticky stage) */}
+              <div className="hidden border-t border-[var(--hairline)] pt-4 lg:block">
                 <BondiLink locale={locale} label={t.bondi} />
               </div>
             </div>
 
-            <ProcessMiniApp
-              phase={activeIndex}
-              step={step}
-              locale={locale}
-              reduced={reducedMotion}
-            />
+            {/* Desktop column; phones get their own copy below the sticky stage. */}
+            <div className="hidden lg:contents">
+              <ProcessMiniApp
+                phase={activeIndex}
+                step={step}
+                locale={locale}
+                reduced={reducedMotion}
+              />
+            </div>
           </div>
+        </div>
+      </div>
+
+      {/* Phones and tablets: the BondiMDP mini app follows the stage instead of living inside
+          it, so the tracks and the step detail fit on screen together while they play. */}
+      <div className="mt-6 lg:hidden">
+        <ProcessMiniApp
+          id="process-mini-app-mobile"
+          phase={activeIndex}
+          step={step}
+          locale={locale}
+          reduced={reducedMotion}
+        />
+        <div className="mt-4 border-t border-[var(--hairline)] pt-4">
+          <BondiLink locale={locale} label={t.bondi} />
         </div>
       </div>
 

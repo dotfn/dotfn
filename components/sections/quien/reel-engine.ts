@@ -562,12 +562,13 @@ export async function createReel(host: HTMLElement, options: ReelOptions): Promi
     camera.aspect = width / height;
     const vfov = (camera.fov * Math.PI) / 180;
     const hfov = 2 * Math.atan(Math.tan(vfov / 2) * camera.aspect);
-    // Wide: the whole strip at full length plus the canister; narrow: the canister and
-    // about one and a half frames (the rest of the film runs off the left edge).
+    // Both layouts frame the canister plus the whole strip at full length, centered, so
+    // on a phone nothing is cut at the edge (the old narrow framing showed the canister and
+    // a frame and a half and let the rest run off screen, which read as off-center).
     const full = centerline(L_MAX, 60);
     const tipX = Math.max(...full.map((p) => p.x));
     const left = -R * 1.15;
-    const right = layout === 'wide' ? tipX + 0.06 : R + 1.55 * PITCH;
+    const right = tipX + 0.06;
     const top = CAN_H / 2 + 0.26;
     const bottom = -CAN_H / 2 - 0.22;
     const cx = (left + right) / 2;

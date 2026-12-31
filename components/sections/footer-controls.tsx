@@ -137,11 +137,11 @@ export function FooterQuickMessage() {
           onChange={(e) => setNote(e.target.value)}
           placeholder={t.quickPlaceholder}
           autoComplete="off"
-          className="h-9 min-w-0 flex-1 bg-transparent text-sm text-[var(--ink-primary)] placeholder:text-[var(--ink-muted)] focus:outline-none"
+          className="h-9 min-w-0 flex-1 bg-transparent text-sm pointer-coarse:h-11 pointer-coarse:text-base text-[var(--ink-primary)] placeholder:text-[var(--ink-muted)] focus:outline-none"
         />
         <button
           type="submit"
-          className="inline-flex h-9 shrink-0 cursor-pointer items-center justify-center rounded-full bg-[var(--ink-primary)] px-4 text-xs font-semibold text-[var(--surface-canvas)] transition-opacity duration-[var(--dur-micro)] hover:opacity-90 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--focus-ring)]"
+          className="inline-flex h-9 shrink-0 cursor-pointer items-center justify-center rounded-full bg-[var(--ink-primary)] pointer-coarse:h-11 px-4 text-xs font-semibold text-[var(--surface-canvas)] transition-opacity duration-[var(--dur-micro)] hover:opacity-90 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--focus-ring)]"
         >
           {t.quickCta}
         </button>
@@ -181,15 +181,15 @@ export function FooterThemePill() {
       <div
         role="radiogroup"
         aria-label={t.themeLabel}
-        className="theme-segmented-track relative inline-flex items-center gap-1 rounded-full p-1"
+        className="theme-segmented-track relative inline-flex items-center rounded-full p-1"
       >
         {/* Sculpted tactile emerald thumb sliding smoothly between Auto / Light / Dark */}
         <m.span
           aria-hidden="true"
           initial={false}
-          animate={{ x: activeIdx * 32 }}
+          animate={{ x: `${activeIdx * 100}%` }}
           transition={reducedMotion ? { duration: 0 } : MOTION_SPRING.snap}
-          className="theme-segmented-thumb pointer-events-none absolute top-1 left-1 h-7 w-7 rounded-full will-change-transform"
+          className="theme-segmented-thumb pointer-events-none absolute top-1 left-1 h-7 w-7 rounded-full pointer-coarse:h-11 pointer-coarse:w-11 will-change-transform"
         />
 
         {THEME_OPTIONS.map(({ id, Icon }) => {
@@ -206,7 +206,7 @@ export function FooterThemePill() {
                 setTheme(id);
               }}
               className={cn(
-                'relative z-10 inline-flex h-7 w-7 cursor-pointer items-center justify-center rounded-full transition-colors duration-[var(--dur-micro)] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--focus-ring)]',
+                'relative z-10 inline-flex h-7 w-7 pointer-coarse:h-11 pointer-coarse:w-11 cursor-pointer items-center justify-center rounded-full transition-colors duration-[var(--dur-micro)] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--focus-ring)]',
                 active
                   ? 'text-[var(--accent-on-fill)]'
                   : 'text-[var(--ink-secondary)] hover:text-[var(--ink-primary)]',

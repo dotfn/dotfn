@@ -23,20 +23,26 @@ const COMPACT_WEEKS_COUNT = 26;
 /**
  * The load runs once, when the heatmap is on screen: a game-style loading bar sweeps the
  * grid week by week, each settled week pops in with its real level, the counter races to
- * the real total, a short flash marks 100%, then a few cells keep blinking now and then.
+ * the real total and a short flash marks 100%. Then the grid stays still.
  */
 const LOAD_DURATION_MS = 2800;
-const LOAD_DURATION_COMPACT_MS = 2000;
+const LOAD_DURATION_COMPACT_MS = 2600;
 /** How often the not-yet-settled cells reshuffle their random level. */
 const SCAN_TICK_MS = 55;
-/** Width of the bright, flickering band right behind the scan head, in weeks. */
+/** Width of the bright, flickering band right behind the scan head, in weeks (the
+ * 26-week phone grid gets a narrower band so the head still reads as a line). */
 const HEAD_BAND_WEEKS = 2.5;
-/** Short beat after the heatmap is on screen, so the load starts once it has settled. */
+const HEAD_BAND_WEEKS_COMPACT = 1.25;
+/** Short beat after the grid is in view, so the load starts once it has settled. */
 const SCAN_START_DELAY_MS = 220;
+/**
+ * Share of the grid that must be on screen (below the fixed header) for the load to start
+ * or keep going. Scrolling away mid-load pauses it; coming back resumes it, so a visitor
+ * always sees the stages in order instead of a load that ran while they looked elsewhere.
+ */
+const LOAD_VISIBLE_RATIO = 0.85;
 /** How long the "100%" beat holds before the chip shows the data source again. */
 const COMPLETE_HOLD_MS = 650;
-/** Idle blink cadence once loaded (only while the heatmap is on screen). */
-const IDLE_BLINK_MS = 1300;
 /**
  * Loading-bar pacing: fast bursts with short stalls, like a game pulling assets.
  * Pairs of [time, progress], both 0..1, eased inside each segment.
@@ -268,8 +274,7 @@ export const GitHubActivity = memo(function GitHubActivity({
   const [scanning, setScanning] = useState(false);
   const gridRef = useRef<HTMLDivElement>(null);
   const scanRef = useRef<HTMLDivElement>(null);
-  const barRef = useRef<HTMLDivElement>(null);
-  const barFillRef = useRef<HTMLDivElement>(null);
+  const gridWrapRef = useRef<HTMLDivElement>(null);
   const flashRef = useRef<HTMLDivElement>(null);
   const countRef = useRef<HTMLSpanElement>(null);
   const pctRef = useRef<HTMLSpanElement>(null);
@@ -363,7 +368,7 @@ export const GitHubActivity = memo(function GitHubActivity({
           ? null
           : w < settledCols
             ? 'done'
-            : w < head + HEAD_BAND_WEEKS
+            : w < head + (total <= COMPACT_WEEKS_COUNT ? HEAD_BAND_WEEKS_COMPACT : HEAD_BAND_WEEKS)
               ? 'head'
               : 'pending';
         const column = painted.columns[w];
@@ -393,8 +398,9 @@ export const GitHubActivity = memo(function GitHubActivity({
         scan.style.transform = `translateX(${(p - 1) * 100}%)`;
         scan.style.opacity = reset || p >= 1 ? '0' : '1';
       }
-      if (barFillRef.current) barFillRef.current.style.transform = `scaleX(${p})`;
-      if (barRef.current) barRef.current.style.opacity = reset ? '0' : '1';
+      // The grid is the progress bar: the waiting weeks brighten with the load (`--load`).
+      if (reset) grid.style.removeProperty('--load');
+      else grid.style.setProperty('--load', p.toFixed(3));
       if (countRef.current) {
         const shown = reset ? weekPrefix[total] : weekPrefix[Math.min(total, settledCols)];
         countRef.current.textContent = shown.toLocaleString(t.intl);
@@ -445,41 +451,39 @@ export const GitHubActivity = memo(function GitHubActivity({
     return () => controller.abort();
   }, []);
 
-  // One load per visit, once the heatmap is on screen (and in focus after Proceso's rack focus).
+  // One load per visit. It advances only while most of the grid is on screen and in focus
+  // (Proceso's rack focus blurs this block in on tall desktops), pauses when the visitor
+  // scrolls away and resumes when they come back.
   useEffect(() => {
-    const element = cardRef.current;
-    if (!element || !displayedWeeks.length || status === 'empty') return;
+    const target = gridWrapRef.current;
+    if (!target || !displayedWeeks.length || status === 'empty') return;
     if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
 
-    // Still below the fold: wait in the "0%" state already, invisibly.
-    if (element.getBoundingClientRect().top > window.innerHeight) paintScan(0);
+    // The "0%" state from the start: dim grid, sparse dots, chip at 0%.
+    paintScan(0);
 
     const duration = isCompact ? LOAD_DURATION_COMPACT_MS : LOAD_DURATION_MS;
+    let phase: 'idle' | 'armed' | 'playing' | 'done' = 'idle';
     let frame = 0;
-    let delay = 0;
+    let startTimer = 0;
     let hold = 0;
-    let idle = 0;
-    let started = false;
-    let onScreen = true;
+    let elapsed = 0;
+    let last = 0;
+    let inView = false;
 
-    const blink = () => {
-      const painted = paintedRef.current;
-      if (!onScreen || document.hidden || !painted) return;
-      const picks = 1 + Math.floor(Math.random() * 3);
-      for (let i = 0; i < picks; i++) {
-        const column = painted.cells[Math.floor(Math.random() * painted.cells.length)];
-        const cell = column?.[Math.floor(Math.random() * column.length)];
-        if (!cell || cell.classList.contains('is-glint') || cell.classList.contains('is-dim')) {
-          continue;
-        }
-        const cls = Number(cell.dataset.level ?? 0) >= 3 ? 'is-dim' : 'is-glint';
-        cell.classList.add(cls);
-        const clear = () => cell.classList.remove(cls);
-        cell.addEventListener('animationend', clear, { once: true });
+    /** False while an ancestor is still faded or blurred (the block is not in focus yet). */
+    const inFocus = () => {
+      let opacity = 1;
+      for (let el: HTMLElement | null = target; el && el !== document.body; el = el.parentElement) {
+        const cs = getComputedStyle(el);
+        opacity *= Number(cs.opacity);
+        if (cs.filter !== 'none' && /blur\((?!0px)/.test(cs.filter)) return false;
       }
+      return opacity > 0.9;
     };
 
     const complete = () => {
+      phase = 'done';
       const flash = flashRef.current;
       if (flash) {
         flash.classList.remove('is-on');
@@ -493,45 +497,64 @@ export const GitHubActivity = memo(function GitHubActivity({
         chip.classList.add('contrib-chip-pulse');
       }
       hold = window.setTimeout(() => {
-        if (barRef.current) barRef.current.style.opacity = '0';
         scanningRef.current = false;
         setScanning(false);
-        idle = window.setInterval(blink, IDLE_BLINK_MS);
       }, COMPLETE_HOLD_MS);
     };
 
-    const play = () => {
-      const start = performance.now();
-      const step = (now: number) => {
-        const elapsed = now - start;
-        const k = Math.min(1, elapsed / duration);
-        paintScan(loadProgress(k), Math.floor(elapsed / SCAN_TICK_MS));
-        if (k < 1) frame = requestAnimationFrame(step);
-        else complete();
-      };
+    const step = (now: number) => {
+      frame = 0;
+      if (!inView) return;
+      const dt = last ? Math.min(64, now - last) : 0;
+      last = now;
+      if (inFocus()) elapsed += dt;
+      const k = Math.min(1, elapsed / duration);
+      paintScan(loadProgress(k), Math.floor(elapsed / SCAN_TICK_MS));
+      if (k >= 1) complete();
+      else frame = requestAnimationFrame(step);
+    };
+    const resume = () => {
+      if (phase !== 'playing' || frame) return;
+      last = 0;
       frame = requestAnimationFrame(step);
     };
+    const pause = () => {
+      if (frame) cancelAnimationFrame(frame);
+      frame = 0;
+    };
 
-    // Taller-than-viewport cards (narrow phones) cannot reach the full threshold.
-    const threshold = Math.min(0.6, (window.innerHeight * 0.8) / Math.max(1, element.offsetHeight));
+    const header = Math.round(document.querySelector('header')?.getBoundingClientRect().height ?? 64);
     const observer = new IntersectionObserver(
       ([entry]) => {
-        onScreen = entry.isIntersecting;
-        if (!entry.isIntersecting || started) return;
-        started = true;
-        paintScan(0);
-        delay = window.setTimeout(play, SCAN_START_DELAY_MS);
+        inView = entry.isIntersecting && entry.intersectionRatio >= LOAD_VISIBLE_RATIO;
+        if (phase === 'done') return;
+        if (inView) {
+          if (phase === 'idle') {
+            phase = 'armed';
+            startTimer = window.setTimeout(() => {
+              phase = 'playing';
+              resume();
+            }, SCAN_START_DELAY_MS);
+          } else {
+            resume();
+          }
+        } else {
+          if (phase === 'armed') {
+            window.clearTimeout(startTimer);
+            phase = 'idle';
+          }
+          pause();
+        }
       },
-      { threshold },
+      { threshold: [0, 0.25, 0.5, 0.75, LOAD_VISIBLE_RATIO, 1], rootMargin: `-${header}px 0px 0px 0px` },
     );
-    observer.observe(element);
+    observer.observe(target);
 
     return () => {
       observer.disconnect();
-      window.clearTimeout(delay);
+      window.clearTimeout(startTimer);
       window.clearTimeout(hold);
-      window.clearInterval(idle);
-      cancelAnimationFrame(frame);
+      pause();
       paintScan(null);
     };
   }, [displayedWeeks, paintScan, status, isCompact]);
@@ -678,7 +701,7 @@ export const GitHubActivity = memo(function GitHubActivity({
                 )}
               </div>
 
-              <div className="relative">
+              <div ref={gridWrapRef} className="relative">
                 <div
                   ref={gridRef}
                   className="contrib-grid grid min-w-0 gap-1"
@@ -704,7 +727,7 @@ export const GitHubActivity = memo(function GitHubActivity({
                   ))}
                 </div>
 
-                {/* Load overlays: scan head, completion flash and the thin progress bar. */}
+                {/* Load overlays: the scan head and the completion flash, both inside the grid. */}
                 <div
                   className="pointer-events-none absolute -inset-y-1 inset-x-0 overflow-hidden"
                   aria-hidden="true"
@@ -720,17 +743,6 @@ export const GitHubActivity = memo(function GitHubActivity({
                   className="contrib-flash pointer-events-none absolute -inset-y-2 inset-x-0 opacity-0"
                   aria-hidden="true"
                 />
-                <div
-                  ref={barRef}
-                  className="pointer-events-none absolute inset-x-0 -bottom-2.5 h-[3px] overflow-hidden rounded-full bg-[var(--contrib-0)] opacity-0 transition-opacity duration-300"
-                  aria-hidden="true"
-                >
-                  <div
-                    ref={barFillRef}
-                    className="contrib-bar-fill h-full w-full origin-left"
-                    style={{ transform: 'scaleX(0)' }}
-                  />
-                </div>
               </div>
             </div>
           </div>

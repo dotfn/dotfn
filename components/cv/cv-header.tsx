@@ -23,7 +23,7 @@ export function CVHeader({ cv: cvData }: { cv: CvData }) {
         </div>
 
         <ul className="grid grid-cols-1 gap-x-6 gap-y-1.5 font-[family-name:var(--font-mono)] text-xs text-[var(--ink-muted)] sm:grid-cols-2 lg:col-span-5 lg:justify-self-end">
-          <li className="inline-flex min-h-9 items-center gap-2 lg:min-h-7">
+          <li className="inline-flex min-h-9 pointer-coarse:min-h-11 items-center gap-2 lg:min-h-7">
             <MapPin size={14} strokeWidth={1.75} aria-hidden="true" className="shrink-0" />
             <span>{cvData.location}</span>
           </li>
@@ -31,7 +31,7 @@ export function CVHeader({ cv: cvData }: { cv: CvData }) {
             <Mail size={14} strokeWidth={1.75} aria-hidden="true" className="shrink-0" />
             <a
               href={`mailto:${cvData.email}`}
-              className="inline-flex min-h-9 items-center text-[var(--ink-secondary)] underline decoration-[var(--border-strong)] underline-offset-4 transition-colors duration-[var(--dur-micro)] ease-[var(--ease-out)] hover:text-[var(--accent-ink)] hover:decoration-[var(--accent-ink)] lg:min-h-7"
+              className="inline-flex min-h-9 pointer-coarse:min-h-11 items-center text-[var(--ink-secondary)] underline decoration-[var(--border-strong)] underline-offset-4 transition-colors duration-[var(--dur-micro)] ease-[var(--ease-out)] hover:text-[var(--accent-ink)] hover:decoration-[var(--accent-ink)] lg:min-h-7"
             >
               {cvData.email}
             </a>
@@ -42,7 +42,7 @@ export function CVHeader({ cv: cvData }: { cv: CvData }) {
               href={cvData.linkedin}
               target="_blank"
               rel="noopener noreferrer"
-              className="inline-flex min-h-9 items-center text-[var(--ink-secondary)] underline decoration-[var(--border-strong)] underline-offset-4 transition-colors duration-[var(--dur-micro)] ease-[var(--ease-out)] hover:text-[var(--accent-ink)] hover:decoration-[var(--accent-ink)] lg:min-h-7"
+              className="inline-flex min-h-9 pointer-coarse:min-h-11 items-center text-[var(--ink-secondary)] underline decoration-[var(--border-strong)] underline-offset-4 transition-colors duration-[var(--dur-micro)] ease-[var(--ease-out)] hover:text-[var(--accent-ink)] hover:decoration-[var(--accent-ink)] lg:min-h-7"
             >
               linkedin.com/in/dotfn
             </a>
@@ -53,7 +53,7 @@ export function CVHeader({ cv: cvData }: { cv: CvData }) {
               href={cvData.github}
               target="_blank"
               rel="noopener noreferrer"
-              className="inline-flex min-h-9 items-center text-[var(--ink-secondary)] underline decoration-[var(--border-strong)] underline-offset-4 transition-colors duration-[var(--dur-micro)] ease-[var(--ease-out)] hover:text-[var(--accent-ink)] hover:decoration-[var(--accent-ink)] lg:min-h-7"
+              className="inline-flex min-h-9 pointer-coarse:min-h-11 items-center text-[var(--ink-secondary)] underline decoration-[var(--border-strong)] underline-offset-4 transition-colors duration-[var(--dur-micro)] ease-[var(--ease-out)] hover:text-[var(--accent-ink)] hover:decoration-[var(--accent-ink)] lg:min-h-7"
             >
               github.com/dotfn
             </a>
@@ -64,7 +64,7 @@ export function CVHeader({ cv: cvData }: { cv: CvData }) {
               href={cvData.x}
               target="_blank"
               rel="noopener noreferrer"
-              className="inline-flex min-h-9 items-center text-[var(--ink-secondary)] underline decoration-[var(--border-strong)] underline-offset-4 transition-colors duration-[var(--dur-micro)] ease-[var(--ease-out)] hover:text-[var(--accent-ink)] hover:decoration-[var(--accent-ink)] lg:min-h-7"
+              className="inline-flex min-h-9 pointer-coarse:min-h-11 items-center text-[var(--ink-secondary)] underline decoration-[var(--border-strong)] underline-offset-4 transition-colors duration-[var(--dur-micro)] ease-[var(--ease-out)] hover:text-[var(--accent-ink)] hover:decoration-[var(--accent-ink)] lg:min-h-7"
             >
               x.com/dotfn_
             </a>
@@ -75,7 +75,7 @@ export function CVHeader({ cv: cvData }: { cv: CvData }) {
               href={cvData.website}
               target="_blank"
               rel="noopener noreferrer"
-              className="inline-flex min-h-9 items-center text-[var(--ink-secondary)] underline decoration-[var(--border-strong)] underline-offset-4 transition-colors duration-[var(--dur-micro)] ease-[var(--ease-out)] hover:text-[var(--accent-ink)] hover:decoration-[var(--accent-ink)] lg:min-h-7"
+              className="inline-flex min-h-9 pointer-coarse:min-h-11 items-center text-[var(--ink-secondary)] underline decoration-[var(--border-strong)] underline-offset-4 transition-colors duration-[var(--dur-micro)] ease-[var(--ease-out)] hover:text-[var(--accent-ink)] hover:decoration-[var(--accent-ink)] lg:min-h-7"
             >
               {cvData.website.replace(/^https?:\/\//, '')}
             </a>

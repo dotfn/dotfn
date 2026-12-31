@@ -6,7 +6,7 @@ import { ScrollTrigger } from 'gsap/ScrollTrigger';
 import { useGSAP } from '@gsap/react';
 import { m, useReducedMotion } from 'motion/react';
 import { ArrowUpRight, Check, FileText, Mail, MapPin, RotateCcw } from 'lucide-react';
-import { GSAP_ENTER, MOTION_SPRING } from '@/lib/motion';
+import { enterFrom, enterStart, MOTION_SPRING } from '@/lib/motion';
 import { PUBLIC_LOCATION } from '@/lib/site';
 import { CopyEmailButton } from '@/components/copy-email-button';
 import { GithubIcon, LinkedInIcon, XIcon } from '@/components/icons';
@@ -235,11 +235,11 @@ export function ContactSection() {
       const mm = gsap.matchMedia();
       mm.add('(prefers-reduced-motion: no-preference)', () => {
         gsap.from('[data-contact-band]', {
-          ...GSAP_ENTER,
+          ...enterFrom(),
           clearProps: 'transform,opacity',
           scrollTrigger: {
             trigger: '[data-contact-band]',
-            start: 'top 86%',
+            start: enterStart(),
             once: true,
           },
         });

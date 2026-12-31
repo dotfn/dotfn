@@ -9,7 +9,7 @@ import { XIcon } from '@/components/icons';
 import { Button } from '@/components/ui/button';
 import { Chip } from '@/components/ui/chip';
 import { StatItem } from '@/components/ui/stat-item';
-import { GSAP_ENTER, GSAP_STAGGER } from '@/lib/motion';
+import { GSAP_STAGGER, enterFrom } from '@/lib/motion';
 import { useLocale } from '@/components/i18n/locale-provider';
 import {
   HeroProductDeck,
@@ -59,7 +59,7 @@ export function Hero() {
         // Keep H1 visible at opacity: 1 from first paint so LCP is never delayed;
         // animate crisp upward settle on secondary elements only.
         gsap.from('[data-hero-stagger]', {
-          ...GSAP_ENTER,
+          ...enterFrom(),
           stagger: GSAP_STAGGER,
           clearProps: 'transform,opacity',
         });

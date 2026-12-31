@@ -1043,7 +1043,7 @@ export function SiteHeader() {
               <Dialog.Overlay className="dialog-overlay fixed inset-0 z-50 bg-[oklch(0.10_0.008_75_/_0.52)] backdrop-blur-xs" />
               <Dialog.Content
                 aria-describedby={undefined}
-                className="dialog-sheet fixed inset-x-4 top-4 z-50 max-h-[calc(100dvh-32px)] overflow-y-auto rounded-[var(--radius-lg)] border border-[var(--border-subtle)] bg-[var(--surface-canvas)] p-4 shadow-[var(--shadow-float)]"
+                className="dialog-sheet fixed inset-x-4 top-4 z-50 max-h-[calc(100svh-32px)] overflow-y-auto rounded-[var(--radius-lg)] border border-[var(--border-subtle)] bg-[var(--surface-canvas)] p-4 shadow-[var(--shadow-float)]"
               >
                 <div className="mb-4 flex items-center justify-between border-b border-[var(--hairline)] pb-4">
                   <Dialog.Title className="flex items-center text-[var(--ink-primary)]">

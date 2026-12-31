@@ -21,6 +21,46 @@ export const MOTION_SPRING = {
 export const GSAP_ENTER = { y: 16, opacity: 0, duration: 0.6, ease: 'power3.out' } as const;
 export const GSAP_STAGGER = 0.06;
 
+/** Touch screens (phones, tablets): native momentum scrolling, no Lenis. */
+export function isTouchViewport(): boolean {
+  return typeof window !== 'undefined' && window.matchMedia('(pointer: coarse)').matches;
+}
+
+/**
+ * Section entrance, per device. On touch a momentum fling outruns a late trigger and the
+ * visitor sees blank space that fades in after the fact, so content starts arriving the
+ * moment it enters the viewport, with a shorter, smaller move.
+ */
+export function enterFrom() {
+  return isTouchViewport()
+    ? ({ y: 10, opacity: 0, duration: 0.45, ease: 'power2.out' } as const)
+    : GSAP_ENTER;
+}
+
+export function enterStart(): string {
+  return isTouchViewport() ? 'top bottom' : 'top 86%';
+}
+
+let stableVh = 0;
+let stableVhWidth = 0;
+
+/**
+ * Viewport height that ignores the mobile address bar showing and hiding (`100svh`), so
+ * scroll-linked math does not jump mid-scroll. Re-measured when the width changes
+ * (rotation), cached otherwise.
+ */
+export function stableViewportHeight(): number {
+  if (typeof window === 'undefined') return 800;
+  if (stableVh && stableVhWidth === window.innerWidth) return stableVh;
+  const probe = document.createElement('div');
+  probe.style.cssText = 'position:fixed;top:0;left:0;width:0;height:100svh;visibility:hidden;pointer-events:none';
+  document.body.appendChild(probe);
+  stableVh = probe.offsetHeight || window.innerHeight;
+  probe.remove();
+  stableVhWidth = window.innerWidth;
+  return stableVh;
+}
+
 /**
  * Notifies Lenis smooth scroll and GSAP ScrollTrigger after a layout-changing
  * transition (accordion, expandable grid) finishes animating.

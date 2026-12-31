@@ -176,9 +176,11 @@ export interface ProcessMiniAppProps {
   step: number;
   locale: Locale;
   reduced: boolean;
+  /** DOM id (the phone layout renders a second copy below the sticky stage). */
+  id?: string;
 }
 
-export function ProcessMiniApp({ phase, step, locale }: ProcessMiniAppProps) {
+export function ProcessMiniApp({ phase, step, locale, id = 'process-mini-app' }: ProcessMiniAppProps) {
   const t = COPY[locale];
   const [stopIdx, setStopIdx] = useState(0);
   const stop = phase === 3 ? STOPS[stopIdx] : STOPS[0];
@@ -190,7 +192,7 @@ export function ProcessMiniApp({ phase, step, locale }: ProcessMiniAppProps) {
 
   return (
     <figure
-      id="process-mini-app"
+      id={id}
       role="region"
       aria-label={t.label[phase]}
       data-phase={phase}
