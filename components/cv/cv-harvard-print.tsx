@@ -38,6 +38,10 @@ const HARVARD_COPY = {
   },
 } as const;
 
+// The printed CV stays on one A4 page: personal products and freelance work are
+// left to the web CV, which still lists every entry.
+const PRINT_OMITTED_ROLES = ['lumus-control', 'brewmenu', 'Desarrollo web freelance', 'Freelance web development'];
+
 function stripProtocol(url: string) {
   return url.replace(/^https?:\/\//, '').replace(/\/$/, '');
 }
@@ -75,7 +79,9 @@ export function CVHarvardPrint({ cv, locale }: { cv: CvData; locale: Locale }) {
 
       <section className="harvard-section">
         <h2 className="harvard-heading">{t.experience}</h2>
-        {cv.experience.map((exp) => {
+        {cv.experience
+          .filter((exp) => !PRINT_OMITTED_ROLES.some((prefix) => exp.role.startsWith(prefix)))
+          .map((exp) => {
           const isBondi = exp.role.startsWith('BondiMDP');
           const isSensor =
             exp.role.toLowerCase().includes('sensor') ||
