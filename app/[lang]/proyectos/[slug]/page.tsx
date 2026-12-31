@@ -18,6 +18,7 @@ import { SiteHeader } from '@/components/site-header';
 import { Button } from '@/components/ui/button';
 import { Chip } from '@/components/ui/chip';
 import { AticmaBadge } from '@/components/award/aticma-badge';
+import { YouTubeFacade } from '@/components/ui/youtube-facade';
 import { ProjectCard, type ProjectItem } from '@/components/ui/project-card';
 import {
   PROJECT_MORPH_OFF,
@@ -198,6 +199,34 @@ const IN_USE_GALLERY: Record<string, readonly GalleryShot[]> = {
   ],
 };
 
+interface CaseVideo {
+  youtubeId: string;
+  poster: string;
+  /** Spanish copy; `en` overrides it on the English page. */
+  title: string;
+  posterAlt: string;
+  source: string;
+  en: { title: string; posterAlt: string; source: string };
+}
+
+// Interviews embedded on a case, played in place (YouTubeFacade) before the press list.
+const CASE_VIDEO: Record<string, CaseVideo> = {
+  bondimdp: {
+    youtubeId: 'YG0y_2o0uzI',
+    poster: '/assets/bondimdp-entrevista-mardel-makers.webp',
+    title: 'Bondi MDP | la app para usuarios de colectivos de Mar del Plata | Tech Makers',
+    posterAlt:
+      'Miniatura de la entrevista de Mardel Makers: los creadores de BondiMDP frente a un colectivo y un celular con la app',
+    source: 'Mardel Makers · 30 dic 2026',
+    en: {
+      title: 'Bondi MDP | la app para usuarios de colectivos de Mar del Plata | Tech Makers',
+      posterAlt:
+        'Thumbnail of the Mardel Makers interview: the BondiMDP creators in front of a bus and a phone showing the app',
+      source: 'Mardel Makers · Dec 30, 2026 · in Spanish',
+    },
+  },
+};
+
 const COPY = {
   es: {
     ogAlt: (name: string, category: string) => `${name} · ${category} por Nicolás Jiménez (dotfn)`,
@@ -213,6 +242,8 @@ const COPY = {
       id === 'bondimdp' ? 'ATiCMA Awards 2026' : HACKATHON_IDS.has(id) ? 'En el evento' : 'En uso',
     outcome: 'Resultado',
     press: 'Prensa y reconocimiento',
+    interview: 'Entrevista',
+    playInterview: (title: string) => `Reproducir entrevista: ${title}`,
     links: 'Enlaces',
     openSiteNamed: (label: string) => `Abrir sitio (${label})`,
     github: 'Ver en GitHub',
@@ -250,6 +281,8 @@ const COPY = {
       id === 'bondimdp' ? 'ATiCMA Awards 2026' : HACKATHON_IDS.has(id) ? 'At the event' : 'In use',
     outcome: 'Outcome',
     press: 'Press and recognition',
+    interview: 'Interview',
+    playInterview: (title: string) => `Play interview: ${title}`,
     links: 'Links',
     openSiteNamed: (label: string) => `Open site (${label})`,
     github: 'View on GitHub',
@@ -353,6 +386,12 @@ export default async function ProjectCaseStudyPage({ params }: ProjectCaseStudyP
   const galleryShots = (IN_USE_GALLERY[project.id] ?? []).map((shot) =>
     locale === 'es' ? shot : { ...shot, ...shot.en },
   );
+  const caseVideoRaw = CASE_VIDEO[project.id];
+  const caseVideo = caseVideoRaw
+    ? locale === 'es'
+      ? caseVideoRaw
+      : { ...caseVideoRaw, ...caseVideoRaw.en }
+    : null;
   const datePublished = PROJECT_PUBLISHED_ISO[project.id] ?? `${project.year}-01-01T12:00:00-03:00`;
   const dateModified = getRouteLastmod(routePath);
 
@@ -685,6 +724,27 @@ export default async function ProjectCaseStudyPage({ params }: ProjectCaseStudyP
                           </dl>
                         </div>
                       ))}
+                    </div>
+                  ) : null}
+
+                  {caseVideo ? (
+                    <div className="mt-8">
+                      <h3 className="font-[family-name:var(--font-mono)] text-xs font-semibold uppercase tracking-[0.08em] text-[var(--ink-muted)]">
+                        {t.interview}
+                      </h3>
+                      <figure className="card-material mt-3 overflow-hidden rounded-[var(--radius-md)] border border-[var(--border-subtle)] bg-[var(--surface-raised)]">
+                        <YouTubeFacade
+                          id={caseVideo.youtubeId}
+                          title={caseVideo.title}
+                          poster={caseVideo.poster}
+                          posterAlt={caseVideo.posterAlt}
+                          playLabel={t.playInterview(caseVideo.title)}
+                          videoLang={locale === 'en' ? 'es' : undefined}
+                        />
+                        <figcaption className="border-t border-[var(--hairline)] px-4 py-3 text-sm text-[var(--ink-secondary)]">
+                          {caseVideo.source}
+                        </figcaption>
+                      </figure>
                     </div>
                   ) : null}
 
