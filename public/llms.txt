@@ -33,7 +33,7 @@ Este sitio es bilingüe. El español es el idioma por defecto en https://dotfn.d
 - **Rol**: Cofundador y Frontend Developer
 - **Descripción**: PWA gratuita y sin registro (también en Google Play) con arribos de colectivos en tiempo real para Mar del Plata, Argentina: 50 líneas y +500 paradas, lanzada el 29 abr 2026, de código abierto.
 - **Impacto**: 22.893 usuarios activos en 90 días durante el primer trimestre (26 may - 23 ago 2026: 133.694 sesiones, 763k vistas). Primer mes (29 abr - 27 may 2026): 19.267 usuarios únicos y 87.784 sesiones. 100% orgánico, sin pauta paga. LCP 1,94 s, CLS 0,001.
-- **Reconocimiento**: Ganador en los ATiCMA Awards 2026 (Proyecto Destacado Mar del Dev). Cobertura en Diario La Capital, Mi8, 0223 y Noticias de Bariloche. Nota y entrevista en YouTube en Mardel Makers (30/12/2026): https://mardelmakers.com.ar/app-colectivos-mar-del-plata-bondi-mdp/ · https://www.youtube.com/watch?v=YG0y_2o0uzI
+- **Reconocimiento**: Ganador en los ATiCMA Awards 2026 (Proyecto Destacado Mar del Dev). Cobertura en Diario La Capital, Mi8 y Noticias de Bariloche. 0223, ATICMA y El Portal de Magdalena lo nombran entre los ganadores en sus notas sobre los premios. Nota y entrevista en YouTube en Mardel Makers (30/12/2026): https://mardelmakers.com.ar/app-colectivos-mar-del-plata-bondi-mdp/ · https://www.youtube.com/watch?v=YG0y_2o0uzI
 - **Stack**: React, Next.js, Tailwind CSS, PWA, APIs REST, Geolocalización, Vercel.
 
 ## Otros productos publicados

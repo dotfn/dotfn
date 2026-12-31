@@ -33,7 +33,7 @@ This site is bilingual. Spanish is the default at https://dotfn.dev and English 
 - **Role**: Co-founder & Frontend Developer
 - **Description**: A free, no-sign-up PWA (also on Google Play) with real-time bus arrivals for Mar del Plata, Argentina: 50 lines and 500+ stops, launched Apr 29, 2026, open source.
 - **Impact**: 22,893 active users in 90 days during the first quarter (May 26 - Aug 23, 2026: 133,694 sessions, 763k views). First month (Apr 29 - May 27, 2026): 19,267 unique users and 87,784 sessions. 100% organic, no paid ads. LCP 1.94 s, CLS 0.001.
-- **Recognition**: Winner at the ATiCMA Awards 2026 (Proyecto Destacado Mar del Dev). Covered by Diario La Capital, Mi8, 0223 and Noticias de Bariloche. Article and YouTube interview on Mardel Makers (12/30/2026): https://mardelmakers.com.ar/app-colectivos-mar-del-plata-bondi-mdp/ · https://www.youtube.com/watch?v=YG0y_2o0uzI
+- **Recognition**: Winner at the ATiCMA Awards 2026 (Proyecto Destacado Mar del Dev). Covered by Diario La Capital, Mi8 and Noticias de Bariloche. 0223, ATICMA and El Portal de Magdalena name it among the winners in their reports on the awards. Article and YouTube interview on Mardel Makers (12/30/2026): https://mardelmakers.com.ar/app-colectivos-mar-del-plata-bondi-mdp/ · https://www.youtube.com/watch?v=YG0y_2o0uzI
 - **Stack**: React, Next.js, Tailwind CSS, PWA, REST APIs, Geolocation, Vercel.
 
 ## Other shipped products
