@@ -486,7 +486,7 @@
         "It understands street corners, known places and addresses, even when they're misspelled.",
         "It sends the route map and has a web tester so you can use it without an iPhone."
       ],
-      "outcome": "It covers all 28 lines, 951 streets and 4429 street corners in Mar del Plata and Batán. Submissions close on 12/20 and results come out on 12/25.",
+      "outcome": "It covers all 28 lines, 951 streets and 4429 street corners in Mar del Plata and Batán.",
       "links": [
         {
           "label": "NERDCONF post on X",
