@@ -98,6 +98,8 @@ export interface ProjectCaseStudy {
   seoTitle: string;
   seoDescription: string;
   h1: string;
+  /** One-sentence answer to "what is it", shown first on the case page. */
+  lead?: string;
   role?: string;
   team?: string;
   timeline: string;

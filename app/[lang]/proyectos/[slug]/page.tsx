@@ -627,7 +627,14 @@ export default async function ProjectCaseStudyPage({ params }: ProjectCaseStudyP
               {caseStudy.h1}
             </h1>
 
-            <p className="mt-4 max-w-[60ch] text-lg leading-[1.55] text-[var(--ink-secondary)]">
+            {caseStudy.lead ? (
+              <p className="mt-4 max-w-[60ch] text-lg font-medium leading-[1.55] text-[var(--ink-primary)]">
+                {caseStudy.lead}
+              </p>
+            ) : null}
+            <p
+              className={`${caseStudy.lead ? 'mt-2' : 'mt-4'} max-w-[60ch] text-lg leading-[1.55] text-[var(--ink-secondary)]`}
+            >
               {project.description}
             </p>
           </header>
