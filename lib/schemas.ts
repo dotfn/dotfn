@@ -25,12 +25,6 @@ function alumniOf(locale: Locale) {
   }));
 }
 
-const GRUPO_BECON = {
-  '@type': 'Organization',
-  name: 'Grupo Becon',
-  url: 'https://grupobecon.com.ar',
-} as const;
-
 const KNOWS_ABOUT: Record<Locale, string[]> = {
   es: [
     'Next.js',
@@ -58,15 +52,11 @@ const KNOWS_ABOUT: Record<Locale, string[]> = {
   ],
 };
 
-function occupation(locale: Locale) {
+function occupation() {
   return {
     '@type': 'Occupation',
     name: 'Full Stack Engineer',
     occupationLocation: { '@type': 'City', name: PUBLIC_CITY },
-    description:
-      locale === 'es'
-        ? 'Full Stack Engineer en Grupo Becon desde 2026-09: digitalización de la operación interna, el área comercial, la operación en calle, ventas y cobros, y automatización con IA.'
-        : 'Full Stack Engineer at Grupo Becon since 2026-09: digitizing internal operations, sales, field operations, sales and payments, and AI automation.',
   };
 }
 
@@ -82,8 +72,7 @@ function person(locale: Locale) {
     alumniOf: alumniOf(locale),
     knowsLanguage: ['es', 'en'],
     knowsAbout: KNOWS_ABOUT[locale],
-    hasOccupation: occupation(locale),
-    worksFor: GRUPO_BECON,
+    hasOccupation: occupation(),
     sameAs: ['https://github.com/dotfn', 'https://www.linkedin.com/in/dotfn', 'https://x.com/dotfn_'],
   };
 }
@@ -337,13 +326,10 @@ export function cvSchema(locale: Locale): JsonLd {
       jobTitle: cv.title,
       address: postalAddress,
       knowsAbout: Array.from(new Set([...KNOWS_ABOUT[locale], ...cv.technologies, ...cv.skills])),
-      hasOccupation: occupation(locale),
+      hasOccupation: occupation(),
       knowsLanguage: ['es', 'en'],
       alumniOf: alumniOf(locale),
-      worksFor: [
-        GRUPO_BECON,
-        { '@type': 'Project', name: 'BondiMDP', url: 'https://bondimdp.com.ar' },
-      ],
+      worksFor: { '@type': 'Project', name: 'BondiMDP', url: 'https://bondimdp.com.ar' },
     },
   };
 }

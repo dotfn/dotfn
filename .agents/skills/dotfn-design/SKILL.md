@@ -177,7 +177,7 @@ CSS durations & easings (`app/globals.css` + `lib/motion.ts`):
   - `"<6h"` Hackathon speed figure: **≤ 1** (Hackathon card inside `ExpandableGrid`).
   - Any product screenshot: **≤ 2** on `/` (Hero deck + Project card).
 - **Never publish unconfirmed facts:** items awaiting confirmation from Nicolás stay `visible: false` with `TODO(nicolas)`.
-- **Grupo Becon placement rule:** appears only in `#trayectoria` and `/cv` (plus JSON-LD `worksFor`), never in Hero or meta descriptions.
+- **Grupo Becon placement rule:** work history only (`#trayectoria`, the /cv experience and its PDF and markdown, the Trayectoria paragraph of /about). Never in the Hero, titles, meta descriptions, Open Graph, the llms.txt intro, JSON-LD `worksFor`/`hasOccupation`, or Preguntale a Nico suggestions.
 - **Zero raw PNGs downloaded on `/`:** Hero halos use 48×30 WebP (`public/assets/halo/*.webp`); `<video>` elements omit `poster` because `<Image>` underneath renders optimized WebP.
 
 ## 10. Reusable UI Component System (`components/ui/*`)
