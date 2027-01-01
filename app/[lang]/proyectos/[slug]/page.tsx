@@ -635,7 +635,7 @@ export default async function ProjectCaseStudyPage({ params }: ProjectCaseStudyP
             <p
               className={`${caseStudy.lead ? 'mt-2' : 'mt-4'} max-w-[60ch] text-lg leading-[1.55] text-[var(--ink-secondary)]`}
             >
-              {project.description}
+              {caseStudy.subtitle ?? project.description}
             </p>
           </header>
 

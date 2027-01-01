@@ -128,7 +128,7 @@ function buildProjectDetailMarkdown(project, locale) {
     `${project.category} · ${project.year} · ${project.highlight}`,
     '',
     ...(project.caseStudy?.lead ? [project.caseStudy.lead, ''] : []),
-    project.description,
+    project.caseStudy?.subtitle ?? project.description,
     '',
   ];
 
