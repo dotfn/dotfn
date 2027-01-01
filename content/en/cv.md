@@ -23,7 +23,7 @@ Site: https://mardelplata.gob.ar/Educacion
 
 ### BondiMDP · Co-founder & Frontend Developer
 Jan 2026 – Present · Public transit PWA · Mar del Plata, Argentina
-Co-founded a free, no-sign-up PWA (also on Google Play) for real-time bus arrivals in Mar del Plata (50 lines and 500+ stops, launched Apr 29, 2026). First month (Apr 29 - May 27, 2026): 19,267 unique users, 87,784 sessions, ~300k views and 425 users sharing a bus location. First quarter (May 26 - Aug 23, 2026): 22,893 active users in 90 days, 133,694 sessions, 763k views, a 4.2:1 return rate and 284,576 schedule lookups in the last 30 days. 100% organic growth with no ads (LCP 1.94 s, CLS 0.001), winner at the ATiCMA Awards 2026 (Proyecto Destacado Mar del Dev) and covered by Diario La Capital, Mi8 and Noticias de Bariloche.
+Co-founded a free, no-sign-up PWA (also on Google Play) for real-time bus arrivals in Mar del Plata (50 lines and 500+ stops, launched Apr 29, 2026). First month (Apr 29 - May 27, 2026): 19,267 unique users, 87,784 sessions, ~300k views and 425 users sharing a bus location. First quarter (May 26 - Aug 23, 2026): 22,893 active users in 90 days, 133,694 sessions, 763k views, a 4.2:1 return rate and 284,576 schedule lookups in the last 30 days. 100% organic growth with no ads (LCP 1.94 s, CLS 0.001), winner at the ATiCMA Awards 2026 (Proyecto Destacado Mar del Dev), as reported by 0223, ATICMA and El Portal de Magdalena, and covered by Diario La Capital, Mi8, Noticias de Bariloche and Mardel Makers (article and video interview).
 Stack: React, Next.js, JavaScript, PWA, REST APIs, Geolocation, Git. Site: https://bondimdp.com.ar · Repo: https://github.com/cuando-llega-mi-bondi/cuando-llega-mi-bondi
 
 ### lumus-control · Personal product

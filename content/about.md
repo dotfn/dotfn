@@ -10,7 +10,7 @@ Uso agentes de IA como Claude y Cursor todos los días para acortar la distancia
 
 ## Productos publicados
 
-Cofundé BondiMDP (desarrollo desde enero de 2026, lanzamiento el 29 abr 2026): una PWA gratuita sin registro (también en Google Play) de colectivos en tiempo real para Mar del Plata. Creció 100% de forma orgánica: 19.267 usuarios únicos y 87.784 sesiones en su primer mes (29 abr - 27 may 2026) y 22.893 usuarios activos en 90 días (133.694 sesiones y 763k vistas en el primer trimestre, 26 may - 23 ago 2026), con cobertura en Diario La Capital, Mi8 y Noticias de Bariloche, y ganadora en los ATiCMA Awards 2026 (Proyecto Destacado Mar del Dev).
+Cofundé BondiMDP (desarrollo desde enero de 2026, lanzamiento el 29 abr 2026): una PWA gratuita sin registro (también en Google Play) de colectivos en tiempo real para Mar del Plata. Creció 100% de forma orgánica: 19.267 usuarios únicos y 87.784 sesiones en su primer mes (29 abr - 27 may 2026) y 22.893 usuarios activos en 90 días (133.694 sesiones y 763k vistas en el primer trimestre, 26 may - 23 ago 2026), con cobertura en Diario La Capital, Mi8, Noticias de Bariloche y Mardel Makers (nota y entrevista en video), y ganadora en los ATiCMA Awards 2026 (Proyecto Destacado Mar del Dev), premio que reportaron 0223, ATICMA y El Portal de Magdalena.
 
 Además diseño, programo y mantengo productos propios en web, escritorio y macOS:
 

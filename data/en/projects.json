@@ -47,6 +47,8 @@
       }
     ],
     "caseStudy": {
+      "subtitle": "Without faking times when GPS lags.",
+      "lead": "BondiMDP is a free web app that shows real-time bus arrivals in Mar del Plata.",
       "seoTitle": "BondiMDP · Live bus arrivals in Mar del Plata",
       "seoDescription": "BondiMDP case study: a real-time bus arrivals PWA for Mar del Plata with 22,893 active users in 90 days, 100% organic, winner at the ATiCMA Awards 2026.",
       "h1": "BondiMDP: live arrivals for 22,893 users in 90 days",
@@ -485,7 +487,7 @@
         "It understands street corners, known places and addresses, even when they're misspelled.",
         "It sends the route map and has a web tester so you can use it without an iPhone."
       ],
-      "outcome": "It covers all 28 lines, 951 streets and 4429 street corners in Mar del Plata and Batán. Submissions close on 12/20 and results come out on 12/25.",
+      "outcome": "It covers all 28 lines, 951 streets and 4429 street corners in Mar del Plata and Batán.",
       "links": [
         {
           "label": "NERDCONF post on X",

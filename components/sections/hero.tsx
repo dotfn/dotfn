@@ -24,6 +24,7 @@ const COPY = {
     h1Lead: 'Full Stack Engineer con mentalidad',
     h1Accent: 'Forward Deployed.',
     h1Tail: '',
+    intro: 'Soy Nicolás Jiménez y trabajo desde Mar del Plata.',
     subtitle: 'Diseño, código e IA de punta a punta, sin handoff.',
     linkedin: 'Hablemos por LinkedIn',
     projects: 'Ver proyectos',
@@ -36,6 +37,7 @@ const COPY = {
     h1Lead: 'Full Stack Engineer with a',
     h1Accent: 'Forward Deployed',
     h1Tail: ' mindset.',
+    intro: "I'm Nicolás Jiménez, based in Mar del Plata, Argentina.",
     subtitle: 'Design, code and AI, end to end. No handoff.',
     linkedin: "Let's talk on LinkedIn",
     projects: 'See projects',
@@ -86,16 +88,7 @@ export function Hero() {
               preload
               className="h-9 w-9 shrink-0 rounded-full border border-[var(--border-strong)] object-cover sm:h-11 sm:w-11"
             />
-            {/* TODO(nicolas): confirmar ciudad pública (Mar del Plata vs Buenos Aires) */}
-            <div className="min-w-0 flex-1 sm:flex sm:flex-none sm:items-center sm:gap-2">
-              <span className="block font-[family-name:var(--font-sans)] text-sm font-medium leading-tight text-[var(--ink-primary)] sm:text-[var(--ink-secondary)]">
-                Nicolás Jiménez
-                <span className="hidden sm:inline"> · Mar del Plata</span>
-              </span>
-              <span className="block font-[family-name:var(--font-sans)] text-xs font-medium leading-tight text-[var(--ink-muted)] sm:hidden">
-                Mar del Plata
-              </span>
-            </div>
+            {/* Name and city live in the intro line under the H1, not repeated here. */}
             <Chip variant="accent" shape="pill" size="sm" className="shrink-0 sm:px-3">
               {t.available}
             </Chip>
@@ -107,7 +100,11 @@ export function Hero() {
             {t.h1Tail}
           </h1>
 
-          <p className="mt-3 max-w-[44ch] text-base leading-[1.5] text-[var(--ink-secondary)] sm:mt-5 sm:text-lg">
+          <p className="mt-3 max-w-[52ch] text-base font-medium leading-[1.5] text-[var(--ink-primary)] sm:mt-4 sm:text-lg">
+            {t.intro}
+          </p>
+
+          <p className="mt-2 max-w-[44ch] text-base leading-[1.5] text-[var(--ink-secondary)] sm:mt-5 sm:text-lg">
             {t.subtitle}
           </p>
 

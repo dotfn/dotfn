@@ -24,12 +24,12 @@ const META = {
   es: {
     title: 'Nicolás Jiménez (dotfn) · Full Stack en Mar del Plata',
     description:
-      'Full Stack Engineer en Grupo Becon. IA aplicada, diseño y código de punta a punta. Cofundador de BondiMDP (22,9k usuarios en 90 días) desde Mar del Plata.',
+      'Full Stack Engineer. IA aplicada, diseño y código de punta a punta. Cofundador de BondiMDP (22,9k usuarios en 90 días) desde Mar del Plata.',
   },
   en: {
     title: 'Nicolás Jiménez (dotfn) · Full Stack Engineer, Forward Deployed',
     description:
-      'Full Stack Engineer at Grupo Becon. Applied AI, design and code, end to end. Co-founder of BondiMDP (22.9k users in 90 days), based in Mar del Plata.',
+      'Full Stack Engineer. Applied AI, design and code, end to end. Co-founder of BondiMDP (22.9k users in 90 days), based in Mar del Plata.',
   },
 };
 

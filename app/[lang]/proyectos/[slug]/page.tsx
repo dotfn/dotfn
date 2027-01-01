@@ -6,7 +6,7 @@ import { notFound } from 'next/navigation';
 import { ArrowLeft, ArrowRight, ArrowUpRight, ChevronRight } from 'lucide-react';
 import { getRouteLastmod } from '@/lib/lastmod';
 import { personRef, WEBSITE_ID } from '@/lib/schemas';
-import { canonical, pageMetadata, PUBLIC_CITY } from '@/lib/site';
+import { canonical, pageMetadata, PUBLIC_CITY, SITE_URL } from '@/lib/site';
 import { getProjects } from '@/lib/content';
 import { HTML_LANG, localizePath, type Locale } from '@/lib/i18n/config';
 import { getLocale } from '@/lib/i18n/server';
@@ -40,6 +40,11 @@ const PROJECT_PUBLISHED_ISO: Record<string, string> = {
   brewmenu: '2025-08-15T12:00:00-03:00',
   'hackathon-cursor-mdp': '2026-03-15T12:00:00-03:00',
   'merry-shipmas-nerdconf': '2026-12-16T12:00:00-03:00',
+};
+
+// Start date of event cases (Event.startDate is required by schema.org consumers).
+const EVENT_START_DATE: Record<string, string> = {
+  'merry-shipmas-nerdconf': '2026-12-12',
 };
 
 const HACKATHON_IDS = new Set(['hackathon-cursor-mdp', 'merry-shipmas-nerdconf']);
@@ -206,7 +211,14 @@ interface CaseVideo {
   title: string;
   posterAlt: string;
   source: string;
-  en: { title: string; posterAlt: string; source: string };
+  /** Publisher of the video, for VideoObject. */
+  publisher: { name: string; url: string };
+  /** From the YouTube watch page (uploadDate and duration as published there). */
+  uploadDate: string;
+  duration: string;
+  inLanguage: string;
+  description: string;
+  en: { title: string; posterAlt: string; source: string; description: string };
 }
 
 // Interviews embedded on a case, played in place (YouTubeFacade) before the press list.
@@ -218,7 +230,13 @@ const CASE_VIDEO: Record<string, CaseVideo> = {
     posterAlt:
       'Miniatura de la entrevista de Mardel Makers: los creadores de BondiMDP frente a un colectivo y un celular con la app',
     source: 'Mardel Makers · 30 dic 2026',
+    publisher: { name: 'Mardel Makers', url: 'https://mardelmakers.com.ar' },
+    uploadDate: '2026-12-30T08:45:06-08:00',
+    duration: 'PT19M10S',
+    inLanguage: 'es',
+    description: 'Entrevista de Mardel Makers a los creadores de BondiMDP.',
     en: {
+      description: 'Mardel Makers interview with the creators of BondiMDP (in Spanish).',
       title: 'Bondi MDP | la app para usuarios de colectivos de Mar del Plata | Tech Makers',
       posterAlt:
         'Thumbnail of the Mardel Makers interview: the BondiMDP creators in front of a bus and a phone showing the app',
@@ -424,6 +442,44 @@ export default async function ProjectCaseStudyPage({ params }: ProjectCaseStudyP
     ],
   };
 
+  const videoUrl = caseVideo ? `https://www.youtube.com/watch?v=${caseVideo.youtubeId}` : null;
+  const videoSchema =
+    caseVideo && videoUrl
+      ? {
+          '@context': 'https://schema.org',
+          '@type': 'VideoObject',
+          '@id': `${pageUrl}#video`,
+          name: caseVideo.title,
+          description: caseVideo.description,
+          thumbnailUrl: [
+            `${SITE_URL}${caseVideo.poster}`,
+            `https://i.ytimg.com/vi/${caseVideo.youtubeId}/hqdefault.jpg`,
+          ],
+          uploadDate: caseVideo.uploadDate,
+          duration: caseVideo.duration,
+          inLanguage: caseVideo.inLanguage,
+          url: videoUrl,
+          embedUrl: `https://www.youtube.com/embed/${caseVideo.youtubeId}`,
+          publisher: { '@type': 'Organization', ...caseVideo.publisher },
+          about: { '@type': 'SoftwareApplication', name: project.name, url: project.url ?? pageUrl },
+        }
+      : null;
+
+  // Press written about the project (not award lists that only name it), as shown in
+  // the "Notas y entrevistas" group. The embedded interview points at its VideoObject.
+  const subjectOf = pressFeatures
+    .filter((entry) => entry.url)
+    .map((entry) =>
+      entry.url === videoUrl
+        ? { '@id': `${pageUrl}#video` }
+        : {
+            '@type': 'Article',
+            headline: entry.title,
+            url: entry.url,
+            publisher: { '@type': 'Organization', name: entry.outlet },
+          },
+    );
+
   const aboutEntity =
     caseStudy.schemaType === 'SoftwareApplication'
       ? {
@@ -442,6 +498,7 @@ export default async function ProjectCaseStudyPage({ params }: ProjectCaseStudyP
             ? { isBasedOn: { '@type': 'SoftwareSourceCode', codeRepository: project.repoUrl } }
             : {}),
           ...(caseStudy.award ? { award: caseStudy.award } : {}),
+          ...(subjectOf.length > 0 ? { subjectOf } : {}),
           offers: {
             '@type': 'Offer',
             price: '0',
@@ -454,6 +511,7 @@ export default async function ProjectCaseStudyPage({ params }: ProjectCaseStudyP
           url: project.url ?? pageUrl,
           creator: personRef,
           ...(caseStudy.award ? { award: caseStudy.award } : {}),
+          ...(subjectOf.length > 0 ? { subjectOf } : {}),
         };
 
   const articleSchema = {
@@ -485,6 +543,7 @@ export default async function ProjectCaseStudyPage({ params }: ProjectCaseStudyP
         name: project.name,
         description: caseStudy.seoDescription,
         url: pageUrl,
+        ...(EVENT_START_DATE[project.id] ? { startDate: EVENT_START_DATE[project.id] } : {}),
         eventAttendanceMode: 'https://schema.org/OfflineEventAttendanceMode',
         location: {
           '@type': 'Place',
@@ -503,6 +562,7 @@ export default async function ProjectCaseStudyPage({ params }: ProjectCaseStudyP
     <>
       <JsonLd data={articleSchema} />
       {eventSchema ? <JsonLd data={eventSchema} /> : null}
+      {videoSchema ? <JsonLd data={videoSchema} /> : null}
       <JsonLd data={breadcrumbSchema} />
       <SiteHeader />
 
@@ -567,8 +627,15 @@ export default async function ProjectCaseStudyPage({ params }: ProjectCaseStudyP
               {caseStudy.h1}
             </h1>
 
-            <p className="mt-4 max-w-[60ch] text-lg leading-[1.55] text-[var(--ink-secondary)]">
-              {project.description}
+            {caseStudy.lead ? (
+              <p className="mt-4 max-w-[60ch] text-lg font-medium leading-[1.55] text-[var(--ink-primary)]">
+                {caseStudy.lead}
+              </p>
+            ) : null}
+            <p
+              className={`${caseStudy.lead ? 'mt-2' : 'mt-4'} max-w-[60ch] text-lg leading-[1.55] text-[var(--ink-secondary)]`}
+            >
+              {caseStudy.subtitle ?? project.description}
             </p>
           </header>
 

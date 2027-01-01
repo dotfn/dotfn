@@ -47,6 +47,8 @@
       }
     ],
     "caseStudy": {
+      "subtitle": "Sin mentirte cuando el GPS se atrasa.",
+      "lead": "BondiMDP es una app web gratuita que muestra en tiempo real cuándo llega el colectivo en Mar del Plata.",
       "seoTitle": "BondiMDP · Colectivos en tiempo real en Mar del Plata",
       "seoDescription": "Caso de estudio de BondiMDP: PWA de arribos en tiempo real para Mar del Plata con 22.893 usuarios activos en 90 días, 100% orgánica y ganadora de los ATiCMA Awards 2026.",
       "h1": "BondiMDP: arribos en vivo para 22.893 usuarios en 90 días",
@@ -485,7 +487,7 @@
         "Entiende esquinas, lugares conocidos y direcciones, aunque estén mal escritos.",
         "Manda el mapa del recorrido y tiene un probador web para usarlo sin iPhone."
       ],
-      "outcome": "Cubre las 28 líneas, 951 calles y 4429 esquinas de Mar del Plata y Batán. La entrega cierra el 20/12 y los resultados salen el 25/12.",
+      "outcome": "Cubre las 28 líneas, 951 calles y 4429 esquinas de Mar del Plata y Batán.",
       "links": [
         {
           "label": "Post de NERDCONF en X",

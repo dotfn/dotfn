@@ -98,6 +98,10 @@ export interface ProjectCaseStudy {
   seoTitle: string;
   seoDescription: string;
   h1: string;
+  /** One-sentence answer to "what is it", shown first on the case page. */
+  lead?: string;
+  /** Case-page subtitle when it differs from the card description (which stays full). */
+  subtitle?: string;
   role?: string;
   team?: string;
   timeline: string;

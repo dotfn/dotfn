@@ -76,6 +76,7 @@ const DT = 'font-[family-name:var(--font-mono)] text-xs text-[var(--ink-muted)]'
 
 const LA_CAPITAL_URL =
   'https://www.lacapitalmdp.com/lanzaron-bondi-mdp-la-alternativa-a-la-aplicacion-cuando-llega-para-usuarios-de-colectivos/';
+const MARDEL_MAKERS_URL = 'https://mardelmakers.com.ar/app-colectivos-mar-del-plata-bondi-mdp/';
 
 function CaseLink({ id, locale, children }: { id: string; locale: Locale; children: ReactNode }) {
   return (
@@ -168,8 +169,10 @@ function ProductsEs({ locale }: { locale: Locale }) {
         Google Play) de colectivos en tiempo real para Mar del Plata. Creció 100% de forma orgánica:
         19.267 usuarios únicos en su primer mes y 22.893 usuarios activos en 90 días (133.694 sesiones
         y 763k vistas en el primer trimestre), con cobertura en{' '}
-        <ExternalLink href={LA_CAPITAL_URL}>Diario La Capital</ExternalLink>, Mi8 y Noticias de
-        Bariloche, y fue ganadora en los ATiCMA Awards 2026 (categoría Proyecto Destacado Mar del Dev).
+        <ExternalLink href={LA_CAPITAL_URL}>Diario La Capital</ExternalLink>, Mi8, Noticias de
+        Bariloche y <ExternalLink href={MARDEL_MAKERS_URL}>Mardel Makers</ExternalLink> (nota y
+        entrevista en video), y fue ganadora en los ATiCMA Awards 2026 (categoría Proyecto Destacado
+        Mar del Dev), premio que reportaron 0223, ATICMA y El Portal de Magdalena.
       </p>
       <p className={`mt-4 ${P}`}>
         Además diseño, programo y mantengo productos propios en web, escritorio y macOS: archivo
@@ -212,8 +215,10 @@ function ProductsEn({ locale }: { locale: Locale }) {
         on Google Play) with live bus arrivals for Mar del Plata. It grew 100% organically: 19,267
         unique users in its first month and 22,893 active users in 90 days (133,694 sessions and 763k
         views in the first quarter), with coverage in{' '}
-        <ExternalLink href={LA_CAPITAL_URL}>Diario La Capital</ExternalLink>, Mi8 and Noticias de
-        Bariloche, and it won at the ATiCMA Awards 2026 (Proyecto Destacado Mar del Dev category).
+        <ExternalLink href={LA_CAPITAL_URL}>Diario La Capital</ExternalLink>, Mi8, Noticias de
+        Bariloche and <ExternalLink href={MARDEL_MAKERS_URL}>Mardel Makers</ExternalLink> (article
+        and video interview), and it won at the ATiCMA Awards 2026 (Proyecto Destacado Mar del Dev
+        category), as reported by 0223, ATICMA and El Portal de Magdalena.
       </p>
       <p className={`mt-4 ${P}`}>
         I also design, build and maintain my own products for the web, desktop and macOS: a 3D

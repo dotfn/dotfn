@@ -28,6 +28,10 @@ const L = {
     repo: 'Repositorio',
     impact: 'Impacto',
     team: 'Equipo',
+    role: 'Rol',
+    problem: 'El problema',
+    approach: 'Enfoque y decisiones',
+    outcome: 'Resultado',
     award: 'Premio',
     period: 'Período',
     verified: 'Resultados verificados',
@@ -52,6 +56,10 @@ const L = {
     repo: 'Repository',
     impact: 'Impact',
     team: 'Team',
+    role: 'Role',
+    problem: 'The problem',
+    approach: 'Approach and decisions',
+    outcome: 'Outcome',
     award: 'Award',
     period: 'Timeline',
     verified: 'Verified results',
@@ -119,15 +127,29 @@ function buildProjectDetailMarkdown(project, locale) {
     '',
     `${project.category} · ${project.year} · ${project.highlight}`,
     '',
-    project.description,
+    ...(project.caseStudy?.lead ? [project.caseStudy.lead, ''] : []),
+    project.caseStudy?.subtitle ?? project.description,
     '',
   ];
 
   const cs = project.caseStudy;
+  if (cs?.role) lines.push(`- ${t.role}: ${cs.role}`);
   if (cs?.team) lines.push(`- ${t.team}: ${cs.team}`);
   if (cs?.award) lines.push(`- ${t.award}: ${cs.award}`);
   if (cs?.timeline) lines.push(`- ${t.period}: ${cs.timeline}`);
-  if (cs?.team || cs?.award || cs?.timeline) lines.push('');
+  if (cs?.role || cs?.team || cs?.award || cs?.timeline) lines.push('');
+
+  // Same narrative the HTML case page shows, so agents reading the twin get the case,
+  // not only its metadata.
+  if (cs?.problem) lines.push(`## ${t.problem}`, '', cs.problem, '');
+  if (cs?.approach || (Array.isArray(cs?.decisions) && cs.decisions.length > 0)) {
+    lines.push(`## ${t.approach}`, '');
+    if (cs.approach) lines.push(cs.approach, '');
+    if (Array.isArray(cs.decisions) && cs.decisions.length > 0) {
+      lines.push(...cs.decisions.map((decision) => `- ${decision}`), '');
+    }
+  }
+  if (cs?.outcome) lines.push(`## ${t.outcome}`, '', cs.outcome, '');
 
   if (Array.isArray(cs?.metricsPeriods) && cs.metricsPeriods.length > 0) {
     lines.push(`## ${t.verified}`, '');
@@ -168,6 +190,9 @@ function buildProjectDetailMarkdown(project, locale) {
   const linkLines = [];
   if (project.url) linkLines.push(`- ${t.liveSite}: ${project.url}`);
   if (project.repoUrl) linkLines.push(`- ${t.source}: ${project.repoUrl}`);
+  if (Array.isArray(cs?.links)) {
+    for (const link of cs.links) linkLines.push(`- ${link.label}: ${link.url}`);
+  }
   linkLines.push(`- ${t.allProjects}: ${abs('/proyectos', locale)}`);
   linkLines.push(`- ${t.contact}: ${abs('/contact', locale)} (dotfn.contact@gmail.com)`);
 

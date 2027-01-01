@@ -88,11 +88,73 @@ for (const project of publishedProjects) {
       : ['app/[lang]/proyectos/[slug]/page.tsx', 'data/projects.json'];
 }
 
+// Last commit that changed one project's own entry in data/projects.json or
+// data/en/projects.json. Asset history alone misses copy edits (press, interview,
+// metrics), and the whole file would bump every case on any edit.
+const PROJECT_DATA_FILES = ['data/projects.json', 'data/en/projects.json'];
+
+function readProjectsAt(sha, file) {
+  try {
+    const raw = execFileSync('git', ['show', `${sha}:${file}`], {
+      cwd: root,
+      encoding: 'utf8',
+      stdio: ['ignore', 'pipe', 'ignore'],
+      maxBuffer: 32 * 1024 * 1024,
+    });
+    const list = JSON.parse(raw);
+    return new Map(list.map((project) => [project.id, JSON.stringify(project)]));
+  } catch {
+    return new Map();
+  }
+}
+
+function getProjectDataLastmods() {
+  const result = {};
+  let commits = [];
+  try {
+    commits = execFileSync('git', ['log', '--format=%H %P|%cI', '--', ...PROJECT_DATA_FILES], {
+      cwd: root,
+      encoding: 'utf8',
+      stdio: ['ignore', 'pipe', 'ignore'],
+    })
+      .trim()
+      .split('\n')
+      .filter(Boolean);
+  } catch {
+    return result;
+  }
+  const pending = new Set(publishedProjects.map((project) => project.id));
+  for (const line of commits) {
+    if (pending.size === 0) break;
+    const [shas, iso] = line.split('|');
+    const [sha, parent] = shas.split(' ');
+    for (const file of PROJECT_DATA_FILES) {
+      const after = readProjectsAt(sha, file);
+      const before = parent ? readProjectsAt(parent, file) : new Map();
+      for (const id of pending) {
+        if (after.has(id) && after.get(id) !== before.get(id)) {
+          result[id] = iso;
+          pending.delete(id);
+        }
+      }
+    }
+  }
+  return result;
+}
+
+const projectDataLastmod = getProjectDataLastmods();
+
 const fallbackIso = getGitLastmod(['package.json']) ?? '2026-11-28T00:00:00Z';
 const lastmodByPath = {};
 
 for (const [routePath, files] of Object.entries(routeFileMap)) {
   lastmodByPath[routePath] = getGitLastmod(files) ?? fallbackIso;
+}
+
+for (const [id, iso] of Object.entries(projectDataLastmod)) {
+  const routePath = `/proyectos/${id}`;
+  const current = lastmodByPath[routePath];
+  if (!current || Date.parse(iso) > Date.parse(current)) lastmodByPath[routePath] = iso;
 }
 
 const siteLastmod = Object.values(lastmodByPath).reduce((latest, current) =>
